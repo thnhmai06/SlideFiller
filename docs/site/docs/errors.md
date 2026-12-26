@@ -128,7 +128,7 @@ The number behind it, if there is one, is the answer of the website. 404 means t
 
 ### … is not a picture {#picture-notapicture}
 
-The link leads to a web page and not to the picture itself, or the cell holds plain text. Use the address of the picture. If the cell holds a path on your computer, switch on **Allow pictures from this computer**.
+The link leads to a web page and not to the picture itself, or the cell holds plain text. Use the address of the picture. GIF files and animated WebP files are not accepted either: save them as PNG or JPEG. If the cell holds a path on your computer, switch on **Allow pictures from this computer**.
 
 ### … is too large {#picture-toolarge}
 

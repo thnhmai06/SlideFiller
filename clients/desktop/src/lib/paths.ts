@@ -5,7 +5,7 @@ type Os = Machine["os"];
 export const EXTENSIONS = {
   workbook: ["xls", "xlsx", "xltx", "xlsb", "csv", "tsv"],
   template: ["pptx", "potx"],
-  image: ["png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff"],
+  image: ["png", "jpg", "jpeg", "bmp", "webp", "tif", "tiff"],
 };
 export type FileKind = keyof typeof EXTENSIONS;
 
