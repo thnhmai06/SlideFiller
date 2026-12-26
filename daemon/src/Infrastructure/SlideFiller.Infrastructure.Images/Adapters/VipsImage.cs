@@ -23,7 +23,9 @@ namespace SlideFiller.Infrastructure.Images.Adapters;
 /// <summary>
 ///     Adapter wrapping a <see cref="NetVipsImage" /> that implements <see cref="Domain.Images.Image" />.
 /// </summary>
-internal sealed class VipsImage(NetVipsImage core) : Image
+/// <param name="core">The image of the library, which this one owns.</param>
+/// <param name="source">The part of the file it shows, when the pixels are those of the file.</param>
+internal sealed class VipsImage(NetVipsImage core, Rectangle? source = null) : Image
 {
 	private const int PngCompression = 3;
 
@@ -31,9 +33,12 @@ internal sealed class VipsImage(NetVipsImage core) : Image
 
 	public override ImageMetadata Metadata => new(new Size(Native.Width, Native.Height), Native.Bands);
 
+	public override Rectangle? Source => source;
+
 	public override Image Crop(Rectangle r)
 	{
-		return new VipsImage(core.ExtractArea(r.X, r.Y, r.Width, r.Height));
+		return new VipsImage(core.ExtractArea(r.X, r.Y, r.Width, r.Height),
+			source is { } whole ? r with { X = whole.X + r.X, Y = whole.Y + r.Y } : null);
 	}
 
 	public override ImagePixels ToPixels(Size size)
@@ -72,6 +77,6 @@ internal sealed class VipsImage(NetVipsImage core) : Image
 
 	public override object Clone()
 	{
-		return new VipsImage(core.Copy());
+		return new VipsImage(core.Copy(), source);
 	}
 }

@@ -14,8 +14,12 @@ the working folder of the worksheet (`Shape.LinkImage` names the file).
   more memory at the peak of a run. The region found is then cut from the original.
 - **The PNG level** is 3 with the filter `Up`. Against the defaults of libvips photos take half the time and give files a
   third smaller; flat graphics differ little.
-- **What goes into the slide** (`PicturePicker`) is always a PNG without metadata (`Image.Encode`), so nothing is compressed
-  with loss a second time. When less than one pixel would be cut off, the whole picture is taken and no crop is looked
+- **What goes into the slide** (`PicturePicker`) is the file itself with a crop (`srcRect`) when any program can show it: a
+  PNG or a baseline or progressive JPEG with 8 bits, upright, in sRGB or grey. `Image.Source` is `null` for a picture that
+  was turned or converted, and `OriginalPicture` copies the file without metadata, further frames and what follows the
+  picture. The part cut off therefore stays in the presentation. Any other picture becomes a PNG of the crop without metadata
+  (`Image.Encode`). So nothing is compressed with loss a second time. Compressing the PNG was most of the work: 600 slides
+  with a photo of 1600 × 1600 took 19 s and 1.1 GB, and take 11 s and 0.26 GB. When less than one pixel would be cut off, the whole picture is taken and no crop is looked
   for, so a face crop of such a picture succeeds without a face.
 - A file that does not open is `Picture.NotAPicture`; one whose pixels cannot be read, or on which no crop finds anything to
   go by, `Picture.CropFailed`. A crop that throws on a readable picture is `Picture.ProcessingFailed`, and the next option has

@@ -54,8 +54,9 @@ public abstract class Shape : ReadOnlyShape
 	///     saved with its pictures.
 	/// </summary>
 	/// <param name="picture">The file name of the picture: <c>{hash}.jpg</c> or <c>{hash}.png</c>.</param>
+	/// <param name="area">The part of the picture that is shown, in fractions of its size.</param>
 	/// <exception cref="ArgumentException">The name is not of that form.</exception>
-	public abstract void LinkImage(string picture);
+	public abstract void LinkImage(string picture, RectangleF area);
 }
 
 /// <summary>

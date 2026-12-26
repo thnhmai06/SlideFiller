@@ -53,6 +53,12 @@ public abstract class Image : IDisposable, ICloneable
 {
 	public abstract ImageMetadata Metadata { get; }
 
+	/// <summary>
+	///     Gets the part of the file this image shows, or <see langword="null" /> when its pixels are not those of the
+	///     file, because they were turned or converted.
+	/// </summary>
+	public abstract Rectangle? Source { get; }
+
 	public abstract object Clone();
 
 	public abstract void Dispose();

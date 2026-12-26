@@ -55,12 +55,12 @@ internal sealed class OpenXmlShape(OpenXmlElement core, OpenXmlPart owner, Linke
 		return content;
 	}
 
-	public override void LinkImage(string picture)
+	public override void LinkImage(string picture, RectangleF area)
 	{
-		if (Fill is { } fill) Show(fill, () => pictures.Attach(owner, picture));
+		if (Fill is { } fill) Show(fill, area, () => pictures.Attach(owner, picture));
 	}
 
-	private void Show(OpenXmlElement fill, Func<string> attach)
+	private void Show(OpenXmlElement fill, RectangleF area, Func<string> attach)
 	{
 		var blip = fill.GetFirstChild<A.Blip>() ?? fill.PrependChild(new A.Blip());
 		var replaced = Relationships.In(blip).ToList();
@@ -69,13 +69,24 @@ internal sealed class OpenXmlShape(OpenXmlElement core, OpenXmlPart owner, Linke
 		blip.Link = null;
 		// The extensions describe the old picture: its SVG original, which PowerPoint would show instead, or its effects.
 		blip.RemoveAllChildren<A.BlipExtensionList>();
-		// The new picture already has the shape's proportions; the crop of the old one would cut it again.
+		// The crop of the old picture means nothing for the new one.
 		fill.RemoveAllChildren<A.SourceRectangle>();
+		if (area != new RectangleF(0, 0, 1, 1))
+			fill.InsertAfter(new A.SourceRectangle
+			{
+				Left = Cut(area.Left), Top = Cut(area.Top), Right = Cut(1 - area.Right), Bottom = Cut(1 - area.Bottom)
+			}, blip);
 		if (fill.GetFirstChild<A.Stretch>() is { } stretch) stretch.FillRectangle = new A.FillRectangle();
 
 		var used = Relationships.In(owner.RootElement!).ToHashSet();
 		foreach (var id in replaced.Where(id => !used.Contains(id)))
 			if (owner.TryGetPartById(id, out _)) owner.DeletePart(id);
 			else if (owner.ExternalRelationships.Any(link => link.Id == id)) owner.DeleteExternalRelationship(id);
+	}
+
+	// In thousandths of a percent.
+	private static int Cut(float fraction)
+	{
+		return Math.Max(0, (int)MathF.Round(fraction * 100_000));
 	}
 }
