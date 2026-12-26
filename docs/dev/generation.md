@@ -64,7 +64,8 @@ than a rule that fits in one sentence.
   the finished ones first. Stop and delete remove the working folder (`DiscardAsync`) and never the presentation. The folder of the
   run goes with its cache when the run is over or deleted, and a new run starts with both folders of its name empty.
 - **Memory.** 90 rows with 6 MP photos and a face crop peak at about 650 MB, 20 worksheets with 1,000 rows of text at
-  about 700 MB, of which some 85 MB are in use and the rest waits for the collector. `System.GC.ConserveMemory` = 6 took
+  about 700 MB. Every slide stays in memory until its worksheet is done, its XML not compressed, so a run of text grows by
+  some 65 KB for each slide: 5 worksheets went from 224 MB with 50 rows each to 800 MB with 1,500. `System.GC.ConserveMemory` = 6 took
   a tenth to a fifth off both and cost no time. The concurrent collector stays on: without it a run of text alone took a
   fifth less time, but one with a picture on every slide, which is what the app is for, a tenth more.
 - **A full disk** fails the worksheet with `Daemon.DiskFull` (`DiskFullProblem.Caused` reads the `HResult`). What is

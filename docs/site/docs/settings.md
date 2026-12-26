@@ -59,7 +59,7 @@ The proxy is used for pictures and for updates.
 
 ## Performance
 
-**Worksheets at once** is how many worksheets are made at the same time, 5 by default and at least 1. A higher number can be faster on a strong computer and needs more memory. If your computer becomes slow during a run, lower it.
+**Worksheets at once** is how many worksheets are made at the same time, 5 by default and at least 1. A higher number needs more memory and is rarely much faster. If your computer has little memory or becomes slow during a run, lower it to 2 or 3.
 
 If you lower it during a run, the worksheets that have to give way save their slides and wait for their turn.
 
