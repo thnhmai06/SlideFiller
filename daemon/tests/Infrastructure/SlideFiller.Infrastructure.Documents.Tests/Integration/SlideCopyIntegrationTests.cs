@@ -219,6 +219,38 @@ public sealed class SlideCopyIntegrationTests : IDisposable
 		Slides(file).Zip(fills, (slide, fill) => slide.GetPartById(fill.Blip!.Embed!).Uri).Distinct().Should().ContainSingle();
 	}
 
+	/// <summary>
+	///     So many slides that those in memory are compressed on the way: each keeps its own notes and picture, the shared
+	///     pictures stay shared, and the file has no errors.
+	/// </summary>
+	[Fact]
+	public async Task AddSlide_ManySlides_KeepsWhatEachHolds()
+	{
+		const int count = 300;
+		var template = Template("Layouts.pptx");
+		var source = First(template);
+		var output = await Generate(template, presentation =>
+		{
+			for (var i = 0; i < count; i++)
+			{
+				var slide = presentation.AddSlide(source);
+				slide.Notes!.Paragraphs.Single().TextParts.Single().Text = $"Row {i}";
+				if (i % 2 == 0) Link(Picture(slide), Png);
+			}
+		});
+
+		using (var file = PresentationDocument.Open(output, false))
+			Errors(file).Except(Errors(template)).Should().BeEmpty();
+		var joined = Join(output);
+		using var saved = (await _service.OpenPresentationReadOnlyAsync(new PresentationIdentifier(joined), Ct)).Require();
+		var slides = saved.Slides.ToList();
+		slides.Select(slide => slide.Notes!.DisplayText).Should().Equal(Enumerable.Range(0, count).Select(i => $"Row {i}"));
+		var original = Bytes(Picture(source));
+		slides.Select((slide, i) => Bytes(Picture(slide)).SequenceEqual(i % 2 == 0 ? Png : original))
+			.Should().OnlyContain(isRight => isRight);
+		Entries(joined, "ppt/media/").Should().HaveCount(3, "the two template pictures are shared and one is new");
+	}
+
 	/// <summary>A video is stored once, however many slides play it.</summary>
 	[Fact]
 	public async Task AddSlide_Video_IsSharedByTheCopies()

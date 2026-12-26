@@ -17,7 +17,8 @@ template:
 
 **A run can have 50,000 slides**, so nothing done per slide may walk all slides or all parts. `AddSlide` returns the new
 slide (never look it up by index), remembers the count and the next id, and writes the slide before it into the package and
-lets its XML tree go. The trees took ten times the memory of the file. `Part.GetParentParts()` walks the whole package.
+lets its XML tree go. The trees took ten times the memory of the file. The text of the slides added since the last save is not compressed, so
+every 250 slides, later every quarter more, `Pack` saves into memory. `Part.GetParentParts()` walks the whole package.
 
 **Saved pictures are never in memory.** `Shape.LinkImage` gives a shape an image part that holds only the marker
 `sf-picture:{hash}.png` (or `.jpg`), one part for each picture of a session, also when shapes show different parts of it. `PresentationStore` puts the pictures in when it saves:
