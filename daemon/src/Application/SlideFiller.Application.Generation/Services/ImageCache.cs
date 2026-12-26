@@ -57,7 +57,7 @@ internal sealed class ImageCache(
 	ISettingProvider settingProvider,
 	ILog log) : IDisposable
 {
-	private const int MaxParallelDownloads = 4;
+	private const int MaxParallelDownloads = 8;
 	private readonly CancellationTokenSource _cts = new();
 	private readonly SemaphoreSlim _downloadSlots = new(MaxParallelDownloads);
 	private readonly ConcurrentDictionary<string, Lazy<Task<Result<string>>>> _downloads = new();
