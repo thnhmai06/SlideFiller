@@ -18,6 +18,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - A workbook with thousands of worksheets opens and scrolls without long stops, and so does searching them in New.
 - The pictures of the template's slides are drawn faster, and each appears as soon as it is ready.
 - The app needs much less processor time to show a run at work.
+- JPEG and PNG pictures are cropped as PowerPoint does it: **Crop** in PowerPoint shows the part that was cut off, and can move
+  it. To remove that part from the file, use **Compress Pictures** in PowerPoint.
 
 ## [2.0.0-beta.1]
 

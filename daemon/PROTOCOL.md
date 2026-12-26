@@ -258,8 +258,9 @@ type Crop =
       anchorType: "Image" | "Face" | "Eyes" | "LeftEye" | "RightEye"
                 | "Nose" | "Mouth" | "LeftMouth" | "RightMouth" }
   | { type: "Interest", interestType: "Attention" | "Entropy" | "Low" | "High" | "All" }
-// A crop only cuts a picture to the proportions of its shape: the resolution stays. Every picture goes into
-// the presentation as a PNG without metadata.
+// A crop only cuts a picture to the proportions of its shape: the resolution stays. A common JPEG
+// or PNG goes into the presentation whole, with a crop as PowerPoint makes it. Any other picture goes in as a PNG of the
+// part that is shown. Neither has metadata.
 
 type CompiledWorksheet = {
   workbook: string, worksheet: string, presentation: string,
