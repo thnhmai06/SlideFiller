@@ -165,6 +165,21 @@ public sealed class FaceDetectionIntegrationTests(FaceDatasetFixture dataset, Im
 
 	#endregion
 
+	#region Threads
+
+	/// <summary>
+	///     Verifies that one picture is searched by one thread, because several pictures are at once.
+	/// </summary>
+	[Fact]
+	public void Create_AnyDetector_UsesOneThread()
+	{
+		using var detector = new YuNet();
+
+		OpenCvSharp.Cv2.GetNumThreads().Should().Be(1);
+	}
+
+	#endregion
+
 	#region Robustness — degenerate inputs
 
 	/// <summary>

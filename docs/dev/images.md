@@ -15,6 +15,9 @@ the working folder of the worksheet (`Shape.LinkImage` names the file).
 - **A picture is searched for faces once.** `AnchorCropper` keeps the faces for as long as the picture is open, because
   the crops of a list are tried one after the other. The default list asks for the eyes and then for the face, so a photo
   without a face was searched twice.
+- **One thread for each picture**, in libvips and in OpenCV. The app already works on several pictures at once
+  (`PicturePicker`), and by default each library took a thread for every core on top. Without that, 600 slides with a face crop
+  take a sixth less processor time and 70 MB less memory, and are no slower. One picture alone takes as long as before.
 - **The PNG level** is 3 with the filter `Up`. Against the defaults of libvips photos take half the time and give files a
   third smaller; flat graphics differ little.
 - **What goes into the slide** (`PicturePicker`) is the file itself with a crop (`srcRect`) when any program can show it: a
