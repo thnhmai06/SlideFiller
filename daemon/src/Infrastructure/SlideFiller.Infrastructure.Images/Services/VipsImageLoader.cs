@@ -31,7 +31,7 @@ internal sealed class VipsImageLoader : IImageLoader
 	public Image Open(string path)
 	{
 		// Cut off pixels are an error, not grey ones.
-		using var source = NetVipsImage.NewFromFile(path, failOn: NetVipsEnums.FailOn.Truncated);
+		using var source = Library.Read(path, NetVipsEnums.FailOn.Truncated);
 		using var upright = source.Autorot();
 		return new VipsImage(ToStandard(upright),
 			IsStandard(source) ? new Rectangle(0, 0, source.Width, source.Height) : null);
@@ -39,7 +39,7 @@ internal sealed class VipsImageLoader : IImageLoader
 
 	public ImageMetadata GetMetadata(string path)
 	{
-		using var img = NetVipsImage.NewFromFile(path); // NetVips lazy-loading
+		using var img = Library.Read(path); // NetVips lazy-loading
 		return new ImageMetadata(new Size(img.Width, img.Height), img.Bands);
 	}
 
@@ -87,5 +87,20 @@ internal sealed class VipsImageLoader : IImageLoader
 
 		var grey = image.Interpretation is NetVipsEnums.Interpretation.Bw or NetVipsEnums.Interpretation.Grey16;
 		return image.Colourspace(grey ? NetVipsEnums.Interpretation.Bw : NetVipsEnums.Interpretation.Srgb);
+	}
+
+	// Set up with the first picture and not with the loader: the daemon has to start without the library, too.
+	private static class Library
+	{
+		static Library()
+		{
+			// Several pictures are worked on at once already. More threads for each only wait for one another and take memory.
+			NetVips.NetVips.Concurrency = 1;
+		}
+
+		public static NetVipsImage Read(string path, NetVipsEnums.FailOn? failOn = null)
+		{
+			return NetVipsImage.NewFromFile(path, failOn: failOn);
+		}
 	}
 }
