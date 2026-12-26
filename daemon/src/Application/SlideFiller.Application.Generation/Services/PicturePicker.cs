@@ -29,13 +29,13 @@ using Image = SlideFiller.Domain.Images.Image;
 namespace SlideFiller.Application.Generation.Services;
 
 /// <summary>The picture one image instruction gives for one row.</summary>
-/// <param name="Image">The cropped picture as PNG, or <see langword="null" /> when the template keeps its own.</param>
+/// <param name="Image">The picture for the slide, or <see langword="null" /> when the template keeps its own.</param>
 /// <param name="Column">The column the picture came from, or <see langword="null" /> without one.</param>
 /// <param name="Crop">The crop that was used, or <see langword="null" /> without a picture.</param>
 /// <param name="Skipped">The crops before it that found nothing to go by, such as a face.</param>
 /// <param name="Problems">What was wrong with each source that was tried, also with the one that was used.</param>
 internal sealed record PickedPicture(
-	MemoryStream? Image, string? Column, RoiOption? Crop, IReadOnlyList<RoiOption> Skipped,
+	SlidePicture? Image, string? Column, RoiOption? Crop, IReadOnlyList<RoiOption> Skipped,
 	IReadOnlyList<Problem> Problems)
 {
 	/// <summary>Whether the app itself failed on the way, which is told even when a picture was found.</summary>
@@ -129,7 +129,7 @@ internal sealed class PicturePicker(
 
 	// A cut picture, a problem, or both when a crop failed and a later one worked.
 	private readonly record struct Cut(
-		MemoryStream? Image, RoiOption? Crop, IReadOnlyList<RoiOption> Skipped, PictureProblem? Problem);
+		SlidePicture? Image, RoiOption? Crop, IReadOnlyList<RoiOption> Skipped, PictureProblem? Problem);
 
 	private async Task<Cut> CropAsync(string path, string? column, string source, Size size, ImageEditInstruction edit,
 		ILog log, CancellationToken ct)
@@ -180,10 +180,10 @@ internal sealed class PicturePicker(
 		foreach (var option in edit.RoiOptions)
 			try
 			{
-				if (fits) return new Cut(Encode(image), option, skipped, failure);
+				if (fits) return new Cut(Finish(path, image, image), option, skipped, failure);
 
 				using var cropped = await cropper.CropAsync(image, size, option).ConfigureAwait(false);
-				if (cropped is not null) return new Cut(Encode(cropped), option, skipped, failure);
+				if (cropped is not null) return new Cut(Finish(path, image, cropped), option, skipped, failure);
 				skipped.Add(option);
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
@@ -210,12 +210,28 @@ internal sealed class PicturePicker(
 		}
 	}
 
-	private static MemoryStream Encode(Image image)
+	// The file itself with a crop when any program can show it, because compressing a PNG is most of the work.
+	private SlidePicture Finish(string path, Image image, Image cropped)
 	{
+		if (cropped.Source is { } part)
+		{
+			using var file = files.OpenRead(path);
+			if (OriginalPicture.Read(file) is { } original)
+			{
+				// Nothing else would tell that the pixels of the file are cut off.
+				image.ToPixels(new Size(1, 1));
+				var size = image.Metadata.Size;
+				return original with
+				{
+					Area = new RectangleF((float)part.X / size.Width, (float)part.Y / size.Height,
+						(float)part.Width / size.Width, (float)part.Height / size.Height)
+				};
+			}
+		}
+
 		var encoded = new MemoryStream();
-		image.Encode(encoded);
-		encoded.Position = 0;
-		return encoded;
+		cropped.Encode(encoded);
+		return new SlidePicture(encoded, ".png", SlidePicture.Whole);
 	}
 
 	// Less than one pixel would be cut off.

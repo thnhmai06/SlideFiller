@@ -64,8 +64,8 @@ public sealed class WorksheetFilesTests
 			var output = OutputIn(folder);
 			byte[] png = [0x89, 0x50, 1, 2];
 
-			var first = output.Store(new LocalFileStore(), new MemoryStream(png));
-			var second = output.Store(new LocalFileStore(), new MemoryStream(png));
+			var first = output.Store(new LocalFileStore(), new MemoryStream(png), ".png");
+			var second = output.Store(new LocalFileStore(), new MemoryStream(png), ".png");
 
 			first.Should().Be(Convert.ToHexStringLower(SHA256.HashData(png)) + ".png").And.Be(second);
 			Directory.GetFiles(output.Folder).Should().ContainSingle();

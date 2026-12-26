@@ -105,7 +105,7 @@ public sealed class SummarizeTests
 			return hasImage ? new MemoryStream([1, 2, 3], false) : null;
 		}
 
-		public override void LinkImage(string picture)
+		public override void LinkImage(string picture, RectangleF area)
 		{
 			throw new NotSupportedException();
 		}

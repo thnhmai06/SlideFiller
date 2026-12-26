@@ -50,6 +50,13 @@ internal sealed class YuNet : IFaceDetector
 	private readonly Lock _detectLock = new();
 	private readonly Size _inputSize;
 
+	static YuNet()
+	{
+		// Several pictures are worked on at once already. More threads for each only wait for one another.
+		// 0 means no further threads. With 1, OpenCV on macOS still reports one for each core.
+		Cv2.SetNumThreads(0);
+	}
+
 	/// <summary>
 	///     Initializes a new <see cref="YuNet" /> instance, loading the ONNX model from disk.
 	/// </summary>

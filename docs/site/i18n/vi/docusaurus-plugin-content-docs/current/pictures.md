@@ -90,6 +90,8 @@ Tọa độ thấp là phía trái hoặc phía trên của ảnh, tọa độ c
 
 Ảnh chỉ bị cắt, không bị thu nhỏ, và được lưu không mất chất lượng. Vì vậy presentation có nhiều ảnh lớn có thể rất nặng. Thông tin máy ảnh, thời gian và địa điểm trong ảnh không được chép theo.
 
+Phần lớn ảnh JPEG và PNG được cắt theo cách của PowerPoint: phần bị cắt chỉ ẩn đi chứ vẫn còn trong file. Bấm **Crop** trong PowerPoint để xem lại phần đó hoặc dời ảnh. Nếu không muốn ai thấy phần bị cắt, hãy chọn **Compress Pictures** trong PowerPoint và đánh dấu **Delete cropped areas of pictures** trước khi gửi file.
+
 Bạn có thể giới hạn cỡ ảnh và tốc độ tải trong [cài đặt](settings.md#network).
 
 ## Sự cố mất mạng {#network-loss}

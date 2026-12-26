@@ -90,6 +90,8 @@ The low coordinate is the left or the top of the picture, the high one the right
 
 Pictures are only cut, never made smaller, and stored without loss. Presentations with many large photos can become large files. The camera, time and place stored in a photo are not copied.
 
+Most JPEG and PNG pictures are cropped the way PowerPoint does it: the part cut off is hidden but still in the file. Click **Crop** in PowerPoint to see it or to move the picture. If nobody should see that part, choose **Compress Pictures** in PowerPoint and tick **Delete cropped areas of pictures** before you share the file.
+
 You can limit the size of pictures and the speed of downloads in the [settings](settings.md#network).
 
 ## Network loss

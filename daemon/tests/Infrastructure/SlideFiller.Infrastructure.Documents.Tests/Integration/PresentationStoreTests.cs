@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Drawing;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using DocumentFormat.OpenXml;
@@ -197,7 +198,7 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		using var working = await EmptyAsync();
 		var shape = working.AddSlide(Source).Shapes.First(shape => shape.HasImage);
 
-		shape.Invoking(it => it.LinkImage("../a.png")).Should().Throw<ArgumentException>();
+		shape.Invoking(it => it.LinkImage("../a.png", new RectangleF(0, 0, 1, 1))).Should().Throw<ArgumentException>();
 	}
 
 	#endregion
@@ -485,7 +486,7 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		if (picture is null) return;
 
 		File.WriteAllBytes(Path.Combine(Paths.Folder, picture.Name), picture.Content);
-		foreach (var shape in slide.Shapes.Where(shape => shape.HasImage)) shape.LinkImage(picture.Name);
+		foreach (var shape in slide.Shapes.Where(shape => shape.HasImage)) shape.LinkImage(picture.Name, new RectangleF(0, 0, 1, 1));
 	}
 
 	private Task AddAsync(Fake?[] pictures)

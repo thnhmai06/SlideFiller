@@ -20,7 +20,7 @@ slide (never look it up by index), remembers the count and the next id, and writ
 lets its XML tree go. The trees took ten times the memory of the file. `Part.GetParentParts()` walks the whole package.
 
 **Saved pictures are never in memory.** `Shape.LinkImage` gives a shape an image part that holds only the marker
-`sf-picture:{hash}.png`, one part for each picture of a session. `PresentationStore` puts the pictures in when it saves:
+`sf-picture:{hash}.png` (or `.jpg`), one part for each picture of a session, also when shapes show different parts of it. `PresentationStore` puts the pictures in when it saves:
 
 1. It compares the entries of the presentation in memory with the zip directory of the file. An entry with the same name,
    length and CRC stays where it is. A marker is compared by the picture it names, because a part name is used again
@@ -55,6 +55,8 @@ file is found among comma, semicolon, tab and `|`, unless the request names one.
 
 `SummarizeWorkbookAsync` and `SummarizePresentationAsync` open a file, let the model describe itself and close it again.
 Previews are apart: `SfSlideRenderer`, the only code that uses Syncfusion, renders the requested slides into
-`Previews` and opens the file only when a PNG is missing. Each slide gets a path or a problem.
+`Previews` and opens the file only when a PNG is missing. The fallback fonts of Syncfusion are used only when a font of
+the file lacks a character it uses (`FontCoverage`): with any of them each text is looked up in all fonts of the machine,
+which took longer than drawing the slide. Each slide gets a path or a problem.
 `Setting.Preview.FallbackFont` replaces fonts the machine lacks; it is part of the cache key and never changes the
 presentation. `Previews` is cleared at every start.
