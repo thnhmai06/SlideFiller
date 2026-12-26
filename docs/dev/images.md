@@ -12,6 +12,9 @@ the working folder of the worksheet (`Shape.LinkImage` names the file).
 - **A crop is looked for on a small copy.** `Image.ToPixels(size)` scales while libvips reads, so the detector and the
   interest crop never hold the picture at its own size. Doing so took 17 MB for each copy of a 6 MP photo, and a quarter
   more memory at the peak of a run. The region found is then cut from the original.
+- **A picture is searched for faces once.** `AnchorCropper` keeps the faces for as long as the picture is open, because
+  the crops of a list are tried one after the other. The default list asks for the eyes and then for the face, so a photo
+  without a face was searched twice.
 - **The PNG level** is 3 with the filter `Up`. Against the defaults of libvips photos take half the time and give files a
   third smaller; flat graphics differ little.
 - **What goes into the slide** (`PicturePicker`) is the file itself with a crop (`srcRect`) when any program can show it: a
