@@ -35,10 +35,12 @@ internal sealed class OpenXmlPresentation(
 {
 	private const float EmuPerPixel = 9525;
 	private const uint FirstSlideId = 256;
+	private const int SlidesPerPack = 250;
 	private readonly SlideCopier _copier = new(document);
 	private readonly LinkedPictures _pictures = new();
 	private int? _count;
 	private uint? _nextId;
+	private int? _packAt;
 
 	public override PresentationIdentifier Identifier { get; } = identifier;
 
@@ -76,6 +78,7 @@ internal sealed class OpenXmlPresentation(
 		var id = _nextId.Value;
 		_nextId++;
 		if (SlideIds.LastChild is P.SlideId last) Store((SlidePart)Part.GetPartById(last.RelationshipId!));
+		Pack();
 		var count = SlideCount + 1;
 		var copy = _copier.Copy(((OpenXmlSlide)slide).Core);
 		SlideIds.Append(new P.SlideId { Id = id, RelationshipId = Part.GetIdOfPart(copy) });
@@ -96,6 +99,17 @@ internal sealed class OpenXmlPresentation(
 			part.RootElement!.Save();
 			part.UnloadRootElement();
 		}
+	}
+
+	// What is written into the package stays there as plain text until the document is saved, which compresses it.
+	// That goes through all slides, so it waits longer the more there are.
+	private void Pack()
+	{
+		_packAt ??= SlideCount + SlidesPerPack;
+		if (SlideCount < _packAt) return;
+
+		document.Save();
+		_packAt = SlideCount + Math.Max(SlidesPerPack, SlideCount / 4);
 	}
 
 	public override bool Accepts(ReadOnlySlide slide)
