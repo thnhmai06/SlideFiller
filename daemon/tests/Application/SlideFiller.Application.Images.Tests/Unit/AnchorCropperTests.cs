@@ -293,6 +293,55 @@ public sealed class AnchorCropperTests
 
 	#endregion
 
+	#region One search for each picture
+
+	/// <summary>Verifies that a picture without a face is searched once, however many crops ask for one.</summary>
+	[Fact]
+	public async Task CropAsync_SamePictureWithoutFace_SearchesOnce()
+	{
+		SetFaces();
+		var source = FakeSource(Substitute.For<Image>());
+
+		foreach (var type in new[] { AnchorType.Eyes, AnchorType.Face, AnchorType.Nose })
+			(await _cropper.CropAsync(source, new Size(100, 100), new AnchorOption { Type = type })).Should().BeNull();
+
+		await _faceDetector.Received(1).DetectAsync(source);
+	}
+
+	/// <summary>Verifies that the faces of one picture are never taken for those of another.</summary>
+	[Fact]
+	public async Task CropAsync_OtherPicture_SearchesAgain()
+	{
+		SetFaces();
+		var first = FakeSource(Substitute.For<Image>());
+		var second = FakeSource(Substitute.For<Image>());
+		var option = new AnchorOption { Type = AnchorType.Face };
+
+		await _cropper.CropAsync(first, new Size(100, 100), option);
+		await _cropper.CropAsync(second, new Size(100, 100), option);
+
+		await _faceDetector.Received(1).DetectAsync(first);
+		await _faceDetector.Received(1).DetectAsync(second);
+	}
+
+	/// <summary>Verifies that a search that failed is not remembered, so the next crop gets its own try.</summary>
+	[Fact]
+	public async Task CropAsync_SearchFailed_SearchesAgain()
+	{
+		var source = FakeSource(Substitute.For<Image>());
+		_faceDetector.DetectAsync(source).Returns(
+			_ => throw new InvalidOperationException(),
+			_ => Task.FromResult<IReadOnlyList<DetectedFace>>([]));
+		var option = new AnchorOption { Type = AnchorType.Face };
+
+		var failing = async () => await _cropper.CropAsync(source, new Size(100, 100), option);
+		await failing.Should().ThrowAsync<InvalidOperationException>();
+
+		(await _cropper.CropAsync(source, new Size(100, 100), option)).Should().BeNull();
+	}
+
+	#endregion
+
 	#region Helpers
 
 	/// <summary>

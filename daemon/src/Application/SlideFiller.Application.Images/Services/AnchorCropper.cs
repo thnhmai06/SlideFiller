@@ -14,6 +14,7 @@
 
 using System.Drawing;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using SlideFiller.Application.Images.Logic;
 using SlideFiller.Application.Images.Ports;
 using SlideFiller.Domain.Images;
@@ -49,6 +50,9 @@ internal interface IAnchorCropper
 /// </summary>
 internal sealed class AnchorCropper(IFaceDetector faceDetector) : IAnchorCropper
 {
+	// The crops of a picture are tried one after the other, and each would search it again. Gone with the picture.
+	private readonly ConditionalWeakTable<Image, IReadOnlyList<Face>> _faces = new();
+
 	/// <inheritdoc />
 	public async ValueTask<Image?> CropAsync(Image image, Size targetSize, AnchorOption option)
 	{
@@ -60,7 +64,12 @@ internal sealed class AnchorCropper(IFaceDetector faceDetector) : IAnchorCropper
 			return CropToAspect(image, sourceSize, targetSize,
 				ResolveImageAnchor(sourceSize, option.Ratio), option.Pivot);
 
-		var faces = (await faceDetector.DetectAsync(image).ConfigureAwait(false)).Select(f => f.Face).ToList();
+		if (!_faces.TryGetValue(image, out var faces))
+		{
+			faces = [.. (await faceDetector.DetectAsync(image).ConfigureAwait(false)).Select(f => f.Face)];
+			_faces.AddOrUpdate(image, faces);
+		}
+
 		if (faces.Count == 0) return null;
 
 		var point = TryResolveAnchorPoint(option, faces);
