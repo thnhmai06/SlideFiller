@@ -18,20 +18,9 @@
 
 </div>
 
-**SlideFiller** *(formerly SlideGenerator)* turns each workbook row into a slide. Design one with [Mustache](https://mustache.github.io/mustache.5.html) placeholders like `{{Name}}`; each worksheet becomes a presentation.
+**SlideFiller** *(formerly SlideGenerator)* turns each workbook row into a slide. Design one with [Mustache](https://mustache.github.io/mustache.5.html) placeholders like `{{{Name}}}`; each worksheet becomes a presentation.
 
-<table>
-  <tr>
-    <th width="33%">Your template</th>
-    <th width="33%">Row 1</th>
-    <th width="33%">Row 2</th>
-  </tr>
-  <tr>
-    <td><img src="assets/readme/template-1.png" alt="A team card slide with the placeholders Name, Role, City and Email, and an empty picture"></td>
-    <td><img src="assets/readme/result-1.png" alt="The team card filled in for Laura Bennett"></td>
-    <td><img src="assets/readme/result-2.png" alt="The team card filled in for Daniel Hughes"></td>
-  </tr>
-</table>
+<img src="assets/readme/overview.png" alt="A workbook with two rows and a template slide go into SlideFiller. Row 1 becomes the slide of Laura Bennett, row 2 the slide of Daniel Hughes.">
 
 💻 **Cross-platform:** Windows, macOS and Linux.
 
@@ -51,11 +40,11 @@ See the [Mustache manual](https://mustache.github.io/mustache.5.html) for more o
 
 | Write | To get |
 |---|---|
-| `{{Name}}` | the value |
+| `{{{Name}}}` | the value |
 | `{{#Tags}}…{{/Tags}}` | a block, repeated for each item |
 | `{{^Tags}}…{{/Tags}}` | a block when there is no value |
-| `{{.}}` | the current item |
-| `{{Person.City}}` | a JSON field |
+| `{{{.}}}` | the current item |
+| `{{{Person.City}}}` | a JSON field |
 | `{{!note}}` | nothing: a comment |
 
 ### 📁 Supported files
@@ -94,7 +83,9 @@ On a Mac, choose *Apple silicon* for an M-series chip.
 
 **2. Install.** There is no installer: unpack the package where you want to keep it and open **SlideFiller**. The first time, your system may [ask before it opens it](#-opening-an-unsigned-package).
 
-**3. Update.** SlideFiller updates itself.
+**3. Follow** [Your first run](https://thnhmai06.github.io/SlideFiller/first-run/). The user guide has sample files, every setting and every error, in English and [Vietnamese](https://thnhmai06.github.io/SlideFiller/vi/).
+
+SlideFiller updates itself.
 
 ### 🔓 Opening an unsigned package
 
@@ -117,7 +108,7 @@ bun run pack
 
 The package is then in `clients/desktop/release`.
 
-The app is a client of a headless daemon, and you can write your own: [PROTOCOL.md](daemon/PROTOCOL.md) has every message and a Python example.
+The app is a client of a headless daemon, and you can [write your own](docs/dev/writing-a-client.md). The [developer documentation](docs/dev/README.md) explains how both work.
 
 ## 💙 Support
 
