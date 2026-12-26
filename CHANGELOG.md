@@ -13,6 +13,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 - The English texts of the app say more precisely what they mean. *Replacement picture* is now *Alternative picture*, *Crops* are
   *Crop methods*, and *Choose* in Progress and Results is *Select*.
+- Runs with pictures are faster, and presentations with photos are smaller. The quality of the pictures is the same.
 
 ## [2.0.0-beta.1]
 
