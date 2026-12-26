@@ -134,6 +134,25 @@ public sealed class VipsImageLoaderTests : IDisposable
 	}
 
 	/// <summary>
+	///     Verifies that no file stays open once its picture is closed: Windows could not move or delete it.
+	/// </summary>
+	[Theory]
+	[InlineData(".gif", 3)]
+	[InlineData(".webp", 1)]
+	[InlineData(".png", 1)]
+	public void TryGetMetadata_AnyFormat_LetsGoOfTheFile(string extension, int frames)
+	{
+		var path = CreateFrames(extension, frames);
+
+		_loader.TryGetMetadata(path, out _);
+
+		if (OperatingSystem.IsLinux())
+			Directory.GetFiles("/proc/self/fd").Select(file => new FileInfo(file).LinkTarget).Should().NotContain(path);
+		File.Delete(path);
+		File.Exists(path).Should().BeFalse();
+	}
+
+	/// <summary>
 	///     Verifies that a WebP that stands still is opened.
 	/// </summary>
 	[Fact]

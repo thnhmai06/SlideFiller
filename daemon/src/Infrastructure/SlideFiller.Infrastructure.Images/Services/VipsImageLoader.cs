@@ -27,6 +27,12 @@ internal sealed class VipsImageLoader : IImageLoader
 {
 	private const string Profile = "icc-profile-data";
 
+	static VipsImageLoader()
+	{
+		// The cache of the library keeps the files of closed pictures open, and Windows cannot move or delete those.
+		Cache.Max = 0;
+	}
+
 	public Image Open(string path)
 	{
 		// Cut off pixels are an error, not grey ones.
