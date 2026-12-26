@@ -20,7 +20,7 @@ slide (never look it up by index), remembers the count and the next id, and writ
 lets its XML tree go. The trees took ten times the memory of the file. `Part.GetParentParts()` walks the whole package.
 
 **Saved pictures are never in memory.** `Shape.LinkImage` gives a shape an image part that holds only the marker
-`sf-picture:{hash}.png`, one part for each picture of a session. `PresentationStore` puts the pictures in when it saves:
+`sf-picture:{hash}.png` (or `.jpg`), one part for each picture of a session, also when shapes show different parts of it. `PresentationStore` puts the pictures in when it saves:
 
 1. It compares the entries of the presentation in memory with the zip directory of the file. An entry with the same name,
    length and CRC stays where it is. A marker is compared by the picture it names, because a part name is used again

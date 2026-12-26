@@ -132,8 +132,8 @@ public sealed class PicturePipelineTests : IDisposable
 
 		var picked = await PickAsync(path, new Size(10, 10));
 
-		picked.Image!.ToArray().Should().NotEqual(await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
-		using var result = Vips.NewFromBuffer(picked.Image!.ToArray());
+		IsPng(picked).Should().BeTrue();
+		using var result = Shown(picked);
 		ShouldBe(result, 80, 80, 200, 100, 50);
 	}
 
@@ -145,24 +145,33 @@ public sealed class PicturePipelineTests : IDisposable
 
 		var picked = await PickAsync(Save(source, "clear.png"), new Size(10, 10));
 
-		IsPng(picked).Should().BeTrue();
-		using var result = Vips.NewFromBuffer(picked.Image!.ToArray());
+		picked.Image!.Extension.Should().Be(".png");
+		using var result = Shown(picked);
 		result.Width.Should().Be(50);
 		result[25, 25][3].Should().Be(0);
 	}
 
-	/// <summary>A cropped JPEG becomes a PNG with the very pixels of the original, so nothing is compressed again.</summary>
-	[Fact]
-	public async Task PickAsync_CroppedJpeg_IsALosslessPng()
+	/// <summary>A cropped JPEG or PNG is the file itself, of which the very pixels of the crop are shown.</summary>
+	[Theory]
+	[InlineData("noise.jpg", "")]
+	[InlineData("noise.jpg", "[interlace]")]
+	[InlineData("noise.jpg", "[restart-interval=4]")]
+	[InlineData("noise.jpg", "[profile=srgb]")]
+	[InlineData("noise.png", "")]
+	[InlineData("noise.png", "[palette]")]
+	public async Task PickAsync_CroppedOriginal_IsNotCompressedAgain(string name, string how)
 	{
 		using var noise = Vips.Gaussnoise(200, 100, sigma: 60, mean: 128).Cast(NetVips.Enums.BandFormat.Uchar);
 		using var source = noise.Bandjoin(noise.Rot180(), noise.Rot180()).Copy(interpretation: Interpretation.Srgb);
-		var path = Save(source, "noise.jpg");
+		var path = Path.Combine(_folder, name);
+		source.WriteToFile(path + how);
 
 		var picked = await PickAsync(path, new Size(100, 100));
 
-		IsPng(picked).Should().BeTrue();
-		using var result = Vips.NewFromBuffer(picked.Image!.ToArray());
+		picked.Image!.Extension.Should().Be(Path.GetExtension(name));
+		picked.Image.Area.Should().Be(new RectangleF(0.25f, 0, 0.5f, 1));
+		picked.Image.Content.Length.Should().BeLessThanOrEqualTo(new FileInfo(path).Length);
+		using var result = Shown(picked);
 		using var original = Vips.NewFromFile(path);
 		using var middle = original.ExtractArea(50, 0, 100, 100);
 		result.WriteToMemory<byte>().Should().Equal(middle.WriteToMemory<byte>());
@@ -210,21 +219,21 @@ public sealed class PicturePipelineTests : IDisposable
 
 		var picked = await PickAsync(path, new Size(100, 200));
 
-		using var result = Vips.NewFromBuffer(picked.Image!.ToArray());
+		using var result = Shown(picked);
 		(result.Width, result.Height).Should().Be((20, 40));
 		result.Contains("orientation").Should().BeFalse();
 	}
 
 	/// <summary>
-	///     A picture that already fits becomes a PNG of all its pixels, even when it is a pixel off, without its
-	///     metadata.
+	///     A picture that already fits is taken whole, even when it is a pixel off, without its metadata and what follows
+	///     it in the file.
 	/// </summary>
 	[Theory]
 	[InlineData("same.jpg", 3, 200)]
 	[InlineData("same.png", 3, 200)]
 	[InlineData("grey.png", 1, 200)]
 	[InlineData("near.jpg", 3, 401)]
-	public async Task PickAsync_AlreadyFits_IsAPngWithoutMetadata(string name, int bands, int frameWidth)
+	public async Task PickAsync_AlreadyFits_IsWholeWithoutMetadata(string name, int bands, int frameWidth)
 	{
 		using var source = bands == 1
 			? Solid(200, 100, Interpretation.Bw, false, 90)
@@ -239,8 +248,9 @@ public sealed class PicturePipelineTests : IDisposable
 
 		var picked = await PickAsync(path, new Size(frameWidth, frameWidth == 401 ? 200 : 100));
 
-		var bytes = picked.Image!.ToArray();
-		IsPng(picked).Should().BeTrue();
+		var bytes = picked.Image!.Content.ToArray();
+		picked.Image.Extension.Should().Be(Path.GetExtension(name));
+		picked.Image.Area.Should().Be(new RectangleF(0, 0, 1, 1));
 		System.Text.Encoding.Latin1.GetString(bytes).Should().NotContain("SECRET").And.NotContain("Exif");
 		using var result = Vips.NewFromBuffer(bytes);
 		using var original = Vips.NewFromFile(path);
@@ -263,12 +273,14 @@ public sealed class PicturePipelineTests : IDisposable
 
 	/// <summary>A picture whose pixels are cut off fails at the crop, also when it would be copied.</summary>
 	[Theory]
-	[InlineData(10, 10)]
-	[InlineData(200, 100)]
-	public async Task PickAsync_TruncatedPng_IsCropFailed(int width, int height)
+	[InlineData(10, 10, "png")]
+	[InlineData(200, 100, "png")]
+	[InlineData(10, 10, "jpg")]
+	[InlineData(200, 100, "jpg")]
+	public async Task PickAsync_TruncatedPicture_IsCropFailed(int width, int height, string extension)
 	{
 		using var source = Vips.Gaussnoise(200, 100).Cast(NetVips.Enums.BandFormat.Uchar);
-		var path = Save(source, $"cut{width}.png");
+		var path = Save(source, $"cut{width}.{extension}");
 		var bytes = await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken);
 		await File.WriteAllBytesAsync(path, bytes[..(bytes.Length / 2)], TestContext.Current.CancellationToken);
 
@@ -312,7 +324,17 @@ public sealed class PicturePipelineTests : IDisposable
 		return path;
 	}
 
-	private static bool IsPng(PickedPicture picked) => picked.Image!.ToArray()[0] == 0x89;
+	private static bool IsPng(PickedPicture picked) =>
+		picked.Image is { Extension: ".png" } image && image.Area == new RectangleF(0, 0, 1, 1);
+
+	// The part of the picture the slide shows.
+	private static Vips Shown(PickedPicture picked)
+	{
+		using var whole = Vips.NewFromBuffer(picked.Image!.Content.ToArray());
+		var area = picked.Image.Area;
+		return whole.ExtractArea((int)MathF.Round(area.X * whole.Width), (int)MathF.Round(area.Y * whole.Height),
+			(int)MathF.Round(area.Width * whole.Width), (int)MathF.Round(area.Height * whole.Height));
+	}
 
 	private static void ShouldBe(Vips image, int width, int height, params int[] pixel)
 	{
@@ -331,7 +353,7 @@ public sealed class PicturePipelineTests : IDisposable
 	{
 		var picked = await PickAsync(path, size, option);
 		picked.Problems.Should().BeEmpty();
-		return Vips.NewFromBuffer(picked.Image!.ToArray());
+		return Shown(picked);
 	}
 
 	private Task<PickedPicture> PickAsync(string path, Size size, RoiOption? option = null, ICropper? cropper = null,

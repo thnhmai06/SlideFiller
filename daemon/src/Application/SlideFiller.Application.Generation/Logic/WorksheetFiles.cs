@@ -32,12 +32,13 @@ internal sealed record WorksheetFiles(string Result, string Folder)
 	///     Writes a picture into the working folder under the hash of its bytes, so equal pictures are stored once.
 	/// </summary>
 	/// <param name="files">The file system.</param>
-	/// <param name="picture">A PNG.</param>
+	/// <param name="picture">The content of the file.</param>
+	/// <param name="extension">Its extension, <c>.png</c> or <c>.jpg</c>.</param>
 	/// <returns>The file name of the picture.</returns>
-	public string Store(IFileStore files, MemoryStream picture)
+	public string Store(IFileStore files, MemoryStream picture, string extension)
 	{
 		ReadOnlySpan<byte> content = picture.TryGetBuffer(out var buffer) ? buffer : picture.ToArray();
-		var name = Convert.ToHexStringLower(SHA256.HashData(content)) + ".png";
+		var name = Convert.ToHexStringLower(SHA256.HashData(content)) + extension;
 		var path = Path.Combine(Folder, name);
 		if (files.FileExists(path)) return name;
 
