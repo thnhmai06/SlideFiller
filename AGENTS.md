@@ -203,8 +203,8 @@ or a `DateTimeOffset` column without migrating the data. A schema change is
 `dotnet ef migrations add <Name> --project src/Infrastructure/SlideFiller.Infrastructure.<Module> --context <Module>DbContext --output-dir Persistence/Migrations`
 (install `dotnet-ef` 11.0.x as a local or scratch tool). `fixtures/golden` pins the stored shapes.
 
-**Images.** Always `using` for `Image`. A picture is cut and never made smaller or enlarged, and goes into the slide as a PNG
-without metadata.
+**Images.** Always `using` for `Image`. A picture is cut and never made smaller or enlarged. It goes into the slide without metadata: a
+common JPEG or PNG as it is with a crop, any other as a PNG.
 
 **The desktop app.** What has a meaning is TypeScript; Rust does only what a web page cannot. No text in a component: every one
 is in `src/i18n`, in both languages, and a `Problem` gets its text from its name, never from `message`. Features never import

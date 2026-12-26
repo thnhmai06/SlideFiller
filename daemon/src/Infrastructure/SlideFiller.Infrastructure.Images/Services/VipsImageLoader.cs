@@ -25,6 +25,7 @@ namespace SlideFiller.Infrastructure.Images.Services;
 
 internal sealed class VipsImageLoader : IImageLoader
 {
+	private const string Orientation = "orientation";
 	private const string Profile = "icc-profile-data";
 
 	public Image Open(string path)
@@ -32,7 +33,8 @@ internal sealed class VipsImageLoader : IImageLoader
 		// Cut off pixels are an error, not grey ones.
 		using var source = NetVipsImage.NewFromFile(path, failOn: NetVipsEnums.FailOn.Truncated);
 		using var upright = source.Autorot();
-		return new VipsImage(ToStandard(upright));
+		return new VipsImage(ToStandard(upright),
+			IsStandard(source) ? new Rectangle(0, 0, source.Width, source.Height) : null);
 	}
 
 	public ImageMetadata GetMetadata(string path)
@@ -53,6 +55,21 @@ internal sealed class VipsImageLoader : IImageLoader
 			metadata = default;
 			return false;
 		}
+	}
+
+	// Every program shows the pixels of such a file as they are, without its metadata.
+	private static bool IsStandard(NetVipsImage image)
+	{
+		return image.Format == NetVipsEnums.BandFormat.Uchar
+		       && image.Interpretation is NetVipsEnums.Interpretation.Srgb or NetVipsEnums.Interpretation.Bw
+		       && (!image.Contains(Orientation) || (int)image.Get(Orientation) <= 1)
+		       && (!image.Contains(Profile) || IsSrgb((byte[])image.Get(Profile)));
+	}
+
+	// The name of a profile is ASCII or UTF-16, depending on its version.
+	private static bool IsSrgb(ReadOnlySpan<byte> profile)
+	{
+		return profile.IndexOf("sRGB"u8) >= 0 || profile.IndexOf("s\0R\0G\0B"u8) >= 0;
 	}
 
 	// 8-bit sRGB, or grey without a profile. The operations are lazy: the file is decoded once, when pixels are read.

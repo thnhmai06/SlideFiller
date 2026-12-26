@@ -54,7 +54,7 @@ than a rule that fits in one sentence.
   before any slide work.
 - **Working folder.** `{WorkingRoot}/{run}/{workbook}/{worksheet}`, each level `Naming.FolderName`; where two
   worksheets of a run give the same folder, the later one is numbered. It holds the pictures that wait for a save,
-  `{SHA-256 of the bytes}.png`, and `save.undo` while a save is under way. A picture is written to a temporary file and
+  `{SHA-256 of the bytes}.png` or `.jpg`, and `save.undo` while a save is under way. A picture is written to a temporary file and
   renamed, and equal pictures are one file. The job empties the folder when it starts: what waited there belongs to slides
   that are made again.
 - **Holding the file.** `IPresentationStore.Open` keeps the presentation, or the older result, open without sharing until

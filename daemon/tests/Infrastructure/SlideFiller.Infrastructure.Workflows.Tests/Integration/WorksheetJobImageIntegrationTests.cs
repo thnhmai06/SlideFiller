@@ -14,6 +14,7 @@
 
 using System.Drawing;
 using System.IO.Compression;
+using System.Xml.Linq;
 using FluentAssertions;
 using SlideFiller.Application.Generation.Services;
 using SlideFiller.Domain.Documents.Presentations;
@@ -98,10 +99,20 @@ public sealed class WorksheetJobImageIntegrationTests
 		var (_, pictures) = await RunAsync(harness, template, [], PhotoPath);
 
 		pictures.Should().HaveCount(2);
-		foreach (var (image, frame) in pictures)
+		await using var output = await ZipFile.OpenReadAsync(Path.Combine(harness.TempRoot, "output.pptx"),
+			TestContext.Current.CancellationToken);
+		var slides = output.Entries.Single(entry => entry.FullName.StartsWith("ppt/slides/slide", StringComparison.Ordinal));
+		await using var content = await slides.OpenAsync(TestContext.Current.CancellationToken);
+		var crops = XDocument.Load(content).Descendants().Where(element => element.Name.LocalName == "srcRect").ToList();
+		crops.Should().HaveCount(2);
+		foreach (var ((image, frame), crop) in pictures.Zip(crops))
 		{
 			using var picture = NetVips.Image.NewFromBuffer(image);
-			((double)picture.Width / picture.Height).Should().BeApproximately(frame.Width / frame.Height, 0.02);
+			(picture.Width * Left("l", "r") / (picture.Height * Left("t", "b"))).Should()
+				.BeApproximately(frame.Width / frame.Height, 0.02);
+
+			double Left(string from, string to) =>
+				1 - (((double?)crop.Attribute(from) ?? 0) + ((double?)crop.Attribute(to) ?? 0)) / 100_000;
 		}
 	}
 
@@ -121,14 +132,15 @@ public sealed class WorksheetJobImageIntegrationTests
 
 	/// <summary>Pictures are prepared for several rows at once, and each slide still gets the one of its own row.</summary>
 	[Theory]
-	[InlineData(12, 0)]
-	[InlineData(12, 5)]
-	public async Task Run_PicturesArePreparedAhead_EachSlideGetsThatOfItsRow(int rows, int pauseAfter)
+	[InlineData(12, 0, "png")]
+	[InlineData(12, 5, "png")]
+	[InlineData(12, 5, "jpg")]
+	public async Task Run_PicturesArePreparedAhead_EachSlideGetsThatOfItsRow(int rows, int pauseAfter, string extension)
 	{
 		await using var harness = new WorkflowTestHarness();
 		var lines = Enumerable.Range(1, rows).Select(row =>
 		{
-			var photo = Path.Combine(harness.TempRoot, $"photo{row}.png");
+			var photo = Path.Combine(harness.TempRoot, $"photo{row}.{extension}");
 			// The first of each three is much larger, so the ones after it are ready before it.
 			var side = row % 3 == 1 ? 2000 : 40;
 			using var plain = NetVips.Image.Black(side, side, 3).NewFromImage(row * 20, 0, 0)
@@ -166,7 +178,8 @@ public sealed class WorksheetJobImageIntegrationTests
 		{
 			using var stream = slide.Shapes.Single(shape => shape.Identifier == Picture).OpenImage()!;
 			using var image = NetVips.Image.NewFromStream(stream);
-			return (int)image.Getpoint(0, 0)[0];
+			// A JPEG can be one off.
+			return (int)Math.Round(image.Getpoint(0, 0)[0] / 20) * 20;
 		}).Should().Equal(Enumerable.Range(1, rows).Select(row => row * 20));
 	}
 

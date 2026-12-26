@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Drawing;
 using System.Security.Cryptography;
 using SlideFiller.Application.Documents.Ports;
 using System.IO.Compression;
@@ -194,6 +195,30 @@ public sealed class SlideCopyIntegrationTests : IDisposable
 		Entries(output, "ppt/media/").Should().HaveCount(2).And.NotContain(name => name.EndsWith(".svg"));
 	}
 
+	/// <summary>A part of a picture is shown with a crop, and two parts of one picture share its file.</summary>
+	[Fact]
+	public async Task LinkImage_PartOfAPicture_IsACropOfTheSharedFile()
+	{
+		var template = Template("Layouts.pptx", _ => { });
+		var output = Join(await Generate(template, presentation =>
+		{
+			foreach (var area in new[] { new RectangleF(0.125f, 0, 0.8f, 1), new RectangleF(0, 0.5f, 1, 0.25f) })
+			{
+				presentation.AddSlide(First(template));
+				Link(Picture(presentation.Slides.Last()), Png, area);
+			}
+		}));
+
+		using var file = PresentationDocument.Open(output, false);
+		var fills = Slides(file).Select(slide => slide.Slide!.Descendants<P.BlipFill>().Single()).ToList();
+		fills.Select(fill => fill.SourceRectangle!)
+			.Select(crop => (crop.Left!.Value, crop.Top!.Value, crop.Right!.Value, crop.Bottom!.Value))
+			.Should().Equal((12500, 0, 7500, 0), (0, 50000, 0, 25000));
+		// The schema wants the crop right behind the picture.
+		fills.Should().OnlyContain(fill => fill.ChildElements[1] is A.SourceRectangle);
+		Slides(file).Zip(fills, (slide, fill) => slide.GetPartById(fill.Blip!.Embed!).Uri).Distinct().Should().ContainSingle();
+	}
+
 	/// <summary>A video is stored once, however many slides play it.</summary>
 	[Fact]
 	public async Task AddSlide_Video_IsSharedByTheCopies()
@@ -339,11 +364,11 @@ public sealed class SlideCopyIntegrationTests : IDisposable
 		return output;
 	}
 
-	private void Link(Shape shape, byte[] picture)
+	private void Link(Shape shape, byte[] picture, RectangleF? area = null)
 	{
 		var name = $"{Convert.ToHexString(SHA256.HashData(picture))}.png";
 		File.WriteAllBytes(Path.Combine(_folder, name), picture);
-		shape.LinkImage(name);
+		shape.LinkImage(name, area ?? new RectangleF(0, 0, 1, 1));
 	}
 
 	// The whole presentation, with the linked pictures in it.

@@ -435,8 +435,8 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		{
 			var shape = shapes[index];
 			var picked = await pictures.NextAsync().ConfigureAwait(false);
-			await using var image = picked.Image;
-			if (image is not null) shape.LinkImage(_files.Store(_services.Files, image));
+			if (picked.Image is { } image)
+				shape.LinkImage(_files.Store(_services.Files, image.Content, image.Extension), image.Area);
 
 			// A column the worksheet does not have was told once for the whole worksheet.
 			if (picked.Column is null
