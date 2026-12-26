@@ -59,7 +59,7 @@ Proxy dùng cho cả tải ảnh lẫn cập nhật.
 
 ## Hiệu năng {#performance}
 
-**Số worksheet đồng thời** là số worksheet được làm cùng lúc, mặc định là 5 và tối thiểu là 1. Số lớn hơn có thể nhanh hơn trên máy mạnh và tốn nhiều bộ nhớ hơn. Nếu máy chậm đi khi đang chạy, hãy giảm số này.
+**Số worksheet đồng thời** là số worksheet được làm cùng lúc, mặc định là 5 và tối thiểu là 1. Số lớn hơn tốn nhiều bộ nhớ hơn mà hiếm khi nhanh hơn nhiều. Nếu máy ít bộ nhớ hoặc chậm đi khi đang chạy, hãy giảm xuống 2 hoặc 3.
 
 Nếu bạn giảm khi đang chạy, những worksheet phải nhường chỗ sẽ lưu slide của mình và chờ tới lượt.
 
