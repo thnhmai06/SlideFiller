@@ -53,7 +53,8 @@ internal sealed class YuNet : IFaceDetector
 	static YuNet()
 	{
 		// Several pictures are worked on at once already. More threads for each only wait for one another.
-		Cv2.SetNumThreads(1);
+		// 0 means no further threads. With 1, OpenCV on macOS still reports one for each core.
+		Cv2.SetNumThreads(0);
 	}
 
 	/// <summary>
