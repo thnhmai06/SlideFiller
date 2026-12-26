@@ -12,6 +12,9 @@ the working folder of the worksheet (`Shape.LinkImage` names the file).
 - **A crop is looked for on a small copy.** `Image.ToPixels(size)` scales while libvips reads, so the detector and the
   interest crop never hold the picture at its own size. Doing so took 17 MB for each copy of a 6 MP photo, and a quarter
   more memory at the peak of a run. The region found is then cut from the original.
+- **One thread for each picture**, in libvips and in OpenCV. The app already works on several pictures at once
+  (`PicturePicker`), and by default each library took a thread for every core on top. Without that, 600 slides with a face crop
+  take a sixth less processor time and 70 MB less memory, and are no slower. One picture alone takes as long as before.
 - **The PNG level** is 3 with the filter `Up`. Against the defaults of libvips photos take half the time and give files a
   third smaller; flat graphics differ little.
 - **What goes into the slide** (`PicturePicker`) is always a PNG without metadata (`Image.Encode`), so nothing is compressed
