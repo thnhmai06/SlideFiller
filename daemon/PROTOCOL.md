@@ -505,7 +505,7 @@ has its `type` and `message`.
 | `Presentation.UsedByAnotherRun` | `path` | A run that is not over makes the same presentation |
 | `Presentation.WillOverwrite` | `path` | A file is there and will be replaced |
 | `Picture.LinkUnreachable` | `column`, `source`, `status` | The link or the local file cannot be reached |
-| `Picture.NotAPicture` | `column`, `source` | What is there is not a picture |
+| `Picture.NotAPicture` | `column`, `source` | What is there is not a picture, or one that moves (GIF, animated WebP) |
 | `Picture.TooLarge` | `column`, `source` | It is larger than `maxDownloadBytes` |
 | `Picture.PathNotFull` | `column`, `source` | A local path that is not absolute |
 | `Picture.CropFailed` | `column`, `source` | None of the crops works on it, or its pixels cannot be read |

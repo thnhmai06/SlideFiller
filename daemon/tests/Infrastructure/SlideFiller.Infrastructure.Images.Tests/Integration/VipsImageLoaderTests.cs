@@ -98,6 +98,76 @@ public sealed class VipsImageLoaderTests : IDisposable
 
 	#endregion
 
+	#region Moving pictures
+
+	/// <summary>
+	///     Creates a temporary file with the given number of 20x20 frames, in the format of the extension.
+	/// </summary>
+	private string CreateFrames(string extension, int frames)
+	{
+		using var native = NetVipsImage.Gaussnoise(20, 20 * frames).Cast(Enums.BandFormat.Uchar)
+			.Colourspace(Enums.Interpretation.Srgb);
+		using var paged = native.Mutate(image => image.Set(GValue.GIntType, "page-height", 20));
+		var path = Path.ChangeExtension(Path.GetTempFileName(), extension);
+		paged.WriteToFile(path);
+		_tempFiles.Add(path);
+		return path;
+	}
+
+	/// <summary>
+	///     Verifies that a GIF, also one that stands still, and a WebP that moves are refused whatever they are called.
+	/// </summary>
+	[Theory]
+	[InlineData(".gif", 1)]
+	[InlineData(".gif", 3)]
+	[InlineData(".webp", 3)]
+	public void Open_MovingFormat_IsRefused(string extension, int frames)
+	{
+		var path = Path.ChangeExtension(Path.GetTempFileName(), ".jpg");
+		_tempFiles.Add(path);
+		File.Copy(CreateFrames(extension, frames), path);
+
+		var act = () => _loader.Open(path);
+
+		act.Should().Throw<VipsException>().WithMessage("*moving*");
+		_loader.TryGetMetadata(path, out _).Should().BeFalse();
+	}
+
+	/// <summary>
+	///     Verifies that no file stays open once its picture is closed: Windows could not move or delete it.
+	/// </summary>
+	[Theory]
+	[InlineData(".gif", 3)]
+	[InlineData(".webp", 1)]
+	[InlineData(".png", 1)]
+	public void TryGetMetadata_AnyFormat_LetsGoOfTheFile(string extension, int frames)
+	{
+		var path = CreateFrames(extension, frames);
+
+		_loader.TryGetMetadata(path, out _);
+
+		if (OperatingSystem.IsLinux())
+			Directory.GetFiles("/proc/self/fd").Select(file => new FileInfo(file).LinkTarget).Should().NotContain(path);
+		File.Delete(path);
+		File.Exists(path).Should().BeFalse();
+	}
+
+	/// <summary>
+	///     Verifies that a WebP that stands still is opened.
+	/// </summary>
+	[Fact]
+	public void Open_StillWebp_ReturnsImage()
+	{
+		var path = CreateFrames(".webp", 1);
+
+		using var image = _loader.Open(path);
+
+		image.Metadata.Size.Should().Be(new Size(20, 20));
+		_loader.TryGetMetadata(path, out _).Should().BeTrue();
+	}
+
+	#endregion
+
 	#region EXIF orientation
 
 	/// <summary>
