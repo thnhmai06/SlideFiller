@@ -27,6 +27,12 @@ internal sealed class VipsImageLoader : IImageLoader
 {
 	private const string Profile = "icc-profile-data";
 
+	static VipsImageLoader()
+	{
+		// Several pictures are worked on at once already. More threads for each only wait for one another and take memory.
+		NetVips.NetVips.Concurrency = 1;
+	}
+
 	public Image Open(string path)
 	{
 		// Cut off pixels are an error, not grey ones.

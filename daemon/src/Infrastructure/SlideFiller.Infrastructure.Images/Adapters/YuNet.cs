@@ -50,6 +50,12 @@ internal sealed class YuNet : IFaceDetector
 	private readonly Lock _detectLock = new();
 	private readonly Size _inputSize;
 
+	static YuNet()
+	{
+		// Several pictures are worked on at once already. More threads for each only wait for one another.
+		Cv2.SetNumThreads(1);
+	}
+
 	/// <summary>
 	///     Initializes a new <see cref="YuNet" /> instance, loading the ONNX model from disk.
 	/// </summary>

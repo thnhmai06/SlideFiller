@@ -98,6 +98,21 @@ public sealed class VipsImageLoaderTests : IDisposable
 
 	#endregion
 
+	#region Threads
+
+	/// <summary>
+	///     Verifies that one picture is worked on by one thread, because several pictures are at once.
+	/// </summary>
+	[Fact]
+	public void Open_AnyPicture_UsesOneThread()
+	{
+		using var image = _loader.Open(CreateTempPng(10, 10));
+
+		NetVips.NetVips.Concurrency.Should().Be(1);
+	}
+
+	#endregion
+
 	#region EXIF orientation
 
 	/// <summary>
