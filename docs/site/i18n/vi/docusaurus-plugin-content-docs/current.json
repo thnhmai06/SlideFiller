@@ -1,0 +1,26 @@
+{
+  "version.label": {
+    "message": "Hiện tại",
+    "description": "The label for version current"
+  },
+  "sidebar.guide.category.Preparation": {
+    "message": "Chuẩn bị",
+    "description": "The label for category 'Preparation' in sidebar 'guide'"
+  },
+  "sidebar.guide.category.New": {
+    "message": "Tạo mới",
+    "description": "The label for category 'New' in sidebar 'guide'"
+  },
+  "sidebar.guide.category.Progress": {
+    "message": "Tiến độ",
+    "description": "The label for category 'Progress' in sidebar 'guide'"
+  },
+  "sidebar.guide.category.The app": {
+    "message": "Ứng dụng",
+    "description": "The label for category 'The app' in sidebar 'guide'"
+  },
+  "sidebar.guide.category.Help": {
+    "message": "Trợ giúp",
+    "description": "The label for category 'Help' in sidebar 'guide'"
+  }
+}
