@@ -55,6 +55,8 @@ file is found among comma, semicolon, tab and `|`, unless the request names one.
 
 `SummarizeWorkbookAsync` and `SummarizePresentationAsync` open a file, let the model describe itself and close it again.
 Previews are apart: `SfSlideRenderer`, the only code that uses Syncfusion, renders the requested slides into
-`Previews` and opens the file only when a PNG is missing. Each slide gets a path or a problem.
+`Previews` and opens the file only when a PNG is missing. The fallback fonts of Syncfusion are used only when a font of
+the file lacks a character it uses (`FontCoverage`): with any of them each text is looked up in all fonts of the machine,
+which took longer than drawing the slide. Each slide gets a path or a problem.
 `Setting.Preview.FallbackFont` replaces fonts the machine lacks; it is part of the cache key and never changes the
 presentation. `Previews` is cleared at every start.
