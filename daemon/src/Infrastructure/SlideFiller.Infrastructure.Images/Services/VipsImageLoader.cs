@@ -27,23 +27,17 @@ internal sealed class VipsImageLoader : IImageLoader
 {
 	private const string Profile = "icc-profile-data";
 
-	static VipsImageLoader()
-	{
-		// The cache of the library keeps the files of closed pictures open, and Windows cannot move or delete those.
-		Cache.Max = 0;
-	}
-
 	public Image Open(string path)
 	{
 		// Cut off pixels are an error, not grey ones.
-		using var source = Read(path, NetVipsEnums.FailOn.Truncated);
+		using var source = Library.Read(path, NetVipsEnums.FailOn.Truncated);
 		using var upright = source.Autorot();
 		return new VipsImage(ToStandard(upright));
 	}
 
 	public ImageMetadata GetMetadata(string path)
 	{
-		using var img = Read(path); // NetVips lazy-loading
+		using var img = Library.Read(path); // NetVips lazy-loading
 		return new ImageMetadata(new Size(img.Width, img.Height), img.Bands);
 	}
 
@@ -61,20 +55,6 @@ internal sealed class VipsImageLoader : IImageLoader
 		}
 	}
 
-	// What the file holds decides, not its name.
-	private static NetVipsImage Read(string path, NetVipsEnums.FailOn? failOn = null)
-	{
-		var image = NetVipsImage.NewFromFile(path, failOn: failOn);
-		var format = (string)image.Get("vips-loader");
-		var moves = format.StartsWith("gif", StringComparison.Ordinal)
-		            || (format.StartsWith("webp", StringComparison.Ordinal)
-		                && image.Contains("n-pages") && (int)image.Get("n-pages") > 1);
-		if (!moves) return image;
-
-		image.Dispose();
-		throw new VipsException("Formats of moving pictures are not accepted.");
-	}
-
 	// 8-bit sRGB, or grey without a profile. The operations are lazy: the file is decoded once, when pixels are read.
 	private static NetVipsImage ToStandard(NetVipsImage image)
 	{
@@ -90,5 +70,29 @@ internal sealed class VipsImageLoader : IImageLoader
 
 		var grey = image.Interpretation is NetVipsEnums.Interpretation.Bw or NetVipsEnums.Interpretation.Grey16;
 		return image.Colourspace(grey ? NetVipsEnums.Interpretation.Bw : NetVipsEnums.Interpretation.Srgb);
+	}
+
+	// Set up with the first picture and not with the loader: the daemon has to start without the library, too.
+	private static class Library
+	{
+		static Library()
+		{
+			// The cache of the library keeps the files of closed pictures open, and Windows cannot move or delete those.
+			Cache.Max = 0;
+		}
+
+		// What the file holds decides, not its name.
+		public static NetVipsImage Read(string path, NetVipsEnums.FailOn? failOn = null)
+		{
+			var image = NetVipsImage.NewFromFile(path, failOn: failOn);
+			var format = (string)image.Get("vips-loader");
+			var moves = format.StartsWith("gif", StringComparison.Ordinal)
+			            || (format.StartsWith("webp", StringComparison.Ordinal)
+			                && image.Contains("n-pages") && (int)image.Get("n-pages") > 1);
+			if (!moves) return image;
+
+			image.Dispose();
+			throw new VipsException("Formats of moving pictures are not accepted.");
+		}
 	}
 }
