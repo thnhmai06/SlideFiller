@@ -9,6 +9,7 @@ the working folder of the worksheet (`Shape.LinkImage` names the file).
   just covers that size.
 - `Open` gives an upright 8-bit image in sRGB, or grey: other profiles, CMYK and 16 bit are converted. A file cut off in
   the middle is an error, at the latest when its pixels are read.
+- GIF files and WebP files that move are refused, by what the file holds and not by its name: `Picture.NotAPicture`.
 - **A crop is looked for on a small copy.** `Image.ToPixels(size)` scales while libvips reads, so the detector and the
   interest crop never hold the picture at its own size. Doing so took 17 MB for each copy of a 6 MP photo, and a quarter
   more memory at the peak of a run. The region found is then cut from the original.

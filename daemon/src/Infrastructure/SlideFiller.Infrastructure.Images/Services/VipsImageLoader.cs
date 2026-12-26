@@ -96,11 +96,22 @@ internal sealed class VipsImageLoader : IImageLoader
 		{
 			// Several pictures are worked on at once already. More threads for each only wait for one another and take memory.
 			NetVips.NetVips.Concurrency = 1;
+			// The cache of the library keeps the files of closed pictures open, and Windows cannot move or delete those.
+			Cache.Max = 0;
 		}
 
+		// What the file holds decides, not its name.
 		public static NetVipsImage Read(string path, NetVipsEnums.FailOn? failOn = null)
 		{
-			return NetVipsImage.NewFromFile(path, failOn: failOn);
+			var image = NetVipsImage.NewFromFile(path, failOn: failOn);
+			var format = (string)image.Get("vips-loader");
+			var moves = format.StartsWith("gif", StringComparison.Ordinal)
+			            || (format.StartsWith("webp", StringComparison.Ordinal)
+			                && image.Contains("n-pages") && (int)image.Get("n-pages") > 1);
+			if (!moves) return image;
+
+			image.Dispose();
+			throw new VipsException("Formats of moving pictures are not accepted.");
 		}
 	}
 }

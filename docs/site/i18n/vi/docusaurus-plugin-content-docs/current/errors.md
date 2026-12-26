@@ -128,7 +128,7 @@ Con số phía sau, nếu có, là mã phản hồi của trang web. 404 nghĩa 
 
 ### … không phải là ảnh {#picture-notapicture}
 
-Link dẫn tới một trang web chứ không phải chính tấm ảnh, hoặc ô chỉ có chữ. Hãy dùng địa chỉ của ảnh. Nếu ô chứa đường dẫn trên máy, bật **Cho phép đường dẫn ảnh trên máy**.
+Link dẫn tới một trang web chứ không phải chính tấm ảnh, hoặc ô chỉ có chữ. Hãy dùng địa chỉ của ảnh. File GIF và ảnh WebP động cũng không được nhận: hãy lưu lại thành PNG hoặc JPEG. Nếu ô chứa đường dẫn trên máy, bật **Cho phép đường dẫn ảnh trên máy**.
 
 ### … ảnh quá lớn {#picture-toolarge}
 
