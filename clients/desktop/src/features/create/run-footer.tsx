@@ -108,7 +108,7 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     if (started.current) return;
     started.current = true;
     onFail(null);
-    // The light goes round once before the screen changes.
+    // The light goes round at least once before the screen changes, and until the daemon has the run.
     let round = Promise.resolve();
     const send = () => {
       setSending("sent");

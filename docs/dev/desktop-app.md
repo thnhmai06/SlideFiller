@@ -36,9 +36,9 @@ src/i18n/        en and vi, one file for each feature
   of its picture shapes.
 - **The splash can be skipped at any time**, with a click or any key. The app already runs behind it, and its screens
   show skeletons until the daemon answers.
-- **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer once (`busy`
-  of `StickyFooter`). The run is sent after that round, so the screen never changes in the middle of it. The light stops
-  while the user is asked about files to replace, and goes round again after a yes. Without motion nothing waits.
+- **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer (`busy` of
+  `StickyFooter`) until the daemon has the run. The run is sent after the first round at the earliest, so the light is always
+  seen. It stops while the user is asked about files to replace, and goes on after a yes. Without motion nothing waits.
 - **The theme** spreads from the button with a view transition on Windows and macOS. On Linux the colours fade
   (`app/theme.ts`): a view transition can end the process of WebKitGTK, and nothing tells beforehand on which machine.
 - **Motion can be turned off** in the settings (`still` of the preferences). `data-still` on the page then stops every CSS

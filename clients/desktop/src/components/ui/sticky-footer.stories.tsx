@@ -30,7 +30,7 @@ export const Totals: Story = {
   },
 };
 
-/** Press Run: the light leaves the button and goes round the footer once. */
+/** Press Run: the light leaves the button and goes round the footer until the run has started. */
 export const Sending: Story = {
   render: function Render(args) {
     const [busy, setBusy] = useState(false);
@@ -51,6 +51,8 @@ export const Sending: Story = {
     await userEvent.click(button);
     await expect(button).toBeDisabled();
     await expect(canvasElement.querySelector(".sg-footbar")).toHaveAttribute("aria-busy", "true");
+    const [light] = canvasElement.querySelector("rect")?.getAnimations() ?? [];
+    await expect(light.effect?.getTiming().iterations).toBe(Number.POSITIVE_INFINITY);
   },
 };
 export const Dark: Story = { globals: dark.globals, decorators: [width(640), ...dark.decorators] };

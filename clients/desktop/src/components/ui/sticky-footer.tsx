@@ -1,7 +1,7 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
 
-/** How long the light takes to go round, in milliseconds. */
+/** How long the light takes to go round once, in milliseconds. */
 export const ROUND = 750;
 
 /* A stroke cannot fade along its path, so the light is many strokes that end at the same point, each a bit shorter. */
@@ -9,7 +9,7 @@ const TAILS = Array.from({ length: 24 }, (_, i) => 24 - i);
 
 export type StickyFooterProps = ComponentProps<"div"> & {
   summary?: ReactNode;
-  /** What the primary action started is being sent: a light goes round the footer once. */
+  /** What the primary action started is being sent: a light goes round the footer until it is over. */
   busy?: boolean;
 };
 

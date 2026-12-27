@@ -1833,7 +1833,7 @@
   stroke-width: 2px;
   stroke-dasharray: calc(var(--tail) * 1px) 200px;
   opacity: 0.12;
-  animation: sg-beam var(--round) linear both;
+  animation: sg-beam var(--round) linear infinite both;
 }
 @keyframes sg-beam {
   from {
