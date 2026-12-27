@@ -1,8 +1,8 @@
 ---
-title: Dữ liệu
+title: Worksheets
 ---
 
-Bước 1, **Dữ liệu**, quyết định worksheet nào và hàng nào thành slide. Cách trình bày workbook nằm ở [Chuẩn bị Workbook](prepare-workbook.md).
+Bước 1, **Worksheets**, quyết định worksheet nào và hàng nào thành slide. Cách trình bày workbook nằm ở [Chuẩn bị Workbook](prepare-workbook.md).
 
 ![Bước 1 với hai worksheet và phần xem trước các hàng](/img/vi/step-1.png)
 

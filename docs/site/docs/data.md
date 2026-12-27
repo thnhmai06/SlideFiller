@@ -1,8 +1,8 @@
 ---
-title: Data
+title: Worksheets
 ---
 
-Step 1, **Data**, decides which worksheets and rows become slides. How the workbook itself should look is described in [Workbook preparation](prepare-workbook.md).
+Step 1, **Worksheets**, decides which worksheets and rows become slides. How the workbook itself should look is described in [Workbook preparation](prepare-workbook.md).
 
 ![Step 1 with two worksheets and a preview of the rows](/img/en/step-1.png)
 

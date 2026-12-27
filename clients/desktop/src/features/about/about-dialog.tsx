@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { LogoAnimation } from "@/components/ui/logo-animation";
-import { PathRow } from "@/components/ui/path-row";
 import { formatDayOfRelease } from "@/lib/format";
 import { useMirror, useServices, useWords } from "@/services/services";
 import { UpdateCard } from "./update-card";
@@ -15,8 +14,7 @@ const SPONSOR = "https://github.com/sponsors/thnhmai06";
 const AUTHOR = { name: "Mai Thành", login: "thnhmai06" };
 const CREDITS = [
   { role: "creator", people: [AUTHOR] },
-  { role: "designer", people: [AUTHOR, { name: "Nguyễn Hoàng Văn", login: "NAV-adsf23fd" }] },
-  { role: "developer", people: [AUTHOR, { name: "Hải Nguyễn", login: "Hair-Nguyeenx" }] },
+  { role: "logo", people: [{ name: "Nguyễn Hoàng Văn", login: "NAV-adsf23fd" }] },
 ] as const;
 type Person = (typeof CREDITS)[number]["people"][number];
 
@@ -32,7 +30,7 @@ const initials = (name: string) =>
 export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
   const words = useWords();
   const text = words.about;
-  const { files, shell, machine } = useServices();
+  const { shell, machine } = useServices();
   const info = useMirror((mirror) => mirror.info);
   const report = new URLSearchParams({ body: text.bugReport(info?.version ?? "", machine.os) });
   return (
@@ -85,24 +83,6 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
             </span>
           ) : null}
           <UpdateCard />
-          {info &&
-            (
-              [
-                [text.folder, info.folder],
-                [text.log, info.logPath],
-              ] as const
-            ).map(([label, path]) => (
-              <div key={label}>
-                <span className="small muted">{label}</span>
-                <PathRow
-                  value={path}
-                  copyHint={words.settings.copyPath}
-                  doneLabel={words.settings.copied}
-                  openLabel={text.show}
-                  onOpen={() => void files.reveal(path).catch(() => {})}
-                />
-              </div>
-            ))}
         </div>
 
         <div className="kit-about__sec">

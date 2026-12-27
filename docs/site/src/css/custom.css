@@ -20,8 +20,8 @@
   --ifm-color-primary-lightest: #9dcfff;
 }
 
-/* The pictures of the app are light and need an edge on both themes. */
-.markdown img {
+/* The pictures of the app are light and need an edge on both themes; badges do not. */
+.markdown img:not([src^="https://img.shields.io/"]) {
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 8px;
 }

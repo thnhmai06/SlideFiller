@@ -52,6 +52,30 @@ test("keeps unsaved changes until the user says otherwise", async ({ app }) => {
   await expect(app.getByRole("dialog")).toHaveCount(0);
 });
 
+test("turns motion off at once, but for the splash and the logo", async ({ app }) => {
+  await app.emulateMedia({ colorScheme: "light" });
+  await app.evaluate(() => {
+    document.startViewTransition = () => {
+      throw new Error("the theme moves");
+    };
+  });
+  await expect(app.getByRole("heading", { name: "New" })).toBeVisible();
+  await app.keyboard.press("Control+,");
+  const settings = app.getByRole("dialog", { name: "Settings" });
+  const still = settings.getByRole("switch", { name: "Turn off motion" });
+  await expect(still).not.toBeChecked();
+  await still.click();
+  await expect(still).toBeChecked();
+  await expect(still).toHaveCSS("transition-property", "none");
+  await settings.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(app.locator(".dark .kit")).toBeVisible();
+
+  await app.reload();
+  await expect(app.locator(".kit-splash")).toHaveCSS("transition-property", "opacity");
+  await expect(app.locator(".kit-splash .sg-brandreveal__icon")).not.toHaveCSS("animation-name", "none");
+  await expect(app.locator(".kit-tabs, .sg-tabpill__ind").first()).toHaveCSS("transition-property", "none");
+});
+
 test("shows the log of the daemon", async ({ app }) => {
   await expect(app.getByRole("heading", { name: "New" })).toBeVisible();
   await app.keyboard.press("Control+,");
@@ -59,10 +83,10 @@ test("shows the log of the daemon", async ({ app }) => {
   await expect(app.getByRole("log")).toContainText("Ready on pipe");
 });
 
-test("About tells of the daemon and opens pages outside", async ({ app, daemon }) => {
+test("About tells of the daemon and opens pages outside", async ({ app }) => {
   await app.getByRole("button", { name: "About" }).click();
   const about = app.getByRole("dialog", { name: "About" });
-  await expect(about.getByRole("button", { name: daemon.folder, exact: true })).toBeVisible();
+  await expect(about.getByText("Current version:")).toBeVisible();
   await expect(about.getByText("Updates not checked")).toBeVisible();
   await about.getByRole("link", { name: "Report a bug" }).click();
   const calls = await app.evaluate(() => window.shellCalls);

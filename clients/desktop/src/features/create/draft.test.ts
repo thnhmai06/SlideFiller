@@ -9,6 +9,7 @@ import {
   type Filter,
   fitRules,
   headerIssues,
+  isPictureColumn,
   isValid,
   lacksAll,
   lacksSome,
@@ -96,6 +97,27 @@ describe("columns", () => {
       sheet("C", ["X"], { included: false }),
     ];
     expect(columnsOf(sheets)).toEqual(["Họ tên", "Ảnh", "Lớp"]);
+  });
+
+  test("isPictureColumn_aWholeWordForAPicture_inBothLanguages", () => {
+    const yes = [
+      "Ảnh",
+      "ẢNH THẺ",
+      "Link hình",
+      "Chữ ký",
+      "Chân dung",
+      "Biểu tượng",
+      "Photo",
+      "photo_2",
+      "Logo (PNG)",
+      "URL",
+      "Link",
+      "Liên kết",
+      "Đường dẫn",
+    ];
+    const no = ["Thành phố", "Anh", "Tên", "Photographer", "Picnic", "Linked", "Liên hệ", "Chữ", ""];
+    expect([...yes, "A\u0309nh"].filter((name) => !isPictureColumn(name))).toEqual([]);
+    expect(no.filter(isPictureColumn)).toEqual([]);
   });
 
   test("lacksSome_aRuleFedByAnotherWorksheet_isToldAtTheWorksheetOnly", () => {

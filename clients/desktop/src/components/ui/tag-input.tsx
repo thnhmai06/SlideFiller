@@ -19,6 +19,8 @@ export type TagInputProps = Omit<ComponentProps<"div">, "onChange" | "children">
   suggestions: string[];
   /** The name being filled; the closest suggestions come first. */
   target?: string;
+  /** The suggestions that come before the others, after one that is named like the target. */
+  likely?: (name: string) => boolean;
   /** The accessible name of the input and of its suggestion list. */
   label: string;
   placeholder?: string;
@@ -79,6 +81,7 @@ export function TagInput({
   onChange,
   suggestions,
   target,
+  likely,
   label,
   placeholder,
   tagLabel,
@@ -118,7 +121,14 @@ export function TagInput({
   const query = original !== null && text === original ? "" : typed; // an untouched name offers every choice
   const choices = suggestions.filter((name) => !value.includes(name) || replaced.includes(name));
   // The sort is stable, so names that suit equally keep the column order.
-  if (target) choices.sort((a, b) => suits(b, target) - suits(a, target));
+  if (target) {
+    const rank = (name: string) => {
+      const fit = suits(name, target);
+      if (fit === 2) return 4;
+      return likely?.(name) ? 2 + fit : fit;
+    };
+    choices.sort((a, b) => rank(b) - rank(a));
+  }
   const free = choices.filter((name) => !value.includes(name));
   const exact = choices.find((name) => low(name) === typed);
   // Typed again although it already is a tag: said as such, and Enter must not take a similar column instead.

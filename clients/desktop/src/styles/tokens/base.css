@@ -156,3 +156,10 @@ pre,
     transition-duration: 0.01ms !important;
   }
 }
+/* The same from the settings of the app, where the opening animation and the logo keep their motion. */
+[data-still] :not(.kit-splash, .sg-brandreveal, .sg-brandreveal *),
+[data-still] ::before,
+[data-still] ::after {
+  animation: none !important;
+  transition: none !important;
+}

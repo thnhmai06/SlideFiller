@@ -27,8 +27,13 @@ export function useRoll<E extends Element>(
       else if (reveal) box?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
     };
     if (!rolling || still) {
-      end();
-      return;
+      if (!open) {
+        end();
+        return;
+      }
+      // Whatever shuts at the same time is gone by the next frame, and only then is the place to go to known.
+      const frame = requestAnimationFrame(end);
+      return () => cancelAnimationFrame(frame);
     }
     const full = { height: `${rolling.offsetHeight}px`, overflow: "hidden" };
     const none = { height: "0px", paddingTop: 0, paddingBottom: 0, opacity: 0, overflow: "hidden" };

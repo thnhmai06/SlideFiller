@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/ui/button";
 import { StickyFooter } from "@/components/ui/sticky-footer";
 import { dark, keptColors, width } from "@/components/ui/story-setup";
@@ -15,6 +16,7 @@ const meta = {
       </>
     ),
     children: <Button variant="primary">Chạy</Button>,
+    style: { border: "1px solid var(--border)", borderRadius: "var(--radius-panel) var(--radius-panel) 0 0" },
   },
   decorators: [width(640)],
   parameters: keptColors,
@@ -25,6 +27,30 @@ type Story = StoryObj<typeof meta>;
 export const Totals: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("button", { name: "Chạy" })).toBeVisible();
+  },
+};
+
+/** Press Run: the light leaves the button and goes round the footer once. */
+export const Sending: Story = {
+  render: function Render(args) {
+    const [busy, setBusy] = useState(false);
+    const run = () => {
+      setBusy(true);
+      setTimeout(() => setBusy(false), 5000);
+    };
+    return (
+      <StickyFooter {...args} busy={busy}>
+        <Button variant="primary" disabled={busy} onClick={run}>
+          Chạy
+        </Button>
+      </StickyFooter>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Chạy" });
+    await userEvent.click(button);
+    await expect(button).toBeDisabled();
+    await expect(canvasElement.querySelector(".sg-footbar")).toHaveAttribute("aria-busy", "true");
   },
 };
 export const Dark: Story = { globals: dark.globals, decorators: [width(640), ...dark.decorators] };

@@ -87,11 +87,11 @@ export const create = {
   },
 
   steps: {
-    data: "Data",
+    data: "Worksheets",
     template: "Template",
-    texts: "Replace text",
-    pictures: "Replace pictures",
-    output: "Presentations to create",
+    texts: "Replace Text",
+    pictures: "Replace Pictures",
+    output: "Output",
   },
   dataSummary: (chosen: number, all: number, rows: number) =>
     `${formatCount(chosen)}/${many(all, "worksheet")} · ${many(rows, "row")}`,

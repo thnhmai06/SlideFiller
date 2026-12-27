@@ -1,12 +1,12 @@
 import { type ComponentProps, useState } from "react";
 import { classNames } from "@/components/ui/class-names";
 import { ShapeOverlay } from "@/components/ui/shape-overlay";
+import { Skeleton } from "@/components/ui/skeleton";
 
-/** A shape of a slide, placed in 0..1 coordinates. */
+/** A picture shape of a slide, placed in 0..1 coordinates. */
 export type SlideShape = {
   id: string;
   name: string;
-  kind: "text" | "image";
   x: number;
   y: number;
   w: number;
@@ -25,9 +25,10 @@ export type SlidePick = {
 export type SlideCanvasProps = Omit<ComponentProps<"div">, "children"> & {
   shapes: SlideShape[];
   label: string;
-  mini?: boolean;
   /** The picture of the slide, under the shapes. */
   picture?: string;
+  /** The picture is still on its way. */
+  loading?: boolean;
   /** Makes each picture shape a button. */
   pick?: SlidePick;
 };
@@ -39,21 +40,27 @@ const place = ({ x, y, w, h }: SlideShape) => ({
   height: `${h * 100}%`,
 });
 
-/** A drawn stand-in for a slide: text shapes as rules, picture shapes as crossed frames. */
-export function SlideCanvas({ shapes, label, mini = false, pick, picture, className, ...rest }: SlideCanvasProps) {
-  // The stand-in stays until a picture can be seen, and that one stays until the next can.
+/** The picture of a slide with the frames of its picture shapes. A skeleton stands for one on its way; without one it is blank. */
+export function SlideCanvas(props: SlideCanvasProps) {
+  const { shapes, label, pick, picture, loading = false, className, ...rest } = props;
+  // A picture stays until the next can be seen.
   const [pictured, setPictured] = useState(false);
   if (pictured && !picture) setPictured(false);
+  const [broken, setBroken] = useState<string>();
+  if (broken && !picture) setBroken(undefined); // it is drawn again, under the same address
+  const waiting = !pictured && (picture ? broken !== picture : loading);
   return (
     // An image may not hold buttons, so a canvas that is picked from is a group.
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both roles take a name.
     <div
-      className={classNames("sg-canvas", mini && "sg-canvas--mini", pictured && "sg-canvas--pictured", className)}
+      className={classNames("sg-canvas", className)}
       role={pick ? "group" : "img"}
       aria-label={label}
+      aria-busy={waiting || undefined}
       {...rest}
     >
-      {picture ? (
+      {waiting ? <Skeleton className="sg-canvas__wait" height="100%" radius={0} /> : null}
+      {picture && broken !== picture ? (
         <img
           className="sg-canvas__picture"
           src={picture}
@@ -61,44 +68,38 @@ export function SlideCanvas({ shapes, label, mini = false, pick, picture, classN
           draggable={false}
           decoding="async"
           onLoad={() => setPictured(true)}
+          onError={() => {
+            setPictured(false);
+            setBroken(picture);
+          }}
         />
       ) : null}
-      {shapes.map((shape) => (
-        <div
-          key={shape.id}
-          className={classNames("sg-canvas__shape", `sg-canvas__shape--${shape.kind}`)}
-          style={place(shape)}
-        >
-          {shape.kind === "text" && !pictured ? <i /> : null}
-        </div>
-      ))}
+      {waiting ? null : shapes.map((shape) => <div key={shape.id} className="sg-canvas__shape" style={place(shape)} />)}
       {pick
-        ? shapes
-            .filter((shape) => shape.kind === "image")
-            .map((shape) => {
-              const key = shape.group ?? shape.id;
-              const selected = key === pick.selected;
-              return (
-                <button
-                  key={shape.id}
-                  type="button"
-                  aria-label={pick.label(shape.name)}
-                  aria-pressed={selected}
-                  className="sg-canvas__pick"
-                  style={place(shape)}
-                  onClick={() => pick.onPick(key)}
-                >
-                  <ShapeOverlay
-                    state={selected ? "assigned" : "unassigned"}
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      background: selected ? "color-mix(in oklch,var(--accent) 18%,transparent)" : undefined,
-                    }}
-                  />
-                </button>
-              );
-            })
+        ? shapes.map((shape) => {
+            const key = shape.group ?? shape.id;
+            const selected = key === pick.selected;
+            return (
+              <button
+                key={shape.id}
+                type="button"
+                aria-label={pick.label(shape.name)}
+                aria-pressed={selected}
+                className="sg-canvas__pick"
+                style={place(shape)}
+                onClick={() => pick.onPick(key)}
+              >
+                <ShapeOverlay
+                  state={selected ? "assigned" : "unassigned"}
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: selected ? "color-mix(in oklch,var(--accent) 18%,transparent)" : undefined,
+                  }}
+                />
+              </button>
+            );
+          })
         : null}
     </div>
   );

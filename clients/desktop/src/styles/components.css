@@ -314,6 +314,10 @@
     opacity: 0.4;
   }
 }
+[data-still] .sg-progress--indeterminate .sg-progress__fill {
+  width: 100%;
+  opacity: 0.4;
+}
 
 /* Outlined frame over a picture shape on a slide preview: dashed until picked, solid once it has a rule. */
 .sg-shape-overlay {
@@ -1140,16 +1144,21 @@
   box-shadow: none;
 }
 .sg-tag__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
 }
 .sg-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 26px;
-  padding: 0 10px;
+  /* A long name goes on in the next line, inside its tag. */
+  min-height: 26px;
+  max-width: 100%;
+  padding: 3px 10px;
   position: relative;
-  border-radius: var(--radius-full);
+  border-radius: 13px;
+  text-align: start;
   background: var(--accent-muted);
   color: var(--accent-muted-foreground);
   font-size: var(--font-size-xs);
@@ -1179,7 +1188,7 @@
 }
 .sg-tag.is-missing {
   background: color-mix(in srgb, var(--danger) 16%, transparent);
-  color: color-mix(in srgb, var(--danger) 70%, var(--text-primary));
+  color: color-mix(in srgb, var(--danger) 62%, var(--text-primary));
   box-shadow: inset 0 0 0 1px var(--danger);
 }
 .sg-tags.is-invalid .sg-tags__list {
@@ -1633,6 +1642,10 @@
   gap: var(--space-5);
   animation: sg-pop var(--motion-normal) var(--ease-out-quart) both;
 }
+/* shortcut: an open menu may leave the dialog, which then cannot scroll; give the menu a popover if a long dialog gets one. */
+.sg-dialog:has(.sg-dropdown.is-open) {
+  overflow: visible;
+}
 .sg-dialog:focus-visible {
   outline: none;
 }
@@ -1761,6 +1774,85 @@
   border-top: 1px solid var(--border);
   box-shadow: 0 -6px 14px color-mix(in srgb, var(--text-primary) 4%, transparent);
 }
+/* Ready to run: the button glows and a light crosses it. Sending: the light leaves it and runs round the footer. */
+.sg-footbar .sg-btn--primary:not([disabled]) {
+  position: relative;
+}
+.sg-footbar .sg-btn--primary:not([disabled])::before,
+.sg-footbar .sg-btn--primary:not([disabled])::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sg-footbar .sg-btn--primary:not([disabled])::before {
+  box-shadow: 0 0 16px 2px color-mix(in srgb, var(--accent) 70%, transparent);
+  animation: sg-glow 1.8s ease-in-out infinite alternate;
+}
+.sg-footbar .sg-btn--primary:not([disabled])::after {
+  background:
+    linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 45%) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat;
+  animation: sg-shine 2.6s ease-in-out infinite;
+}
+@keyframes sg-glow {
+  from {
+    opacity: 0.35;
+  }
+}
+@keyframes sg-shine {
+  60%,
+  to {
+    background-position: 0 0;
+  }
+}
+/* One light goes clockwise along the edge. Three strokes with the same head make its tail fade. */
+.sg-footbar__beam {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  pointer-events: none;
+}
+.sg-footbar__beam rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: var(--radius-panel);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: calc(var(--tail) * 1px) 200px;
+  opacity: 0.12;
+  animation: sg-beam var(--round) linear both;
+}
+@keyframes sg-beam {
+  from {
+    stroke-dashoffset: calc(var(--tail) * 1px);
+  }
+  to {
+    stroke-dashoffset: calc(var(--tail) * 1px - 124px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-footbar .sg-btn--primary:not([disabled])::before,
+  .sg-footbar__beam rect {
+    animation: none;
+  }
+  .sg-footbar .sg-btn--primary:not([disabled])::after {
+    content: none;
+  }
+  .sg-footbar__beam rect {
+    stroke-dasharray: none;
+  }
+}
+[data-still] .sg-footbar .sg-btn--primary::after {
+  content: none;
+}
+[data-still] .sg-footbar__beam rect {
+  stroke-dasharray: none;
+}
 .sg-footbar__sum {
   flex: 1;
   min-width: 240px;
@@ -1789,37 +1881,18 @@
 }
 .sg-canvas__shape {
   position: absolute;
-}
-.sg-canvas__shape--text i {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: repeating-linear-gradient(var(--border-strong) 0 3px, transparent 3px 9px);
-  opacity: 0.8;
-}
-.sg-canvas__shape--image {
-  background: var(--surface-muted);
   border-radius: 4px;
-  box-shadow: inset 0 0 0 1px var(--border);
-  background-image:
-    linear-gradient(
-      to top right,
-      transparent calc(50% - 0.5px),
-      var(--border-strong) 50%,
-      transparent calc(50% + 0.5px)
-    ),
-    linear-gradient(to top left, transparent calc(50% - 0.5px), var(--border-strong) 50%, transparent calc(50% + 0.5px));
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.sg-canvas__wait {
+  position: absolute;
+  inset: 0;
 }
 .sg-canvas__picture {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-/* Over a picture a shape is only its outline. */
-.sg-canvas--pictured .sg-canvas__shape--image {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 /* The kit sizes the zoomed slide for 16:9; a slide may have other proportions. */
 .kit-peek__slide.kit-slide {
@@ -1837,11 +1910,9 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.sg-canvas--mini .sg-canvas__shape--text i {
-  background: repeating-linear-gradient(var(--border-strong) 0 2px, transparent 2px 5px);
-}
 .sg-thumb {
   position: relative;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);

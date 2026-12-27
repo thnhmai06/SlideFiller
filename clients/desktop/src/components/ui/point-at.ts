@@ -15,7 +15,7 @@ export function pointAt(element: HTMLElement, control = element.querySelector<HT
   control?.focus({ preventScroll: true });
   element.animate(
     [{ boxShadow: RING }, { boxShadow: RING, offset: 0.7 }, { boxShadow: "0 0 0 2px transparent" }],
-    1800,
+    { duration: 1800, easing: isStill() ? "step-end" : "linear" }, // without motion it stays, then is gone
   );
 }
 

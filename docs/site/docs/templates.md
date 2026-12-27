@@ -32,7 +32,9 @@ Only one slide is copied; the others in the file are ignored. There are three wa
 - Type its number under **Choose the template slide** and press <kbd>Enter</kbd>.
 - Click **Use as template** in the preview.
 
-The frames on the small pictures show where the slide has pictures. When you choose another slide, replacements for names that slide does not have are put aside. They are back when you return to the first slide.
+The frames on the small pictures show where the slide has pictures. A slide shimmers until its picture is ready, and stays blank if the app cannot draw it.
+
+When you choose another slide, replacements for names that slide does not have are put aside. They are back when you return to the first slide.
 
 ## Preview
 

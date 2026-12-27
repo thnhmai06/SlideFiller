@@ -15,6 +15,7 @@ import { TopBar } from "./top-bar";
 export default function App() {
   const theme = useTheme();
   const language = usePreferences((preferences) => preferences.language);
+  const still = usePreferences((preferences) => preferences.still);
   const runs = useMirror((mirror) => mirror.runs);
   const { navigation, leaving } = useServices();
   const isLeaving = useStore(leaving.store, (leave) => leave !== null);
@@ -31,6 +32,10 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+  // Before the first paint, too: nothing moves that should not.
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute("data-still", still);
+  }, [still]);
   // Before the first paint: a key pressed as soon as the page shows is not lost.
   useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {

@@ -190,6 +190,14 @@ export const columnsOf = perBook((sheets: Sheet[]): string[] => {
   }
   return [...seen.values()];
 });
+/* Names with *ảnh* or *hình* in them, such as *ảnh thẻ*, need no words of their own. The accents count: *anh* is no picture. */
+const PICTURE_WORDS = [
+  "ảnh|hình|chân dung|chữ ký|biểu tượng|liên kết|đường dẫn",
+  "photo|picture|image|img|pic|avatar|portrait|headshot|logo|icon|thumbnail|signature|link|url",
+].join("|");
+const PICTURE_WORD = new RegExp(`(?:^|\\P{L})(?:${PICTURE_WORDS})(?:\\P{L}|$)`, "iu");
+/** Whether the name of a column says that it holds pictures or links, which is how a cell names a picture. */
+export const isPictureColumn = (name: string) => PICTURE_WORD.test(name.normalize("NFC"));
 /** The columns of a rule, spelled as the workbook spells them. */
 export const spelled = (columns: string[], known: string[]) =>
   columns.map((column) => known.find((name) => columnKey(name) === columnKey(column)) ?? column);

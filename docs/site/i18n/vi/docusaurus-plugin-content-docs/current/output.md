@@ -1,8 +1,8 @@
 ---
-title: Presentation sẽ tạo
+title: Kết quả
 ---
 
-Bước 5, **Presentation sẽ tạo**, liệt kê các file mà workbook sẽ cho ra. Ở đây không có gì để thiết lập; bạn xem lại trước khi chạy.
+Bước 5, **Kết quả**, liệt kê các file mà workbook sẽ cho ra. Ở đây không có gì để thiết lập; bạn xem lại trước khi chạy.
 
 ![Bước 5 với hai presentation](/img/vi/step-5.png)
 

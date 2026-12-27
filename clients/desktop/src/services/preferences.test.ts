@@ -7,16 +7,17 @@ test("load_noFile_isInEnglish", async () => {
   expect((await createPreferences(file(null))).getState()).toEqual({
     language: "en",
     theme: "system",
+    still: false,
     closeToTray: true,
   });
 });
 
 test("load_brokenFields_keepsTheGoodOnes", async () => {
-  const stored = { language: "xx", theme: "dark", closeToTray: "yes", old: 1 };
+  const stored = { language: "xx", theme: "dark", still: 1, closeToTray: "yes", old: 1 };
 
   const preferences = await createPreferences(file(stored));
 
-  expect(preferences.getState()).toEqual({ language: "en", theme: "dark", closeToTray: true });
+  expect(preferences.getState()).toEqual({ language: "en", theme: "dark", still: false, closeToTray: true });
 });
 
 test("change_savesTheWholeFile", async () => {
@@ -25,5 +26,10 @@ test("change_savesTheWholeFile", async () => {
 
   preferences.setState({ closeToTray: false });
 
-  expect(target.save).toHaveBeenCalledExactlyOnceWith({ language: "en", theme: "system", closeToTray: false });
+  expect(target.save).toHaveBeenCalledExactlyOnceWith({
+    language: "en",
+    theme: "system",
+    still: false,
+    closeToTray: false,
+  });
 });

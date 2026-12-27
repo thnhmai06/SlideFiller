@@ -204,20 +204,27 @@ export function createDraftStore({ client, mirror, files, machine, storage }: Ne
 
   /**
    * Starts the run and empties the draft. `confirm` is asked when presentations would be replaced. Returns the name of
-   * the run, or `null` when nothing was started; the draft then says why.
+   * the run, or `null` when nothing was started; the draft then says why. The run is sent once `shown` lets it: waiting
+   * after that would leave a draft whose name is taken by its own run.
    */
-  async function start(confirm: (replaced: number) => Promise<boolean>): Promise<Name | null> {
+  async function start(
+    confirm: (replaced: number) => Promise<boolean>,
+    shown?: () => Promise<void>,
+  ): Promise<Name | null> {
     if (starting) return null;
     starting = true;
     try {
-      return await tryStart(confirm);
+      return await tryStart(confirm, shown);
     } finally {
       starting = false;
     }
   }
   let starting = false;
 
-  async function tryStart(confirm: (replaced: number) => Promise<boolean>): Promise<Name | null> {
+  async function tryStart(
+    confirm: (replaced: number) => Promise<boolean>,
+    shown?: () => Promise<void>,
+  ): Promise<Name | null> {
     if (!canStart()) return null;
     // A file saved since it was read can have lost a worksheet or a slide in use.
     await refresh();
@@ -230,6 +237,7 @@ export function createDraftStore({ client, mirror, files, machine, storage }: Ne
       sheet.warnings.some((warning) => warning.type === "Presentation.WillOverwrite"),
     ).length;
     if (replaced && !(await confirm(replaced))) return null;
+    await shown?.();
     try {
       await client.send("generation.run", request);
     } catch (error) {

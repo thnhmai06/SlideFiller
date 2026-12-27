@@ -28,10 +28,22 @@ src/i18n/        en and vi, one file for each feature
   16 ms (`pipe.rs`), because each delivery runs a script in the page and a run sends thousands of messages a second. The
   page shows a change that comes alone at once, and more of them at most every 100 ms (`lib/pace.ts`). What moves all the
   time, such as a progress bar, moves with `transform`: a new width lays the page out in every frame.
-- **Slide previews** are asked for one slide a request, two at a time, so each is shown as soon as it is drawn. The drawn
-  stand-in stays until the picture can be seen.
+- **Slide previews** are asked for one slide a request, two at a time, so each is shown as soon as it is drawn. A
+  skeleton fills the place of a picture until it arrives. A slide that cannot be drawn stays blank, with only the frames
+  of its picture shapes.
+- **The splash can be skipped at any time**, with a click or any key. The app already runs behind it, and its screens
+  show skeletons until the daemon answers.
+- **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer once (`busy`
+  of `StickyFooter`). The run is sent after that round, so the screen never changes in the middle of it. The light stops
+  while the user is asked about files to replace, and goes round again after a yes. Without motion nothing waits.
 - **The theme** spreads from the button with a view transition on Windows and macOS. On Linux the colours fade
   (`app/theme.ts`): a view transition can end the process of WebKitGTK, and nothing tells beforehand on which machine.
+- **Motion can be turned off** in the settings (`still` of the preferences). `data-still` on the page then stops every CSS
+  animation but those of the splash and the logo (`tokens/base.css`), and code that moves something asks `isStill()` first.
+  It is also true when the system asks for less motion.
+- **Columns are suggested by name.** The one named like the target comes first, then those that share the most letters with
+  it. For a picture, the columns with a word such as *photo*, *ảnh* or *link* come before the latter (`isPictureColumn` in
+  `features/create/draft.ts`). The words are listed in the user guide too, so change both.
 - **The save folder of a run starts empty**, and is empty again after each run. Without one nothing is compiled.
 - **Quitting goes through `services/leaving.ts`**, from the tray, the window and an update. It asks nothing: it stops
   the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the

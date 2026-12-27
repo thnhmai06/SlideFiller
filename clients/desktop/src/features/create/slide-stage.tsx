@@ -15,7 +15,6 @@ export function framesOf(slide: SlideSummary): SlideShape[] {
       id: String(index),
       group: name,
       name,
-      kind: "image" as const,
       x: x / slide.width,
       y: y / slide.height,
       w: width / slide.width,
@@ -48,6 +47,7 @@ export type ShapeMarks = {
 type StageProps = ShapeMarks & {
   slide: SlideSummary;
   picture?: string;
+  loading: boolean;
   label: string;
   className?: string;
   style?: CSSProperties;
@@ -57,7 +57,8 @@ type StageProps = ShapeMarks & {
  * A slide whose picture shapes can be picked, each with its name. Where shapes overlap, each click on the same spot
  * goes one deeper, then none, then the top again. A keyboard activation names its shape itself.
  */
-export function SlideStage({ slide, picture, label, className, style, hot, setHot, over, setOver, ruled }: StageProps) {
+export function SlideStage(props: StageProps) {
+  const { slide, picture, loading, label, className, style, hot, setHot, over, setOver, ruled } = props;
   const words = useWords().rules.shapes;
   const frames = framesOf(slide);
   /** The names under the pointer, topmost first. */
@@ -86,6 +87,7 @@ export function SlideStage({ slide, picture, label, className, style, hot, setHo
       <SlideCanvas
         shapes={frames}
         picture={picture}
+        loading={loading}
         label={label}
         pick={{ selected: hot, label: words.pick, onPick: (name) => setHot(hot === name ? null : name) }}
       />

@@ -11,9 +11,6 @@ export const about = {
   bugReport: (version: string, system: string) => `App version: ${version}\nOS: ${system}\n\n**What happened?**\n`,
   version: "Version",
   current: "Current version",
-  folder: "Folder",
-  log: "Log file",
-  show: "Show",
   notes: "What's new",
   recheck: "Check again",
   retry: "Try again",
@@ -56,5 +53,5 @@ export const about = {
   supportHint: "Click the blue heart on the right to open the support page.",
   heart: "Support SlideFiller",
   credits: "Credits",
-  roles: { creator: "Author", designer: "Designer", developer: "Developer" },
+  roles: { creator: "Author, developer, UI designer", logo: "Logo" },
 };

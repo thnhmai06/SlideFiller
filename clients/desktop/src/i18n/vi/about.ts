@@ -11,9 +11,6 @@ export const about: typeof en = {
   bugReport: english.bugReport,
   version: "Phiên bản",
   current: "Phiên bản hiện tại",
-  folder: "Thư mục",
-  log: "Tệp nhật ký",
-  show: "Hiện",
   notes: "Có gì mới",
   recheck: "Kiểm tra lại",
   retry: "Thử lại",
@@ -56,5 +53,5 @@ export const about: typeof en = {
   supportHint: "Bấm vào trái tim xanh bên phải để đến trang ủng hộ.",
   heart: "Ủng hộ SlideFiller",
   credits: "Ghi công",
-  roles: { creator: "Tác giả", designer: "Thiết kế", developer: "Phát triển" },
+  roles: { creator: "Tác giả, nhà phát triển, thiết kế giao diện", logo: "Logo" },
 };

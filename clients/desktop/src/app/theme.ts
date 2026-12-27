@@ -1,5 +1,6 @@
 import { type MouseEvent, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { isStill } from "@/components/ui/motion";
 import type { Theme } from "@/services/preferences";
 import { usePreferences, useServices } from "@/services/services";
 
@@ -36,7 +37,7 @@ const isWebKitGtk = /Linux/.test(navigator.userAgent) && !/Chrome/.test(navigato
 
 /** Spreads the new colours like a drop of water. A key press has no pointer: the drop falls on the control itself. */
 function reveal(from: Element | null, pointer: MouseEvent | null, apply: () => void): void {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = isStill();
   const root = document.querySelector<HTMLElement>(".kit-root");
   if (isWebKitGtk && root && !still) {
     fade(root, apply);

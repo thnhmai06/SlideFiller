@@ -23,6 +23,13 @@ Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách 
 | **Bỏ ảnh** | Bỏ ảnh thay thế |
 | **Xóa tất cả** | Xóa các cột và ảnh thay thế của shape này |
 
+Ứng dụng gợi ý các cột ngay dưới ô. Cột trùng tên với ảnh trên slide đứng đầu. Tiếp theo là những cột mà tên có một trong các từ sau, tiếng Việt hoặc tiếng Anh:
+
+- ảnh, hình, chân dung, chữ ký, biểu tượng, liên kết, đường dẫn (có "ảnh" và "hình" nên "ảnh thẻ", "ảnh đại diện", "hình ảnh" cũng được tính)
+- photo, picture, image, img, pic, avatar, portrait, headshot, logo, icon, thumbnail, signature, link, url
+
+Từ phải đứng riêng và có đủ dấu: `Ảnh nhân viên` và `photo_2` được tính, `Photographer` và `anh the` thì không. Các từ này chỉ đổi thứ tự gợi ý, bạn vẫn chọn được mọi cột.
+
 Nếu không có ảnh thay thế, các hàng đó giữ ảnh trên mẫu và không cắt. Cả hai trường hợp đều có một [cảnh báo](errors.md#picture-missing), kể cả khi ô trống.
 
 ## Cách cắt {#crops}

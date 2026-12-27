@@ -29,10 +29,22 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - Pictures from links are downloaded faster: up to 8 at once instead of 4.
 - JPEG and PNG pictures are cropped as PowerPoint does it: **Crop** in PowerPoint shows the part that was cut off, and can move
   it. To remove that part from the file, use **Compress Pictures** in PowerPoint.
+- The steps of a workbook in New are now called *Worksheets*, *Template*, *Replace Text*, *Replace Pictures* and *Output*.
+- **About** no longer shows the folder and the log file of the app. Look in **Settings** for the folder and the log.
+- **Run** glows when the run is ready to start. After a click it is off, and a light goes around the bar once.
+- For a picture, the app suggests the columns with a word such as *photo*, *link* or *ảnh* in their name first.
+- In the previews, a slide shimmers until its picture is ready. One that cannot be drawn stays blank, with only the frames
+  of its pictures.
+- Any key skips the opening animation.
+- **Turn off motion** in the settings makes everything change at once. Only the opening animation and the logo still move.
+- The credits in **About** name who did what in this version: author, developer, UI designer and logo.
 
 ### Fixed
 
 - Runs with hundreds of pictures from Google Drive no longer lose them because Google Drive refuses to open more of its pages.
+- *What's new* in **About** opens under its title instead of beside it.
+- **Choose** stays beside the save folder when a message is shown under it.
+- A long column name stays inside its frame.
 
 ## [2.0.0-beta.1]
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/components/ui/button";
 import { Dialog, type DialogProps } from "@/components/ui/dialog";
 import { Dropdown } from "@/components/ui/dropdown";
@@ -114,6 +114,12 @@ export const EscapeClosesTheTopOne: Story = {
   play: async ({ args, canvasElement }) => {
     onTop.mockClear();
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Chọn" }));
+    // The menu is longer than the dialog, and nothing cuts it off.
+    const last = within(canvasElement).getByRole("option", { name: "Hai" });
+    await waitFor(() => {
+      const { left, bottom } = last.getBoundingClientRect();
+      expect(last.contains(document.elementFromPoint(left + 20, bottom - 5))).toBe(true);
+    });
     await userEvent.keyboard("{Escape}");
     await expect(within(canvasElement).queryByRole("listbox")).toBeNull();
     await expect(onTop).not.toHaveBeenCalled();

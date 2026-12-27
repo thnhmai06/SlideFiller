@@ -97,7 +97,11 @@ export function SheetRows({ sheet }: { sheet: Sheet }) {
       there();
       whenDrawn(row, (element) => {
         if (focus) pointAt(element);
-        else element.animate([{ background: "var(--accent-muted)" }, { background: "transparent" }], 1200);
+        else
+          element.animate([{ background: "var(--accent-muted)" }, { background: "transparent" }], {
+            duration: 1200,
+            easing: isStill() ? "step-end" : "linear",
+          });
       });
     }, 80);
   };

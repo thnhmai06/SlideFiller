@@ -32,7 +32,9 @@ Chỉ một slide được chép; các slide khác trong file bị bỏ qua. Có
 - Gõ số thứ tự ở **Chọn slide làm mẫu** rồi nhấn <kbd>Enter</kbd>.
 - Bấm **Chọn làm mẫu** trong cửa sổ xem trước.
 
-Khung trên các hình nhỏ cho biết slide có ảnh ở đâu. Khi bạn chọn slide khác, thiết lập thay thế cho những tên mà slide đó không có được cất đi. Chúng trở lại khi bạn chọn lại slide cũ.
+Khung trên các hình nhỏ cho biết slide có ảnh ở đâu. Slide có hiệu ứng lấp lánh cho tới khi hình của nó sẵn sàng, và để trống nếu ứng dụng không vẽ được.
+
+Khi bạn chọn slide khác, thiết lập thay thế cho những tên mà slide đó không có được cất đi. Chúng trở lại khi bạn chọn lại slide cũ.
 
 ## Xem trước {#preview}
 
