@@ -83,7 +83,9 @@ than a rule that fits in one sentence.
   blank (`Worksheet.GetRowErrors`, by the type of the cell, so a typed `#N/A` is a text). When none has a text the place
   stays empty, which is one warning per placeholder (`ItemMissing`). A name that the template uses in conditional blocks only
   (`ITemplateEngine.ScanShown`) is there to be blank, so then it is `ItemConditional` and no warning, unless a cell holds an
-  error. A placeholder no column is bound to stays as it is written, and the worksheet warns of it once (`ItemUnbound`).
+  error or the slide has a gap: `{{^Phone}}Mail: {{Mail}}{{/Phone}}` with both blank (`ITemplateEngine.ScanMissed`, asked for
+  the row, as only its values say which blocks are shown). A name without a column leaves the same gap inside a block, and
+  nothing tells it, because it may be a field of the items of a list. A placeholder no column is bound to stays as it is written, and the worksheet warns of it once (`ItemUnbound`).
 - **Pictures** (`PicturePicker`). The columns are tried in turn and the first that gives a *usable* picture wins, then the
   fallback, then the template keeps its own. Example: column "Ảnh" has a dead link and "Ảnh cũ" a good one, so the slide
   gets "Ảnh cũ" and no warning. When no column works, blank ones included, that is one warning per picture (`ItemMissing`),

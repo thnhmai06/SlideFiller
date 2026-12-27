@@ -61,6 +61,17 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 			.ToHashSet(StringComparer.OrdinalIgnoreCase);
 	}
 
+	/// <summary>Finds the placeholders that leave a gap in a row, because they are blank and their block is shown.</summary>
+	/// <param name="boxes">The boxes of the template.</param>
+	/// <param name="resolvedValue">The values of the row by placeholder name.</param>
+	/// <returns>Their names, compared ignoring case.</returns>
+	public IReadOnlySet<string> FindMissed(IEnumerable<ReadOnlyTextBox> boxes,
+		IReadOnlyDictionary<string, string> resolvedValue)
+	{
+		return boxes.SelectMany(box => templateEngine.ScanMissed(box.DisplayText, resolvedValue))
+			.ToHashSet(StringComparer.OrdinalIgnoreCase);
+	}
+
 	/// <summary>
 	///     Renders all template placeholders in the given text box, replacing them with values
 	///     from <paramref name="resolvedValue" /> while preserving the formatting of each text part.

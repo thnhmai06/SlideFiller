@@ -253,8 +253,9 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		IReadOnlyDictionary<ColumnIdentifier, int> Headers,
 		IReadOnlySet<ColumnIdentifier> Duplicates);
 
-	// The placeholders of the template slide, and those of them that are written outside every conditional block.
-	private sealed record SlidePlaceholders(IReadOnlyList<string> All, IReadOnlySet<string> Shown);
+	// The placeholders of the template slide, those of them that are written outside every block, and the boxes they are in.
+	private sealed record SlidePlaceholders(
+		IReadOnlyList<string> All, IReadOnlySet<string> Shown, IReadOnlyList<ReadOnlyTextBox> Boxes);
 
 	#region Files
 
@@ -394,6 +395,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		if (Plan.FillNotes && slide.Notes is { } notes) _services.Text.Compose(notes, values);
 
 		var (filled, total, warnings) = (0, 0, 0);
+		IReadOnlySet<string>? missed = null;
 		foreach (var name in placeholders.All)
 		{
 			if (!texts.TryGetValue(name, out var text)) continue;
@@ -406,8 +408,9 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 				log.Write(LogLevel.Information, new ItemFilled(item, column));
 				filled++;
 			}
-			// A blank cell is what the block is for; an error in it is not.
-			else if (!placeholders.Shown.Contains(name) && text.Skipped.All(skipped => skipped.Error is null))
+			// A blank cell is what the block is for, unless it leaves a gap in the block of another name. An error is not.
+			else if (!placeholders.Shown.Contains(name) && text.Skipped.All(skipped => skipped.Error is null)
+			         && !(missed ??= _services.Text.FindMissed(placeholders.Boxes, values)).Contains(name))
 			{
 				if (text.Skipped.Count > 0) log.Write(LogLevel.Information, new ItemConditional(item));
 				filled++;
@@ -438,13 +441,14 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 
 	private SlidePlaceholders FindPlaceholders(ReadOnlySlide source)
 	{
-		var boxes = Plan.FillNotes && source.Notes is { } notes ? source.TextBoxes.Append(notes) : source.TextBoxes;
+		List<ReadOnlyTextBox> boxes = [.. source.TextBoxes];
+		if (Plan.FillNotes && source.Notes is { } notes) boxes.Add(notes);
 		return new SlidePlaceholders(
 			[
 				.. source.Placeholders.Concat(Plan.FillNotes ? source.NotePlaceholders : [])
 					.Distinct(StringComparer.OrdinalIgnoreCase)
 			],
-			_services.Text.FindShown(boxes));
+			_services.Text.FindShown(boxes), boxes);
 	}
 
 	// Looks for what does not fit between the recipe and the files as they are now, and logs what the log was not told yet.

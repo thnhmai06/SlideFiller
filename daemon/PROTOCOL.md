@@ -601,7 +601,7 @@ Content of the log of a run (▲: counted as a warning):
 | row | `Item.CropFailed` | `item`, `crop: Crop` | the app failed on it |
 | row | `Item.NextCrop` | `item`, `crop: Crop` | that crop has its turn |
 | row | `Item.Filled` | `item`, `column` | the column the text or picture came from |
-| row | `Item.Conditional` | `item` | no column has a text, and the name is only used by conditional blocks |
+| row | `Item.Conditional` | `item` | no column has a text, and the slide of this row has no gap for it: the name is only used by conditional blocks, or in a block of another name that is not shown |
 | row | `Item.Missing` ▲ | `item`, `columns: string[]`, `result: "Empty" \| "TemplatePicture" \| "AlternativePicture"` | no column gave a text or a picture; once per placeholder and per picture |
 | row | `Row.Done` | `slide`, `texts: Share`, `images: Share`, `warnings`, `seconds` | |
 

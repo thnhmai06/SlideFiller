@@ -146,6 +146,44 @@ public sealed class ImageCacheTests : IDisposable
 		late.Should().Equal(new DownloadStep.Reused());
 	}
 
+	/// <summary>Whoever comes while a download ends is told how it ended, whichever of the two is first.</summary>
+	[Fact]
+	public async Task FetchAsync_ComesAsTheDownloadEnds_IsToldThatThePictureIsThere()
+	{
+		var bytes = MakePngBytes(8);
+		var cloud = Substitute.For<ICloudClient>();
+		cloud.InspectAsync(Arg.Any<Uri>(), Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>())
+			.Returns(call => new ContentInformation((Uri)call[0]!, "image/png", (uint)bytes.Length));
+		cloud.DownloadToFileAsync(Arg.Any<Uri>(), Arg.Any<string>(), Arg.Any<long>(), Arg.Any<HttpClient?>(),
+				Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>())
+			.Returns(call => File.WriteAllBytesAsync((string)call[1]!, bytes));
+		using var cache = new ImageCache(new LocalFileStore(), CreateCacheFolder(), cloud, MakeLoader(true),
+			MakeHttpClientFactory(), MakeSettings(1, 1), Substitute.For<ILog>());
+		var ct = TestContext.Current.CancellationToken;
+
+		for (var i = 0; i < 200; i++)
+		{
+			var uri = new Uri($"https://example.com/{i}.png");
+			var steps = new List<DownloadStep>();
+			var other = Task.CompletedTask;
+			await cache.FetchAsync(uri, step =>
+			{
+				if (step is not DownloadStep.Finished) return;
+				using var comes = new ManualResetEventSlim();
+				other = Task.Run(() =>
+				{
+					comes.Set();
+					return cache.FetchAsync(uri, steps.Add, ct);
+				}, ct);
+				comes.Wait(ct);
+			}, ct);
+			await other;
+
+			steps.Should().NotBeEmpty();
+			steps[^1].Should().Match(step => step is DownloadStep.Finished || step is DownloadStep.Reused);
+		}
+	}
+
 	/// <summary>Two source URIs whose <c>InspectAsync</c> resolves to the same final URI share one download.</summary>
 	[Fact]
 	public async Task FetchAsync_TwoSourcesResolvingToTheSameUri_DownloadOnceAndShareTheFile()

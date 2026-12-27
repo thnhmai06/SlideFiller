@@ -36,6 +36,15 @@ public interface ITemplateEngine
 	IReadOnlySet<string> ScanShown(string templateText);
 
 	/// <summary>
+	///     Finds the placeholders that leave a gap in the rendered text: their value is blank, and every block around them
+	///     is shown.
+	/// </summary>
+	/// <param name="templateText">The text of the template.</param>
+	/// <param name="resolvedValue">The values by placeholder name.</param>
+	/// <returns>Their names, compared ignoring case; none for a text that is not well formed.</returns>
+	IReadOnlySet<string> ScanMissed(string templateText, IReadOnlyDictionary<string, string> resolvedValue);
+
+	/// <summary>
 	///     Renders the provided template text by replacing placeholders with their corresponding resolved values.
 	///     The replacement values are supplied through a dictionary where the key is the placeholder name
 	///     and the value is the content to replace it with.

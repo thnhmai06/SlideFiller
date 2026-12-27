@@ -118,7 +118,7 @@ internal sealed class ImageCache(
 		CancellationToken ct)
 	{
 		var key = Normalize(source);
-		var begun = false;
+		var (begun, ended) = (false, false);
 		var inspection = _inspections.GetOrAdd(
 			key,
 			_ => new SharedDownload<Inspection>(tell => Shared(() => InspectAsync(source, tell))));
@@ -137,19 +137,23 @@ internal sealed class ImageCache(
 		var download = _downloads.GetOrAdd(
 			target,
 			_ => new SharedDownload<Result<string>>(tell => Shared(() => DownloadAsync(source, info, target, tell))));
-		var isOld = !Watch(download);
+		Watch(download);
 
 		var result = await FollowAsync(download.Task, watch, ct).ConfigureAwait(false);
-		if (isOld && result.Problem is null) watch?.Invoke(new DownloadStep.Reused());
+		// It was over before this caller came, or ended just as it did.
+		if (!ended && result.Problem is null) watch?.Invoke(new DownloadStep.Reused());
 		return (result, () => _downloads.TryRemove(KeyValuePair.Create(target, download)));
 
-		bool Watch<T>(SharedDownload<T> shared)
+		void Watch<T>(SharedDownload<T> shared)
 		{
-			if (watch is null || !shared.HasNews) return false;
+			if (watch is null || !shared.HasNews) return;
 			if (!begun) watch(new DownloadStep.Started());
 			begun = true;
-			shared.Watch(watch);
-			return true;
+			shared.Watch(step =>
+			{
+				ended |= step is DownloadStep.Finished or DownloadStep.Reused;
+				watch(step);
+			});
 		}
 	}
 

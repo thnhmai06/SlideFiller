@@ -40,7 +40,7 @@ Usually one column is enough. With several, the first one that has something in 
 | Situation | On the slide |
 |---|---|
 | A column has content | The content |
-| All its columns are empty in this row | Nothing. The row gets a [warning](errors.md#texts-missing), except when the name is only used in a condition |
+| All its columns are empty in this row | Nothing. The row gets a [warning](errors.md#texts-missing), except when the name is only used in a [block](prepare-template.md#placeholder-syntax) and the slide has no gap for it |
 | No column is assigned | The placeholder as you wrote it, with one [warning](errors.md#placeholder-unbound) for the file. A block of this name can disappear instead |
 
 Conditions, lists and fields of a JSON value are written in the template. See [Placeholder syntax](prepare-template.md#placeholder-syntax).

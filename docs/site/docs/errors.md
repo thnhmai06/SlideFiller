@@ -158,7 +158,7 @@ No column gave a usable picture in this row. It is a warning, also when all colu
 
 ### Left empty {#texts-missing}
 
-No column of the placeholder has a text in this row, so its place on the slide is empty. The lines above it say whether the cells are blank or hold an Excel error such as `#N/A`. Fill the cell, correct the formula, or add another column as a second choice. If the text may be missing, put it in a [conditional block](prepare-template.md#placeholder-syntax): a blank cell is no warning then.
+No column of the placeholder has a text in this row, so its place on the slide is empty. The lines above it say whether the cells are blank or hold an Excel error such as `#N/A`. Fill the cell, correct the formula, or add another column as a second choice. If the text may be missing, put it in a [conditional block](prepare-template.md#placeholder-syntax) of its own name: a blank cell is no warning then. In the block of another name it is one whenever that block is shown.
 
 ### Stays as it is on the slides {#placeholder-unbound}
 

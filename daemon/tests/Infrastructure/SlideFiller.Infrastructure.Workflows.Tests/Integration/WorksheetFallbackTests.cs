@@ -95,6 +95,31 @@ public sealed class WorksheetFallbackTests : IDisposable
 		ShouldBeMissing(Contents(harness, LogLevel.Warning).Should().ContainSingle().Which, block, LogItemResult.Empty, "List");
 	}
 
+	/// <summary>A blank cell in the block of another name is a warning in the rows that show the block, and in no other.</summary>
+	[Fact]
+	public async Task Run_BlankInsideABlockOfAnotherName_WarnsOnlyWhereTheBlockIsShown()
+	{
+		_files.EditTemplate("Test Info", "{{^Phone}}Mail: {{Mail}}{{/Phone}}");
+		_files.Cells(["Mail", "Phone"], ["", "1"], ["", ""], ["m", ""]);
+		await using var harness = new WorkflowTestHarness();
+
+		await RunAsync(harness, _files.Plan() with
+		{
+			TextInstructions =
+			[
+				new TextInstruction(new HashSet<string> { "Mail" }, [new ColumnIdentifier("Mail")]),
+				new TextInstruction(new HashSet<string> { "Phone" }, [new ColumnIdentifier("Phone")])
+			]
+		});
+
+		var lines = harness.Announced("fallback").Where(line => line.Level == LogLevel.Warning && line.Content is not ItemUnbound)
+			.ToList();
+		lines.Should().ContainSingle().Which.At.Should().Contain(at => at.Key == "row" && Equals(at.Value, 2));
+		ShouldBeMissing(lines[0].Content!, new LogItem(LogItemKind.Text, "Mail"), LogItemResult.Empty, "Mail");
+		Contents(harness, LogLevel.Information).OfType<RowDone>().Select(row => row.Texts).Should()
+			.Equal(new FilledShare(2, 2), new FilledShare(1, 2), new FilledShare(2, 2));
+	}
+
 	/// <summary>A row is told from its start to its end, and the last line sums it up.</summary>
 	[Fact]
 	public async Task Run_Row_IsToldFromItsStartToItsEnd()
