@@ -350,8 +350,8 @@ needs.
 
 ## Security Patterns (CodeQL)
 
-CodeQL config lives at `.github/codeql/codeql-config.yml` and excludes `tests/**`. A pull request is scanned for C# and
-the workflows, `main` also for TypeScript and Rust.
+CodeQL config lives at `.github/codeql/codeql-config.yml` and excludes `tests/**`. Every pull request and
+`main` are scanned for C#, the workflows, TypeScript and Rust.
 
 ### Path injection (`cs/path-injection`)
 
