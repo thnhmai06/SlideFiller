@@ -241,8 +241,8 @@ internal sealed class Compiler(
 		IReadOnlyList<(string Template, string Workbook, string Worksheet)> names, IReadOnlyList<bool> makesFile)
 	{
 		var extension = $".{request.PresentationType.ToString().ToLowerInvariant()}";
-		var outputs = names.Select(name => Path.Combine(request.SaveFolder, Naming.SanitizeFileName(name.Template),
-				Naming.SanitizeFileName(name.Workbook), Naming.SanitizeFileName(name.Worksheet) + extension))
+		var outputs = names.Select(name => Path.Combine(request.SaveFolder, Naming.SanitizeFileName(name.Template, "_"),
+				Naming.SanitizeFileName(name.Workbook, "_"), Naming.SanitizeFileName(name.Worksheet, "_") + extension))
 			.ToList();
 		var making = outputs.Index().Where(item => makesFile[item.Index]).ToList();
 		var unique = Naming.Unique([.. making.Select(item => item.Item)],
