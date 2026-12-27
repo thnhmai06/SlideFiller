@@ -67,7 +67,12 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     const { box, step, field } = place;
     if (box) {
       findBooks(draft, box, "");
-      viewOf(draft).setState(({ steps }) => ({ open: box, steps: step ? { ...steps, [box]: step } : steps }));
+      viewOf(draft).setState(({ steps, folded }) => ({
+        open: box,
+        steps: step ? { ...steps, [box]: step } : steps,
+        // What it leads to may be in any of the workbooks.
+        folded: step === 2 ? { ...folded, [box]: [] } : folded,
+      }));
     }
     // Once the boxes have rolled open.
     setTimeout(() => {

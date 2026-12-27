@@ -8,7 +8,7 @@ import { fileName } from "@/lib/paths";
 import { unfinished } from "@/services/navigation";
 import { useServices, useWords } from "@/services/services";
 import { type Entry, entryIssue, hasNoRule } from "./checks";
-import { findBooks, viewOf } from "./create-view";
+import { findBooks, foldBook, viewOf } from "./create-view";
 import { type Box, countRows } from "./draft";
 import { useDraft, useEntries } from "./draft-context";
 import type { DraftStore } from "./draft-store";
@@ -16,14 +16,18 @@ import type { DraftStore } from "./draft-store";
 /** As many files as are in view; the rest is a scroll away. */
 const IN_VIEW = 8;
 
-/** Opens step 2 at a worksheet, once that step has rolled open. */
+/** What rolls open on the way to a worksheet. */
+const ROLLING = [".kit-book > .sg-disc__body", ".kit-steps > .sg-disc > .sg-disc__body"];
+
+/** Opens step 2 at a worksheet, once that step and the workbook have rolled open. */
 function showSheet(draft: DraftStore, box: string, { book, sheet }: Entry) {
   findBooks(draft, box, "");
+  foldBook(draft, box, book, false);
   viewOf(draft).setState(({ steps }) => ({ steps: { ...steps, [box]: 2 } }));
   requestAnimationFrame(() => {
     const at = `[data-box="${box}"] [data-book="${CSS.escape(book)}"] [data-sheet="${CSS.escape(sheet)}"]`;
     const find = () => document.querySelector<HTMLElement>(at);
-    const rolls = find()?.closest(".sg-disc__body")?.getAnimations() ?? [];
+    const rolls = ROLLING.flatMap((body) => find()?.closest(body)?.getAnimations() ?? []);
     void Promise.allSettled(rolls.map((roll) => roll.finished)).then(() => setTimeout(() => pointAtRow(find), 50));
   });
 }

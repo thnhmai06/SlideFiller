@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -10,6 +11,7 @@ import { nameKey } from "@/lib/names";
 import { EXTENSIONS, fileName, folderOf } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import type { Ask } from "./box-card";
+import { foldBook, useView } from "./create-view";
 import { type Book, type Box, countRows, hasChoices, isLocked, isOpen, isUnread, twinNames } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { PathField } from "./path-field";
@@ -121,6 +123,7 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
   const { path } = book;
   const twin = useDraftState((state) => bookTwins(state.draft.boxes).has(nameKey(fileName(path))));
   const [taken, setTaken] = useState<string | null>(null);
+  const folded = useView((view) => view.folded[box.id]?.includes(path) ?? false);
   const locked = isLocked(book);
   const unread = isUnread(book);
   const name = fileName(path);
@@ -130,6 +133,7 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
       const at = box.books.indexOf(book);
       const near = box.books[at + 1] ?? box.books[at - 1];
       draft.removeBook(box.id, path);
+      foldBook(draft, box.id, path, false);
       focusNear(box.id, near?.path);
     };
     if (!hasChoices(book)) return away();
@@ -187,27 +191,34 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
 
   const chosen = book.sheets.filter((sheet) => sheet.included);
   return (
-    <section className="kit-book" aria-label={name} data-book={path}>
-      <div className="kit-book__head">
-        <span className="kit-book__name mono" title={path}>
+    <Fold
+      className="kit-book"
+      aria-label={name}
+      data-book={path}
+      open={!folded}
+      onToggle={() => foldBook(draft, box.id, path, !folded)}
+      title={
+        <span className="mono" title={path}>
           <strong>{name}</strong>
           {twin ? <span className="kit-twin small muted">{folderOf(path)}</span> : null}
         </span>
-        <span className="small muted">
-          {book.reading ? (
-            text.reading
-          ) : !isOpen(book) ? (
-            <strong className="kit-issues">
-              <Icon name="error-circle" size={14} filled /> {problemLabel(words, book)}
-            </strong>
-          ) : (
-            words.create.dataSummary(
-              chosen.length,
-              book.sheets.length,
-              chosen.reduce((sum, sheet) => sum + countRows(sheet), 0),
-            )
-          )}
-        </span>
+      }
+      summary={
+        book.reading ? (
+          text.reading
+        ) : !isOpen(book) ? (
+          <strong className="kit-issues">
+            <Icon name="error-circle" size={14} filled /> {problemLabel(words, book)}
+          </strong>
+        ) : (
+          words.create.dataSummary(
+            chosen.length,
+            book.sheets.length,
+            chosen.reduce((sum, sheet) => sum + countRows(sheet), 0),
+          )
+        )
+      }
+      actions={
         <Button
           className="sg-btn--sm kit-destroy kit-destroy--head"
           aria-label={text.remove(name)}
@@ -216,7 +227,8 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
         >
           <Icon name="delete" size={16} />
         </Button>
-      </div>
+      }
+    >
       <div className="kit-pathrow">
         <strong className="kit-sec">{text.path}</strong>
         <Icon name="workbook" size={16} />
@@ -262,6 +274,6 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
       ) : (
         <SheetList box={box} book={book} />
       )}
-    </section>
+    </Fold>
   );
 }

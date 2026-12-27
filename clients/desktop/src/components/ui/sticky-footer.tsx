@@ -2,7 +2,7 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
 
 /** How long the light takes to go round, in milliseconds. */
-export const ROUND = 900;
+export const ROUND = 600;
 
 /* A stroke cannot fade along its path, so the light is many strokes that end at the same point, each a bit shorter. */
 const TAILS = Array.from({ length: 24 }, (_, i) => 24 - i);

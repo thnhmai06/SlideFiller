@@ -456,6 +456,30 @@ export const AddedWorkbookRollsOpen: Story = {
   },
 };
 
+export const FoldsWorkbooks: Story = {
+  decorators: SearchesWorkbooks.decorators,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    const list = within(await canvas.findByRole("region", { name: "Các workbook" }));
+    const heads = () => list.getAllByRole("button", { name: /\.xlsx.*worksheet/ });
+    const states = () => heads().map((head) => head.getAttribute("aria-expanded"));
+    await expect(new Set(states())).toEqual(new Set(["true"]));
+
+    const [first] = heads();
+    const card = first.closest<HTMLElement>("[data-book]") as HTMLElement;
+    const sheet = card.querySelector<HTMLElement>("[data-sheet]")?.dataset.sheet ?? "";
+    await userEvent.click(first);
+    await waitFor(() => expect(card.querySelector("[data-sheet]")).toBeNull());
+    await expect(states().filter((open) => open === "false")).toHaveLength(1);
+
+    // The way to a worksheet unfolds its workbook.
+    await openStep(canvas, /^5\s*Kết quả/);
+    await userEvent.click((await canvas.findAllByRole("button", { name: sheet }))[0]);
+    await waitFor(() => expect(canvasElement.querySelector(`[data-sheet="${sheet}"]`)).toBeVisible());
+  },
+};
+
 const twicePlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   await openBox(canvas, /GiayKhen\.pptx · Slide 02.*presentation/);
