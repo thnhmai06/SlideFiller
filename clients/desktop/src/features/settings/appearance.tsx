@@ -55,14 +55,6 @@ export function Appearance({ theme }: { theme: ThemeChoice }) {
           </div>
         </Field>
       </div>
-      <div className="kit-span2">
-        <SettingRow
-          title={text.still}
-          description={text.stillNote}
-          onToggle={() => stop(!still)}
-          control={<Switch aria-label={text.still} checked={still} onChange={stop} />}
-        />
-      </div>
       <div className="kit-set__rule" />
       <div className="kit-span2">
         <SettingRow
@@ -77,6 +69,14 @@ export function Appearance({ theme }: { theme: ThemeChoice }) {
               onChange={tray}
             />
           }
+        />
+      </div>
+      <div className="kit-span2">
+        <SettingRow
+          title={text.still}
+          description={text.stillNote}
+          onToggle={() => stop(!still)}
+          control={<Switch aria-label={text.still} checked={still} onChange={stop} />}
         />
       </div>
     </div>
