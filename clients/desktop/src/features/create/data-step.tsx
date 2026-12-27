@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { fuzzySearch } from "@/components/ui/fuzzy-search";
 import { Icon } from "@/components/ui/icon";
 import { Leaving } from "@/components/ui/leaving";
+import { isStill } from "@/components/ui/motion";
 import { Notice } from "@/components/ui/notice";
 import { SearchField } from "@/components/ui/search-field";
 import { nameKey } from "@/lib/names";
@@ -17,6 +18,8 @@ import { useDraft, useDraftState } from "./draft-context";
 import { bookTwins, WorkbookCard } from "./workbook-card";
 
 const NOTICE_TIME = 5000;
+/** As long as a new row needs to roll open and fill. */
+const FOLLOW_TIME = 700;
 
 /** Step 2: the workbooks of the box, each with its worksheets. */
 export function DataStep({ box, onAsk }: { box: Box; onAsk: (ask: Ask) => void }) {
@@ -34,11 +37,14 @@ export function DataStep({ box, onAsk }: { box: Box; onAsk: (ask: Ask) => void }
     return () => clearTimeout(timer);
   }, [note]);
 
-  /* A search never hides a workbook that was just added. */
+  /* A search never hides a workbook that was just added, and the list goes to it. */
+  const list = useRef<HTMLDivElement>(null);
   const before = useRef(count);
   useEffect(() => {
-    if (count > before.current || !count) findBooks(draft, box.id, "");
+    const added = count > before.current;
     before.current = count;
+    if (added || !count) findBooks(draft, box.id, "");
+    if (added && list.current) return follow(list.current);
   }, [count, draft, box.id]);
 
   return (
@@ -62,12 +68,14 @@ export function DataStep({ box, onAsk }: { box: Box; onAsk: (ask: Ask) => void }
       ) : null}
       {/* Several workbooks scroll in their own area, so the steps below stay in reach, also by keyboard. */}
       <div
+        ref={list}
         className={many ? "kit-books kit-many" : "kit-books"}
         {...(many ? { tabIndex: 0, role: "region", "aria-label": text.books } : null)}
       >
         <Leaving
           items={box.books.map((book) => ({ id: book.path, book }))}
           shown={new Set(found.map((book) => book.path))}
+          filling={({ book }) => book.reading}
         >
           {({ book }) => <WorkbookCard box={box} book={book} onAsk={onAsk} />}
         </Leaving>
@@ -79,6 +87,29 @@ export function DataStep({ box, onAsk }: { box: Box; onAsk: (ask: Ask) => void }
       ) : null}
     </>
   );
+}
+
+/** Brings the last row of a list into view while the row rolls open. The user's own scrolling ends it. */
+function follow(list: HTMLElement) {
+  const row = list.lastElementChild as HTMLElement | null;
+  const until = performance.now() + FOLLOW_TIME;
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    list.removeEventListener("wheel", stop);
+    list.removeEventListener("pointerdown", stop);
+  };
+  const step = () => {
+    if (!row || performance.now() > until) return stop();
+    const left = Math.min(row.offsetTop, list.scrollHeight - list.clientHeight) - list.scrollTop;
+    // A part of the way in each frame, whole pixels at least, so it slows down as it arrives.
+    list.scrollTop += isStill() ? left : Math.sign(left) * Math.ceil(Math.abs(left) / 5);
+    frame = requestAnimationFrame(step);
+  };
+  list.addEventListener("wheel", stop, { passive: true });
+  list.addEventListener("pointerdown", stop);
+  frame = requestAnimationFrame(step);
+  return stop;
 }
 
 /**

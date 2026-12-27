@@ -403,6 +403,59 @@ export const SearchesWorkbooks: Story = {
   },
 };
 
+let finishReading = () => {};
+/** A workbook that is added rolls open where it can be seen, and grows once its file is read. */
+export const AddedWorkbookRollsOpen: Story = {
+  decorators: [
+    withServices({
+      language: "vi",
+      replies: {
+        ...school,
+        "document.workbook.summarize": async (body: { path: string }) => {
+          if (body.path === EXAM) await new Promise<void>((resolve) => (finishReading = resolve));
+          return school["document.workbook.summarize"](body);
+        },
+      },
+      files: { pick: async () => [EXAM] },
+      draft: {
+        load: async (): Promise<Draft> => ({
+          ...emptyDraft(),
+          saveFolder: "/home/user/KetQua",
+          boxes: [box("a", AWARDS, 1, GRADE_10, GRADE_11)],
+        }),
+      },
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    const list = await canvas.findByRole("region", { name: "Các workbook" });
+    const add = await canvas.findByRole("button", { name: "Thêm workbook" });
+    // What was there from the start does not roll.
+    const last = () => list.lastElementChild as HTMLElement;
+    await expect(last().getAnimations()).toHaveLength(0);
+
+    await userEvent.click(add);
+    await waitFor(() => expect(list.children).toHaveLength(3));
+    await expect(last().getAnimations()).toHaveLength(1);
+    const settled = () =>
+      Promise.all(
+        last()
+          .getAnimations()
+          .map((roll) => roll.finished),
+      );
+    await settled();
+    const { bottom } = list.getBoundingClientRect();
+    await waitFor(() => expect(last().getBoundingClientRect().top).toBeLessThan(bottom));
+    const reading = last().offsetHeight;
+
+    finishReading();
+    await waitFor(() => expect(last().getAnimations()).toHaveLength(1));
+    await settled();
+    await expect(last().offsetHeight).toBeGreaterThan(reading);
+  },
+};
+
 const twicePlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   await openBox(canvas, /GiayKhen\.pptx · Slide 02.*presentation/);
