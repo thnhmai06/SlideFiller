@@ -116,21 +116,23 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
 
       for (const name of [workbook, template]) await copyFile(join(SAMPLES, name), join(files.documents, name));
       const slides = join(files.documents, "Slides");
-      files.next([join(files.documents, workbook)]);
-      await button(create.add).click();
+      files.next([join(files.documents, template)]);
+      await button(create.addBox).click();
       await app.getByRole("textbox", { name: create.folder, exact: true }).fill(slides);
       await app.setViewportSize({ width: 1200, height: 1900 });
       const footer = app.locator(".sg-footbar");
       await shot("run-problem", footer);
 
-      await step(1, create.steps.data, () => button(create.data.preview).click());
-      await step(2, create.steps.template, async () => {
-        files.next([join(files.documents, template)]);
-        await button(rules.template.choose).click();
+      await step(1, create.steps.template, async () => {
         await expect(app.locator("img[src*=__preview]").first()).toBeVisible({ timeout: 20_000 });
         await button(rules.template.preview).click();
         await shot("preview", app.getByRole("dialog"));
         await app.keyboard.press("Escape");
+      });
+      await step(2, create.steps.data, async () => {
+        files.next([join(files.documents, workbook)]);
+        await button(create.add).click();
+        await button(create.data.preview).click();
       });
       await step(3, create.steps.texts, async () => {
         for (const name of texts) {

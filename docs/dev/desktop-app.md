@@ -41,6 +41,10 @@ src/i18n/        en and vi, one file for each feature
 - **Motion can be turned off** in the settings (`still` of the preferences). `data-still` on the page then stops every CSS
   animation but those of the splash and the logo (`tokens/base.css`), and code that moves something asks `isStill()` first.
   It is also true when the system asks for less motion.
+- **New is built of boxes**, one for each template slide, each with its workbooks and their worksheets
+  (`features/create/draft.ts`). No two boxes have the same slide: the picker greys it, and the daemon's
+  `Generation.TemplateRepeated` blocks the run. A workbook that several boxes have is read once and its password asked
+  once, while ticks and row filters stay with the box (`draft-store.ts`). A draft of an earlier build is not taken over.
 - **Columns are suggested by name.** The one named like the target comes first, then those that share the most letters with
   it. For a picture, the columns with a word such as *photo*, *ảnh* or *link* come before the latter (`isPictureColumn` in
   `features/create/draft.ts`). The words are listed in the user guide too, so change both.

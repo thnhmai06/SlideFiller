@@ -3,8 +3,6 @@ import { formatCount, formatNumber } from "@/lib/format";
 /** Steps 2 to 4 of New: the template, the texts and the pictures. */
 export const rules = {
   template: {
-    none: "No template yet. Choose a template file to continue.",
-    notChosen: "not chosen",
     choose: "Choose template",
     path: "Template file path",
     kind: "PowerPoint template",
@@ -16,6 +14,9 @@ export const rules = {
     retry: "Try again",
     summary: (name: string, slide: number) => `${name} · Slide ${formatCount(slide)}`,
     pick: "Choose the template slide",
+    taken: "used in another box",
+    takenSlide: (slide: number) => `Slide ${formatCount(slide)} is used in another box.`,
+    full: (name: string) => `Every slide of ${name} is used in another box.`,
     number: "Slide number",
     outOfRange: (total: number) => `Enter a number from 1 to ${formatNumber(total)}.`,
     preview: "Preview",
@@ -135,7 +136,7 @@ export const rules = {
     ] as { name: string; rows: [keys: (string | string[])[], what: string][] }[],
   },
   text: {
-    chooseTemplate: { before: "Choose a template in ", step: "step 2", after: " to see the text placeholders." },
+    chooseTemplate: { before: "Choose a template in ", step: "step 1", after: " to see the text placeholders." },
     none: "This slide has no text placeholders.",
     notes: "Replace in notes too",
     notesTip:
@@ -152,7 +153,7 @@ export const rules = {
     summary: (count: number) => `${formatCount(count)} ${count === 1 ? "placeholder" : "placeholders"}`,
   },
   picture: {
-    chooseTemplate: { before: "Choose a template in ", step: "step 2", after: " to choose picture shapes." },
+    chooseTemplate: { before: "Choose a template in ", step: "step 1", after: " to choose picture shapes." },
     summary: (count: number) => `${formatCount(count)} picture ${count === 1 ? "shape" : "shapes"}`,
     lost: {
       before: "The alternative picture for ",

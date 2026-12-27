@@ -2,8 +2,8 @@ import { type ComponentType, useEffect, useState } from "react";
 import type { SlideSummary } from "@/daemon/contract";
 import type { Language } from "@/services/preferences";
 import { withServices } from "@/services/story-services";
-import { type Book, usable } from "./draft";
-import { useBook, useDraft, useDraftState } from "./draft-context";
+import { type Box, isReading, usable } from "./draft";
+import { useBox, useDraft, useDraftState } from "./draft-context";
 
 export const COLUMNS = ["Họ tên", "Lớp", "Điểm", "Ảnh", "Ảnh cũ"];
 
@@ -47,35 +47,36 @@ export function stepServices({ language, slides = [slide(1), slide(2), slide(3)]
   return { decorator, previews };
 }
 
-/** Draws one step for a workbook with a template, as the screen does. */
+/** Draws one step for a box with a template and a workbook, as the screen does. */
 export function StepHost({
   step: Step,
-  template = "/home/user/Mau.pptx",
+  others = 0,
   arrange,
 }: {
-  step: ComponentType<{ book: Book }>;
-  /** `null`: no template is chosen. */
-  template?: string | null;
-  /** Changes the workbook once, after its files were read. */
-  arrange?: (book: Book) => Book;
+  step: ComponentType<{ box: Box }>;
+  /** Boxes of the same template before the shown one, each with a slide of its own. */
+  others?: number;
+  /** Changes the box once, after its files were read. */
+  arrange?: (box: Box) => Box;
 }) {
   const draft = useDraft();
-  const id = useDraftState((state) => state.draft.books[0]?.id);
-  const book = useBook(id ?? "");
+  const id = useDraftState((state) => state.draft.boxes[others]?.id);
+  const box = useBox(id ?? "");
   const [arranged, setArranged] = useState(!arrange);
   useEffect(() => {
-    if (draft.store.getState().draft.books.length) return;
-    draft.addBooks(["/home/user/DiemHK2.xlsx"]);
-    if (template) draft.setTemplate(draft.store.getState().draft.books[0].id, template);
-  }, [draft, template]);
+    if (draft.store.getState().draft.boxes.length) return;
+    for (let i = 0; i < others; i++) draft.addBox("/home/user/Mau.pptx");
+    const added = draft.addBox("/home/user/Mau.pptx");
+    if (added) draft.addBooks(added, ["/home/user/DiemHK2.xlsx"]);
+  }, [draft, others]);
   useEffect(() => {
-    if (arranged || !book || book.reading || !usable(book)) return;
-    draft.changeBook(book.id, arrange as (book: Book) => Book);
+    if (arranged || !box || isReading(box) || !usable(box)) return;
+    draft.changeBox(box.id, arrange as (box: Box) => Box);
     setArranged(true);
-  }, [arranged, arrange, book, draft]);
+  }, [arranged, arrange, box, draft]);
   return (
     <div className="kit" style={{ padding: 16, width: 900 }}>
-      {book && arranged && !book.reading ? <Step book={book} /> : null}
+      {box && arranged && !box.books.some((book) => book.reading) ? <Step box={box} /> : null}
     </div>
   );
 }

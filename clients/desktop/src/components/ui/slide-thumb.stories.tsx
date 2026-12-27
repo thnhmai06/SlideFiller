@@ -19,6 +19,13 @@ export const Idle: Story = {
   },
 };
 export const Selected: Story = { args: { selected: true, title: "Bấm để xem trước" } };
+export const Taken: Story = {
+  args: { note: "used in another box" },
+  play: async ({ canvasElement }) => {
+    const thumb = within(canvasElement).getByRole("button", { name: /used in another box/ });
+    await expect(thumb).toHaveAttribute("aria-disabled", "true");
+  },
+};
 export const Loading: Story = { args: { loading: true } };
 export const Dark: Story = {
   args: { selected: true },

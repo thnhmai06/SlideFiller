@@ -3,8 +3,6 @@ import type { rules as en } from "../en/rules";
 
 export const rules: typeof en = {
   template: {
-    none: "Chưa chọn mẫu. Chọn file mẫu để tiếp tục.",
-    notChosen: "chưa chọn",
     choose: "Chọn mẫu",
     path: "Đường dẫn file mẫu",
     kind: "Mẫu PowerPoint",
@@ -16,6 +14,9 @@ export const rules: typeof en = {
     retry: "Thử lại",
     summary: (name, slide) => `${name} · Slide ${formatCount(slide)}`,
     pick: "Chọn slide làm mẫu",
+    taken: "đang dùng ở hộp khác",
+    takenSlide: (slide) => `Slide ${formatCount(slide)} đang dùng ở hộp khác.`,
+    full: (name) => `Mọi slide của ${name} đã được dùng ở hộp khác.`,
     number: "Số thứ tự slide",
     outOfRange: (total) => `Nhập số từ 1 đến ${formatNumber(total)}.`,
     preview: "Xem trước",
@@ -135,7 +136,7 @@ export const rules: typeof en = {
     ],
   },
   text: {
-    chooseTemplate: { before: "Chọn mẫu ở ", step: "bước 2", after: " để thấy các placeholder văn bản." },
+    chooseTemplate: { before: "Chọn mẫu ở ", step: "bước 1", after: " để thấy các placeholder văn bản." },
     none: "Slide này không có placeholder văn bản.",
     notes: "Thay cả trong ghi chú",
     notesTip:
@@ -152,7 +153,7 @@ export const rules: typeof en = {
     summary: (count) => `${formatCount(count)} placeholder`,
   },
   picture: {
-    chooseTemplate: { before: "Chọn mẫu ở ", step: "bước 2", after: " để chọn shape hình ảnh." },
+    chooseTemplate: { before: "Chọn mẫu ở ", step: "bước 1", after: " để chọn shape hình ảnh." },
     summary: (count) => `${formatCount(count)} shape ảnh`,
     lost: { before: "Không tìm thấy ảnh thay thế của ", after: ". Ô nào không lấy được ảnh sẽ giữ ảnh trên mẫu." },
     gone: { before: "Slide mẫu không còn shape ", after: ". Shape trên mẫu giữ ảnh của nó." },

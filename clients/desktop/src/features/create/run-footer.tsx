@@ -11,9 +11,9 @@ import { pathProblem } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import { countStep, type Level, NO_ENTRIES, STEPS } from "./checks";
 import { viewOf } from "./create-view";
-import { countSlides, isLocked, isReading, isUnread, runName } from "./draft";
+import { countSlides, isReading, runName } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
-import { runProblems, totals } from "./draft-store";
+import { repeatedBoxes, runProblems, totals } from "./draft-store";
 import { useTakenNames } from "./run-options";
 
 type Props = {
@@ -21,7 +21,7 @@ type Props = {
   confirm: (replaced: number) => Promise<boolean>;
   /** Why the start failed, or `null` when one begins. */
   onFail: (problem: Problem | null) => void;
-  /** Before a jump: a search may hide the workbook it goes to. */
+  /** Before a jump: a search may hide the box it goes to. */
   onJump: () => void;
 };
 
@@ -35,11 +35,8 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
   const sum = useDraftState(
     useShallow((state) => ({
       ...totals(state, runName(state.draft, taken).trim(), machine.os),
-      books: state.draft.books.length,
-      slides: state.draft.books.reduce(
-        (all, book) => all + (isReading(book) || book.problem ? 0 : countSlides(book)),
-        0,
-      ),
+      boxes: state.draft.boxes.length,
+      slides: state.draft.boxes.reduce((all, box) => all + countSlides(box), 0),
     })),
   );
 
@@ -47,33 +44,31 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
   const last = useRef<Partial<Record<Level, string>>>({});
   const jump = (level: Level, back: boolean) => {
     const state = draft.store.getState();
-    const places: { key: string; book?: string; step?: (typeof STEPS)[number]; field?: "name" | "folder" }[] = [];
+    const places: { key: string; box?: string; step?: (typeof STEPS)[number]; field?: "name" | "folder" }[] = [];
     if (level === "block") {
       const { noName, nameTaken, folderRefused } = runProblems(state, draft.nameNow());
       if (noName || nameTaken) places.push({ key: "name", field: "name" });
       if (folderRefused || pathProblem(machine.os, state.draft.saveFolder, "folder"))
         places.push({ key: "folder", field: "folder" });
     }
-    for (const book of state.draft.books) {
-      if (isReading(book)) continue;
-      if (isLocked(book) || isUnread(book)) {
-        if (level === "block") places.push({ key: book.id, book: book.id });
-        continue;
-      }
-      const entries = state.preflight.entries.get(book.id) ?? NO_ENTRIES;
+    const repeated = repeatedBoxes(state, machine.os);
+    for (const box of state.draft.boxes) {
+      if (isReading(box)) continue;
+      const entries = state.preflight.entries.get(box.id) ?? NO_ENTRIES;
       for (const step of STEPS)
-        if (countStep(book, entries, step, level)) places.push({ key: book.id + step, book: book.id, step });
+        if (countStep(box, entries, step, level) || (level === "block" && step === 1 && repeated.has(box.id)))
+          places.push({ key: box.id + step, box: box.id, step });
     }
     const at = places.findIndex((place) => place.key === last.current[level]);
     const place = places[back ? (at > 0 ? at : places.length) - 1 : (at + 1) % places.length];
     if (!place) return;
     last.current[level] = place.key;
     onJump();
-    const { book, step, field } = place;
-    if (book) viewOf(draft).setState(({ steps }) => ({ open: book, steps: step ? { ...steps, [book]: step } : steps }));
+    const { box, step, field } = place;
+    if (box) viewOf(draft).setState(({ steps }) => ({ open: box, steps: step ? { ...steps, [box]: step } : steps }));
     // Once the boxes have rolled open.
     setTimeout(() => {
-      const inside = field ? `.kit-inputs__${field}` : `[data-book="${book}"]`;
+      const inside = field ? `.kit-inputs__${field}` : `[data-box="${box}"]`;
       const mark = document.querySelector(`${inside}[data-issue], ${inside} [data-issue="${level}"]`);
       (
         mark ??
@@ -158,9 +153,9 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     <StickyFooter
       busy={sending === "sent"}
       summary={
-        sum.books ? (
+        sum.boxes ? (
           <>
-            <span>{text.books(sum.books)}</span>
+            <span>{text.boxes(sum.boxes)}</span>
             <span>{text.presentations(sum.presentations)}</span>
             <span>{text.slides(sum.slides)}</span>
             {count("warn", sum.warnings)}

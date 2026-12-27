@@ -1,50 +1,54 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { Fragment, type ReactNode, useLayoutEffect, useRef } from "react";
 import { Notice } from "@/components/ui/notice";
 import { pointAtRow } from "@/components/ui/point-at";
 import { PreflightItem } from "@/components/ui/preflight-item";
 import type { Problem } from "@/daemon/contract";
 import { problemText } from "@/i18n/problem-text";
+import { fileName } from "@/lib/paths";
 import { unfinished } from "@/services/navigation";
 import { useServices, useWords } from "@/services/services";
-import { entryIssue, hasNoRule } from "./checks";
+import { type Entry, entryIssue, hasNoRule } from "./checks";
 import { viewOf } from "./create-view";
-import { type Book, countRows } from "./draft";
+import { type Box, countRows } from "./draft";
 import { useDraft, useEntries } from "./draft-context";
 import type { DraftStore } from "./draft-store";
 
 /** As many files as are in view; the rest is a scroll away. */
 const IN_VIEW = 8;
 
-/** Opens step 1 at a worksheet, once that step has rolled open. */
-function showSheet(draft: DraftStore, book: string, sheet: string) {
-  viewOf(draft).setState(({ steps }) => ({ steps: { ...steps, [book]: 1 } }));
+/** Opens step 2 at a worksheet, once that step has rolled open. */
+function showSheet(draft: DraftStore, box: string, { book, sheet }: Entry) {
+  viewOf(draft).setState(({ steps }) => ({ steps: { ...steps, [box]: 2 } }));
   requestAnimationFrame(() => {
-    const find = () => document.querySelector<HTMLElement>(`[data-book="${book}"] [data-sheet="${CSS.escape(sheet)}"]`);
+    const at = `[data-box="${box}"] [data-book="${CSS.escape(book)}"] [data-sheet="${CSS.escape(sheet)}"]`;
+    const find = () => document.querySelector<HTMLElement>(at);
     const rolls = find()?.closest(".sg-disc__body")?.getAnimations() ?? [];
     void Promise.allSettled(rolls.map((roll) => roll.finished)).then(() => setTimeout(() => pointAtRow(find), 50));
   });
 }
 
-/** Step 5: the presentations the run would make of this workbook. */
-export function PreflightStep({ book }: { book: Book }) {
+/** Step 5: the presentations the run would make of this box. */
+export function PreflightStep({ box }: { box: Box }) {
   const words = useWords();
   const text = words.create.output;
   const draft = useDraft();
   const { mirror, navigation } = useServices();
-  const entries = useEntries(book.id);
+  const entries = useEntries(box.id);
   const list = useRef<HTMLDivElement>(null);
 
   // Rows differ in height, so the first one out of view is measured.
   useLayoutEffect(() => {
     const element = list.current;
     if (!element) return;
-    const [first] = element.children as HTMLCollectionOf<HTMLElement>;
-    const next = element.children[IN_VIEW] as HTMLElement | undefined;
+    // The names of the workbooks lie between the files.
+    const items = element.querySelectorAll<HTMLElement>(":scope > .sg-preflight");
+    const [first] = items;
+    const next = items[IN_VIEW];
     const gap = Number.parseFloat(getComputedStyle(element).rowGap) || 0;
     element.style.maxHeight = first && next ? `${next.offsetTop - first.offsetTop - gap}px` : "";
   });
 
-  if (hasNoRule(book))
+  if (hasNoRule(box))
     return (
       <Notice tone="danger" data-issue="block">
         {text.noRule}
@@ -84,7 +88,38 @@ export function PreflightStep({ book }: { book: Book }) {
       </span>
     );
   };
-  const sheets = new Map(book.sheets.map((sheet) => [sheet.name, sheet]));
+  const item = (entry: Entry) => {
+    const issue = entryIssue(entry);
+    const level = issue?.level ?? "ok";
+    const sheet = box.books
+      .find((book) => book.path === entry.book)
+      ?.sheets.find((other) => other.name === entry.sheet);
+    return (
+      <PreflightItem
+        key={entry.result.presentation}
+        level={level}
+        levelLabel={words.create.level[level]}
+        path={entry.result.presentation}
+        problem={!issue ? undefined : issue.problem === "tooLong" ? text.tooLong : problemText(words, issue.problem)}
+        hint={issue ? hint(issue.problem) : null}
+        source={
+          <>
+            {text.from}{" "}
+            <button
+              type="button"
+              className="kit-sheetgo mono"
+              title={text.goSheet}
+              onClick={() => showSheet(draft, box.id, entry)}
+            >
+              {entry.sheet}
+            </button>
+          </>
+        }
+        aside={sheet ? words.create.footer.slides(countRows(sheet)) : null}
+        data-issue={issue?.level}
+      />
+    );
+  };
 
   return (
     <div className="kit-filelist">
@@ -92,38 +127,19 @@ export function PreflightStep({ book }: { book: Book }) {
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard. */}
       {/* biome-ignore lint/a11y/useSemanticElements: a list of its own items is not a form group. */}
       <div className="kit-preflight" ref={list} tabIndex={0} role="group" aria-label={text.list}>
-        {entries.map((entry) => {
-          const issue = entryIssue(entry);
-          const level = issue?.level ?? "ok";
-          const sheet = sheets.get(entry.sheet);
-          return (
-            <PreflightItem
-              key={entry.result.presentation}
-              level={level}
-              levelLabel={words.create.level[level]}
-              path={entry.result.presentation}
-              problem={
-                !issue ? undefined : issue.problem === "tooLong" ? text.tooLong : problemText(words, issue.problem)
-              }
-              hint={issue ? hint(issue.problem) : null}
-              source={
-                <>
-                  {text.from}{" "}
-                  <button
-                    type="button"
-                    className="kit-sheetgo mono"
-                    title={text.goSheet}
-                    onClick={() => showSheet(draft, book.id, entry.sheet)}
-                  >
-                    {entry.sheet}
-                  </button>
-                </>
-              }
-              aside={sheet ? words.create.footer.slides(countRows(sheet)) : null}
-              data-issue={issue?.level}
-            />
-          );
-        })}
+        {box.books.length < 2
+          ? entries.map(item)
+          : box.books.map(({ path }) => {
+              const made = entries.filter((entry) => entry.book === path);
+              return made.length ? (
+                <Fragment key={path}>
+                  <strong className="kit-preflight__book small mono" title={path}>
+                    {fileName(path)}
+                  </strong>
+                  {made.map(item)}
+                </Fragment>
+              ) : null;
+            })}
       </div>
     </div>
   );

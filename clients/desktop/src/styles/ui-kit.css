@@ -1448,9 +1448,6 @@
   color: var(--danger);
   font-weight: var(--weight-semibold, 600);
 }
-.kit-bookpath {
-  padding-inline: 12px;
-} /* lines up with the step headers below */
 /* Quiet input: looks like the workbook path; shows itself on hover and focus. */
 .kit-pathbox {
   display: flex;
@@ -3742,4 +3739,60 @@
 /* A day heading goes once nothing under it is left in sight. */
 .kit-day:not(:has(.kit-leaving:not([hidden]))) {
   display: none;
+}
+
+/* A workbook inside step 2 of a box. */
+.kit-book {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 0 0 1px var(--kit-box-ring);
+}
+.kit-book__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.kit-book__head .kit-issues {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.kit-book__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-addbook {
+  align-self: flex-start;
+}
+.kit-addbook > .sg-dropdown__menu {
+  right: auto;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(520px, 80vw);
+}
+.kit-addbook .sg-dropdown__opt {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  white-space: nowrap;
+}
+.kit-addbook .sg-dropdown__opt:is(:hover, :focus-visible) {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+.kit-addbook__mark {
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-3);
+}
+.kit-preflight__book {
+  margin-top: var(--space-1);
 }

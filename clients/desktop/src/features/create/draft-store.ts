@@ -6,19 +6,21 @@ import { nameKey } from "@/lib/names";
 import { isKind, pathKey, pathProblem } from "@/lib/paths";
 import type { Files, Machine } from "@/platform/platform";
 import type { KeptDraft } from "@/services/services";
-import { countBook, type Entry, NO_ENTRIES } from "./checks";
+import { countBox, type Entry, NO_ENTRIES } from "./checks";
 import {
   type Book,
-  copyRules,
+  type Box,
+  copyBox,
   type Draft,
   emptyDraft,
   fitRules,
+  freeSlide,
   isLocked,
-  isReading,
+  joined,
   madeSheets,
   newBook,
+  newBox,
   runName,
-  type Template,
   type TemplateFile,
   withChoices,
   withTemplate,
@@ -46,12 +48,27 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
   const store = createStore<DraftState>(() => ({ draft: restore(file.kept, blank), preflight: NO_PREFLIGHT }));
   const inTurn = limit(READS_AT_ONCE);
   const same = (a: string, b: string) => pathKey(os, a) === pathKey(os, b);
-  const bookOf = (id: string) => store.getState().draft.books.find((book) => book.id === id);
+  const boxes = () => store.getState().draft.boxes;
+  const boxOf = (id: string) => boxes().find((box) => box.id === id);
+  /** A workbook of that path in any box: they all hold the same of the file. */
+  const loaded = (path: string, among = boxes()) =>
+    among.flatMap((box) => box.books).find((book) => same(book.path, path));
+  /** One of every file, however its path is spelled. */
+  const distinct = (paths: string[]) => [...new Map(paths.map((path) => [pathKey(os, path), path])).values()];
 
   const change = (edit: (draft: Draft) => Draft) => store.setState(({ draft }) => ({ draft: edit(draft) }));
-  const changeBooks = (edit: (book: Book) => Book) => change((draft) => ({ ...draft, books: draft.books.map(edit) }));
-  const changeBook = (id: string, edit: (book: Book) => Book) =>
-    changeBooks((book) => (book.id === id ? edit(book) : book));
+  const changeBoxes = (edit: (box: Box) => Box) => change((draft) => ({ ...draft, boxes: draft.boxes.map(edit) }));
+  const changeBox = (id: string, edit: (box: Box) => Box) => changeBoxes((box) => (box.id === id ? edit(box) : box));
+  /** What is true of a file is true in every box that has it. */
+  const changeFile = (path: string, edit: (book: Book) => Book) =>
+    changeBoxes((box) =>
+      box.books.some((book) => same(book.path, path))
+        ? { ...box, books: box.books.map((book) => (same(book.path, path) ? edit(book) : book)) }
+        : box,
+    );
+  /** The slides of a template file that other boxes have. */
+  const takenSlides = (id: string | null, path: string, among = boxes()) =>
+    new Set(among.filter((box) => box.id !== id && same(box.template.path, path)).map((box) => box.template.slide));
 
   // #region Reading files
 
@@ -63,17 +80,17 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     return () => reads.get(key) === mine;
   };
 
-  async function readBook(id: string, quiet = false): Promise<void> {
-    if (!quiet) changeBook(id, (book) => ({ ...book, reading: true }));
-    const asked = bookOf(id);
+  async function readBook(path: string, quiet = false): Promise<void> {
+    if (!quiet) changeFile(path, (book) => ({ ...book, reading: true }));
+    const asked = loaded(path);
     if (!asked) return;
-    const last = isLast(id);
+    const last = isLast(pathKey(os, path));
     try {
       const [[modified], { sheets }] = await inTurn(() =>
         Promise.all([files.modified([asked.path]), client.send("document.workbook.summarize", toFile(asked))]),
       );
       if (last()) {
-        changeBook(id, (book) => ({
+        changeFile(path, (book) => ({
           ...book,
           reading: false,
           problem: null,
@@ -84,11 +101,11 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     } catch (error) {
       // The box keeps saying that it reads, and the next connection reads it.
       if (error instanceof ConnectionLost || !last()) return;
-      changeBook(id, (book) => ({ ...book, reading: false, problem: problemOf(error) }));
+      changeFile(path, (book) => ({ ...book, reading: false, problem: problemOf(error) }));
     }
   }
 
-  /** Reads a template once for all workbooks that use it. */
+  /** Reads a template once for all boxes that use it. A box without a slide yet gets the first free one. */
   async function readTemplate(path: string): Promise<void> {
     const key = pathKey(os, path);
     const last = isLast(`template ${key}`);
@@ -103,37 +120,53 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
       file = { slides: [], problem: problemOf(error), modified: null };
     }
     if (!last()) return;
-    changeBooks((book) => {
-      if (!book.template || pathKey(os, book.template.path) !== key) return book;
-      const { restored, file: before, ...template } = book.template;
-      return fitRules({ ...book, template: { ...template, file } }, before || restored ? "file" : "pick");
+    change((draft) => {
+      const taken = takenSlides(null, path, draft.boxes);
+      return {
+        ...draft,
+        boxes: draft.boxes.map((box) => {
+          if (pathKey(os, box.template.path) !== key) return box;
+          const { restored, file: before, ...template } = box.template;
+          const slide = template.slide || freeSlide(file, taken);
+          taken.add(slide);
+          return fitRules({ ...box, template: { ...template, slide, file } }, before || restored ? "file" : "pick");
+        }),
+      };
     });
   }
 
   const readWaiting = () => {
-    const { books } = store.getState().draft;
-    for (const book of books) if (book.reading) void readBook(book.id);
-    const waiting = books.flatMap(({ template }) => (template && !template.file ? [template.path] : []));
-    for (const path of new Set(waiting)) void readTemplate(path);
+    const now = boxes();
+    const books = now.flatMap((box) => box.books.filter((book) => book.reading).map((book) => book.path));
+    for (const path of distinct(books)) void readBook(path);
+    const templates = now.flatMap(({ template }) => (template.file ? [] : [template.path]));
+    for (const path of distinct(templates)) void readTemplate(path);
   };
 
   /** Reads again what was saved on the disk since it was read. Returns how many of each. */
   async function refresh(): Promise<{ books: number; templates: number }> {
-    const { books } = store.getState().draft;
-    const read = books.filter((book) => !book.reading && !book.problem);
-    const templates = new Map<string, Template & { file: TemplateFile }>();
-    for (const { template } of books) {
-      if (template?.file && !template.file.problem) {
-        templates.set(pathKey(os, template.path), template as Template & { file: TemplateFile });
-      }
-    }
-    const used = [...templates.values()];
+    const now = boxes();
+    const read = [
+      ...new Map(
+        now
+          .flatMap((box) => box.books)
+          .filter((book) => !book.reading && !book.problem)
+          .map((book) => [pathKey(os, book.path), book]),
+      ).values(),
+    ];
+    const used = [
+      ...new Map(
+        now.flatMap(({ template: { path, file } }) =>
+          file && !file.problem ? [[pathKey(os, path), { path, modified: file.modified }] as const] : [],
+        ),
+      ).values(),
+    ];
     if (!read.length && !used.length) return { books: 0, templates: 0 };
-    const now = await files.modified([...read, ...used].map(({ path }) => path));
-    const oldBooks = read.filter((book, i) => now[i] !== book.modified);
-    const oldTemplates = used.filter((template, i) => now[read.length + i] !== template.file.modified);
+    const onDisk = await files.modified([...read, ...used].map(({ path }) => path));
+    const oldBooks = read.filter((book, i) => onDisk[i] !== book.modified);
+    const oldTemplates = used.filter((template, i) => onDisk[read.length + i] !== template.modified);
     await Promise.all([
-      ...oldBooks.map((book) => readBook(book.id, true)),
+      ...oldBooks.map((book) => readBook(book.path, true)),
       ...oldTemplates.map((template) => readTemplate(template.path)),
     ]);
     if (oldBooks.length || oldTemplates.length) void compile();
@@ -152,14 +185,14 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
   const accept = (answer: { problems: Problem[]; worksheets: Entry["result"][] }, places: Place[]) => {
     const entries = new Map<string, Entry[]>();
     answer.worksheets.forEach((result, index) => {
-      const { book, sheet } = places[index];
-      entries.set(book, [...(entries.get(book) ?? []), { sheet, result }]);
+      const { box, book, sheet } = places[index];
+      entries.set(box, [...(entries.get(box) ?? []), { book, sheet, result }]);
     });
-    // What a workbook is told again stays the same object, so its card is not drawn anew.
+    // What a box is told again stays the same object, so its card is not drawn anew.
     const before = store.getState().preflight.entries;
-    for (const [book, now] of entries) {
-      const was = before.get(book);
-      if (was && JSON.stringify(was) === JSON.stringify(now)) entries.set(book, was);
+    for (const [box, now] of entries) {
+      const was = before.get(box);
+      if (was && JSON.stringify(was) === JSON.stringify(now)) entries.set(box, was);
     }
     store.setState({ preflight: { problems: answer.problems, entries } });
   };
@@ -266,50 +299,73 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
 
   // #region Editing
 
-  /** Adds the workbooks that are not there yet. Returns how many were, and the names of files of another kind. */
-  function addBooks(paths: string[]): { known: number; wrong: string[] } {
+  /** A new box for a slide of that template. Returns its id, or `null` when every slide of the file is in a box. */
+  function addBox(path: string): string | null {
+    const known = boxes().find(({ template }) => template.file && !template.file.problem && same(template.path, path));
+    const file = known?.template.file ?? null;
+    const slide = file ? freeSlide(file, takenSlides(null, path)) : 0;
+    if (file?.slides.length && !slide) return null;
+    const id = crypto.randomUUID();
+    change((draft) => ({ ...draft, boxes: [...draft.boxes, newBox(id, path, slide, file)] }));
+    if (!file) void readTemplate(path);
+    return id;
+  }
+
+  /** Another template for a box. `false`: every slide of that file is in another box, and nothing changed. */
+  function setTemplate(id: string, path: string): boolean {
+    const known = boxes().find(({ template }) => template.file && !template.file.problem && same(template.path, path));
+    const file = known?.template.file ?? null;
+    const slide = file ? freeSlide(file, takenSlides(id, path)) : 0;
+    if (file?.slides.length && !slide) return false;
+    changeBox(id, (box) => withTemplate(box, path, file, slide));
+    if (!file) void readTemplate(path);
+    return true;
+  }
+
+  /** A workbook for a box: what is read already of its file, or what is still to be read. */
+  const bookFor = (path: string, among: Box[]) => {
+    const other = loaded(path, among);
+    return other ? joined(other) : newBook(path);
+  };
+
+  /** Adds to a box the workbooks it has not. Returns how many it had, and the names of files of another kind. */
+  function addBooks(id: string, paths: string[]): { known: number; wrong: string[] } {
     const wrong = paths.filter((path) => !isKind(path, "workbook"));
-    const added: string[] = [];
+    const unread: string[] = [];
     let known = 0;
-    change((draft) => {
-      const books = [...draft.books];
-      for (const path of paths) {
-        if (wrong.includes(path)) continue;
-        if (books.some((book) => same(book.path, path))) {
-          known++;
-          continue;
+    change((draft) => ({
+      ...draft,
+      boxes: draft.boxes.map((box) => {
+        if (box.id !== id) return box;
+        const books = [...box.books];
+        for (const path of paths) {
+          if (wrong.includes(path)) continue;
+          if (books.some((book) => same(book.path, path))) {
+            known++;
+            continue;
+          }
+          if (!loaded(path, draft.boxes)) unread.push(path);
+          books.push(bookFor(path, draft.boxes));
         }
-        const book = newBook(crypto.randomUUID(), path, books.at(-1));
-        books.push(book);
-        added.push(book.id);
-      }
-      return { ...draft, books };
-    });
-    for (const id of added) void readBook(id);
+        return { ...box, books };
+      }),
+    }));
+    for (const path of unread) void readBook(path);
     return { known, wrong };
   }
 
-  /** Another file in the same box. Nothing chosen for the old one stays. Returns the id of the new box. */
-  function replaceBook(id: string, path: string): string {
-    const next = crypto.randomUUID();
-    change((draft) => ({
-      ...draft,
-      books: draft.books.map((book, i) => (book.id === id ? newBook(next, path, draft.books[i - 1]) : book)),
+  /** Another file in the place of a workbook. Nothing chosen for the old one stays. */
+  function replaceBook(id: string, path: string, next: string): void {
+    const unread = !loaded(next);
+    changeBox(id, (box) => ({
+      ...box,
+      books: box.books.map((book) => (book.path === path ? bookFor(next, boxes()) : book)),
     }));
-    void readBook(next);
-    return next;
+    if (unread) void readBook(next);
   }
 
-  function setTemplate(id: string, path: string): void {
-    const known = store
-      .getState()
-      .draft.books.find(({ template }) => template?.file && !template.file.problem && same(template.path, path));
-    changeBook(id, (book) => withTemplate(book, path, known?.template?.file ?? null));
-    if (!known) void readTemplate(path);
-  }
-
-  function clear(onlyBooks: boolean): void {
-    store.setState(({ draft }) => ({ draft: onlyBooks ? { ...draft, books: [] } : blank, preflight: NO_PREFLIGHT }));
+  function clear(onlyBoxes: boolean): void {
+    store.setState(({ draft }) => ({ draft: onlyBoxes ? { ...draft, boxes: [] } : blank, preflight: NO_PREFLIGHT }));
   }
 
   // #endregion
@@ -337,37 +393,42 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
   return {
     store,
     change,
-    changeBook,
+    changeBox,
+    changeBook: (id: string, path: string, edit: (book: Book) => Book) =>
+      changeBox(id, (box) => ({ ...box, books: box.books.map((book) => (book.path === path ? edit(book) : book)) })),
+    addBox,
+    removeBox: (id: string) => change((draft) => ({ ...draft, boxes: draft.boxes.filter((box) => box.id !== id) })),
     addBooks,
     replaceBook,
-    removeBook: (id: string) => change((draft) => ({ ...draft, books: draft.books.filter((book) => book.id !== id) })),
+    removeBook: (id: string, path: string) =>
+      changeBox(id, (box) => ({ ...box, books: box.books.filter((book) => book.path !== path) })),
     readBook,
-    setSeparator: (id: string, separator: string) => {
-      changeBook(id, (book) => ({ ...book, separator }));
-      return readBook(id);
+    setSeparator: (path: string, separator: string) => {
+      changeFile(path, (book) => ({ ...book, separator }));
+      return readBook(path);
     },
     /** Returns whether the password opened the file. */
-    unlock: async (id: string, password: string) => {
-      changeBook(id, (book) => ({ ...book, password }));
-      await readBook(id, true);
-      const book = bookOf(id);
+    unlock: async (path: string, password: string) => {
+      changeFile(path, (book) => ({ ...book, password }));
+      await readBook(path, true);
+      const book = loaded(path);
       return !!book && !isLocked(book);
     },
     setTemplate,
-    /** Reads the template of a workbook again after it could not be used. */
-    retryTemplate: (id: string) => {
-      const template = bookOf(id)?.template;
-      if (!template) return;
-      changeBooks((book) =>
-        book.template && same(book.template.path, template.path)
-          ? { ...book, template: { ...book.template, file: null, restored: true } }
-          : book,
+    takenSlides: (id: string) => {
+      const box = boxOf(id);
+      return box ? takenSlides(id, box.template.path) : new Set<number>();
+    },
+    /** Reads a template again after it could not be used. */
+    retryTemplate: (path: string) => {
+      changeBoxes((box) =>
+        same(box.template.path, path) ? { ...box, template: { ...box.template, file: null, restored: true } } : box,
       );
-      void readTemplate(template.path);
+      void readTemplate(path);
     },
     copyTo: (from: string, to: ReadonlySet<string>) => {
-      const source = bookOf(from);
-      if (source) changeBooks((book) => (to.has(book.id) ? copyRules(source, book) : book));
+      const source = boxOf(from);
+      if (source) changeBoxes((box) => (to.has(box.id) ? copyBox(source, box) : box));
     },
     clear,
     refresh,
@@ -383,19 +444,42 @@ export function totals({ draft, preflight }: DraftState, name: string, os: Machi
   let warnings = 0;
   const { noName, nameTaken, folderRefused } = runProblems({ draft, preflight }, name);
   let blocks = (noName || nameTaken ? 1 : 0) + (folderRefused || pathProblem(os, draft.saveFolder, "folder") ? 1 : 0);
-  for (const book of draft.books) {
-    const entries = preflight.entries.get(book.id) ?? NO_ENTRIES;
-    if (!isReading(book) && !book.problem) presentations += madeSheets(book).length;
-    warnings += countBook(book, entries, "warn");
-    blocks += countBook(book, entries, "block");
+  blocks += repeatedBoxes({ draft, preflight }, os).size;
+  for (const box of draft.boxes) {
+    const entries = preflight.entries.get(box.id) ?? NO_ENTRIES;
+    presentations += madeSheets(box).length;
+    warnings += countBox(box, entries, "warn");
+    blocks += countBox(box, entries, "block");
   }
-  const reading = draft.books.filter(isReading).length;
+  // A file that several boxes have is read once.
+  const reading = new Set(
+    draft.boxes.flatMap(({ template, books }) => [
+      ...(template.file ? [] : [pathKey(os, template.path)]),
+      ...books.filter((book) => book.reading).map((book) => pathKey(os, book.path)),
+    ]),
+  ).size;
   return { presentations, warnings, blocks, reading, canStart: !blocks && !reading && presentations > 0 };
+}
+
+const NO_BOXES: ReadonlySet<string> = new Set();
+/** The boxes whose template slide the daemon found in two of them. One that was changed since no longer counts. */
+export function repeatedBoxes({ draft, preflight }: DraftState, os: Machine["os"]): ReadonlySet<string> {
+  const key = (path: string, slide: number) => `${slide} ${pathKey(os, path)}`;
+  const told = new Set(
+    preflight.problems.flatMap((p) => (p.type === "Generation.TemplateRepeated" ? [key(p.path, p.slide)] : [])),
+  );
+  if (!told.size) return NO_BOXES;
+  return new Set(
+    [...told].flatMap((slide) => {
+      const same = draft.boxes.filter(({ template }) => key(template.path, template.slide) === slide);
+      return same.length > 1 ? same.map((box) => box.id) : [];
+    }),
+  );
 }
 
 /** What is wrong with the run as a whole. The daemon says so; a name that was changed since no longer counts. */
 export function runProblems({ draft, preflight }: DraftState, name: string) {
-  const noName = draft.books.length > 0 && !name;
+  const noName = draft.boxes.length > 0 && !name;
   const nameTaken = preflight.problems.some(
     (p) => p.type === "Generation.NameTaken" && nameKey(p.name) === nameKey(name),
   );
@@ -424,17 +508,21 @@ function withoutContents(key: string, value: unknown): unknown {
 function restore(kept: unknown, blank: Draft): Draft {
   try {
     const stored = kept as Draft | null;
-    if (!stored) return blank;
+    // The draft of an earlier build has no boxes, and is not taken over.
+    if (!Array.isArray(stored?.boxes)) return blank;
     return {
       ...blank,
       ...stored,
-      books: stored.books.map((book) => ({
-        ...book,
-        reading: true,
-        problem: null,
-        modified: null,
-        sheets: book.sheets.map((sheet) => ({ ...sheet, headers: [] })),
-        template: book.template && { ...book.template, file: null, restored: true },
+      boxes: stored.boxes.map((box) => ({
+        ...box,
+        template: { ...box.template, file: null, restored: true },
+        books: box.books.map((book) => ({
+          ...book,
+          reading: true,
+          problem: null,
+          modified: null,
+          sheets: book.sheets.map((sheet) => ({ ...sheet, headers: [] })),
+        })),
       })),
     };
   } catch {

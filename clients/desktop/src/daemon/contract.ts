@@ -187,6 +187,7 @@ type ProblemData = {
   "Picture.FallbackNotFound": InFile;
   "Generation.NameMissing": object;
   "Generation.NameTaken": { name: string };
+  "Generation.TemplateRepeated": OnSlide;
   "Generation.CompileFailed": Compilation;
   "Settings.OutOfRange": { fields: string[] };
   "Update.CheckFailed": object;

@@ -4,26 +4,32 @@ import { expect, test } from "./test";
 
 const fixtures = resolve("../../daemon/tests/fixtures/data");
 
-test("adds workbooks, reads their worksheets and says what a path lacks", async ({ app, files }) => {
+test("adds workbooks to a template slide, reads their worksheets and says what a path lacks", async ({
+  app,
+  files,
+}) => {
   await expect(app.getByRole("heading", { name: "New" })).toBeVisible();
+  files.next([`${fixtures}/Template.pptx`]);
+  await app.getByRole("button", { name: "Add template slide" }).click();
+  await app.getByRole("button", { name: /^2\s*Data/ }).click();
   files.next([`${fixtures}/Data.xlsx`, `${fixtures}/formats/People-protected.xlsx`]);
   await app.getByRole("button", { name: "Add workbook" }).click();
-  await expect(app.getByText("Workbooks (02):")).toBeVisible();
 
-  // The last one is open, and it has a password.
-  await app.getByLabel("Workbook password").fill("secret");
-  await app.getByRole("button", { name: "Unlock" }).click();
-  await app.getByRole("button", { name: /^1\s*Worksheets/ }).click();
-  await expect(app.getByRole("checkbox", { name: /^Use worksheet/ }).first()).toBeChecked();
-  await app.getByRole("button", { name: "Preview" }).first().click();
+  // The second one has a password.
+  const locked = app.getByRole("region", { name: "People-protected.xlsx" });
+  await locked.getByLabel("Workbook password").fill("secret");
+  await locked.getByRole("button", { name: "Unlock" }).click();
+  await expect(locked.getByRole("checkbox", { name: /^Use worksheet/ }).first()).toBeChecked();
+  await locked.getByRole("button", { name: "Preview" }).first().click();
   await expect(
-    app
+    locked
       .getByRole("region", { name: /^Preview of/ })
       .getByRole("row")
       .nth(1),
   ).toBeVisible();
 
-  const path = app.getByRole("textbox", { name: "Workbook file path" });
+  const data = app.getByRole("region", { name: "Data.xlsx" });
+  const path = data.getByRole("textbox", { name: "Workbook file path" });
   await path.fill("People.xlsx");
   await path.press("Enter");
   await expect(app.getByText("Enter a full path")).toBeVisible();
@@ -34,11 +40,12 @@ test("adds workbooks, reads their worksheets and says what a path lacks", async 
 });
 
 test("runs what was prepared, and the presentation is there", async ({ app, files }) => {
+  files.next([`${fixtures}/Template.pptx`]);
+  await app.getByRole("button", { name: "Add template slide" }).click();
+  await expect(app.getByRole("button", { name: /^Slide 2/ })).toBeVisible();
+  await app.getByRole("button", { name: /^2\s*Data/ }).click();
   files.next([`${fixtures}/Data.xlsx`]);
   await app.getByRole("button", { name: "Add workbook" }).click();
-  files.next([`${fixtures}/Template.pptx`]);
-  await app.getByRole("button", { name: "Choose template" }).click();
-  await expect(app.getByRole("button", { name: /^Slide 2/ })).toBeVisible();
 
   await app.getByRole("button", { name: /Replace Text/ }).click();
   const columns = app.getByRole("combobox", { name: "Columns filling Provider" });
@@ -51,6 +58,6 @@ test("runs what was prepared, and the presentation is there", async ({ app, file
   await expect(run).toBeEnabled();
   await run.click();
   await expect(app.getByRole("heading", { name: "Progress" })).toBeVisible();
-  const made = join(files.documents, "Data/Data.pptx");
+  const made = join(files.documents, "Template/Data/Data.pptx");
   await expect.poll(() => existsSync(made), { timeout: 20_000 }).toBe(true);
 });

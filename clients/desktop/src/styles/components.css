@@ -1941,6 +1941,18 @@
   font-size: var(--font-size-xs);
   text-align: center;
 }
+.sg-thumb__note {
+  font-size: var(--font-size-xs, 12px);
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+.sg-thumb[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.sg-thumb[aria-disabled="true"] > :first-child {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
 .sg-pivot {
   position: relative;
   width: 100%;

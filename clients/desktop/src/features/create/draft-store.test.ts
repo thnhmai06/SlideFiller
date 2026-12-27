@@ -5,7 +5,7 @@ import { FakePipe } from "@/daemon/fake-pipe";
 import { createMirror } from "@/daemon/mirror";
 import type { Files } from "@/platform/platform";
 import { countStep, NO_ENTRIES } from "./checks";
-import { isLocked } from "./draft";
+import { emptyDraft, isLocked } from "./draft";
 import { createDraftStore, totals } from "./draft-store";
 
 const HOLD = undefined;
@@ -74,7 +74,11 @@ function open() {
   });
 }
 const settle = () => vi.advanceTimersByTimeAsync(1000);
-const books = (draft: ReturnType<typeof open>) => draft.store.getState().draft.books;
+const boxes = (draft: ReturnType<typeof open>) => draft.store.getState().draft.boxes;
+/** The workbooks of the first box. */
+const books = (draft: ReturnType<typeof open>) => boxes(draft)[0].books;
+/** A box of the template, which is what workbooks go into. */
+const addBox = (draft: ReturnType<typeof open>) => draft.addBox(TEMPLATE) as string;
 const sent = (message: string) => pipe.sent.filter(({ params }) => params[0] === message);
 /** The daemon refuses the request that it gets next. */
 const refuse = (message: string, problem: Partial<Problem>) => {
@@ -85,17 +89,15 @@ const refuse = (message: string, problem: Partial<Problem>) => {
   };
 };
 
-/** One workbook with a template and a rule: what a run needs. */
+/** One box with a workbook and a rule: what a run needs. */
 async function ready() {
   const draft = open();
   pipe.connect();
   draft.change((now) => ({ ...now, saveFolder: "/s" }));
-  draft.addBooks([BOOK]);
-  const [{ id }] = books(draft);
+  const id = addBox(draft);
+  draft.addBooks(id, [BOOK]);
   await settle();
-  draft.setTemplate(id, TEMPLATE);
-  await settle();
-  draft.changeBook(id, (book) => ({ ...book, texts: [{ placeholder: "HoTen", columns: ["Tên"] }] }));
+  draft.changeBox(id, (box) => ({ ...box, texts: [{ placeholder: "HoTen", columns: ["Tên"] }] }));
   await settle();
   return { draft, id };
 }
@@ -115,7 +117,7 @@ test("saveFolder_startsEmpty_andNothingIsAskedOrStartedWithoutOne", async () => 
 
 test("addBooks_beforeTheDaemonAnswers_readsOnceConnected", async () => {
   const draft = open();
-  draft.addBooks([BOOK]);
+  draft.addBooks(addBox(draft), [BOOK]);
   await settle();
   expect(books(draft)[0].reading).toBe(true);
 
@@ -131,7 +133,7 @@ test("addBooks_beforeTheDaemonAnswers_readsOnceConnected", async () => {
 
 test("addBooks_twiceOrAnotherKind_isTold", () => {
   const draft = open();
-  expect(draft.addBooks([BOOK, BOOK, "/d/note.txt"])).toEqual({ known: 1, wrong: ["/d/note.txt"] });
+  expect(draft.addBooks(addBox(draft), [BOOK, BOOK, "/d/note.txt"])).toEqual({ known: 1, wrong: ["/d/note.txt"] });
   expect(books(draft)).toHaveLength(1);
 });
 
@@ -139,7 +141,7 @@ test("readBook_theConnectionBreaks_readsAgainInsteadOfFailing", async () => {
   replies["document.workbook.summarize"] = () => HOLD;
   const draft = open();
   pipe.connect();
-  draft.addBooks([BOOK]);
+  draft.addBooks(addBox(draft), [BOOK]);
   await settle();
   pipe.disconnect();
   await settle();
@@ -162,15 +164,14 @@ test("unlock_theRightPassword_opensTheFile_andIsNeverStored", async () => {
     return HOLD;
   };
   replies["document.workbook.summarize"] = encrypted;
-  draft.addBooks([BOOK]);
+  draft.addBooks(addBox(draft), [BOOK]);
   await settle();
-  const [{ id }] = books(draft);
   expect(isLocked(books(draft)[0])).toBe(true);
 
-  const wrong = draft.unlock(id, "nope");
+  const wrong = draft.unlock(BOOK, "nope");
   await settle();
   expect(await wrong).toBe(false);
-  const right = draft.unlock(id, "secret-7");
+  const right = draft.unlock(BOOK, "secret-7");
   await settle();
   expect(await right).toBe(true);
   expect(JSON.stringify(stored)).not.toContain("secret-7");
@@ -181,7 +182,7 @@ test("compile_anEdit_asksOnceItIsQuiet_andNotAgainForTheSame", async () => {
   const before = sent("generation.compile").length;
 
   for (const to of [5, 6, 7]) {
-    draft.changeBook(id, (book) => ({
+    draft.changeBook(id, BOOK, (book) => ({
       ...book,
       sheets: book.sheets.map((sheet) => ({ ...sheet, filter: { kind: "range", from: 1, to } })),
     }));
@@ -202,24 +203,24 @@ test("start_twiceAtOnce_startsOneRun_andEmptiesTheDraft", async () => {
   const both = Promise.all([draft.start(async () => true), draft.start(async () => true)]);
   await settle();
 
-  expect(await both).toEqual(["DiemHK2", null]);
+  expect(await both).toEqual(["the", null]);
   expect(sent("generation.run")).toHaveLength(1);
-  expect(books(draft)).toEqual([]);
+  expect(boxes(draft)).toEqual([]);
 });
 
 test("setTemplate_whileItIsRead_countsNoProblemInItsStep", async () => {
   const draft = open();
   pipe.connect();
-  draft.addBooks([BOOK]);
+  const id = addBox(draft);
   await settle();
-  const [{ id }] = books(draft);
-  expect(countStep(books(draft)[0], NO_ENTRIES, 2, "block")).toBe(1);
+  draft.changeBox(id, (box) => ({ ...box, template: { ...box.template, slide: 9 } }));
+  expect(countStep(boxes(draft)[0], NO_ENTRIES, 1, "block")).toBe(1);
 
   replies["document.template.summarize"] = () => HOLD;
-  draft.setTemplate(id, TEMPLATE);
+  draft.setTemplate(id, "/t/khac.pptx");
   await settle();
 
-  expect(countStep(books(draft)[0], NO_ENTRIES, 2, "block")).toBe(0);
+  expect(countStep(boxes(draft)[0], NO_ENTRIES, 1, "block")).toBe(0);
 });
 
 test("start_theScreenIsNotReady_sendsTheRunOnlyAfterIt", async () => {
@@ -235,11 +236,11 @@ test("start_theScreenIsNotReady_sendsTheRunOnlyAfterIt", async () => {
   );
   await settle();
   expect(sent("generation.run")).toHaveLength(0);
-  expect(books(draft)).toHaveLength(1);
+  expect(boxes(draft)).toHaveLength(1);
 
   go();
   await settle();
-  expect(await started).toBe("DiemHK2");
+  expect(await started).toBe("the");
 });
 
 test("start_presentationsExist_asksFirst", async () => {
@@ -256,7 +257,7 @@ test("start_presentationsExist_asksFirst", async () => {
   expect(await started).toBeNull();
   expect(confirm).toHaveBeenCalledExactlyOnceWith(1);
   expect(sent("generation.run")).toHaveLength(0);
-  expect(books(draft)).toHaveLength(1);
+  expect(boxes(draft)).toHaveLength(1);
 });
 
 test("start_theDaemonRefuses_keepsTheDraftAndSaysWhy", async () => {
@@ -273,8 +274,8 @@ test("start_theDaemonRefuses_keepsTheDraftAndSaysWhy", async () => {
   await settle();
 
   expect(await started).toBeNull();
-  expect(books(draft)).toHaveLength(1);
-  expect(totals(draft.store.getState(), "DiemHK2", "linux")).toMatchObject({ blocks: 1, canStart: false });
+  expect(boxes(draft)).toHaveLength(1);
+  expect(totals(draft.store.getState(), "the", "linux")).toMatchObject({ blocks: 1, canStart: false });
 });
 
 test("start_theConnectionBreaks_looksInTheListAndNeverAsksAgain", async () => {
@@ -284,11 +285,11 @@ test("start_theConnectionBreaks_looksInTheListAndNeverAsksAgain", async () => {
   const started = draft.start(async () => true);
   await settle();
   pipe.disconnect();
-  replies["run.list"] = () => ({ revision: 1, runs: [{ name: "DiemHK2", workbooks: [] }] });
+  replies["run.list"] = () => ({ revision: 1, runs: [{ name: "the", workbooks: [] }] });
   pipe.connect();
   await settle();
 
-  expect(await started).toBe("DiemHK2");
+  expect(await started).toBe("the");
   expect(sent("generation.run")).toHaveLength(1);
 });
 
@@ -299,7 +300,7 @@ test("refresh_aFileSavedAgain_isReadAgainWithItsChoices", async () => {
   onDisk[BOOK] = 2;
   replies["document.workbook.summarize"] = () => ({ sheets: [{ name: "Lop10A", rows: 50, headers: ["Tên"] }] });
   expect(await draft.refresh()).toEqual({ books: 1, templates: 0 });
-  expect(books(draft)[0]).toMatchObject({ sheets: [{ rows: 50 }], texts: [{ columns: ["Tên"] }] });
+  expect(boxes(draft)[0]).toMatchObject({ books: [{ sheets: [{ rows: 50 }] }], texts: [{ columns: ["Tên"] }] });
 });
 
 test("restore_readsTheFilesAgain_andKeepsTheRulesThatLostTheirPlace", async () => {
@@ -313,16 +314,16 @@ test("restore_readsTheFilesAgain_andKeepsTheRulesThatLostTheirPlace", async () =
   await settle();
 
   expect(books(draft)[0]).toMatchObject({ reading: false, sheets: [{ rows: 32 }] });
-  expect(books(draft)[0].texts).toEqual([
+  expect(boxes(draft)[0].texts).toEqual([
     { placeholder: "Ten", columns: [] },
     { placeholder: "HoTen", columns: ["Tên"], gone: true },
   ]);
 });
 
-test("name_followsTheFirstWorkbook_pastTheOnesTaken", async () => {
-  replies["run.list"] = () => ({ revision: 1, runs: [{ name: "diemhk2", workbooks: [] }] });
+test("name_followsTheFirstTemplate_pastTheOnesTaken", async () => {
+  replies["run.list"] = () => ({ revision: 1, runs: [{ name: "THE", workbooks: [] }] });
   const { draft } = await ready();
-  expect(draft.nameNow()).toBe("DiemHK2 (2)");
+  expect(draft.nameNow()).toBe("the (2)");
 });
 
 test("compile_theSameAnswerForAWorkbook_keepsItsEntries", async () => {
@@ -334,4 +335,106 @@ test("compile_theSameAnswerForAWorkbook_keepsItsEntries", async () => {
 
   expect(sent("generation.compile").length).toBeGreaterThan(1);
   expect(draft.store.getState().preflight.entries.get(id)).toBe(before);
+});
+
+const TWO_SLIDES = { slides: [template.slides[0], { ...template.slides[0], slide: 2 }] };
+
+test("addBox_takesTheFirstFreeSlide_andNothingWhenNoneIsFree", async () => {
+  replies["document.template.summarize"] = () => TWO_SLIDES;
+  const draft = open();
+  pipe.connect();
+  addBox(draft);
+  await settle();
+
+  addBox(draft);
+  expect(boxes(draft).map((box) => box.template.slide)).toEqual([1, 2]);
+  expect(draft.addBox(TEMPLATE)).toBeNull();
+  expect(boxes(draft)).toHaveLength(2);
+  expect(sent("document.template.summarize")).toHaveLength(1);
+});
+
+test("addBox_whileTheFileIsRead_takesTheFreeSlidesOnceItIs", async () => {
+  replies["document.template.summarize"] = () => TWO_SLIDES;
+  const draft = open();
+  addBox(draft);
+  addBox(draft);
+  pipe.connect();
+  await settle();
+
+  expect(boxes(draft).map((box) => box.template.slide)).toEqual([1, 2]);
+});
+
+/** Two boxes with the same workbook. */
+async function shared() {
+  replies["document.template.summarize"] = () => TWO_SLIDES;
+  const { draft, id } = await ready();
+  const other = addBox(draft);
+  draft.addBooks(other, [BOOK]);
+  draft.changeBox(other, (box) => ({ ...box, texts: [{ placeholder: "HoTen", columns: ["Tên"] }] }));
+  await settle();
+  return { draft, id, other };
+}
+
+test("addBooks_aWorkbookOfAnotherBox_isNotReadAgain_andATickStaysInItsBox", async () => {
+  const { draft, id } = await shared();
+  expect(sent("document.workbook.summarize")).toHaveLength(1);
+
+  draft.changeBook(id, BOOK, (book) => ({ ...book, sheets: [{ ...book.sheets[0], included: false }] }));
+
+  expect(boxes(draft).map((box) => box.books[0].sheets[0].included)).toEqual([false, true]);
+});
+
+test("unlock_aWorkbookOfTwoBoxes_takesOnePasswordAndOneRead", async () => {
+  const locked = ({ password }: WorkbookFile) => {
+    if (password) return summary;
+    const index = pipe.sent.length - 1;
+    queueMicrotask(() => pipe.refuse(index, { type: "Workbook.PasswordRequired", message: "m", path: BOOK }));
+    return HOLD;
+  };
+  replies["document.workbook.summarize"] = locked;
+  replies["document.template.summarize"] = () => TWO_SLIDES;
+  const draft = open();
+  pipe.connect();
+  draft.addBooks(addBox(draft), [BOOK]);
+  await settle();
+  draft.addBooks(addBox(draft), [BOOK]);
+  expect(boxes(draft)).toHaveLength(2);
+
+  const opened = draft.unlock(BOOK, "secret-7");
+  await settle();
+
+  expect(await opened).toBe(true);
+  expect(boxes(draft).map((box) => box.books[0].sheets.length)).toEqual([1, 1]);
+  expect(sent("document.workbook.summarize")).toHaveLength(2);
+});
+
+test("compile_twoBoxesWithOneWorkbook_asksOneMappingForEach", async () => {
+  await shared();
+
+  const request = sent("generation.compile").at(-1)?.params[1] as GenerationRequest;
+
+  expect(request.recipe.mappings.map(({ sources, template }) => [sources.length, template.slide])).toEqual([
+    [1, 1],
+    [1, 2],
+  ]);
+});
+
+test("totals_theDaemonFindsASlideTwice_blocksUntilItIsChanged", async () => {
+  const { draft, other } = await shared();
+  replies["generation.compile"] = (request) => ({
+    problems: [{ type: "Generation.TemplateRepeated", message: "m", path: TEMPLATE, slide: 1 }],
+    worksheets: compiled(request),
+  });
+  draft.changeBox(other, (box) => ({ ...box, template: { ...box.template, slide: 1 } }));
+  await settle();
+  expect(totals(draft.store.getState(), "the", "linux")).toMatchObject({ blocks: 2, canStart: false });
+
+  draft.changeBox(other, (box) => ({ ...box, template: { ...box.template, slide: 2 } }));
+  expect(totals(draft.store.getState(), "the", "linux")).toMatchObject({ blocks: 0 });
+});
+
+test("restore_theDraftOfAnEarlierBuild_givesAnEmptyOne", () => {
+  stored = { name: "Old", named: true, saveFolder: "/s", books: [{ id: "a", path: BOOK }] };
+
+  expect(open().store.getState().draft).toEqual(emptyDraft());
 });

@@ -47,6 +47,7 @@ const short: Short = {
   "Picture.FallbackNotFound": (p) => `${p.path}: alternative picture not found`,
   "Generation.NameMissing": () => "The run has no name",
   "Generation.NameTaken": (p) => `There is already a run named “${p.name}”`,
+  "Generation.TemplateRepeated": (p) => `Slide ${p.slide} of ${fileName(p.path)} is used in two boxes`,
   "Generation.CompileFailed": () => "Some worksheets cannot be created",
   "Settings.OutOfRange": () => "A setting is out of range",
   "Update.CheckFailed": () => "Cannot check for updates",

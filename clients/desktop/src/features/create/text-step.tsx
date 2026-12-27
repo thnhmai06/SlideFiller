@@ -7,7 +7,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { Tip } from "@/components/ui/tip";
 import type { Words } from "@/i18n/en";
 import { useWords } from "@/services/services";
-import { type Book, columnsOf, isSet, lacksAll, slideOf, type TextRule, textsOf, usable } from "./draft";
+import { type Box, columnsOf, isSet, lacksAll, slideOf, type TextRule, textsOf, usable } from "./draft";
 import { useDraft } from "./draft-context";
 import { ColumnsInput, focusNext, GoneRule, RuleIntro } from "./rule-parts";
 
@@ -15,8 +15,8 @@ import { ColumnsInput, focusNext, GoneRule, RuleIntro } from "./rule-parts";
 const MANY = 5;
 
 /** What the head of the step says while it is closed. */
-export const textSummary = (book: Book, words: Words): string =>
-  usable(book) ? words.rules.text.summary(textsOf(book).filter((rule) => !rule.gone && isSet(rule)).length) : "";
+export const textSummary = (box: Box, words: Words): string =>
+  usable(box) ? words.rules.text.summary(textsOf(box).filter((rule) => !rule.gone && isSet(rule)).length) : "";
 
 type RowProps = {
   rule: TextRule;
@@ -94,18 +94,18 @@ const Row = memo(function Row({ rule, suggestions, lacking, targets, edit }: Row
   );
 });
 
-export function TextStep({ book }: { book: Book }) {
+export function TextStep({ box }: { box: Box }) {
   const all = useWords();
   const words = all.rules.text;
   const draft = useDraft();
   const [query, setQuery] = useState("");
-  const latest = useRef(book.id);
-  latest.current = book.id;
+  const latest = useRef(box.id);
+  latest.current = box.id;
   const [edit] = useState(
     () => (change: (texts: TextRule[]) => TextRule[]) =>
-      draft.changeBook(latest.current, (now) => ({ ...now, texts: change(now.texts) })),
+      draft.changeBox(latest.current, (now) => ({ ...now, texts: change(now.texts) })),
   );
-  const slide = usable(book) ? slideOf(book) : undefined;
+  const slide = usable(box) ? slideOf(box) : undefined;
   if (!slide) {
     return (
       <p className="small muted">
@@ -119,15 +119,15 @@ export function TextStep({ book }: { book: Book }) {
   const notes = slide.notePlaceholders.length ? (
     <span className="kit-notes">
       <Checkbox
-        checked={book.fillNotes}
-        onChange={(fillNotes) => draft.changeBook(book.id, (now) => ({ ...now, fillNotes }))}
+        checked={box.fillNotes}
+        onChange={(fillNotes) => draft.changeBox(box.id, (now) => ({ ...now, fillNotes }))}
       >
         {words.notes}
       </Checkbox>
       <Tip text={words.notesTip} />
     </span>
   ) : null;
-  const texts = textsOf(book);
+  const texts = textsOf(box);
   if (!texts.length) {
     return (
       <div className="kit-rules">
@@ -137,7 +137,7 @@ export function TextStep({ book }: { book: Book }) {
     );
   }
 
-  const suggestions = columnsOf(book.sheets);
+  const suggestions = columnsOf(box);
   const listed = new Set(fuzzySearch(texts, query, (rule) => rule.placeholder));
   const free = texts.filter((rule) => !rule.gone && !rule.columns.length).map((rule) => rule.placeholder);
   const group = (note: boolean) => {
@@ -154,7 +154,7 @@ export function TextStep({ book }: { book: Book }) {
           <Row
             rule={rule}
             suggestions={suggestions}
-            lacking={lacksAll(book, rule)}
+            lacking={lacksAll(box, rule)}
             targets={rule.gone ? free : NO_TARGETS}
             edit={edit}
           />
