@@ -1809,6 +1809,8 @@
 /*
  * One light goes clockwise along the edge. Three strokes with the same head make its tail fade. The bottom edge lies below
  * the footer, where the SVG cuts it off: the light flows out there and is not seen on its way back.
+ * The outline of a rect starts at its top left corner. Turned upside down and followed backwards, it starts at the bottom
+ * left one and still goes clockwise.
  */
 .sg-footbar__beam {
   position: absolute;
@@ -1823,6 +1825,9 @@
   width: calc(100% - 2px);
   height: calc(100% + var(--radius-panel));
   rx: var(--radius-panel);
+  transform: scaleY(-1);
+  transform-box: fill-box;
+  transform-origin: center;
   fill: none;
   stroke: var(--accent);
   stroke-width: 2px;
@@ -1832,10 +1837,10 @@
 }
 @keyframes sg-beam {
   from {
-    stroke-dashoffset: calc(var(--tail) * 1px);
+    stroke-dashoffset: -100px;
   }
   to {
-    stroke-dashoffset: calc(var(--tail) * 1px - 124px);
+    stroke-dashoffset: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
