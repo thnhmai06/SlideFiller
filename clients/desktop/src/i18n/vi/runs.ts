@@ -51,6 +51,7 @@ export const runs: Words["runs"] = {
   },
   item: {
     run: "lượt chạy",
+    template: (name) => `slide mẫu ${name}`,
     workbook: (name) => `workbook ${name}`,
     worksheet: (name) => `worksheet ${name}`,
     pause: (what) => `Tạm dừng ${what}`,
@@ -81,7 +82,7 @@ export const runs: Words["runs"] = {
   frame: {
     counts: (running, all) =>
       `${running ? `${formatCount(running)} đang diễn ra · ` : ""}${formatCount(all)} lượt chạy`,
-    search: "Tìm lượt chạy, workbook, worksheet…",
+    search: "Tìm lượt chạy, slide mẫu, workbook, worksheet…",
     choose: "Chọn",
     leave: "Thoát chọn",
     leaveTip: "Thoát chọn (Esc)",

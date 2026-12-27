@@ -2983,8 +2983,12 @@
   --ind: 24px;
 }
 .kit-run__head[data-level="2"] {
-  height: 42px;
+  height: 46px;
   --ind: 48px;
+}
+.kit-run__head[data-level="3"] {
+  height: 42px;
+  --ind: 72px;
 }
 .kit-run > .kit-run__head {
   border-radius: calc(var(--radius-panel) - 4px);
@@ -2997,26 +3001,35 @@
   background: var(--surface);
 }
 .kit-run__body .kit-run__item.is-open > .kit-run__head {
-  top: var(--stick-book, calc(var(--pin-top, 0px) + 64px));
+  top: var(--stick-template, calc(var(--pin-top, 0px) + 64px));
   z-index: 11;
   box-shadow: 0 1px 0 var(--border);
   border-radius: var(--radius-input) var(--radius-input) 0 0;
 }
-.kit-run__body .kit-run__file.is-open > .kit-run__head {
-  top: var(--stick-file, calc(var(--pin-top, 0px) + 110px));
+.kit-run__body .kit-run__item.is-open > .kit-run__head[data-level="2"] {
+  top: var(--stick-book, calc(var(--pin-top, 0px) + 110px));
   z-index: 10;
+}
+.kit-run__body .kit-run__file.is-open > .kit-run__head {
+  top: var(--stick-file, calc(var(--pin-top, 0px) + 156px));
+  z-index: 9;
 }
 /* More than eight entries scroll in their own box, whose top is then where the open heads inside it stick. */
 .kit-run__many {
   overflow: hidden auto;
   overscroll-behavior: auto;
+}
+/* The levels below the one a box holds stick under it, one head apart. */
+.kit-run__many[data-holds="1"] {
+  --stick-template: 0px;
+  --stick-book: 46px;
+  --stick-file: 92px;
+}
+.kit-run__many[data-holds="2"] {
   --stick-book: 0px;
   --stick-file: 46px;
 }
-.kit-run__many .kit-run__many {
-  --stick-file: 0px;
-}
-.kit-run__item > .kit-run__body > .kit-run__many:has(> .kit-run__file) {
+.kit-run__many[data-holds="3"] {
   --stick-file: 0px;
 }
 .kit-run__many > * {
@@ -3044,8 +3057,8 @@
 .kit-run__item > .kit-run__head:has(.kit-run__name:focus-visible) {
   box-shadow: var(--focus-ring);
 }
-.kit-run__head[data-level="3"] {
-  --ind: 72px;
+.kit-run__head[data-level="4"] {
+  --ind: 96px;
   height: 37px;
 }
 .kit-run__lead {
@@ -3126,9 +3139,13 @@
   font-weight: var(--weight-semibold);
 }
 [data-level="2"] .kit-run__name {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
 }
 [data-level="3"] .kit-run__name {
+  font-size: 15px;
+}
+[data-level="4"] .kit-run__name {
   font-size: 13px;
 }
 .kit-run__head.is-idle .kit-run__name {
@@ -3275,6 +3292,9 @@
   }
   .kit-run__head[data-level="3"] {
     --ind: 48px;
+  }
+  .kit-run__head[data-level="4"] {
+    --ind: 64px;
   }
   .kit-run__lead {
     gap: var(--space-1);

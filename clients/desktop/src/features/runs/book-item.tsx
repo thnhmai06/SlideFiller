@@ -6,9 +6,10 @@ import { fileName, folderOf } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import { OpenMessage, type Reorder, RunFold, splitKeys, useOpen, useRowParts } from "./row-parts";
 import { useFrame } from "./run-dialogs";
+import { bookKey } from "./run-log";
 import { RowLog } from "./run-logs";
 import { FileButton, Info, RunRow } from "./run-row";
-import { hasEnded, isFinding, isOver, keyOf, type Sheet, sharedError, sheetMove } from "./runs";
+import { hasEnded, isFinding, isOver, type Sheet, sharedError, sheetAt, sheetMove } from "./runs";
 import { openKey, useRuns, useRunsView } from "./runs-view";
 import { SheetPlace } from "./sheet-place";
 import { useGlide } from "./use-glide";
@@ -19,12 +20,13 @@ export type BookItemProps = {
   run: Name;
   /** The run has ended. */
   over: boolean;
+  template: Name;
   workbook: Workbook;
   /** The names of its worksheets in the order they are shown, joined by tabs. */
   order: string;
   /** The keys of the worksheets of the run that are out of sight, joined by tabs. */
   hidden: string;
-  /** Another workbook of the run has the same file name. */
+  /** Another workbook of the template has the same file name. */
   twin: boolean;
   draggable: boolean;
   dragging: boolean;
@@ -32,14 +34,14 @@ export type BookItemProps = {
 };
 
 export const BookItem = memo(function BookItem(props: BookItemProps) {
-  const { run, over, workbook, order, hidden, twin, draggable, dragging, reorder } = props;
+  const { run, over, template, workbook, order, hidden, twin, draggable, dragging, reorder } = props;
   const { name, path } = workbook;
   const words = useWords();
   const view = useRunsView();
   const { mirror } = useServices();
   const { tab, jump } = useFrame();
-  const open = useRuns((now) => now.open[openKey.workbook(run)] === name);
-  const openSheet = useRuns((now) => now.open[openKey.worksheet(run, name)]);
+  const open = useRuns((now) => now.open[openKey.workbook(run, template)] === name);
+  const openSheet = useRuns((now) => now.open[openKey.worksheet(run, template, name)]);
   const finding = useRuns((now) => isFinding(now.find[tab]));
   const choosing = useRuns((now) => now.chosen[tab] !== null);
   // The objects of the daemon, which stay the same while nothing in them changes.
@@ -47,11 +49,9 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
   const sheets = useMemo(() => {
     return order.split("\t").flatMap((sheet): Sheet[] => {
       const found = own.get(sheet);
-      return found
-        ? [{ ...found, run, workbook: name, path, key: keyOf({ run, workbook: name, worksheet: sheet }) }]
-        : [];
+      return found ? [sheetAt(run, template, name, path, found)] : [];
     });
-  }, [own, order, run, name, path]);
+  }, [own, order, run, template, name, path]);
   const visible = useMemo(() => {
     const out = splitKeys(hidden);
     return out.size ? sheets.filter((sheet) => !out.has(sheet.key)) : sheets;
@@ -66,7 +66,7 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
   const canMove = new Set(movable);
   const handles = useReorder(movable, (moved, before) => {
     const now = mirror.getState().runs?.find((item) => item.name === run);
-    if (now) view.moveSheets(run, sheetMove(now, { workbook: name, worksheet: moved }, before));
+    if (now) view.moveSheets(run, sheetMove(now, { template, workbook: name, worksheet: moved }, before));
   });
   const list = useGlide<HTMLDivElement>(!finding);
   const many = useMany(list, open ? visible.length : 0);
@@ -81,7 +81,7 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
         <>
           <RunRow
             {...parts.row}
-            level={1}
+            level={2}
             refBox={ref}
             icon="workbook"
             name={name}
@@ -95,7 +95,7 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
                 </span>
               ) : null
             }
-            onToggle={() => view.openIn(openKey.workbook(run), open ? null : name)}
+            onToggle={() => view.openIn(openKey.workbook(run, template), open ? null : name)}
             grab={draggable ? (event) => reorder.grab(name, event) : undefined}
             onStep={draggable ? (by, at) => reorder.step(name, by, at) : undefined}
             files={
@@ -114,7 +114,7 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
                 errors={parts.failed}
                 inside={parts.failed > 0 && parts.state !== "Failed"}
                 reason={reason ? problemText(words, reason) : null}
-                onJump={(level, back) => jump(`${run}\n${name}`, run, sheets, level, back)}
+                onJump={(level, back) => jump(`${run}\n${template}\n${name}`, run, sheets, level, back)}
               >
                 {parts.status}
               </Info>
@@ -125,8 +125,8 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
       )}
     >
       <RowLog
-        id={`${run}\n${name}`}
-        lines={(state) => state.logs[run]?.books[name]}
+        id={`${run}\n${template}\n${name}`}
+        lines={(state) => state.logs[run]?.books[bookKey(template, name)]}
         name={name}
         workbook={fileName(path)}
         live={!sheets.every(isOver)}
@@ -136,6 +136,7 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
       <div
         ref={list}
         data-draglist=""
+        data-holds={3}
         className={many.className}
         onScroll={(event) => {
           many.onScroll(event);
@@ -148,6 +149,7 @@ export const BookItem = memo(function BookItem(props: BookItemProps) {
             near={isNear(index) || openSheet === sheet.name}
             run={run}
             over={over}
+            template={template}
             workbook={name}
             path={path}
             worksheet={own.get(sheet.name) ?? sheet}

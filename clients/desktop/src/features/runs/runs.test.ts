@@ -1,6 +1,18 @@
 import { describe, expect, test } from "vitest";
-import type { Run, Status, Worksheet } from "@/daemon/contract";
-import { ageOf, bookMove, booksOf, findRuns, NO_FIND, runsOf, sharedError, sheetMove, stateOf } from "./runs";
+import type { Run, Status, Template, Worksheet } from "@/daemon/contract";
+import {
+  ageOf,
+  bookMove,
+  findRuns,
+  NO_FIND,
+  runsOf,
+  sharedError,
+  sheetMove,
+  sheetsOf,
+  stateOf,
+  templateMove,
+  templatesOf,
+} from "./runs";
 
 const T = "2026-12-24T09:15:00Z";
 type Of = Partial<Worksheet> & { name: string };
@@ -26,6 +38,14 @@ const run = (name: string, workbooks: Record<string, Of[]>, more: Partial<Run> =
   logPath: "/log",
   warnings: 0,
   ...more,
+  templates: [template("T", workbooks)],
+});
+const template = (name: string, workbooks: Record<string, Of[]>): Template => ({
+  name,
+  path: `/in/${name}.pptx`,
+  slide: 1,
+  status: "Pending",
+  warnings: 0,
   workbooks: Object.entries(workbooks).map(([book, sheets]) => ({
     name: book,
     path: `/in/${book}`,
@@ -44,9 +64,11 @@ test("stateOf_failsOnlyOnceNothingCanGoOn", () => {
   expect(state("Complete")).toBe("Complete");
 });
 
+const at = (workbook: string, worksheet: string, template = "T") => ({ template, workbook, worksheet });
+
 describe("order", () => {
-  test("booksOf_whatHasEnded_goesLast_theMostRecentFirst", () => {
-    const books = booksOf(
+  test("templatesOf_whatHasEnded_goesLast_theMostRecentFirst", () => {
+    const [{ books }] = templatesOf(
       run("R", {
         "A.xlsx": [{ name: "old", status: "Complete", finished: T }],
         "B.xlsx": [
@@ -89,21 +111,48 @@ describe("order", () => {
   });
 
   test("bookMove_takesAllThatWait_andNothingThatEnded", () => {
-    expect(bookMove(mixed, "A", "C")).toEqual({
-      worksheets: [
-        { workbook: "A", worksheet: "a1" },
-        { workbook: "A", worksheet: "a2" },
-      ],
-      before: { workbook: "C", worksheet: "c1" },
+    expect(bookMove(mixed, "T", "A", "C")).toEqual({
+      worksheets: [at("A", "a1"), at("A", "a2")],
+      before: at("C", "c1"),
     });
-    expect(bookMove(mixed, "B", null).before).toBeNull();
+    expect(bookMove(mixed, "T", "B", null).before).toBeNull();
   });
 
   test("sheetMove_lastInItsWorkbook_staysBeforeTheOthers", () => {
-    const a1 = { workbook: "A", worksheet: "a1" };
-    expect(sheetMove(mixed, a1, null)).toEqual({ worksheets: [a1], before: { workbook: "C", worksheet: "c1" } });
-    expect(sheetMove(mixed, { workbook: "A", worksheet: "a2" }, "a1").before).toEqual(a1);
-    expect(sheetMove(mixed, { workbook: "C", worksheet: "c1" }, null).before).toBeNull();
+    const a1 = at("A", "a1");
+    expect(sheetMove(mixed, a1, null)).toEqual({ worksheets: [a1], before: at("C", "c1") });
+    expect(sheetMove(mixed, at("A", "a2"), "a1").before).toEqual(a1);
+    expect(sheetMove(mixed, at("C", "c1"), null).before).toBeNull();
+  });
+
+  // The same workbook and worksheet under two templates, their turns interleaved.
+  const twice: Run = {
+    ...mixed,
+    templates: [
+      template("T", {
+        A: [
+          { name: "a1", order: 1 },
+          { name: "a2", order: 4 },
+        ],
+        B: [{ name: "b1", order: 3 }],
+      }),
+      template("U", { A: [{ name: "a1", order: 2 }] }),
+    ],
+  };
+
+  test("moves_underOneTemplate_takeNothingOfAnother", () => {
+    expect(templateMove(twice, "U", "T")).toEqual({
+      worksheets: [at("A", "a1", "U")],
+      before: at("A", "a1"),
+    });
+    expect(templateMove(twice, "T", null)).toEqual({
+      worksheets: [at("A", "a1"), at("B", "b1"), at("A", "a2")],
+      before: null,
+    });
+    // Last among those of its template, ahead of what another one has waiting in between.
+    expect(bookMove(twice, "T", "A", null)).toEqual({ worksheets: [at("A", "a1"), at("A", "a2")], before: null });
+    expect(bookMove(twice, "T", "B", "A")).toEqual({ worksheets: [at("B", "b1")], before: at("A", "a1") });
+    expect(sheetMove(twice, at("A", "a2"), null).before).toEqual(at("A", "a1", "U"));
   });
 });
 
@@ -133,6 +182,23 @@ describe("finding", () => {
   test("findRuns_aWorksheetThatMatches_showsOnlyThat_unlessTheRunIsWanted", () => {
     expect(found("lop10b")).toMatchObject({ matching: ["Bảng điểm"], sheets: 1, partly: ["Bảng điểm"] });
     expect(found("lop10b", [], { whole: new Set(["Bảng điểm"]) })).toMatchObject({ sheets: 2, partly: [] });
+  });
+
+  test("findRuns_underTwoTemplates_keepsTheParentsOfAMatchOnly", () => {
+    const two = run("R", {});
+    two.templates = [
+      template("Phiếu điểm", { DiemHK2: [{ name: "Lop10A", status: "Complete" }] }),
+      template("Giấy khen", { DiemHK2: [{ name: "Lop10A", status: "Failed" }] }),
+    ];
+    const seen = (typed: string, states: Status[] = []) => {
+      const { sheets } = findRuns([two], { typed, states }, none);
+      return sheetsOf(two)
+        .filter((item) => sheets.has(item.key))
+        .map((item) => item.template);
+    };
+    expect(seen("giay khen")).toEqual(["Giấy khen"]);
+    expect(seen("", ["Complete"])).toEqual(["Phiếu điểm"]);
+    expect(seen("lop10a", ["Failed"])).toEqual(["Giấy khen"]);
   });
 
   test("findRuns_aState_countsTheWorksheetsInIt", () => {

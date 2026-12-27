@@ -6,7 +6,7 @@ export type Tab = (typeof TABS)[number];
 export type DialogName = "settings" | "about";
 
 /** What to bring into view: a run, or one of its worksheets. */
-export type Target = { run: Name; workbook?: Name; worksheet?: Name };
+export type Target = { run: Name; template?: Name; workbook?: Name; worksheet?: Name };
 
 export type Navigation = {
   /** `null` until the state of the runs is known. */

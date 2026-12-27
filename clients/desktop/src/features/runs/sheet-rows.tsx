@@ -150,7 +150,7 @@ function SheetRow({ item, sheet, open, shutting, onToggle }: SheetRowProps) {
   return (
     <div className="kit-run__row" data-logrow={row}>
       <RunRow
-        level={3}
+        level={4}
         slide={slide}
         icon="slide"
         name={words.name(formatNumber(row))}

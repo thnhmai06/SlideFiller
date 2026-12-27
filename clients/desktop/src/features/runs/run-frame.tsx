@@ -111,8 +111,9 @@ export function RunFrame({ tab, empty }: { tab: RunTab; empty: ReactNode }) {
       const { sheet, row, line } = next;
       if (!seen.current.has(sheet.key)) view.find(tab, NO_FIND);
       view.openIn(openKey.run(tab), run);
-      view.openIn(openKey.workbook(run), sheet.workbook);
-      if (level === "warn") view.openIn(openKey.worksheet(run, sheet.workbook), sheet.name);
+      view.openIn(openKey.template(run), sheet.template);
+      view.openIn(openKey.workbook(run, sheet.template), sheet.workbook);
+      if (level === "warn") view.openIn(openKey.worksheet(run, sheet.template, sheet.workbook), sheet.name);
       if (row !== undefined) view.goToRow(sheet.key, row);
       else {
         if (line !== undefined) view.goToLine(sheet.key, line);

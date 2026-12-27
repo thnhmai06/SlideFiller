@@ -14,9 +14,14 @@ export const SheetPlace = memo(function SheetPlace({ near, ...props }: SheetItem
     <div
       className="kit-run__item kit-run__file"
       data-drag={props.draggable ? "" : undefined}
-      data-sheet={keyOf({ run: props.run, workbook: props.workbook, worksheet: props.worksheet.name })}
+      data-sheet={keyOf({
+        run: props.run,
+        template: props.template,
+        workbook: props.workbook,
+        worksheet: props.worksheet.name,
+      })}
     >
-      <div className="kit-run__head" data-level={2} />
+      <div className="kit-run__head" data-level={3} />
     </div>
   );
 });

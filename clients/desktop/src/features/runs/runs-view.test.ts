@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Run, Status } from "@/daemon/contract";
+import type { Run, Status, Template } from "@/daemon/contract";
 import { fakePlatform } from "@/platform/fake-platform";
 import { createServices, type Services } from "@/services/services";
-import { NO_FIND, sheetsOf } from "./runs";
+import { groupOf, NO_FIND, sheetsOf } from "./runs";
 import { createRunsView, openKey, type RunsStore, underWay } from "./runs-view";
 
 let pipe: ReturnType<typeof fakePlatform>["pipe"];
@@ -18,6 +18,14 @@ const run = (name: string, ...statuses: Status[]): Run => ({
   finished: null,
   saveFolder: "/s",
   logPath: "/l",
+  warnings: 0,
+  templates: [template(...statuses)],
+});
+const template = (...statuses: Status[]): Template => ({
+  name: "T",
+  path: "/T.pptx",
+  slide: 1,
+  status: statuses[0],
   warnings: 0,
   workbooks: [
     {
@@ -63,10 +71,16 @@ const sheets = (name: string) => sheetsOf(services.mirror.getState().runs?.find(
 const sent = (message: string) => pipe.sent.findIndex((call) => call.params[0] === message);
 /** The daemon says that the run is now like this. */
 async function becomes(next: Run) {
-  const { workbooks, ...head } = next;
+  const { templates, ...head } = next;
   pipe.event("run.changed", { revision: ++revision, run: head });
-  for (const worksheet of workbooks[0].worksheets) {
-    pipe.event("run.worksheet.changed", { revision: ++revision, run: next.name, workbook: "W", worksheet });
+  for (const worksheet of templates[0].workbooks[0].worksheets) {
+    pipe.event("run.worksheet.changed", {
+      revision: ++revision,
+      run: next.name,
+      template: "T",
+      workbook: "W",
+      worksheet,
+    });
   }
   await settle();
 }
@@ -74,7 +88,7 @@ async function becomes(next: Run) {
 test("pause_isUnderWay_untilTheWorksheetMovesOn", async () => {
   void view.pause(sheets("A"));
   expect(pipe.sent[sent("run.worksheet.pause")].params[1]).toEqual({
-    worksheets: [{ run: "A", workbook: "W", worksheet: "S1" }],
+    worksheets: [{ run: "A", template: "T", workbook: "W", worksheet: "S1" }],
   });
   expect(underWay(now().sent, sheets("A"))).toBe("pause");
 
@@ -82,9 +96,32 @@ test("pause_isUnderWay_untilTheWorksheetMovesOn", async () => {
   expect(now().sent).toEqual({});
 });
 
+test("command_onATemplate_addressesItsWorksheetsOnly", async () => {
+  const two = run("C", "Running", "Running");
+  two.templates.push({ ...template("Running"), name: "U" });
+  pipe.event("run.added", { revision: ++revision, run: two });
+  await settle();
+  const [, other] = services.mirror.getState().runs?.find((r) => r.name === "C")?.templates ?? [];
+
+  void view.pause(groupOf("C", other).sheets);
+
+  expect(pipe.sent[sent("run.worksheet.pause")].params[1]).toEqual({
+    worksheets: [{ run: "C", template: "U", workbook: "W", worksheet: "S1" }],
+  });
+  expect(
+    underWay(
+      now().sent,
+      sheets("C").filter((sheet) => sheet.template === "T"),
+    ),
+  ).toBeNull();
+  expect(underWay(now().sent, groupOf("C", other).sheets)).toBe("pause");
+});
+
 test("command_refusedOrCutOff_isAvailableAgain", async () => {
   void view.stop(sheets("B"));
-  pipe.answer(sent("run.worksheet.stop"), [{ run: "B", workbook: "W", worksheet: "S1", outcome: "NotAllowed" }]);
+  pipe.answer(sent("run.worksheet.stop"), [
+    { run: "B", template: "T", workbook: "W", worksheet: "S1", outcome: "NotAllowed" },
+  ]);
   await settle();
   expect(now().sent).toEqual({});
 
@@ -99,7 +136,7 @@ test("remove_allOfARun_deletesTheRun", async () => {
   void view.remove(runs, [...sheets("B"), sheets("A")[1]]);
   expect(pipe.sent[sent("run.delete")].params[1]).toEqual({ runs: ["B"] });
   expect(pipe.sent[sent("run.worksheet.delete")].params[1]).toEqual({
-    worksheets: [{ run: "A", workbook: "W", worksheet: "S2" }],
+    worksheets: [{ run: "A", template: "T", workbook: "W", worksheet: "S2" }],
   });
   expect(underWay(now().sent, sheets("B"))).toBe("delete");
 });
@@ -121,7 +158,7 @@ test("aRunThatEnds_unwatched_isNotHeld", async () => {
 
 test("target_waitsForTheRun_thenOpensWhatHoldsTheWorksheet", async () => {
   view.find("progress", { typed: "zzz" });
-  services.navigation.setState({ target: { run: "C", workbook: "W", worksheet: "S1" } });
+  services.navigation.setState({ target: { run: "C", template: "T", workbook: "W", worksheet: "S1" } });
   expect(now().highlight).toBeNull();
 
   pipe.event("run.added", { revision: ++revision, run: run("C", "Pending") });
@@ -131,8 +168,9 @@ test("target_waitsForTheRun_thenOpensWhatHoldsTheWorksheet", async () => {
   expect(now().find.progress).toEqual(NO_FIND);
   expect(now().open).toMatchObject({
     progress: "C",
-    [openKey.workbook("C")]: "W",
-    [openKey.worksheet("C", "W")]: "S1",
+    [openKey.template("C")]: "T",
+    [openKey.workbook("C", "T")]: "W",
+    [openKey.worksheet("C", "T", "W")]: "S1",
   });
   await vi.advanceTimersByTimeAsync(5000);
   expect(now().highlight).toBeNull();

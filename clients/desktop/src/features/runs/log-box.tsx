@@ -32,7 +32,7 @@ export type LogBoxProps = {
 const LINE = 20;
 const PREVIEW = 3;
 
-/** The log of a run, a workbook, a worksheet or a row. Only the reader opens and folds it, so a new line never moves the page. */
+/** The log of a run, a template, a workbook, a worksheet or a row. Only the reader opens and folds it, so a new line never moves the page. */
 export function LogBox({ id, lines, name, workbook, row, live, rows, compact = false }: LogBoxProps) {
   const words = useWords();
   const text = words.log.box;

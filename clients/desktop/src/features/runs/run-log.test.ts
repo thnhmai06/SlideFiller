@@ -3,14 +3,20 @@ import { DaemonClient } from "@/daemon/client";
 import type { At, LogLine, Run } from "@/daemon/contract";
 import { FakePipe } from "@/daemon/fake-pipe";
 import { createMirror } from "@/daemon/mirror";
-import { createRunLogs, presentFrom, type RunLog, rowsOf, withLines } from "./run-log";
+import { bookKey, createRunLogs, presentFrom, type RunLog, rowsOf, withLines } from "./run-log";
 import { keyOf } from "./runs";
 
-const EMPTY: RunLog = { own: [], books: {}, sheets: {} };
-const A = keyOf({ run: "R", workbook: "W", worksheet: "A" });
-const B = keyOf({ run: "R", workbook: "W", worksheet: "B" });
-const onRun: At = { run: "R", workbook: null, worksheet: null, row: null };
-const onSheet = (worksheet: string, row: number | null = null): At => ({ run: "R", workbook: "W", worksheet, row });
+const EMPTY: RunLog = { own: [], templates: {}, books: {}, sheets: {} };
+const A = keyOf({ run: "R", template: "T", workbook: "W", worksheet: "A" });
+const B = keyOf({ run: "R", template: "T", workbook: "W", worksheet: "B" });
+const onRun: At = { run: "R", template: null, workbook: null, worksheet: null, row: null };
+const onSheet = (worksheet: string, row: number | null = null, template = "T"): At => ({
+  run: "R",
+  template,
+  workbook: "W",
+  worksheet,
+  row,
+});
 
 let number = 0;
 const line = (at: At, type: string, more: Partial<LogLine> & { slide?: number } = {}) => {
@@ -24,14 +30,35 @@ test("withLines_sortsByLevel_andLeavesOutTechnicalLines", () => {
   const log = withLines(
     EMPTY,
     line(onRun, "Run.Started") +
-      line({ ...onRun, workbook: "W" }, "Workbook.Opened") +
+      line({ ...onRun, template: "T", workbook: "W" }, "Workbook.Opened") +
       line(onSheet("A"), "Worksheet.Started") +
       line(onSheet("A", 1), "Row.Done", { slide: 1 }) +
       line(onSheet("A", 1), "Item.Filled", { level: "Debug" }) +
       '{"number":',
   );
-  expect([log.own.length, log.books.W.length, log.sheets[A].own.length]).toEqual([1, 1, 1]);
+  expect([log.own.length, log.books[bookKey("T", "W")].length, log.sheets[A].own.length]).toEqual([1, 1, 1]);
   expect(log.sheets[A].rows.get(1)).toHaveLength(1);
+});
+
+test("withLines_ofOneWorksheetUnderTwoTemplates_keepsThemApart", () => {
+  const before = withLines(
+    EMPTY,
+    line({ ...onRun, template: "T" }, "Run.Started") +
+      line({ ...onRun, template: "T", workbook: "W" }, "Workbook.Opened") +
+      line(onSheet("A", 1), "Row.Done", { slide: 1 }),
+  );
+  const after = withLines(
+    before,
+    line({ ...onRun, template: "U" }, "Run.Started") + line(onSheet("A", 1, "U"), "Row.Done", { slide: 2 }),
+  );
+  const other = keyOf({ run: "R", template: "U", workbook: "W", worksheet: "A" });
+
+  expect([after.own.length, after.templates.T.length, after.templates.U.length]).toEqual([0, 1, 1]);
+  expect(after.templates.T).toBe(before.templates.T);
+  expect(after.books[bookKey("T", "W")]).toBe(before.books[bookKey("T", "W")]);
+  expect(after.books[bookKey("U", "W")]).toBeUndefined();
+  expect(after.sheets[A]).toBe(before.sheets[A]);
+  expect([after.sheets[A].slides.get(1), after.sheets[other].slides.get(1)]).toEqual([1, 2]);
 });
 
 test("withLines_changesOnlyWhatGotALine", () => {
@@ -75,7 +102,7 @@ afterEach(() => {
 async function following() {
   const file = { text: line(onRun, "Run.Started") };
   const pipe = new FakePipe();
-  const run = { name: "R", logPath: "/log", workbooks: [] } as unknown as Run;
+  const run = { name: "R", logPath: "/log", templates: [] } as unknown as Run;
   pipe.reply = (message) => (message === "run.list" ? { revision: 0, runs: [run] } : undefined);
   const client = new DaemonClient(pipe);
   const mirror = createMirror(client);
@@ -130,6 +157,7 @@ test("live_holdsOnlyTheRowBeingMade", async () => {
   const tell = (row: number, status: string) =>
     pipe.event("run.row.progressed", {
       run: "R",
+      template: "T",
       workbook: "W",
       worksheet: "A",
       row,
@@ -140,6 +168,11 @@ test("live_holdsOnlyTheRowBeingMade", async () => {
   tell(1, "Processing");
   tell(1, "Done");
   tell(2, "Processing");
+  const at = { run: "R", template: "U", workbook: "W", worksheet: "A" };
+  pipe.event("run.row.progressed", { ...at, row: 7, slide: null, status: "Processing", stage: "Downloading" });
   await vi.advanceTimersByTimeAsync(100);
-  expect(logs.store.getState().live).toEqual({ [A]: { row: 2, stage: "None" } });
+  expect(logs.store.getState().live).toEqual({
+    [A]: { row: 2, stage: "None" },
+    [keyOf(at)]: { row: 7, stage: "Downloading" },
+  });
 });

@@ -58,6 +58,7 @@ export const runs = {
   },
   item: {
     run: "the run",
+    template: (name: string) => `template slide ${name}`,
     workbook: (name: string) => `workbook ${name}`,
     worksheet: (name: string) => `worksheet ${name}`,
     pause: (what: string) => `Pause ${what}`,
@@ -89,7 +90,7 @@ export const runs = {
   filter: { name: "Status", tip: "Filter by status", all: "Select all statuses" },
   frame: {
     counts: (running: number, all: number) => `${running ? `${formatCount(running)} running · ` : ""}${runs_(all)}`,
-    search: "Search runs, workbooks, worksheets…",
+    search: "Search runs, template slides, workbooks, worksheets…",
     choose: "Select",
     leave: "Stop selecting",
     leaveTip: "Stop selecting (Esc)",

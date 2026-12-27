@@ -8,7 +8,7 @@ import { OpenMessage, type Reorder, RunFold, useOpen, useRowParts } from "./row-
 import { useFrame } from "./run-dialogs";
 import { RowLog } from "./run-logs";
 import { FileButton, Info, RunRow } from "./run-row";
-import { canOpen, hasEnded, isOver, keyOf, type Sheet } from "./runs";
+import { canOpen, hasEnded, isOver, type Sheet, sheetAt } from "./runs";
 import { openKey, useRuns, useRunsView } from "./runs-view";
 import { SheetRows } from "./sheet-rows";
 
@@ -16,6 +16,7 @@ export type SheetItemProps = {
   run: Name;
   /** The run has ended. */
   over: boolean;
+  template: Name;
   workbook: Name;
   path: string;
   worksheet: Worksheet;
@@ -25,16 +26,16 @@ export type SheetItemProps = {
 };
 
 export const SheetItem = memo(function SheetItem(props: SheetItemProps) {
-  const { run, over, workbook, path, worksheet, draggable, dragging, reorder } = props;
+  const { run, over, template, workbook, path, worksheet, draggable, dragging, reorder } = props;
   const words = useWords();
   const view = useRunsView();
   const { jump } = useFrame();
   const sheet: Sheet = useMemo(
-    () => ({ ...worksheet, run, workbook, path, key: keyOf({ run, workbook, worksheet: worksheet.name }) }),
-    [worksheet, run, workbook, path],
+    () => sheetAt(run, template, workbook, path, worksheet),
+    [worksheet, run, template, workbook, path],
   );
   const { name, status } = sheet;
-  const open = useRuns((now) => now.open[openKey.worksheet(run, workbook)] === name);
+  const open = useRuns((now) => now.open[openKey.worksheet(run, template, workbook)] === name);
   const inApp = useMirror((mirror) => !!mirror.info && sheet.presentation.startsWith(mirror.info.folder));
   const what = words.runs.item.worksheet(name);
   const own = useMemo(() => [sheet], [sheet]);
@@ -55,14 +56,14 @@ export const SheetItem = memo(function SheetItem(props: SheetItemProps) {
         <>
           <RunRow
             {...parts.row}
-            level={2}
+            level={3}
             refBox={ref}
             icon="worksheet"
             name={name}
             mono
             tip={sheet.presentation}
             open={open}
-            onToggle={() => view.openIn(openKey.worksheet(run, workbook), open ? null : name)}
+            onToggle={() => view.openIn(openKey.worksheet(run, template, workbook), open ? null : name)}
             grab={draggable ? (event) => reorder.grab(name, event) : undefined}
             onStep={draggable ? (by, at) => reorder.step(name, by, at) : undefined}
             files={

@@ -20,6 +20,9 @@ src/i18n/        en and vi, one file for each feature
   daemon will do.
 - **No text in the code.** Every text shown is in `src/i18n`. English is the default and the source of the types, so a
   text missing in Vietnamese does not compile. A `Problem` gets its text from its name, never from `message`.
+- **A run is a tree** in Progress and Results: run, template slide, workbook, worksheet, row. A run always shows its
+  template slides, also with one. There is no command for a template or a workbook: theirs go to the worksheets under
+  them. A name is unique inside its parent only, so what keys or compares a worksheet takes its template too (`keyOf`).
 - **Large runs.** Events come in batches, components subscribe to the least they need, rows are memoised and long lists
   draw only what is visible. A worksheet that never came near is an empty row (`use-near.ts`), in New too, so dragging
   and the order still see all rows. What moves many rows at once reads all sizes before it writes any (`leaving.tsx`):

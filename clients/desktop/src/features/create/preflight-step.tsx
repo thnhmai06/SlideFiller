@@ -60,12 +60,12 @@ export function PreflightStep({ box }: { box: Box }) {
     // A run that is over can have made the same file before.
     const runs = (mirror.getState().runs ?? []).toSorted((a, b) => Number(unfinished(b)) - Number(unfinished(a)));
     for (const run of runs) {
-      for (const workbook of run.workbooks) {
+      for (const [template, workbook] of run.templates.flatMap((t) => t.workbooks.map((w) => [t.name, w] as const))) {
         const sheet = workbook.worksheets.find((other) => draft.samePath(other.presentation, path));
         if (!sheet) continue;
         navigation.setState({
           tab: unfinished(run) ? "progress" : "results",
-          target: { run: run.name, workbook: workbook.name, worksheet: sheet.name },
+          target: { run: run.name, template, workbook: workbook.name, worksheet: sheet.name },
         });
         return;
       }

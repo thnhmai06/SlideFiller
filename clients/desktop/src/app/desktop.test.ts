@@ -28,7 +28,16 @@ const run = (name: string, status: Status, worksheets: Worksheet[], over: Partia
   saveFolder: "/out",
   logPath: "/log",
   warnings: 0,
-  workbooks: [{ name: "Grades", path: "/d/Grades.xlsx", status, warnings: 0, worksheets }],
+  templates: [
+    {
+      name: "Card",
+      path: "/d/Card.pptx",
+      slide: 1,
+      status,
+      warnings: 0,
+      workbooks: [{ name: "Grades", path: "/d/Grades.xlsx", status, warnings: 0, worksheets }],
+    },
+  ],
   ...over,
 });
 
@@ -166,7 +175,7 @@ describe("notifications", () => {
     tell([run("A", "Running", [sheet("1", "Failed"), sheet("2", "Running"), sheet("3", "Running")])]);
     expect(seen.notices).toHaveLength(1);
     expect(seen.notices[0].title).toBe("1 stopped");
-    expect(JSON.parse(seen.notices[0].id)).toEqual({ run: "A", workbook: "Grades", worksheet: "1" });
+    expect(JSON.parse(seen.notices[0].id)).toEqual({ run: "A", template: "Card", workbook: "Grades", worksheet: "1" });
 
     tell([run("A", "Running", [sheet("1", "Failed"), sheet("2", "Failed"), sheet("3", "Running")])]);
     expect(seen.notices).toHaveLength(1);
