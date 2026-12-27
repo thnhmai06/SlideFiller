@@ -247,6 +247,22 @@
   color: var(--text-muted);
 }
 
+/* In a centred text the whole path shows, and "copied" stands beside it without moving it. */
+.sg-empty .kit-pathrow__value {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  white-space: normal;
+}
+.sg-empty .kit-pathrow__copy {
+  overflow-wrap: anywhere;
+}
+.sg-empty .kit-pathrow__done {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--space-2));
+  white-space: nowrap;
+}
+
 @media (max-width: 980px) {
   .kit-hide-narrow {
     display: none;
