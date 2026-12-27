@@ -36,7 +36,7 @@ export const create: typeof en = {
   searchBoxes: "Tìm slide mẫu",
   noBoxMatch: "Không có slide mẫu khớp.",
   drop: "Kéo file mẫu PowerPoint vào đây",
-  dropHint: "Hỗ trợ: .pptx, .potx. Mỗi file thành một slide mẫu; workbook thả vào sẽ thêm cho slide mẫu đang mở.",
+  dropHint: "Hỗ trợ: .pptx, .potx.",
   addBox: "Thêm slide mẫu",
   pickTemplate: "Chọn file mẫu",
   needBox: "Mở hoặc thêm một slide mẫu trước.",
