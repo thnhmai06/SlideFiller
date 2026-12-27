@@ -25,6 +25,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - The steps of a workbook in New are now called *Worksheets*, *Template*, *Replace Text*, *Replace Pictures* and *Output*.
 - **About** no longer shows the folder and the log file of the app. Look in **Settings** for the folder and the log.
 - **Run** glows when the run is ready to start. After a click it is off, and a light goes around the bar once.
+- For a picture, the app suggests the columns with a word such as *photo*, *link* or *ảnh* in their name first.
 - In the previews, a slide shimmers until its picture is ready. One that cannot be drawn stays blank, with only the frames
   of its pictures.
 - Any key skips the opening animation.

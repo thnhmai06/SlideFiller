@@ -15,6 +15,7 @@ import {
   columnsOf,
   DEFAULT_CROPS,
   type ImageRule,
+  isPictureColumn,
   isSet,
   lacksAll,
   newImageRule,
@@ -84,6 +85,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
         <span className="small">{words.column}</span>
         <ColumnsInput
           target={shape}
+          likely={isPictureColumn}
           label={words.columnsFor(shape)}
           placeholder={words.columnsHint}
           value={columns}

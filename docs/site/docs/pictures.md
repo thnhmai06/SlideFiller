@@ -23,6 +23,13 @@ A picture that is set up has a mark. One with a warning has a `!` before its nam
 | **Remove picture** | Takes the alternative picture away |
 | **Clear all** | Removes the columns and the alternative picture of this shape |
 
+Under the box, the app suggests columns. A column named like the picture on the slide comes first. Next are the columns whose name has one of these words, in English or Vietnamese:
+
+- photo, picture, image, img, pic, avatar, portrait, headshot, logo, icon, thumbnail, signature, link, url
+- ảnh, hình, chân dung, chữ ký, biểu tượng, liên kết, đường dẫn
+
+The word has to stand on its own and keep its accents: `Staff photo` and `photo_2` count, `Photographer` and `anh the` do not. This only changes the order. You can pick any column.
+
 Without an alternative picture, those rows keep the picture of the template, uncropped. Either way you get a [warning](errors.md#picture-missing) for the row.
 
 ## Crop methods {#crops}

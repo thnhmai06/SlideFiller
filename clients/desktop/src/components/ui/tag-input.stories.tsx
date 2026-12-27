@@ -62,6 +62,22 @@ export const Suggesting: Story = {
   },
 };
 
+/** The column named like the target, then the likely ones, then the rest. */
+export const Likely: Story = {
+  args: {
+    target: "Ảnh",
+    likely: (name) => /logo|chữ ký/i.test(name),
+    suggestions: ["Tên", "Thành phố", "Logo", "Chữ ký", "Ảnh"],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await userEvent.keyboard("{ArrowDown}");
+    const names = canvas.getAllByRole("option").map((option) => option.textContent);
+    await expect(names).toEqual(["Ảnh", "Logo", "Chữ ký", "Thành phố", "Tên"]);
+  },
+};
+
 export const Keyboard: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

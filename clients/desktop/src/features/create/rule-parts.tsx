@@ -13,6 +13,7 @@ export function ColumnsInput({
   value,
   suggestions,
   target,
+  likely,
   label,
   placeholder,
   onChange,
@@ -21,6 +22,7 @@ export function ColumnsInput({
   /** The columns of the worksheets in use. */
   suggestions: string[];
   target: string;
+  likely?: (column: string) => boolean;
   label: string;
   placeholder: string;
   onChange: (columns: string[]) => void;
@@ -29,6 +31,7 @@ export function ColumnsInput({
   return (
     <TagInput
       target={target}
+      likely={likely}
       label={label}
       placeholder={placeholder}
       value={spelled(value, suggestions)}
