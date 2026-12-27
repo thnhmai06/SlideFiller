@@ -53,5 +53,5 @@ export const about: typeof en = {
   supportHint: "Bấm vào trái tim xanh bên phải để đến trang ủng hộ.",
   heart: "Ủng hộ SlideFiller",
   credits: "Ghi công",
-  roles: { creator: "Tác giả", developer: "Nhà phát triển", designer: "Thiết kế giao diện", logo: "Logo" },
+  roles: { creator: "Tác giả, nhà phát triển, thiết kế giao diện", logo: "Logo" },
 };

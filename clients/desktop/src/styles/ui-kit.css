@@ -539,7 +539,7 @@
   flex-wrap: wrap;
 }
 .kit-credit__role {
-  flex: 0 0 150px;
+  flex: 0 0 180px;
   font-size: var(--font-size-sm);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
