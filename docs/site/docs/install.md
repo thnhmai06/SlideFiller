@@ -29,7 +29,7 @@ The packages are not signed, so your system asks before it opens one. Download S
 
 ### macOS
 
-1. Unpack the `.zip` file and move **SlideFiller** in the Finder to the place where you want to keep it, such as **Applications**. Opened where it was unpacked, macOS may keep it from storing its data beside itself.
+1. Unpack the `.zip` file and move **SlideFiller** in the Finder to the place where you want to keep it, such as **Applications**. Opened where it was unpacked, it may not start, because macOS can keep it from storing its data beside itself.
 2. If macOS says that the app is damaged or cannot be checked, run this once in the Terminal:
 
    ```bash
@@ -67,7 +67,9 @@ Settings, runs, logs and what you have entered in **New** are in a folder that g
 
 To move SlideFiller to another folder, a USB drive or another computer, quit it and move the app together with this folder. A run or draft finds its workbooks and templates only if they are at the same paths there. The folder can hold passwords in readable form, so do not pass it on.
 
-If the app cannot write beside itself, it uses the folder of your user account instead: `%LOCALAPPDATA%\SlideFiller` on Windows, `~/Library/Application Support/SlideFiller` on macOS and `~/.local/share/SlideFiller` on Linux. Versions up to 2.0.0-beta.1 always used that folder. Newer ones do not take the data over from it.
+If SlideFiller says that it cannot save here, it cannot write beside itself. Move it to one of your own folders and open it from there.
+
+Versions up to 2.0.0-beta.1 kept their data in your user account: `%LOCALAPPDATA%\SlideFiller` on Windows, `~/Library/Application Support/SlideFiller` on macOS and `~/.local/share/SlideFiller` on Linux. Newer versions do not take it over.
 
 ## Removal
 

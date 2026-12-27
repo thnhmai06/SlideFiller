@@ -7,6 +7,8 @@ export interface Platform {
   readonly shell: Shell;
   /** What the app needs to know of the machine before its first screen. */
   machine(): Promise<Machine>;
+  /** The data folder beside the app when it cannot be used, else `null`. Nothing may be started then. */
+  refusedFolder(): Promise<string | null>;
 }
 
 export type Machine = {

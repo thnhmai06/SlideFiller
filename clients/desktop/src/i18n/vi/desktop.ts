@@ -30,4 +30,14 @@ export const desktop: Words["desktop"] = {
     stopping: "Đang lưu lại công việc…",
     restarting: "Ứng dụng sẽ tự khởi động lại sau giây lát.",
   },
+  refused: {
+    title: "SlideFiller không lưu được ở đây",
+    why: "Cài đặt và lượt chạy được lưu bên cạnh ứng dụng, nhưng không dùng được thư mục này:",
+    remedy: {
+      windows: "Chuyển cả thư mục SlideFiller vào một thư mục của bạn rồi mở ứng dụng từ đó.",
+      macos: "Dùng Finder chuyển SlideFiller sang thư mục khác, ví dụ Applications, rồi mở từ đó.",
+      linux: "Chuyển file .AppImage vào một thư mục của bạn rồi mở từ đó.",
+    },
+    quit: "Thoát",
+  },
 };

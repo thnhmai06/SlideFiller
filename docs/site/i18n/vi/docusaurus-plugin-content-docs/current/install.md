@@ -29,7 +29,7 @@ Các gói chưa được ký số nên hệ điều hành sẽ hỏi trước kh
 
 ### macOS
 
-1. Giải nén file `.zip` và dùng Finder chuyển **SlideFiller** vào nơi bạn muốn để ứng dụng, ví dụ **Applications**. Nếu mở ngay tại chỗ vừa giải nén, macOS có thể không cho ứng dụng lưu dữ liệu bên cạnh nó.
+1. Giải nén file `.zip` và dùng Finder chuyển **SlideFiller** vào nơi bạn muốn để ứng dụng, ví dụ **Applications**. Nếu mở ngay tại chỗ vừa giải nén, ứng dụng có thể không chạy, vì macOS không cho nó lưu dữ liệu bên cạnh.
 2. Nếu macOS báo ứng dụng bị hỏng hoặc không kiểm tra được, chạy lệnh này một lần trong Terminal:
 
    ```bash
@@ -67,7 +67,9 @@ Cài đặt, lượt chạy, nhật ký và những gì bạn đã nhập ở **
 
 Để chuyển SlideFiller sang thư mục khác, USB hoặc máy khác, hãy thoát ứng dụng rồi chuyển ứng dụng cùng với thư mục này. Lượt chạy và bản nháp chỉ tìm thấy workbook và template nếu chúng nằm ở cùng đường dẫn. Thư mục có thể chứa mật khẩu ở dạng đọc được, nên đừng gửi cho người khác.
 
-Nếu không ghi được bên cạnh, ứng dụng dùng thư mục trong tài khoản của bạn: `%LOCALAPPDATA%\SlideFiller` trên Windows, `~/Library/Application Support/SlideFiller` trên macOS và `~/.local/share/SlideFiller` trên Linux. Các phiên bản đến 2.0.0-beta.1 luôn dùng thư mục đó. Phiên bản mới hơn không chuyển dữ liệu từ đó sang.
+Nếu SlideFiller báo không lưu được ở đây, ứng dụng không ghi được vào bên cạnh nó. Hãy chuyển ứng dụng vào một thư mục của bạn rồi mở từ đó.
+
+Các phiên bản đến 2.0.0-beta.1 lưu dữ liệu trong tài khoản của bạn: `%LOCALAPPDATA%\SlideFiller` trên Windows, `~/Library/Application Support/SlideFiller` trên macOS và `~/.local/share/SlideFiller` trên Linux. Phiên bản mới hơn không chuyển dữ liệu từ đó sang.
 
 ## Cách gỡ ứng dụng {#removal}
 

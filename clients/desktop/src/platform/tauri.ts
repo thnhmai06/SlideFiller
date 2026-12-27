@@ -80,4 +80,5 @@ export const tauriPlatform: Platform = {
     quit: (restart) => invoke("shell_quit", { restart }),
   },
   machine: () => invoke("machine"),
+  refusedFolder: () => invoke("folder_refused"),
 };

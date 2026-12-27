@@ -13,7 +13,7 @@ fn user_folder_with_an_override_is_the_override() {
         Some("/data".into()),
     );
 
-    assert_eq!(folder, Path::new("/elsewhere"));
+    assert_eq!(folder, Ok("/elsewhere".into()));
     assert!(!beside(&package).exists());
 }
 
@@ -22,7 +22,7 @@ fn user_folder_of_a_build_without_a_package_is_inside_the_local_data_folder() {
     for unset in [None, Some("".into())] {
         let folder = user_folder(unset, None, Some("/data".into()));
 
-        assert_eq!(folder, Path::new("/data").join("SlideFiller"));
+        assert_eq!(folder, Ok(Path::new("/data").join("SlideFiller")));
     }
 }
 
@@ -31,7 +31,7 @@ fn user_folder_of_a_package_is_made_outside_what_an_update_replaces() {
     let place = tempfile::tempdir().unwrap();
     let package = place.path().join("SlideFiller.package");
 
-    let folder = user_folder(None, Some(package.clone()), Some("/data".into()));
+    let folder = user_folder(None, Some(package.clone()), Some("/data".into())).unwrap();
 
     let expected = if cfg!(windows) {
         package.join("Data")
@@ -49,17 +49,17 @@ fn user_folder_of_a_package_is_made_outside_what_an_update_replaces() {
 }
 
 #[test]
-fn user_folder_of_a_package_that_cannot_be_written_beside_is_inside_the_local_data_folder() {
+fn user_folder_of_a_package_that_cannot_be_written_beside_is_refused() {
     let place = tempfile::tempdir().unwrap();
     let package = place.path().join("SlideFiller.package");
     // A file where the folder goes.
-    let folder = beside(&package);
-    fs::create_dir_all(folder.parent().unwrap()).unwrap();
-    fs::write(folder, []).unwrap();
+    let expected = beside(&package);
+    fs::create_dir_all(expected.parent().unwrap()).unwrap();
+    fs::write(&expected, []).unwrap();
 
     let folder = user_folder(None, Some(package), Some("/data".into()));
 
-    assert_eq!(folder, Path::new("/data").join("SlideFiller"));
+    assert_eq!(folder, Err(expected));
 }
 
 #[cfg(unix)]
@@ -72,7 +72,7 @@ fn user_folder_of_a_package_that_others_can_open_is_closed() {
     fs::create_dir(beside(&package)).unwrap();
     fs::set_permissions(beside(&package), fs::Permissions::from_mode(0o777)).unwrap();
 
-    let folder = user_folder(None, Some(package.clone()), Some("/data".into()));
+    let folder = user_folder(None, Some(package.clone()), Some("/data".into())).unwrap();
 
     assert_eq!(folder, beside(&package));
     assert_eq!(
@@ -83,7 +83,7 @@ fn user_folder_of_a_package_that_others_can_open_is_closed() {
 
 #[cfg(unix)]
 #[test]
-fn user_folder_of_a_package_that_belongs_to_another_user_is_inside_the_local_data_folder() {
+fn user_folder_of_a_package_that_belongs_to_another_user_is_refused() {
     let place = tempfile::tempdir().unwrap();
     let package = place.path().join("SlideFiller.package");
     // Anyone can write in `/tmp`, but it belongs to root.
@@ -92,7 +92,7 @@ fn user_folder_of_a_package_that_belongs_to_another_user_is_inside_the_local_dat
     }
     std::os::unix::fs::symlink("/tmp", beside(&package)).unwrap();
 
-    let folder = user_folder(None, Some(package), Some("/data".into()));
+    let folder = user_folder(None, Some(package.clone()), Some("/data".into()));
 
-    assert_eq!(folder, Path::new("/data").join("SlideFiller"));
+    assert_eq!(folder, Err(beside(&package)));
 }

@@ -40,5 +40,6 @@ export function fakePlatform(
       ...over.shell,
     },
     machine: async () => ({ os: "linux", tray: true, ...over.machine }),
+    refusedFolder: async () => null,
   };
 }

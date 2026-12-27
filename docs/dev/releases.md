@@ -12,8 +12,10 @@ the daemon it starts in `SLIDEFILLER_USER_PATH`.
 | Linux | the `.AppImage` | `SlideFiller-Data` beside it |
 | macOS | the `.app` | `SlideFiller-Data` beside it |
 
-A folder that cannot be written, such as the read-only place where macOS can run an app that was not moved after the download,
-and a build that Velopack did not package use the local application data folder instead.
+When that folder cannot be written, or belongs to another user, the app shows only how to put that right and starts no daemon: it
+never keeps the data elsewhere. This happens in the read-only place where macOS can run an app that was not moved after the
+download, and in a folder of the system such as `/opt`. A build that Velopack did not package uses the local application data
+folder.
 
 `bun run pack` in `clients/desktop` makes the package of the system it runs on, with Velopack. The channel of the updates
 is the name of the system, such as `linux-x64`. `package.yml` runs it for all six systems, for a release or when it

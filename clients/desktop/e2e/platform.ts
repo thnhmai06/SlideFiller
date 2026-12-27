@@ -75,6 +75,7 @@ export const tauriPlatform: Platform = {
     quit: told("quit"),
   },
   machine: () => window.bridgeFiles("machine"),
+  refusedFolder: async () => null,
 };
 // For the tests of the bridge itself.
 window.testPlatform = tauriPlatform;

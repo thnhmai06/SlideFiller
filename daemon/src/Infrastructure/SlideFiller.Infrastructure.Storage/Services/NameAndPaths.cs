@@ -21,7 +21,7 @@ namespace SlideFiller.Infrastructure.Storage.Services;
 /// </summary>
 public static class NameAndPaths
 {
-	/// <summary>Environment variable that moves <c>UserPath</c> elsewhere (the tests use a temporary folder).</summary>
+	/// <summary>Environment variable that moves <c>UserPath</c> elsewhere (the packaged app sets its data folder, the tests a temporary one).</summary>
 	public const string UserPathVariable = "SLIDEFILLER_USER_PATH";
 
 	/// <summary>

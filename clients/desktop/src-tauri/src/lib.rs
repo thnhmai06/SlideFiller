@@ -100,6 +100,7 @@ pub fn run() {
             preferences::preferences_save,
             preferences::draft_load,
             preferences::draft_save,
+            folder::folder_refused,
             files::machine,
             files::pick_files,
             files::pick_folder,
