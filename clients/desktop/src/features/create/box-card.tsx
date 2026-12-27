@@ -26,7 +26,7 @@ import { useBox, useDraft, useDraftState, useEntries } from "./draft-context";
 import { repeatedBoxes } from "./draft-store";
 import { PictureStep, pictureSummary } from "./picture-step";
 import { PreflightStep } from "./preflight-step";
-import { TemplateStep, templateSummary } from "./template-step";
+import { boxName, TemplateStep, templateSummary } from "./template-step";
 import { TextStep, textSummary } from "./text-step";
 import { problemLabel } from "./workbook-card";
 
@@ -100,7 +100,7 @@ function Card({ box, onAsk, onCopy }: CardProps & { box: Box }) {
   const view = viewOf(draft);
   const blocks = countBox(box, entries, "block") + (repeated ? 1 : 0);
   const warnings = countBox(box, entries, "warn");
-  const name = template.slide ? words.rules.template.summary(fileName(path), template.slide) : fileName(path);
+  const name = boxName(box, words);
 
   const remove = () => {
     const away = () => {

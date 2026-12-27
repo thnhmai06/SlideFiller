@@ -8,7 +8,7 @@ import { fileName } from "@/lib/paths";
 import { unfinished } from "@/services/navigation";
 import { useServices, useWords } from "@/services/services";
 import { type Entry, entryIssue, hasNoRule } from "./checks";
-import { viewOf } from "./create-view";
+import { findBooks, viewOf } from "./create-view";
 import { type Box, countRows } from "./draft";
 import { useDraft, useEntries } from "./draft-context";
 import type { DraftStore } from "./draft-store";
@@ -18,6 +18,7 @@ const IN_VIEW = 8;
 
 /** Opens step 2 at a worksheet, once that step has rolled open. */
 function showSheet(draft: DraftStore, box: string, { book, sheet }: Entry) {
+  findBooks(draft, box, "");
   viewOf(draft).setState(({ steps }) => ({ steps: { ...steps, [box]: 2 } }));
   requestAnimationFrame(() => {
     const at = `[data-box="${box}"] [data-book="${CSS.escape(book)}"] [data-sheet="${CSS.escape(sheet)}"]`;

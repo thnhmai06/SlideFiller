@@ -14,6 +14,10 @@ import { PathField } from "./path-field";
 import { SlidePicker } from "./slide-picker";
 
 /** What the head of the step says while it is closed. */
+/** What the head of a box says, and what the search for boxes goes by. */
+export const boxName = ({ template: { path, slide } }: Box, words: Words) =>
+  slide ? words.rules.template.summary(fileName(path), slide) : fileName(path);
+
 export function templateSummary(box: Box, words: Words): string {
   const name = fileName(box.template.path);
   return usable(box) && slideOf(box) ? words.rules.template.summary(name, box.template.slide) : name;

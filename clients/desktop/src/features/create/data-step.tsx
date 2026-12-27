@@ -1,13 +1,17 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
+import { fuzzySearch } from "@/components/ui/fuzzy-search";
 import { Icon } from "@/components/ui/icon";
+import { Leaving } from "@/components/ui/leaving";
 import { Notice } from "@/components/ui/notice";
+import { SearchField } from "@/components/ui/search-field";
 import { nameKey } from "@/lib/names";
 import { EXTENSIONS, fileName, folderOf } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import type { Ask } from "./box-card";
 import { hasNoData } from "./checks";
+import { findBooks, useView } from "./create-view";
 import type { Box } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { bookTwins, WorkbookCard } from "./workbook-card";
@@ -17,6 +21,12 @@ const NOTICE_TIME = 5000;
 /** Step 2: the workbooks of the box, each with its worksheets. */
 export function DataStep({ box, onAsk }: { box: Box; onAsk: (ask: Ask) => void }) {
   const words = useWords();
+  const text = words.create.data;
+  const draft = useDraft();
+  const query = useView((view) => view.find[box.id] ?? "");
+  const count = box.books.length;
+  const found = fuzzySearch(box.books, query, (book) => fileName(book.path));
+  const many = count > 1;
   const [note, setNote] = useState<{ text: string } | null>(null);
   useEffect(() => {
     if (!note) return;
@@ -24,16 +34,47 @@ export function DataStep({ box, onAsk }: { box: Box; onAsk: (ask: Ask) => void }
     return () => clearTimeout(timer);
   }, [note]);
 
+  /* A search never hides a workbook that was just added. */
+  const before = useRef(count);
+  useEffect(() => {
+    if (count > before.current || !count) findBooks(draft, box.id, "");
+    before.current = count;
+  }, [count, draft, box.id]);
+
   return (
     <>
-      <AddWorkbook box={box} onSkip={(text) => setNote(text ? { text } : null)} />
+      <div className="kit-bookshead">
+        <AddWorkbook box={box} onSkip={(text) => setNote(text ? { text } : null)} />
+        {count ? (
+          <SearchField
+            label={text.searchBooks}
+            clearLabel={words.common.clearSearch}
+            value={query}
+            onChange={(typed) => findBooks(draft, box.id, typed)}
+          />
+        ) : null}
+      </div>
       {note ? <Notice tone="info">{note.text}</Notice> : null}
-      {box.books.map((book) => (
-        <WorkbookCard key={book.path} box={box} book={book} onAsk={onAsk} />
-      ))}
+      {count && !found.length ? (
+        <p className="small muted" role="status">
+          {text.noBookMatch}
+        </p>
+      ) : null}
+      {/* Several workbooks scroll in their own area, so the steps below stay in reach, also by keyboard. */}
+      <div
+        className={many ? "kit-books kit-many" : "kit-books"}
+        {...(many ? { tabIndex: 0, role: "region", "aria-label": text.books } : null)}
+      >
+        <Leaving
+          items={box.books.map((book) => ({ id: book.path, book }))}
+          shown={new Set(found.map((book) => book.path))}
+        >
+          {({ book }) => <WorkbookCard box={box} book={book} onAsk={onAsk} />}
+        </Leaving>
+      </div>
       {hasNoData(box) ? (
         <Notice tone="danger" data-issue="block">
-          {words.create.data.noData}
+          {text.noData}
         </Notice>
       ) : null}
     </>

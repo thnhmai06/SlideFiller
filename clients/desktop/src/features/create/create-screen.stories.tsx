@@ -381,6 +381,28 @@ export const SharedWorkbookDark: Story = {
   play: sharedPlay,
 };
 
+/** The workbooks of a box are searched by file name, and scroll in their own area. */
+export const SearchesWorkbooks: Story = {
+  decorators: [vietnamese(shared())],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    const list = await canvas.findByRole("region", { name: "Các workbook" });
+    await waitFor(() => expect(list.scrollHeight).toBeGreaterThan(list.clientHeight));
+
+    const search = canvas.getByRole("searchbox", { name: "Tìm workbook" });
+    await userEvent.type(search, "KhoiLop11");
+    await waitFor(() => expect(canvas.queryByRole("region", { name: "KhoiLop10.xlsx" })).toBeNull());
+    await expect(canvas.getByRole("region", { name: "KhoiLop11.xlsx" })).toBeVisible();
+    await userEvent.type(search, "zzz");
+    await expect(await canvas.findByText("Không có workbook khớp.")).toBeVisible();
+
+    // The footer can lead to a workbook that the search hides.
+    await userEvent.click(canvas.getByRole("button", { name: /^\d+ cảnh báo/ }));
+    await waitFor(() => expect(search).toHaveValue(""));
+  },
+};
+
 const twicePlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   await openBox(canvas, /GiayKhen\.pptx · Slide 02.*presentation/);
@@ -398,6 +420,25 @@ export const OneTemplateTwiceDark: Story = {
   ...dark,
   decorators: [vietnamese(twice()), ...dark.decorators],
   play: twicePlay,
+};
+
+/** The search goes by what the head of a box says, so its slide number finds it too. */
+export const SearchesByTitle: Story = {
+  decorators: [vietnamese([...twice(), box("c", CARDS, 1, EXAM)])],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const head = (title: RegExp) => canvas.queryByRole("button", { name: title });
+    await waitFor(() => expect(head(/GiayKhen\.pptx · Slide 01.*presentation/)).toBeVisible());
+    const search = canvas.getByRole("searchbox", { name: "Tìm slide mẫu" });
+    await userEvent.type(search, "GiayKhen.pptx");
+    await waitFor(() => expect(head(/TheHocSinh\.pptx/)).toBeNull());
+    await expect(head(/GiayKhen\.pptx · Slide 01.*presentation/)).toBeVisible();
+    await expect(head(/GiayKhen\.pptx · Slide 02.*presentation/)).toBeVisible();
+
+    await userEvent.type(search, " slide 02");
+    await waitFor(() => expect(head(/GiayKhen\.pptx · Slide 01.*presentation/)).toBeNull());
+    await expect(head(/GiayKhen\.pptx · Slide 02.*presentation/)).toBeVisible();
+  },
 };
 
 const menu = () => [box("a", AWARDS, 1, GRADE_10, GRADE_11), box("b", CARDS, 1, EXAM), box("c", AWARDS, 2)];

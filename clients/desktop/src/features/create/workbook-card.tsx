@@ -96,12 +96,17 @@ function LockPanel({ book }: { book: Book }) {
   );
 }
 
-/** The focus goes to the workbook that takes the place of a removed one, else to the one above, else to "Add". */
+/** The focus goes to the workbook that takes the place of a removed one, else to the one above, else to "Add". One that a
+ * search hides cannot take it. */
 function focusNear(box: string, path: string | undefined) {
   setTimeout(() => {
     const inside = `[data-box="${box}"]`;
-    const near = path ? `[data-book="${CSS.escape(path)}"] .kit-destroy` : ".kit-addbook > .sg-btn";
-    document.querySelector<HTMLElement>(`${inside} ${near}`)?.focus({ preventScroll: true });
+    const near = path
+      ? document.querySelector<HTMLElement>(
+          `${inside} .kit-leaving:not([hidden]) > [data-book="${CSS.escape(path)}"] .kit-destroy`,
+        )
+      : null;
+    (near ?? document.querySelector<HTMLElement>(`${inside} .kit-addbook > .sg-btn`))?.focus({ preventScroll: true });
   });
 }
 

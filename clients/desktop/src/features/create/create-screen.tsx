@@ -23,6 +23,7 @@ import { openBoxes, viewOf } from "./create-view";
 import { useDraft, useDraftState } from "./draft-context";
 import { RunFooter } from "./run-footer";
 import { RunOptions } from "./run-options";
+import { boxName } from "./template-step";
 
 const NOTICE_TIME = 5000;
 
@@ -57,9 +58,7 @@ function Screen() {
   const [over, setOver] = useState(false);
   const ids = useDraftState(useShallow((state) => state.draft.boxes.map((box) => box.id)));
   const found = useDraftState(
-    useShallow((state) =>
-      fuzzySearch(state.draft.boxes, query, (box) => fileName(box.template.path)).map((box) => box.id),
-    ),
+    useShallow((state) => fuzzySearch(state.draft.boxes, query, (box) => boxName(box, words)).map((box) => box.id)),
   );
   const count = ids.length;
 

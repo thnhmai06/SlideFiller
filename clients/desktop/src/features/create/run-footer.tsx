@@ -10,7 +10,7 @@ import type { Problem } from "@/daemon/contract";
 import { pathProblem } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import { countStep, type Level, NO_ENTRIES, STEPS } from "./checks";
-import { viewOf } from "./create-view";
+import { findBooks, viewOf } from "./create-view";
 import { countSlides, isReading, runName } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { repeatedBoxes, runProblems, totals } from "./draft-store";
@@ -65,7 +65,10 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     last.current[level] = place.key;
     onJump();
     const { box, step, field } = place;
-    if (box) viewOf(draft).setState(({ steps }) => ({ open: box, steps: step ? { ...steps, [box]: step } : steps }));
+    if (box) {
+      findBooks(draft, box, "");
+      viewOf(draft).setState(({ steps }) => ({ open: box, steps: step ? { ...steps, [box]: step } : steps }));
+    }
     // Once the boxes have rolled open.
     setTimeout(() => {
       const inside = field ? `.kit-inputs__${field}` : `[data-box="${box}"]`;
