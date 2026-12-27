@@ -38,28 +38,10 @@ internal sealed class CloudClient(
 
 	/// <inheritdoc />
 	/// <remarks>
-	///     Execution flow:
-	///     <list type="number">
-	///         <item>
-	///             Sends a HEAD request (falling back to a header-only GET when the HEAD fails for any
-	///             reason) and follows any redirects to get the final URI, content-type, and
-	///             content-length.
-	///         </item>
-	///         <item>
-	///             Checks whether the final URI is handled by a registered cloud provider module
-	///             (e.g., Google Drive).  If no module matches, returns the <see cref="ContentInformation" />
-	///             from the first request unchanged.
-	///         </item>
-	///         <item>
-	///             When a module matches, delegates to it to produce a direct download URI.
-	///             If the module returns <see langword="null" /> (e.g., empty folder), the original final URI is returned unchanged.
-	///         </item>
-	///         <item>
-	///             Re-inspects the resolved download URI so that the returned
-	///             <see cref="ContentInformation" /> reflects the actual content-type and content-length of
-	///             the downloadable resource (not the sharing-page HTML).
-	///         </item>
-	///     </list>
+	///     A link that a <see cref="CloudResolver" /> can turn into the address of the download is not opened itself:
+	///     Google Drive refuses the page that shows a file (429) after some hundred of them, and still gives the files.
+	///     Any other link is opened, and resolved when its redirects lead to such a provider. What is returned
+	///     describes the download, not the page that shares it.
 	/// </remarks>
 	public async Task<ContentInformation> InspectAsync(
 		Uri uri,
@@ -72,42 +54,14 @@ internal sealed class CloudClient(
 		{
 			logger?.LogDebug("HTTP inspect start | Uri: {Uri}", uri);
 
-			// First Collect
+			if (await ResolveAsync(uri, httpClient, cancellationToken).ConfigureAwait(false) is { } direct)
+				return await CollectContentInformation(direct, httpClient, cancellationToken).ConfigureAwait(false);
+
 			var info = await CollectContentInformation(uri, httpClient, cancellationToken).ConfigureAwait(false);
-
-			// Resolve
-			var finalUri = info.Uri;
-			var resolver = FindResolver(finalUri);
-			if (resolver is null)
-			{
-				logger?.LogDebug("No cloud provider matched, return direct URI | Uri: {Uri}", finalUri);
-				return info;
-			}
-
-			logger?.LogDebug("Cloud provider matched | Uri: {Uri}", finalUri);
-
-			Uri? resolvedUri;
-			try
-			{
-				resolvedUri = await resolver.ResolveAsync(finalUri, httpClient, cancellationToken)
-					.ConfigureAwait(false);
-			}
-			// A failure of the network is the caller's to try again.
-			catch (Exception ex) when (ex is not (HttpRequestException or OperationCanceledException or IOException))
-			{
-				logger?.LogWarning(ex, "Cloud module resolve failed, returning final URI | Uri: {Uri}", finalUri);
-				return info;
-			}
-
-			if (resolvedUri is null)
-			{
-				logger?.LogDebug("Cloud module returned null, return final URI | Uri: {Uri}", finalUri);
-				return info;
-			}
-
-			// Second Collect
-			logger?.LogDebug("Cloud resolve completed, re-inspecting | ResolvedUri: {ResolvedUri}", resolvedUri);
-			return await CollectContentInformation(resolvedUri, httpClient, cancellationToken).ConfigureAwait(false);
+			return info.Uri != uri
+			       && await ResolveAsync(info.Uri, httpClient, cancellationToken).ConfigureAwait(false) is { } resolved
+				? await CollectContentInformation(resolved, httpClient, cancellationToken).ConfigureAwait(false)
+				: info;
 		}
 		finally
 		{
@@ -316,13 +270,23 @@ internal sealed class CloudClient(
 		}
 	}
 
-	/// <summary>
-	///     Returns the first registered module that can handle <paramref name="uri" />,
-	///     or <see langword="null" /> when none matches.
-	/// </summary>
-	private CloudResolver? FindResolver(Uri uri)
+	/// <summary>Gives the address of the download behind a link, or nothing when no provider knows it.</summary>
+	private async Task<Uri?> ResolveAsync(Uri uri, HttpClient httpClient, CancellationToken cancellationToken)
 	{
-		return _resolvers.FirstOrDefault(module => module.IsResolvable(uri));
+		if (_resolvers.FirstOrDefault(resolver => resolver.IsResolvable(uri)) is not { } provider) return null;
+
+		try
+		{
+			var resolved = await provider.ResolveAsync(uri, httpClient, cancellationToken).ConfigureAwait(false);
+			logger?.LogDebug("Cloud link resolved | Uri: {Uri} | ResolvedUri: {ResolvedUri}", uri, resolved);
+			return resolved;
+		}
+		// A failure of the network is the caller's to try again.
+		catch (Exception ex) when (ex is not (HttpRequestException or OperationCanceledException or IOException))
+		{
+			logger?.LogWarning(ex, "Cloud link could not be resolved | Uri: {Uri}", uri);
+			return null;
+		}
 	}
 
 	/// <summary>Creates a new <see cref="HttpClient" /> with auto-redirect enabled (the default).</summary>

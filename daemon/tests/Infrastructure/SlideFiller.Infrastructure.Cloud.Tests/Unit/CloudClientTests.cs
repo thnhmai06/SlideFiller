@@ -295,6 +295,44 @@ public sealed class CloudClientTests : IDisposable
 		result.Uri.Should().Be(folderUri);
 	}
 
+	/// <summary>
+	///     Google Drive refuses the page that shows a file after some hundred of them, but still gives the file: a link that
+	///     names the file is followed without that page.
+	/// </summary>
+	/// <param name="link">The link as it is in the cell.</param>
+	[Theory]
+	[InlineData("https://drive.google.com/file/d/TESTFILE123/view?usp=sharing")]
+	[InlineData("https://drive.google.com/open?id=TESTFILE123")]
+	public async Task InspectAsync_GoogleDriveRefusesThePageOfAFile_StillFindsTheFile(string link)
+	{
+		using var client = new HttpClient(new FakeHttpHandler(request =>
+			request.RequestUri!.AbsoluteUri.Contains("export=download")
+				? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("", Encoding.UTF8, "image/jpeg") }
+				: new HttpResponseMessage(HttpStatusCode.TooManyRequests)));
+
+		var result = await _sut.InspectAsync(new Uri(link), client, TestContext.Current.CancellationToken);
+
+		result.Uri.AbsoluteUri.Should().Be("https://drive.google.com/uc?export=download&id=TESTFILE123");
+		result.IsImage().Should().BeTrue();
+	}
+
+	/// <summary>A short link says only after its redirect that it leads to Google Drive.</summary>
+	[Fact]
+	public async Task InspectAsync_ShortLinkToGoogleDrive_FindsTheFile()
+	{
+		using var client = new HttpClient(new FakeHttpHandler(request => new HttpResponseMessage(HttpStatusCode.OK)
+		{
+			RequestMessage = request.RequestUri!.Host == "short.example"
+				? new HttpRequestMessage(HttpMethod.Head, "https://drive.google.com/file/d/TESTFILE123/view")
+				: request
+		}));
+
+		var result = await _sut.InspectAsync(new Uri("https://short.example/a"), client,
+			TestContext.Current.CancellationToken);
+
+		result.Uri.AbsoluteUri.Should().Be("https://drive.google.com/uc?export=download&id=TESTFILE123");
+	}
+
 	/// <summary>A Google Drive folder that is refused is a link that cannot be reached, with its status.</summary>
 	[Fact]
 	public async Task InspectAsync_GoogleDriveFolderIsRefused_ThrowsTheStatus()

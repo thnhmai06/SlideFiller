@@ -106,9 +106,12 @@ than a rule that fits in one sentence.
 
 `ImageCache` is one per run, shared by its jobs, in `Runs/Cache/{run folder name}`. Looking up and downloading a link happen once,
 with retries from `Network.Retry` (not for an answer that will not change, such as 404). A link that gave no answer at all is
-not remembered: the next row that needs it asks again. At most 4 downloads run at once,
+not remembered: the next row that needs it asks again. At most 8 downloads run at once,
 capped by `MaxDownloadBytes`; a file is checked to be a real picture before it gets its final name. `Prefetch` warms the
 next 3 rows. The folder is deleted when the run is over.
+
+A Google Drive link names its file, so `CloudClient` goes to the download and never opens the page that shows the file: after
+about 500 of those pages in 5 minutes Drive answered 429 for all of them, and still gave the files.
 
 **A lost network never costs a picture** (`NetworkWatch`). When the retries of a link end without any answer, the servers of
 the last 3 pictures, of the last 3 links looked up ahead and `github.com` are asked too: a `HEAD` for the root page, no
