@@ -136,7 +136,7 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		await using var harness = Harness();
 		var job = await PauseAtAsync(harness, 5);
 		var saved = await File.ReadAllBytesAsync(_files.Output, Ct);
-		var folder = Path.Combine(harness.TempRoot, "working", "test", "book", "result");
+		var folder = Path.Combine(harness.TempRoot, "working", "test", "template", "book", "result");
 		Directory.CreateDirectory(folder);
 		await using (var file = File.Open(_files.Output, FileMode.Open))
 		{
@@ -483,7 +483,7 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		var before = await File.ReadAllBytesAsync(_files.Output, Ct);
 		const int cut = 1000;
 		byte[] record = [.. BitConverter.GetBytes((long)cut), .. BitConverter.GetBytes((long)before.Length - cut), .. before[cut..]];
-		var working = Path.Combine(harness.TempRoot, "working", "test", "book", "result");
+		var working = Path.Combine(harness.TempRoot, "working", "test", "template", "book", "result");
 		Directory.CreateDirectory(working);
 		await File.WriteAllBytesAsync(Path.Combine(working, "save.undo"),
 			[.. record, .. System.Security.Cryptography.SHA256.HashData(record)], Ct);

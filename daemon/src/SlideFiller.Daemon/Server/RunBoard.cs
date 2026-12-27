@@ -24,11 +24,11 @@ namespace SlideFiller.Daemon.Server;
 /// <summary>Where the worksheets of a run belong: what the runtime does not know about them.</summary>
 internal sealed record RunShape(string SaveFolder, string LogPath, IReadOnlyDictionary<string, WorksheetShape> Worksheets);
 
-/// <summary>The workbook, worksheet and result of one worksheet.</summary>
-internal sealed record WorksheetShape(string Workbook, string Name, string Path, string Source, string Presentation);
+/// <summary>The template, workbook, worksheet and result of one worksheet.</summary>
+internal sealed record WorksheetShape(string Template, string TemplatePath, int Slide, string Workbook, string Name, string Path, string Source, string Presentation);
 
 /// <summary>
-///     The tree run, workbook, worksheet that clients see, under one revision. It is changed only by the events of the runtime
+///     The tree run, template, workbook, worksheet that clients see, under one revision. It is changed only by the events of the runtime
 ///     and tells each change to the clients, so what <see cref="List" /> answers holds exactly the events up to its
 ///     revision.
 /// </summary>
@@ -37,7 +37,7 @@ internal sealed record WorksheetShape(string Workbook, string Name, string Path,
 internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, object> send)
 {
 	// Read without the lock: a command must not wait for the tree. Keys are the names as they are told apart.
-	private readonly ConcurrentDictionary<(string Run, string Workbook, string Worksheet), string> _addresses = new();
+	private readonly ConcurrentDictionary<(string Run, string Template, string Workbook, string Worksheet), string> _addresses = new();
 	private readonly Lock _lock = new();
 	private readonly Dictionary<string, RunNode> _runs = new(Naming.Names);
 	private long _revision;
@@ -57,12 +57,13 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 	/// <summary>Returns the job of a worksheet, <see langword="null" /> when the run has no such one.</summary>
 	public string? Find(WorksheetRef worksheet)
 	{
-		return _addresses.GetValueOrDefault(Address(worksheet.Run, worksheet.Workbook, worksheet.Worksheet));
+		return _addresses.GetValueOrDefault(Address(worksheet.Run, worksheet.Template, worksheet.Workbook, worksheet.Worksheet));
 	}
 
-	private static (string, string, string) Address(string run, string workbook, string worksheet)
+	private static (string, string, string, string) Address(string run, string template, string workbook,
+		string worksheet)
 	{
-		return (Naming.Key(run), Naming.Key(workbook), Naming.Key(worksheet));
+		return (Naming.Key(run), Naming.Key(template), Naming.Key(workbook), Naming.Key(worksheet));
 	}
 
 	/// <summary>Takes a change of the runs from the runtime; events of other kinds are ignored.</summary>
@@ -81,9 +82,11 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 					send("run.changed", new RunChanged(++_revision, run.Row, time));
 					break;
 				case Told.WorkflowDeleted deleted when _runs.Remove(deleted.Workflow, out var run):
-					foreach (var book in run.Books)
+					foreach (var template in run.Templates)
+					foreach (var book in template.Books)
 					foreach (var sheet in book.Worksheets)
-						_addresses.TryRemove(Address(run.Row.Name, book.Row.Name, sheet.Row.Name), out _);
+						_addresses.TryRemove(Address(run.Row.Name, template.Row.Name, book.Row.Name, sheet.Row.Name),
+							out _);
 					send("run.deleted", new RunDeleted(++_revision, run.Row.Name, time));
 					break;
 				case Told.WorkflowsReordered reordered:
@@ -112,21 +115,33 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 		foreach (var job in view.Jobs)
 		{
 			var shaped = shape.Worksheets[job.Name];
-			var book = run.Books.Find(b => b.Row.Name == shaped.Workbook);
+			var template = run.Templates.Find(t => t.Row.Name == shaped.Template);
+			if (template is null)
+				run.Templates.Add(template = new TemplateNode
+				{
+					Row = new TemplateInfo(shaped.Template, shaped.TemplatePath, shaped.Slide, default, 0)
+				});
+			var book = template.Books.Find(b => b.Row.Name == shaped.Workbook);
 			if (book is null)
-				run.Books.Add(book = new Book { Row = new WorkbookInfo(shaped.Workbook, shaped.Path, default, 0) });
+				template.Books.Add(book = new Book { Row = new WorkbookInfo(shaped.Workbook, shaped.Path, default, 0) });
 			book.Worksheets.Add(new Sheet(job.Name, Wire(job, shaped.Name, shaped.Source, shaped.Presentation)));
-			_addresses[Address(run.Row.Name, shaped.Workbook, shaped.Name)] = job.Name;
+			_addresses[Address(run.Row.Name, shaped.Template, shaped.Workbook, shaped.Name)] = job.Name;
 		}
 
-		foreach (var book in run.Books) book.Row = Summed(book);
+		foreach (var template in run.Templates)
+		{
+			foreach (var book in template.Books) book.Row = Summed(book);
+			template.Row = Summed(template);
+		}
+
 		_runs[run.Row.Name] = run;
 		send("run.added", new RunAdded(++_revision, Tree(run), time));
 	}
 
 	private void Change(RunNode run, JobView view, DateTimeOffset time)
 	{
-		foreach (var book in run.Books)
+		foreach (var template in run.Templates)
+		foreach (var book in template.Books)
 		{
 			var at = book.Worksheets.FindIndex(sheet => sheet.Job == view.Name);
 			if (at < 0) continue;
@@ -135,38 +150,64 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 			var row = Wire(view, old.Name, old.Source, old.Presentation);
 			book.Worksheets[at] = new Sheet(view.Name, row);
 			send("run.worksheet.changed",
-				new WorksheetChanged(++_revision, run.Row.Name, book.Row.Name, row, time));
-			Sum(run, book, time);
+				new WorksheetChanged(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, row, time));
+			Sum(run, template, book, time);
 			return;
 		}
 	}
 
 	private void Delete(RunNode run, string job, DateTimeOffset time)
 	{
-		var book = run.Books.Find(b => b.Worksheets.Exists(sheet => sheet.Job == job));
-		if (book is null) return;
+		var found = run.Templates
+			.SelectMany(t => t.Books, (t, b) => (Template: t, Book: b))
+			.FirstOrDefault(pair => pair.Book.Worksheets.Exists(sheet => sheet.Job == job));
+		if (found.Book is not { } book) return;
 
+		var template = found.Template;
 		var name = book.Worksheets.Find(sheet => sheet.Job == job)!.Row.Name;
 		book.Worksheets.RemoveAll(sheet => sheet.Job == job);
-		_addresses.TryRemove(Address(run.Row.Name, book.Row.Name, name), out _);
-		send("run.worksheet.deleted", new WorksheetDeleted(++_revision, run.Row.Name, book.Row.Name, name, time));
+		_addresses.TryRemove(Address(run.Row.Name, template.Row.Name, book.Row.Name, name), out _);
+		send("run.worksheet.deleted",
+			new WorksheetDeleted(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, name, time));
 		if (book.Worksheets.Count > 0)
 		{
-			Sum(run, book, time);
+			Sum(run, template, book, time);
 			return;
 		}
 
-		run.Books.Remove(book);
-		send("run.workbook.deleted", new WorkbookDeleted(++_revision, run.Row.Name, book.Row.Name, time));
+		template.Books.Remove(book);
+		send("run.workbook.deleted",
+			new WorkbookDeleted(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, time));
+		if (template.Books.Count > 0)
+		{
+			Sum(run, template, time);
+			return;
+		}
+
+		run.Templates.Remove(template);
+		send("run.template.deleted", new TemplateDeleted(++_revision, run.Row.Name, template.Row.Name, time));
 	}
 
-	private void Sum(RunNode run, Book book, DateTimeOffset time)
+	private void Sum(RunNode run, TemplateNode template, Book book, DateTimeOffset time)
 	{
 		var row = Summed(book);
-		if (row == book.Row) return;
+		if (row != book.Row)
+		{
+			book.Row = row;
+			send("run.workbook.changed",
+				new WorkbookChanged(++_revision, run.Row.Name, template.Row.Name, row, time));
+		}
 
-		book.Row = row;
-		send("run.workbook.changed", new WorkbookChanged(++_revision, run.Row.Name, row, time));
+		Sum(run, template, time);
+	}
+
+	private void Sum(RunNode run, TemplateNode template, DateTimeOffset time)
+	{
+		var row = Summed(template);
+		if (row == template.Row) return;
+
+		template.Row = row;
+		send("run.template.changed", new TemplateChanged(++_revision, run.Row.Name, row, time));
 	}
 
 	// A client gives the listed items their position in the list as order, so the tree does the same.
@@ -182,13 +223,14 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 	{
 		var order = jobs.Index().ToDictionary(item => item.Item, item => item.Index + 1);
 		var named = new Dictionary<string, WorksheetName>();
-		foreach (var book in run.Books)
+		foreach (var template in run.Templates)
+		foreach (var book in template.Books)
 			for (var i = 0; i < book.Worksheets.Count; i++)
 				if (order.TryGetValue(book.Worksheets[i].Job, out var position))
 				{
 					var sheet = book.Worksheets[i];
 					book.Worksheets[i] = sheet with { Row = sheet.Row with { Order = position } };
-					named[sheet.Job] = new WorksheetName(book.Row.Name, sheet.Row.Name);
+					named[sheet.Job] = new WorksheetName(template.Row.Name, book.Row.Name, sheet.Row.Name);
 				}
 
 		send("run.worksheet.reordered",
@@ -204,14 +246,28 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 		};
 	}
 
+	private static TemplateInfo Summed(TemplateNode template)
+	{
+		return template.Row with
+		{
+			Status = template.Books.SelectMany(book => book.Worksheets).Select(sheet => sheet.Row.Status).Combine(),
+			Warnings = template.Books.Sum(book => book.Row.Warnings)
+		};
+	}
+
 	private static Run Tree(RunNode run)
 	{
 		var row = run.Row;
 		return new Run(row.Name, row.Status, row.Order, row.Created, row.Finished, row.SaveFolder,
 			row.LogPath, row.Warnings,
 			[
-				.. run.Books.Select(book => new Workbook(book.Row.Name, book.Row.Path, book.Row.Status, book.Row.Warnings,
-					[.. book.Worksheets.Select(sheet => sheet.Row).OrderBy(sheet => sheet.Order ?? int.MaxValue)]))
+				.. run.Templates.Select(template => new Template(template.Row.Name, template.Row.Path,
+					template.Row.Slide, template.Row.Status, template.Row.Warnings,
+					[
+						.. template.Books.Select(book => new Workbook(book.Row.Name, book.Row.Path, book.Row.Status,
+							book.Row.Warnings,
+							[.. book.Worksheets.Select(sheet => sheet.Row).OrderBy(sheet => sheet.Order ?? int.MaxValue)]))
+					]))
 			]);
 	}
 
@@ -230,6 +286,13 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 	private sealed class RunNode
 	{
 		public required RunInfo Row { get; set; }
+
+		public List<TemplateNode> Templates { get; } = [];
+	}
+
+	private sealed class TemplateNode
+	{
+		public required TemplateInfo Row { get; set; }
 
 		public List<Book> Books { get; } = [];
 	}

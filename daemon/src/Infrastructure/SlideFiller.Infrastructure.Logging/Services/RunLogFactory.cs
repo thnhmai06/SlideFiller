@@ -55,7 +55,7 @@ internal sealed class RunLogFactory(ContentWriter content, TimeProvider time) : 
 
 		// A line of a run names every level, so a reader of the file finds the shape of the wire.
 		if (line.At.Any(level => level.Key == "run"))
-			foreach (var level in (ReadOnlySpan<string>)["workbook", "worksheet", "row"])
+			foreach (var level in (ReadOnlySpan<string>)["template", "workbook", "worksheet", "row"])
 			{
 				var named = false;
 				foreach (var written in line.At) named |= written.Key == level;

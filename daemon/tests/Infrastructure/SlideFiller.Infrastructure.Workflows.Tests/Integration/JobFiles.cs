@@ -121,7 +121,7 @@ internal sealed partial class JobFiles : IDisposable
 			new WorksheetSource(new WorkbookIdentifier(Workbook), new WorksheetIdentifier("Data"), null, filter),
 			new PresentationSource(new PresentationIdentifier(Template), new SlideIdentifier(1)),
 			[new TextInstruction(new HashSet<string> { "Provider" }, [new ColumnIdentifier("Provider")])],
-			images ?? [], output ?? Output, true) { WorkbookName = "book", Name = Path.GetFileNameWithoutExtension(output ?? Output) };
+			images ?? [], output ?? Output, true) { TemplateName = "template", WorkbookName = "book", Name = Path.GetFileNameWithoutExtension(output ?? Output) };
 	}
 
 	/// <summary>Replaces a text in every XML part of the template, and renames parts whose name holds it.</summary>

@@ -41,9 +41,9 @@ internal static class WireModels
 		Add<NetworkWaiting>(_ => new PlainContent("Run.NetworkWaiting"));
 		Add<NetworkBack>(_ => new PlainContent("Run.NetworkBack"));
 		Add<WorksheetDone>(c =>
-			new WorksheetDoneContent("Run.WorksheetDone", c.Workbook, c.Worksheet, c.Slides, c.Warnings));
+			new WorksheetDoneContent("Run.WorksheetDone", c.Template, c.Workbook, c.Worksheet, c.Slides, c.Warnings));
 		Add<WorksheetFailed>(c =>
-			new WorksheetFailedContent("Run.WorksheetFailed", c.Workbook, c.Worksheet, ProblemNames.ToWire(c.Cause)));
+			new WorksheetFailedContent("Run.WorksheetFailed", c.Template, c.Workbook, c.Worksheet, ProblemNames.ToWire(c.Cause)));
 		Add<JobWaiting>(_ => new PlainContent("Worksheet.Waiting"));
 		Add<JobStarted>(_ => new PlainContent("Worksheet.Started"));
 		Add<JobResumed>(_ => new PlainContent("Worksheet.Resumed"));
@@ -111,8 +111,9 @@ internal static class WireModels
 		var at = line.At.ToDictionary(level => level.Key, level => level.Value);
 		var worksheet = at.GetValueOrDefault("worksheet")?.ToString();
 		var workbook = at.GetValueOrDefault("workbook")?.ToString();
+		var template = at.GetValueOrDefault("template")?.ToString();
 		return new Protocol.Contract.LogLine(checked((int)line.Number), line.Timestamp, (LineLevel)line.Level,
-			new At(run, workbook, worksheet, at.GetValueOrDefault("row") as int?), line.Attempt,
+			new At(run, template, workbook, worksheet, at.GetValueOrDefault("row") as int?), line.Attempt,
 			Content(line.Content), line.Message, line.Error);
 	}
 

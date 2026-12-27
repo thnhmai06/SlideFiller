@@ -99,7 +99,7 @@ public sealed class DaemonCompositionTests : IDisposable
 
 		(await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should()
 			.Contain($"\"run\":\"{run}\"").And.Contain("""
-				"worksheet":"j","workbook":null,"row":null},"attempt":1,"content":{"type":"Run.Started","worksheets":3}
+				"worksheet":"j","template":null,"workbook":null,"row":null},"attempt":1,"content":{"type":"Run.Started","worksheets":3}
 				""");
 	}
 

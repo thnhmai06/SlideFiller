@@ -59,6 +59,8 @@ public static class ProblemNames
 				new PlaceholderProblem(n, p.Message, p.Path, p.Slide, p.Placeholder));
 		Add("Generation.NameMissing",
 			(string n, GenerationProblem.NameMissing p) => new PlainProblem(n, p.Message));
+		Add("Generation.TemplateRepeated",
+			(string n, GenerationProblem.TemplateRepeated p) => new SlideProblem(n, p.Message, p.Path, p.Slide));
 		Add("Generation.NameTaken",
 			(string n, GenerationProblem.NameTaken p) => new NameProblem(n, p.Message, p.Name));
 		Add("Template.NotFound", (string n, TemplateProblem.NotFound p) => new PathProblem(n, p.Message, p.Path));

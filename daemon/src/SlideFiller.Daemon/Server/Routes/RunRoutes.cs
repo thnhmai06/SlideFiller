@@ -42,7 +42,7 @@ internal static class RunRoutes
 			// A worksheet the run does not have names no job.
 			string? JobOf(WorksheetName sheet)
 			{
-				return board.Find(new WorksheetRef(move.Run, sheet.Workbook, sheet.Worksheet));
+				return board.Find(new WorksheetRef(move.Run, sheet.Template, sheet.Workbook, sheet.Worksheet));
 			}
 
 			var jobs = move.Worksheets.Select(JobOf).ToList();
@@ -64,7 +64,7 @@ internal static class RunRoutes
 		});
 	}
 
-	// A worksheet that is not in the workbook or run the client names is unknown, and the command does not reach it.
+	// A worksheet that is not in the run, template or workbook the client names is unknown, and the command does not reach it.
 	private static void Worksheets(Router router, ISender sender, RunBoard board, string name,
 		Func<IReadOnlyList<Told.JobRef>, IRequest<IReadOnlyList<Outcome>>> command)
 	{
@@ -78,8 +78,8 @@ internal static class RunRoutes
 			])).ConfigureAwait(false));
 			return
 			[
-				.. request.Worksheets.Select((sheet, i) => new WorksheetOutcome(sheet.Run, sheet.Workbook, sheet.Worksheet,
-					found[i] is not null ? outcomes.Dequeue() : Outcome.NotFound))
+				.. request.Worksheets.Select((sheet, i) => new WorksheetOutcome(sheet.Run, sheet.Template, sheet.Workbook,
+					sheet.Worksheet, found[i] is not null ? outcomes.Dequeue() : Outcome.NotFound))
 			];
 		});
 	}

@@ -10,7 +10,7 @@
       "saveFolder": "/out",
       "logPath": "/logs/w1.log",
       "warnings": 0,
-      "workbooks": []
+      "templates": []
     },
     "timestamp": "2026-12-24T09:15:00.25+07:00"
   },
@@ -49,6 +49,7 @@
       "level": "Information",
       "at": {
         "run": "Điểm HK2",
+        "template": null,
         "workbook": null,
         "worksheet": null,
         "row": null
@@ -63,9 +64,28 @@
     },
     "timestamp": "2026-12-24T09:15:00.25+07:00"
   },
+  "run.template.changed": {
+    "revision": 5,
+    "run": "Điểm HK2",
+    "template": {
+      "name": "DiemHK2-mau",
+      "path": "/in/Template.pptx",
+      "slide": 2,
+      "status": "Paused",
+      "warnings": 1
+    },
+    "timestamp": "2026-12-24T09:15:00.25+07:00"
+  },
+  "run.template.deleted": {
+    "revision": 6,
+    "run": "Điểm HK2",
+    "template": "DiemHK2-mau",
+    "timestamp": "2026-12-24T09:15:00.25+07:00"
+  },
   "run.workbook.changed": {
     "revision": 5,
     "run": "Điểm HK2",
+    "template": "DiemHK2-mau",
     "workbook": {
       "name": "DiemHK2",
       "path": "/in/DiemHK2.xlsx",
@@ -77,12 +97,14 @@
   "run.workbook.deleted": {
     "revision": 6,
     "run": "Điểm HK2",
+    "template": "DiemHK2-mau",
     "workbook": "DiemHK2",
     "timestamp": "2026-12-24T09:15:00.25+07:00"
   },
   "run.worksheet.changed": {
     "revision": 7,
     "run": "Điểm HK2",
+    "template": "DiemHK2-mau",
     "workbook": "DiemHK2",
     "worksheet": {
       "name": "Lop10C",
@@ -105,6 +127,7 @@
   "run.worksheet.deleted": {
     "revision": 8,
     "run": "Điểm HK2",
+    "template": "DiemHK2-mau",
     "workbook": "DiemHK2",
     "worksheet": "Lop10C",
     "timestamp": "2026-12-24T09:15:00.25+07:00"
@@ -114,10 +137,12 @@
     "run": "Điểm HK2",
     "worksheets": [
       {
+        "template": "DiemHK2-mau",
         "workbook": "DiemHK2",
         "worksheet": "Lop11A"
       },
       {
+        "template": "DiemHK2-mau",
         "workbook": "DiemHK2",
         "worksheet": "Lop10C"
       }
@@ -126,6 +151,7 @@
   },
   "run.row.progressed": {
     "run": "Điểm HK2",
+    "template": "DiemHK2-mau",
     "workbook": "DiemHK2",
     "worksheet": "Lop10C",
     "row": 15,
@@ -136,6 +162,7 @@
   },
   "run.row.progressed (done)": {
     "run": "Điểm HK2",
+    "template": "DiemHK2-mau",
     "workbook": "DiemHK2",
     "worksheet": "Lop10C",
     "row": 15,

@@ -280,7 +280,7 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 				new TextInstruction(new HashSet<string> { "Url" }, [new ColumnIdentifier("Url")])
 			],
 			[],
-			outputPath) { WorkbookName = "book", Name = Path.GetFileNameWithoutExtension(outputPath) };
+			outputPath) { TemplateName = "template", WorkbookName = "book", Name = Path.GetFileNameWithoutExtension(outputPath) };
 	}
 
 	/// <summary>Starts a generation workflow of the given outputs through the real runtime.</summary>

@@ -47,21 +47,23 @@ public sealed record WorkbookOpened : LogContent
 }
 
 /// <summary>A worksheet of the run has all its slides.</summary>
-/// <param name="Workbook">What the workbook is called in the run.</param>
+/// <param name="Template">What the template is called in the run.</param>
+/// <param name="Workbook">What the workbook is called under its template.</param>
 /// <param name="Worksheet">What the worksheet is called in its workbook.</param>
 /// <param name="Slides">How many slides it has.</param>
 /// <param name="Warnings">How many warnings it has.</param>
-public sealed record WorksheetDone(string Workbook, string Worksheet, int Slides, int Warnings) : LogContent
+public sealed record WorksheetDone(string Template, string Workbook, string Worksheet, int Slides, int Warnings) : LogContent
 {
 	/// <inheritdoc />
 	public override string Message => $"Worksheet '{Worksheet}' is done: {Slides} slides, {Warnings} warnings.";
 }
 
 /// <summary>A worksheet of the run failed.</summary>
-/// <param name="Workbook">What the workbook is called in the run.</param>
+/// <param name="Template">What the template is called in the run.</param>
+/// <param name="Workbook">What the workbook is called under its template.</param>
 /// <param name="Worksheet">What the worksheet is called in its workbook.</param>
 /// <param name="Cause">What went wrong.</param>
-public sealed record WorksheetFailed(string Workbook, string Worksheet, Problem Cause) : LogContent
+public sealed record WorksheetFailed(string Template, string Workbook, string Worksheet, Problem Cause) : LogContent
 {
 	/// <inheritdoc />
 	public override string Message => $"Worksheet '{Worksheet}' stopped: {Cause.Message}";

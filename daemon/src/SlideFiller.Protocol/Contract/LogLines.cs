@@ -28,11 +28,11 @@ public sealed record SummaryContent(string Type, int Worksheets, int Warnings, i
 	: LogContent(Type);
 
 /// <summary>A worksheet of the run is done.</summary>
-public sealed record WorksheetDoneContent(string Type, string Workbook, string Worksheet, int Slides, int Warnings)
+public sealed record WorksheetDoneContent(string Type, string Template, string Workbook, string Worksheet, int Slides, int Warnings)
 	: LogContent(Type);
 
 /// <summary>A worksheet of the run failed.</summary>
-public sealed record WorksheetFailedContent(string Type, string Workbook, string Worksheet, Problem Cause)
+public sealed record WorksheetFailedContent(string Type, string Template, string Workbook, string Worksheet, Problem Cause)
 	: LogContent(Type);
 
 /// <summary>The rows of a worksheet were read.</summary>

@@ -33,7 +33,7 @@ public sealed class GenerationRun : Workflow
 	private readonly Lock _lock = new();
 	private readonly WorksheetServices _services;
 	private readonly string _working;
-	private readonly HashSet<(string, int, object)> _told = [];
+	private readonly HashSet<(string, string, int, object)> _told = [];
 	private ImageCache? _images;
 
 	internal GenerationRun(GenerationInput input, WorksheetServices services, ImageCacheFactory caches)
@@ -46,7 +46,8 @@ public sealed class GenerationRun : Workflow
 		// The folder forms of two names can be the same, so the later one is numbered: from the input alone, so a
 		// restored run finds its folders again.
 		var folders = Naming.Unique([.. input.Presentations.Select(output =>
-			Path.Combine(Naming.FolderName(output.WorkbookName), Naming.FolderName(output.Name)))]);
+			Path.Combine(Naming.FolderName(output.TemplateName), Naming.FolderName(output.WorkbookName),
+				Naming.FolderName(output.Name)))]);
 		foreach (var (output, folder) in input.Presentations.Zip(folders))
 			Add(new WorksheetJob(output, Path.Combine(_working, folder), services));
 	}
@@ -106,14 +107,15 @@ public sealed class GenerationRun : Workflow
 	{
 		var worksheet = (WorksheetJob)job;
 		Log.Write(LogLevel.Information,
-			new WorksheetDone(worksheet.Plan.WorkbookName, worksheet.Plan.Name, worksheet.State.Saved, job.Warnings));
+			new WorksheetDone(worksheet.Plan.TemplateName, worksheet.Plan.WorkbookName, worksheet.Plan.Name,
+				worksheet.State.Saved, job.Warnings));
 	}
 
 	/// <inheritdoc />
 	public override void LogFailure(Job job, Problem problem, Exception? error)
 	{
 		var plan = ((WorksheetJob)job).Plan;
-		Log.Write(LogLevel.Error, new WorksheetFailed(plan.WorkbookName, plan.Name, problem));
+		Log.Write(LogLevel.Error, new WorksheetFailed(plan.TemplateName, plan.WorkbookName, plan.Name, problem));
 		if (problem is not WorkbookProblem)
 			base.LogFailure(job, problem, error);
 		// A workbook several files share is told of once, on its own level.
@@ -130,7 +132,7 @@ public sealed class GenerationRun : Workflow
 
 	private bool Untold(WorksheetJob job, object what)
 	{
-		var key = (job.Plan.WorkbookName, AttemptAt(job), what);
+		var key = (job.Plan.TemplateName, job.Plan.WorkbookName, AttemptAt(job), what);
 		lock (_lock)
 		{
 			return _told.Add(key);
@@ -139,14 +141,15 @@ public sealed class GenerationRun : Workflow
 
 	private ILog WorkbookLog(WorksheetJob job)
 	{
-		return Log.At("workbook", job.Plan.WorkbookName, AttemptAt(job));
+		return Log.At("template", job.Plan.TemplateName).At("workbook", job.Plan.WorkbookName, AttemptAt(job));
 	}
 
 	// The attempt at a workbook is the highest one of its files.
 	private int AttemptAt(WorksheetJob job)
 	{
 		return Jobs.Cast<WorksheetJob>()
-			.Where(other => other.Plan.WorkbookName == job.Plan.WorkbookName)
+			.Where(other => other.Plan.TemplateName == job.Plan.TemplateName
+			                && other.Plan.WorkbookName == job.Plan.WorkbookName)
 			.Select(other => other.Attempt)
 			.Append(job.Attempt)
 			.Max();

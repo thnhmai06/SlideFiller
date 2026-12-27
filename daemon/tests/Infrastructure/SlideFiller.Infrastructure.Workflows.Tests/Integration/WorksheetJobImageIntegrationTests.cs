@@ -163,7 +163,7 @@ public sealed class WorksheetJobImageIntegrationTests
 					new ImageInstruction(new HashSet<ShapeIdentifier> { Picture }, [new ColumnIdentifier("Photo")],
 						new ImageEditInstruction([new AnchorOption { Type = AnchorType.Image }]), null)
 				],
-				outputPath) { WorkbookName = "book", Name = "photos", AllowLocalPaths = true }
+				outputPath) { TemplateName = "template", WorkbookName = "book", Name = "photos", AllowLocalPaths = true }
 		]);
 		await harness.IdleAsync();
 		if (pauseAfter > 0)
@@ -205,7 +205,7 @@ public sealed class WorksheetJobImageIntegrationTests
 					new ImageInstruction(new HashSet<ShapeIdentifier> { shape ?? Picture }, columns,
 						new ImageEditInstruction([new AnchorOption { Type = AnchorType.Image }]), fallback)
 				],
-				outputPath) { WorkbookName = "book", Name = "Data" }
+				outputPath) { TemplateName = "template", WorkbookName = "book", Name = "Data" }
 		]);
 		await harness.IdleAsync();
 		workflow.Status.Should().Be(Status.Complete, harness.ReadLog(workflow.Name));

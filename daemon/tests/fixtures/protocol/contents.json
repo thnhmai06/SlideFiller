@@ -85,6 +85,7 @@
   },
   "Run.WorksheetDone": {
     "type": "Run.WorksheetDone",
+    "template": "DiemHK2-mau",
     "workbook": "Grades.xlsx",
     "worksheet": "Class A",
     "slides": 32,
@@ -92,6 +93,7 @@
   },
   "Run.WorksheetFailed": {
     "type": "Run.WorksheetFailed",
+    "template": "DiemHK2-mau",
     "workbook": "Grades.xlsx",
     "worksheet": "Class B",
     "cause": {

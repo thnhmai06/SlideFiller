@@ -7,15 +7,19 @@ how a picture is cut in [Images](images.md).
 
 `generation.compile` opens every workbook and template of the request once and reports every finding (`Compiler`): one
 `CompiledWorksheet` per mapping × worksheet, with the presentation path, the number of rows, the problems that block and the
-warnings, and beside them the problems of the whole run (`Generation.NameMissing`, `Generation.NameTaken`).
+warnings, and beside them the problems of the whole run (`Generation.NameMissing`, `Generation.NameTaken`, and
+`Generation.TemplateRepeated` for a slide that is in two mappings).
 `generation.run` compiles again, starts nothing when there is a problem (`Generation.CompileFailed`, with both lists),
 and else starts one `GenerationRun`. Runs are started one at a time (`Generator`), so two requests cannot take the same
 run name or presentation name.
 
-- The presentation is `{saveFolder}/{workbook name}/{worksheet name}{ext}`. Only presentations whose names give the same
+- The presentation is `{saveFolder}/{template name}/{workbook name}/{worksheet name}{ext}`. A template is named after its
+  file, with `- slide {n}` when the run fills several slides of that file (`TemplateNames`); workbook and worksheet names
+  are unique inside their template only. Only presentations whose names give the same
   path after forbidden characters are replaced are numbered. A file already there is the warning
   `Presentation.WillOverwrite`, never a reason for a new number.
-- A worksheet without rows beside others that have some is a warning and gets no job.
+- A worksheet without rows beside others that have some is a warning and gets no job. A workbook is judged under each
+  template on its own.
 - A run that is `Pending`, `Running`, `Paused` or `Failed` owns its presentation names, because it may go on.
 - What can only be found later, such as a workbook that is open in Excel when the job starts, becomes the error of the
   job.
@@ -52,7 +56,7 @@ than a rule that fits in one sentence.
 
 - **Rows are read once.** The columns in use and the selected rows are read into memory and the workbook is closed
   before any slide work.
-- **Working folder.** `{WorkingRoot}/{run}/{workbook}/{worksheet}`, each level `Naming.FolderName`; where two
+- **Working folder.** `{WorkingRoot}/{run}/{template}/{workbook}/{worksheet}`, each level `Naming.FolderName`; where two
   worksheets of a run give the same folder, the later one is numbered. It holds the pictures that wait for a save,
   `{SHA-256 of the bytes}.png` or `.jpg`, and `save.undo` while a save is under way. A picture is written to a temporary file and
   renamed, and equal pictures are one file. The job empties the folder when it starts: what waited there belongs to slides

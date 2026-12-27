@@ -46,7 +46,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 	private string _writing;
 
 	internal WorksheetJob(PresentationPlan output, string folder, WorksheetServices services)
-		: base($"{output.WorkbookName}/{output.Name}", "generation.slides",
+		: base($"{output.TemplateName}/{output.WorkbookName}/{output.Name}", "generation.slides",
 			state => new JobProgress(state.Saved, state.Total ?? output.Rows))
 	{
 		Plan = output;
@@ -526,7 +526,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 
 	private void Report(int row, RowStatus status, RowStage stage = RowStage.None, int? slide = null)
 	{
-		Announce(new RowProgressed(Workflow.Name, Plan.WorkbookName, Plan.Name, row, slide, status, stage));
+		Announce(new RowProgressed(Workflow.Name, Plan.TemplateName, Plan.WorkbookName, Plan.Name, row, slide, status, stage));
 	}
 
 	internal static IReadOnlyDictionary<string, RowText> BuildRowTexts(

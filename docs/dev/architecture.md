@@ -11,7 +11,7 @@ about the inside.
 
 **A workflow knows nothing about the business.** The workflow module knows runs, jobs, order, status, progress and logs,
 and no workbook, slide or picture, neither in names nor in logic. Another kind of work could use it unchanged. That files
-are grouped by workbook is known to `Generation`, and the tree a client draws is put together at the wire.
+are grouped by template and workbook is known to `Generation`, and the tree a client draws is put together at the wire.
 
 **The protocol is a border.** What crosses the wire is defined for clients, in `Protocol`, and only `Server/` uses it. It
 translates between the wire and the internal Mediator messages, so either side can change without the other. Sharing the

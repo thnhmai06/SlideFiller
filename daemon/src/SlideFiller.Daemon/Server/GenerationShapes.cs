@@ -28,7 +28,7 @@ internal static class GenerationShapes
 	{
 		var run = (GenerationRun)runtime.All.First(workflow => Naming.Names.Equals(workflow.Name, name));
 		return new RunShape(run.Input.Request.SaveFolder, WorkflowLog.PathOf(workspace.RunLogFolder, run.Name),
-			run.Worksheets.ToDictionary(job => job.Name, job => new WorksheetShape(job.Plan.WorkbookName,
-				job.Plan.Name, job.Plan.Source.Workbook.Path, job.Plan.Source.Worksheet.Name, job.Plan.PresentationPath)));
+			run.Worksheets.ToDictionary(job => job.Name, job => new WorksheetShape(job.Plan.TemplateName,
+				job.Plan.Template.Presentation.Path, job.Plan.Template.Slide.Index, job.Plan.WorkbookName, job.Plan.Name, job.Plan.Source.Workbook.Path, job.Plan.Source.Worksheet.Name, job.Plan.PresentationPath)));
 	}
 }

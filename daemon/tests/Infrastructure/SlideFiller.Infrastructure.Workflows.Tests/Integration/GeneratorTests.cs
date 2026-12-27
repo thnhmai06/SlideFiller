@@ -54,9 +54,9 @@ public sealed class GeneratorTests : IAsyncDisposable
 
 		var workflow = _harness.Find(run).Should().BeOfType<GenerationRun>().Subject;
 		workflow.Worksheets.Select(job => job.Plan.Source.Worksheet.Name).Should().Equal("A", "C");
-		workflow.Worksheets.Select(job => job.Name).Should().Equal("book/A", "book/C");
-		File.Exists(Path.Combine(_files.Output, "book", "A.pptx")).Should().BeTrue();
-		File.Exists(Path.Combine(_files.Output, "book", "B.pptx")).Should().BeFalse();
+		workflow.Worksheets.Select(job => job.Name).Should().Equal("Template/book/A", "Template/book/C");
+		File.Exists(Path.Combine(_files.Output, "Template", "book", "A.pptx")).Should().BeTrue();
+		File.Exists(Path.Combine(_files.Output, "Template", "book", "B.pptx")).Should().BeFalse();
 	}
 
 	/// <summary>
@@ -85,7 +85,7 @@ public sealed class GeneratorTests : IAsyncDisposable
 		await _harness.IdleAsync();
 
 		_harness.Runtime.All.Single().Jobs.Single().Error.Should().BeNull();
-		using var made = PresentationDocument.Open(Path.Combine(_files.Output, "book", "A.ppsx"), false);
+		using var made = PresentationDocument.Open(Path.Combine(_files.Output, "Template", "book", "A.ppsx"), false);
 		made.DocumentType.Should().Be(PresentationDocumentType.Slideshow);
 		var slides = CommentedTemplate.Slides(made).Select(slide => slide.Part).ToList();
 		slides.Should().HaveCount(2);
@@ -107,17 +107,22 @@ public sealed class GeneratorTests : IAsyncDisposable
 		IReadOnlyList<TextInstruction> texts =
 			[new TextInstruction(new HashSet<string> { "name" }, [new ColumnIdentifier("Provider")])];
 
+		// One slide cannot be in two mappings, so the second one has a file of its own.
+		var plain = _files.Copy("Template.pptx", "Plain.pptx");
+		File.Copy(_files.Template, plain, true);
+
 		(await Generator.RunAsync(_files.Request(
 			_files.Map(CompileFiles.Source(book, "A")) with { Texts = texts, FillNotes = true },
-			_files.Map(CompileFiles.Source(book, "B")) with { Texts = texts }))).Require();
+			CompileFiles.Map(plain, 1, CompileFiles.Source(book, "B")) with { Texts = texts }))).Require();
 		await _harness.IdleAsync();
 
-		Notes("A").Should().Contain("Say {{speech}} to P2");
-		Notes("B").Should().Contain("Say {{speech}} to {{name}}");
+		Notes("Template", "A").Should().Contain("Say {{speech}} to P2");
+		Notes("Plain", "B").Should().Contain("Say {{speech}} to {{name}}");
 
-		string Notes(string sheet)
+		string Notes(string template, string sheet)
 		{
-			using var made = PresentationDocument.Open(Path.Combine(_files.Output, "book", $"{sheet}.pptx"), false);
+			using var made = PresentationDocument.Open(Path.Combine(_files.Output, template, "book", $"{sheet}.pptx"),
+				false);
 			return CommentedTemplate.Slides(made).Single().Part.NotesSlidePart!.NotesSlide!.InnerText;
 		}
 	}
@@ -141,7 +146,7 @@ public sealed class GeneratorTests : IAsyncDisposable
 	{
 		var request = _files.Request(_files.Map(CompileFiles.Source(_files.Workbook("book.xlsx", ("A", 1)), "A")));
 		// The old result stays open elsewhere, so the run that starts cannot finish and keeps its output name.
-		var output = Path.Combine(_files.Output, "book", "A.pptx");
+		var output = Path.Combine(_files.Output, "Template", "book", "A.pptx");
 		Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 		File.Copy(_files.Template, output);
 		using var held = new FileStream(output, FileMode.Open, FileAccess.ReadWrite, FileShare.None);

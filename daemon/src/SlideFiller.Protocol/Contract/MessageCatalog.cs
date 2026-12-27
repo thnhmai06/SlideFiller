@@ -63,6 +63,8 @@ public static class MessageCatalog
 		["run.deleted"] = typeof(RunDeleted),
 		["run.reordered"] = typeof(RunsReordered),
 		["run.logged"] = typeof(RunLogged),
+		["run.template.changed"] = typeof(TemplateChanged),
+		["run.template.deleted"] = typeof(TemplateDeleted),
 		["run.workbook.changed"] = typeof(WorkbookChanged),
 		["run.workbook.deleted"] = typeof(WorkbookDeleted),
 		["run.worksheet.changed"] = typeof(WorksheetChanged),

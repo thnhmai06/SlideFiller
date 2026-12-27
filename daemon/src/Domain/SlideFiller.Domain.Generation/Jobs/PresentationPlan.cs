@@ -45,13 +45,13 @@ public sealed record PresentationPlan(
 	/// <summary>Gets whether the placeholders in the speaker notes are filled too.</summary>
 	public bool FillNotes { get; init; }
 
-	/// <summary>
-	///     Gets the rows to make, as counted when the run was made; <see langword="null" /> in a stored input of an
-	///     earlier build.
-	/// </summary>
+	/// <summary>Gets the rows to make, as counted when the run was made.</summary>
 	public int? Rows { get; init; }
 
-	/// <summary>Gets what the workbook is called in the run; fixed when the run starts.</summary>
+	/// <summary>Gets what the template slide is called in the run; fixed when the run starts.</summary>
+	public required string TemplateName { get; init; }
+
+	/// <summary>Gets what the workbook is called under its template; fixed when the run starts.</summary>
 	public required string WorkbookName { get; init; }
 
 	/// <summary>Gets what the worksheet is called in its workbook; fixed when the run starts.</summary>

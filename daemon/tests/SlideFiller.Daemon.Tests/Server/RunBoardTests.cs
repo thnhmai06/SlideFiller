@@ -44,11 +44,14 @@ public sealed class RunBoardTests
 		board.Apply(new Told.WorkflowChanged(run.View() with { Jobs = [] }));
 
 		told.Select(t => t.Name).Should()
-			.Equal("run.worksheet.changed", "run.workbook.changed", "run.changed");
-		told.Select(t => ((dynamic)t.Body).Revision).Cast<long>().Should().Equal(2, 3, 4);
+			.Equal("run.worksheet.changed", "run.workbook.changed", "run.template.changed", "run.changed");
+		told.Select(t => ((dynamic)t.Body).Revision).Cast<long>().Should().Equal(2, 3, 4, 5);
 		var workbook = ((WorkbookChanged)told[1].Body).Workbook;
 		workbook.Status.Should().Be(Status.Running);
 		workbook.Warnings.Should().Be(1);
+		var template = ((TemplateChanged)told[2].Body).Template;
+		template.Status.Should().Be(Status.Running);
+		template.Warnings.Should().Be(1);
 	}
 
 	/// <summary>A worksheet that has not started is told and listed with the total its job shows.</summary>
@@ -63,8 +66,8 @@ public sealed class RunBoardTests
 
 		board.Apply(runs.Added(run));
 
-		((RunAdded)told.Single()).Run.Workbooks[0].Worksheets[0].Total.Should().Be(32);
-		board.List().Runs[0].Workbooks[0].Worksheets[0].Total.Should().Be(32);
+		((RunAdded)told.Single()).Run.Templates[0].Workbooks[0].Worksheets[0].Total.Should().Be(32);
+		board.List().Runs[0].Templates[0].Workbooks[0].Worksheets[0].Total.Should().Be(32);
 	}
 
 	/// <summary>A workbook row is told only when it differs.</summary>
@@ -83,7 +86,7 @@ public sealed class RunBoardTests
 		told.Should().Equal("run.worksheet.changed");
 	}
 
-	/// <summary>The last file of a workbook and of a run takes them with it, from the inside out.</summary>
+	/// <summary>The last file of a workbook, of a template and of a run takes them with it, from the inside out.</summary>
 	[Fact]
 	public void Apply_LastJobDeleted_TellsFromTheInsideOut()
 	{
@@ -97,11 +100,11 @@ public sealed class RunBoardTests
 		board.Apply(new Told.JobDeleted(run.Name, run.Jobs[0].Name));
 		board.Apply(new Told.WorkflowDeleted(run.Name));
 
-		told.Should().Equal("run.worksheet.deleted", "run.workbook.deleted", "run.deleted");
+		told.Should().Equal("run.worksheet.deleted", "run.workbook.deleted", "run.template.deleted", "run.deleted");
 		board.List().Runs.Should().BeEmpty();
 	}
 
-	/// <summary>An address fits when the file is in that workbook of that run.</summary>
+	/// <summary>An address fits when the file is in that workbook of that template of that run.</summary>
 	[Fact]
 	public void Find_ChecksTheWholeAddress()
 	{
@@ -109,18 +112,44 @@ public sealed class RunBoardTests
 		var board = new RunBoard(runs.Shape, (_, _) => { });
 		var run = runs.Add(2, 1);
 		board.Apply(runs.Added(run));
-		var files = board.List().Runs[0].Workbooks;
+		var template = board.List().Runs[0].Templates[0].Name;
+		var files = board.List().Runs[0].Templates[0].Workbooks;
 		var sheet = files[0].Worksheets[0].Name;
 
-		board.Find(new WorksheetRef(run.Name, files[0].Name, sheet)).Should().Be($"{files[0].Name}/{sheet}");
-		board.Find(new WorksheetRef(run.Name.ToUpperInvariant(), files[0].Name.ToLowerInvariant(), sheet)).Should()
-			.NotBeNull("names are told apart ignoring case");
-		board.Find(new WorksheetRef(run.Name, "gone", sheet)).Should().BeNull();
-		board.Find(new WorksheetRef("x", files[0].Name, sheet)).Should().BeNull();
+		board.Find(new WorksheetRef(run.Name, template, files[0].Name, sheet)).Should()
+			.Be($"{template}/{files[0].Name}/{sheet}");
+		board.Find(new WorksheetRef(run.Name.ToUpperInvariant(), template.ToUpperInvariant(),
+			files[0].Name.ToLowerInvariant(), sheet)).Should().NotBeNull("names are told apart ignoring case");
+		board.Find(new WorksheetRef(run.Name, "gone", files[0].Name, sheet)).Should().BeNull();
+		board.Find(new WorksheetRef(run.Name, template, "gone", sheet)).Should().BeNull();
+		board.Find(new WorksheetRef("x", template, files[0].Name, sheet)).Should().BeNull();
+	}
+
+	/// <summary>The same worksheet under two templates is two rows: a change or a delete reaches only one.</summary>
+	[Fact]
+	public void Apply_SameWorksheetUnderTwoTemplates_KeepsThemApart()
+	{
+		var runs = new FakeRuns();
+		var board = new RunBoard(runs.Shape, (_, _) => { });
+		var run = runs.Add(1, 1, 2);
+		board.Apply(runs.Added(run));
+		var first = new WorksheetRef(run.Name, "Template 0", "Book 0", "S0");
+		var second = first with { Template = "Template 1" };
+
+		board.Apply(new Told.JobChanged(run.Name, run.Jobs[0] with { Status = Status.Paused, Warnings = 2 }));
+
+		board.List().Runs[0].Templates.Select(t => (t.Status, t.Warnings)).Should()
+			.Equal((Status.Paused, 2), (Status.Pending, 0));
+
+		board.Apply(new Told.JobDeleted(run.Name, run.Jobs[0].Name));
+
+		board.Find(first).Should().BeNull();
+		board.Find(second).Should().Be("Template 1/Book 0/S0");
+		board.List().Runs[0].Templates.Should().ContainSingle().Which.Name.Should().Be("Template 1");
 	}
 
 	/// <summary>
-	///     A client that connects at any moment, while thirty files change on another thread, ends with the same tree as
+	///     A client that connects at any moment, while sixty files change on another thread, ends with the same tree as
 	///     one that was there all along, and what it read holds exactly the events up to its revision.
 	/// </summary>
 	[Fact]
@@ -138,7 +167,7 @@ public sealed class RunBoardTests
 				all.Add(body);
 				if (Volatile.Read(ref listening)) late.Add(body);
 			});
-			for (var i = 0; i < 3; i++) board.Apply(runs.Added(runs.Add(2, 5)));
+			for (var i = 0; i < 3; i++) board.Apply(runs.Added(runs.Add(2, 5, 2)));
 
 			const int steps = 120;
 			var connectAt = random.Next(steps);
@@ -171,7 +200,7 @@ public sealed class RunBoardTests
 		}
 	}
 
-	/// <summary>Stands in for the runtime: runs of thirty files that change, with the events it would publish.</summary>
+	/// <summary>Stands in for the runtime: runs whose files change, with the events it would publish.</summary>
 	private sealed class FakeRuns
 	{
 		private readonly Dictionary<string, FakeRun> _runs = [];
@@ -183,19 +212,22 @@ public sealed class RunBoardTests
 			return _shapes[name];
 		}
 
-		public FakeRun Add(int workbooks, int files)
+		public FakeRun Add(int workbooks, int files, int templates = 1)
 		{
 			var run = new FakeRun($"Run {++_added}");
 			var shape = new Dictionary<string, WorksheetShape>();
+			for (var slide = 0; slide < templates; slide++)
 			for (var book = 0; book < workbooks; book++)
 			{
+				var template = $"Template {slide}";
 				var workbook = $"Book {book}";
 				for (var file = 0; file < files; file++)
 				{
-					var job = new JobView($"{workbook}/S{file}", "test", Status.Pending, run.Jobs.Count + 1, null, 1, 0, null, 0,
-						null);
+					var job = new JobView($"{template}/{workbook}/S{file}", "test", Status.Pending, run.Jobs.Count + 1,
+						null, 1, 0, null, 0, null);
 					run.Jobs.Add(job);
-					shape.Add(job.Name, new WorksheetShape(workbook, $"S{file}", $"/in/{book}.xlsx", $"S{file}", $"/out/{book}/{file}.pptx"));
+					shape.Add(job.Name, new WorksheetShape(template, "/in/t.pptx", slide + 1, workbook, $"S{file}",
+						$"/in/{book}.xlsx", $"S{file}", $"/out/{slide}/{book}/{file}.pptx"));
 				}
 			}
 

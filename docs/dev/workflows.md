@@ -27,7 +27,9 @@ One rule, `Naming.Names` in `Shared`, tells names apart (NFC, ignoring case), an
 cache of a run. A name whose folder form is taken is refused, and it is free again only when the old run has stopped and
 its row, log and folder are gone. `IWorkflowStore` drops the buffered writes of what it deletes, and `Job.Announce`
 publishes nothing once the job has left, so nothing late reaches a new run of the same name. `Generation` names a job
-`{workbook name}/{worksheet name}` and keeps both parts in its `PresentationPlan`; the job name is never parsed.
+`{template name}/{workbook name}/{worksheet name}` and keeps the parts in its `PresentationPlan`; the job name is never
+parsed. A run stored by a build without template names cannot be read: it is skipped at start-up with a log line, no
+client sees it, and a new run of its name replaces its rows.
 
 ## Order is priority
 

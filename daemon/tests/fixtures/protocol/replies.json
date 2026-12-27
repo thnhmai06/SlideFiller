@@ -11,40 +11,49 @@
         "saveFolder": "/out",
         "logPath": "/logs/w1.log",
         "warnings": 2,
-        "workbooks": [
+        "templates": [
           {
-            "name": "DiemHK2",
-            "path": "/in/DiemHK2.xlsx",
+            "name": "DiemHK2-mau",
+            "path": "/in/Template.pptx",
+            "slide": 2,
             "status": "Running",
             "warnings": 2,
-            "worksheets": [
+            "workbooks": [
               {
-                "name": "Lop10C",
-                "source": "Lop10C",
-                "presentation": "/out/DiemHK2/Lop10C.pptx",
-                "status": "Failed",
-                "order": null,
-                "current": 14,
-                "total": 32,
+                "name": "DiemHK2",
+                "path": "/in/DiemHK2.xlsx",
+                "status": "Running",
                 "warnings": 2,
-                "finished": "2026-12-24T09:20:00+07:00",
-                "error": {
-                  "type": "Presentation.Locked",
-                  "message": "The file is open.",
-                  "path": "/out/DiemHK2/Lop10C.pptx"
-                }
-              },
-              {
-                "name": "Lop11A",
-                "source": "Lop11A",
-                "presentation": "/out/DiemHK2/Lop11A.pptx",
-                "status": "Pending",
-                "order": 2,
-                "current": 0,
-                "total": null,
-                "warnings": 0,
-                "finished": null,
-                "error": null
+                "worksheets": [
+                  {
+                    "name": "Lop10C",
+                    "source": "Lop10C",
+                    "presentation": "/out/DiemHK2-mau/DiemHK2/Lop10C.pptx",
+                    "status": "Failed",
+                    "order": null,
+                    "current": 14,
+                    "total": 32,
+                    "warnings": 2,
+                    "finished": "2026-12-24T09:20:00+07:00",
+                    "error": {
+                      "type": "Presentation.Locked",
+                      "message": "The file is open.",
+                      "path": "/out/DiemHK2-mau/DiemHK2/Lop10C.pptx"
+                    }
+                  },
+                  {
+                    "name": "Lop11A",
+                    "source": "Lop11A",
+                    "presentation": "/out/DiemHK2-mau/DiemHK2/Lop11A.pptx",
+                    "status": "Pending",
+                    "order": 2,
+                    "current": 0,
+                    "total": null,
+                    "warnings": 0,
+                    "finished": null,
+                    "error": null
+                  }
+                ]
               }
             ]
           }
@@ -79,6 +88,7 @@
   "run.worksheet.pause": [
     {
       "run": "Điểm HK2",
+      "template": "DiemHK2-mau",
       "workbook": "DiemHK2",
       "worksheet": "Lop10C",
       "outcome": "Accepted"
@@ -87,6 +97,7 @@
   "run.worksheet.resume": [
     {
       "run": "Điểm HK2",
+      "template": "DiemHK2-mau",
       "workbook": "DiemHK2",
       "worksheet": "Lop10C",
       "outcome": "Accepted"
@@ -95,6 +106,7 @@
   "run.worksheet.stop": [
     {
       "run": "Điểm HK2",
+      "template": "DiemHK2-mau",
       "workbook": "DiemHK2",
       "worksheet": "Lop10C",
       "outcome": "Accepted"

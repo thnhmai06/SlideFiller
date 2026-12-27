@@ -64,7 +64,7 @@ public sealed class GoldenTests
 	public void Catalog_HoldsEveryMessage()
 	{
 		MessageCatalog.Requests.Should().HaveCount(25);
-		MessageCatalog.Events.Should().HaveCount(14);
+		MessageCatalog.Events.Should().HaveCount(16);
 	}
 
 	internal static string Read(string file)
