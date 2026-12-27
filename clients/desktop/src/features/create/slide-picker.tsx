@@ -33,7 +33,7 @@ const Thumb = memo(function Thumb({ path, modified, slide, index, selected, onSe
   const words = useWords().rules.template;
   const ref = useRef<HTMLButtonElement>(null);
   const seen = useInView(ref);
-  const [picture] = useSlidePreview({ path, modified }, index, seen);
+  const [picture, file] = useSlidePreview({ path, modified }, index, seen);
   return (
     <SlideThumb
       ref={ref}
@@ -41,6 +41,7 @@ const Thumb = memo(function Thumb({ path, modified, slide, index, selected, onSe
       label={words.slide(index)}
       shapes={seen ? framesOf(slide) : NONE}
       picture={seen ? picture : undefined}
+      loading={seen && file === undefined}
       // The canvas is 16:9 unless told otherwise.
       style={{ "--slide-ratio": slideRatio(slide) } as React.CSSProperties}
       selected={selected}
@@ -372,6 +373,7 @@ function SlidePeek({ path, modified, slides, chosen, onSelect, onClose }: Picker
                 style={{ "--zoom": zoom } as React.CSSProperties}
                 slide={slide}
                 picture={picture}
+                loading={file === undefined}
                 label={words.rules.template.slide(at)}
                 hot={hot}
                 setHot={setHot}

@@ -13,7 +13,7 @@ test("adds workbooks, reads their worksheets and says what a path lacks", async 
   // The last one is open, and it has a password.
   await app.getByLabel("Workbook password").fill("secret");
   await app.getByRole("button", { name: "Unlock" }).click();
-  await app.getByRole("button", { name: /Data.*worksheet/ }).click();
+  await app.getByRole("button", { name: /^1\s*Worksheets/ }).click();
   await expect(app.getByRole("checkbox", { name: /^Use worksheet/ }).first()).toBeChecked();
   await app.getByRole("button", { name: "Preview" }).first().click();
   await expect(
@@ -40,7 +40,7 @@ test("runs what was prepared, and the presentation is there", async ({ app, file
   await app.getByRole("button", { name: "Choose template" }).click();
   await expect(app.getByRole("button", { name: /^Slide 2/ })).toBeVisible();
 
-  await app.getByRole("button", { name: /Replace text/ }).click();
+  await app.getByRole("button", { name: /Replace Text/ }).click();
   const columns = app.getByRole("combobox", { name: "Columns filling Provider" });
   await columns.fill("Provider");
   await columns.press("Enter");

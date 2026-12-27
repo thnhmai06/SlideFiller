@@ -1,8 +1,9 @@
 import type { Decorator } from "@storybook/react-vite";
 
 // The preview only sets the `.dark` class; the page colours come from `body`, so a dark story paints its own.
+// It reaches past the width of the story by its padding, which leaves the component as wide as in light.
 const surface: Decorator = (Story) => (
-  <div style={{ background: "var(--surface-background)", color: "var(--text-primary)", padding: 24 }}>
+  <div style={{ background: "var(--surface-background)", color: "var(--text-primary)", padding: 16, margin: -16 }}>
     <Story />
   </div>
 );

@@ -59,10 +59,10 @@ test("shows the log of the daemon", async ({ app }) => {
   await expect(app.getByRole("log")).toContainText("Ready on pipe");
 });
 
-test("About tells of the daemon and opens pages outside", async ({ app, daemon }) => {
+test("About tells of the daemon and opens pages outside", async ({ app }) => {
   await app.getByRole("button", { name: "About" }).click();
   const about = app.getByRole("dialog", { name: "About" });
-  await expect(about.getByRole("button", { name: daemon.folder, exact: true })).toBeVisible();
+  await expect(about.getByText("Current version:")).toBeVisible();
   await expect(about.getByText("Updates not checked")).toBeVisible();
   await about.getByRole("link", { name: "Report a bug" }).click();
   const calls = await app.evaluate(() => window.shellCalls);

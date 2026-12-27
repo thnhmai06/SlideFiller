@@ -4,7 +4,7 @@ import { LogoAnimation } from "@/components/ui/logo-animation";
 const PLAY_MS = 1400;
 const FADE_MS = 600;
 
-/** The opening animation over the app. A click or a key skips it; what still loads goes on behind it. */
+/** The opening animation over the app. A click or any key skips it; what still loads goes on behind it. */
 export function Splash({ onEnd }: { onEnd: () => void }) {
   const [fading, setFading] = useState(false);
   const end = useEffectEvent(onEnd);
@@ -14,9 +14,7 @@ export function Splash({ onEnd }: { onEnd: () => void }) {
     return () => clearTimeout(timer);
   }, [fading]);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (["Escape", "Enter", " "].includes(event.key)) setFading(true);
-    };
+    const onKey = () => setFading(true);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);

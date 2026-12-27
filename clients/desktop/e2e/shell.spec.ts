@@ -6,9 +6,9 @@ test("opens on New once the daemon has answered", async ({ app }) => {
   await expect(app.getByRole("img", { name: "SlideFiller" })).toHaveCount(0); // the splash is gone
 });
 
-test("a key skips the splash", async ({ app }) => {
+test("any key skips the splash", async ({ app }) => {
   await app.getByRole("img", { name: "SlideFiller" }).waitFor();
-  await app.keyboard.press("Enter");
+  await app.keyboard.press("x");
   await expect(app.locator(".kit-splash")).toHaveClass(/is-out/, { timeout: 1000 });
 });
 

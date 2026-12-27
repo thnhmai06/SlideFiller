@@ -152,7 +152,8 @@ function PictureRules({ book, slide }: { book: Book; slide: SlideSummary }) {
   const draft = useDraft();
   const entries = useEntries(book.id);
   const template = book.template as NonNullable<Book["template"]>;
-  const [picture] = useSlidePreview({ path: template.path, modified: template.file?.modified ?? null }, template.slide);
+  const deck = { path: template.path, modified: template.file?.modified ?? null };
+  const [picture, file] = useSlidePreview(deck, template.slide);
   const [picked, setPicked] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const latest = useRef(book.id);
@@ -225,7 +226,13 @@ function PictureRules({ book, slide }: { book: Book; slide: SlideSummary }) {
   return (
     <div className="kit-imgstep" ref={root}>
       <div className="kit-imgstep__canvas">
-        <SlideStage {...marks} slide={slide} picture={picture} label={all.rules.shapes.slide} />
+        <SlideStage
+          {...marks}
+          slide={slide}
+          picture={picture}
+          loading={file === undefined}
+          label={all.rules.shapes.slide}
+        />
       </div>
       <div className="kit-peek__side kit-imgstep__shapes">
         <section>

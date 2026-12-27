@@ -23,7 +23,7 @@ Bấm **Thêm workbook** và chọn `NhanSu.xlsx`, hoặc kéo file vào cửa s
 
 Ở **Vị trí lưu**, bấm **Chọn…** và chọn nơi lưu các presentation.
 
-Workbook giờ hiện năm bước. Bước 1, **Dữ liệu**, đã chọn sẵn cả hai worksheet nên bạn không cần làm gì ở đó.
+Workbook giờ hiện năm bước. Bước 1, **Worksheets**, đã chọn sẵn cả hai worksheet nên bạn không cần làm gì ở đó.
 
 ## 3. Mẫu {#3-template}
 
@@ -43,7 +43,7 @@ Mở bước 4, **Thay thế Hình ảnh**. Bấm vào ảnh tròn trên slide, 
 
 ## 5. Bước kiểm tra cuối và lượt chạy {#5-final-check-and-run}
 
-Bước 5, **Presentation sẽ tạo**, liệt kê những file bạn sắp có: `Thiết kế.pptx` với 4 slide và `Hỗ trợ.pptx` với 3 slide.
+Bước 5, **Kết quả**, liệt kê những file bạn sắp có: `Thiết kế.pptx` với 4 slide và `Hỗ trợ.pptx` với 3 slide.
 
 ![Bước 5 với hai presentation](/img/vi/step-5.png)
 

@@ -19,6 +19,7 @@ export const Idle: Story = {
   },
 };
 export const Selected: Story = { args: { selected: true, title: "Bấm để xem trước" } };
+export const Loading: Story = { args: { loading: true } };
 export const Dark: Story = {
   args: { selected: true },
   globals: dark.globals,

@@ -81,11 +81,11 @@ export const create: typeof en = {
   },
 
   steps: {
-    data: "Dữ liệu",
+    data: "Worksheets",
     template: "Mẫu",
     texts: "Thay thế Văn bản",
     pictures: "Thay thế Hình ảnh",
-    output: "Presentation sẽ tạo",
+    output: "Kết quả",
   },
   dataSummary: (chosen, all, rows) =>
     `${formatCount(chosen)}/${formatCount(all)} worksheet · ${formatCount(rows)} hàng`,

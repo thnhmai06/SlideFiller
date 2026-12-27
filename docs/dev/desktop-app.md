@@ -28,8 +28,13 @@ src/i18n/        en and vi, one file for each feature
   16 ms (`pipe.rs`), because each delivery runs a script in the page and a run sends thousands of messages a second. The
   page shows a change that comes alone at once, and more of them at most every 100 ms (`lib/pace.ts`). What moves all the
   time, such as a progress bar, moves with `transform`: a new width lays the page out in every frame.
-- **Slide previews** are asked for one slide a request, two at a time, so each is shown as soon as it is drawn. The drawn
-  stand-in stays until the picture can be seen.
+- **Slide previews** are asked for one slide a request, two at a time, so each is shown as soon as it is drawn. A
+  skeleton fills the place of a picture until it arrives. A slide that cannot be drawn stays blank, with only the frames
+  of its picture shapes.
+- **The splash can be skipped at any time**, with a click or any key. The app already runs behind it, and its screens
+  show skeletons until the daemon answers.
+- **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer (`busy` of
+  `StickyFooter`) until the daemon has taken the run. The light stops while the user is asked about files to replace.
 - **The theme** spreads from the button with a view transition on Windows and macOS. On Linux the colours fade
   (`app/theme.ts`): a view transition can end the process of WebKitGTK, and nothing tells beforehand on which machine.
 - **The save folder of a run starts empty**, and is empty again after each run. Without one nothing is compiled.

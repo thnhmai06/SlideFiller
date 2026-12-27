@@ -101,12 +101,12 @@ export const AddAndSetUp: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Add workbook" }));
     await waitFor(() => expect(canvas.getByText("Workbooks (02):")).toBeVisible());
     // The last one added is open, at its template.
-    await waitFor(() => expect(canvas.getByRole("button", { name: /Data/ })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("button", { name: /^1\s*Worksheets/ })).toBeVisible());
 
     dropped.dropped(["/data/A.xlsx", "/data/notes.txt"]);
     await waitFor(() => expect(canvas.getByText(/Skipped 1 file that is not a workbook: notes.txt/)).toBeVisible());
 
-    await userEvent.click(canvas.getByRole("button", { name: /Data/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /^1\s*Worksheets/ }));
     await expect(await canvas.findByRole("checkbox", { name: "Use worksheet Class 1" })).toBeChecked();
     await userEvent.click(canvas.getAllByRole("radio", { name: "Range" })[0]);
     const to = canvas.getByRole("spinbutton", { name: "To" });
@@ -167,10 +167,10 @@ export const ReadyToRun: Story = {
     // The footer leads to the next warning, also to a workbook that a search hides.
     await userEvent.type(canvas.getByRole("searchbox", { name: "Search workbooks" }), "zzz");
     await userEvent.click(await canvas.findByRole("button", { name: /warnings/ }, { timeout: 3000 }));
-    await waitFor(() => expect(canvas.getByRole("button", { name: /Presentations to create/ })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("button", { name: /^5\s*Output/ })).toBeVisible());
     await expect(canvas.getByRole("searchbox", { name: "Search workbooks" })).toHaveValue("");
     await userEvent.click(canvas.getByRole("button", { name: /A\.xlsx.*presentation/ }));
-    await userEvent.click(canvas.getByRole("button", { name: /Presentations to create/ }));
+    await userEvent.click(canvas.getByRole("button", { name: /^5\s*Output/ }));
     await waitFor(() => expect(canvas.getByText("02 presentations to create in this run:")).toBeVisible());
 
     await userEvent.click(canvas.getAllByRole("button", { name: "Copy to…" })[0]);

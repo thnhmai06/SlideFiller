@@ -1,8 +1,8 @@
 ---
-title: Presentations to create
+title: Output
 ---
 
-Step 5, **Presentations to create**, lists the files the workbook will give. There is nothing to set here; it is the place to check before you start.
+Step 5, **Output**, lists the files the workbook will give. There is nothing to set here; it is the place to check before you start.
 
 ![Step 5 with the two presentations](/img/en/step-5.png)
 

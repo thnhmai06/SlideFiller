@@ -103,7 +103,7 @@ export function UpdateCard() {
 function Notes({ release, open, onToggle }: { release: Release; open: boolean; onToggle: () => void }) {
   const text = useWords().about;
   return (
-    <Disclosure title={text.notes} className="kit-notes" open={open} onToggle={onToggle}>
+    <Disclosure title={text.notes} open={open} onToggle={onToggle}>
       <div className="kit-notes__body">
         {GROUPS.filter((group) => release[group].length).map((group) => (
           <div key={group} className="kit-notes__grp">

@@ -9,7 +9,7 @@ const meta = {
     count: 10_000,
     "aria-label": "Các hàng của Lop10A",
     itemHeight: () => 28,
-    renderItem: (index: number) => <span>Hàng {index + 1}</span>,
+    renderItem: (index: number) => <div style={{ padding: "2px 12px" }}>Hàng {index + 1}</div>,
   },
   decorators: [width(320)],
 } satisfies Meta<typeof VirtualList>;

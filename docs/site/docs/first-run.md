@@ -23,7 +23,7 @@ Click **Add workbook** and choose `Staff.xlsx`, or drag the file into the window
 
 Next to **Save folder**, click **Choose…** and pick where the presentations should go.
 
-The workbook now shows five steps. Step 1, **Data**, already has both worksheets selected, so there is nothing to do there.
+The workbook now shows five steps. Step 1, **Worksheets**, already has both worksheets selected, so there is nothing to do there.
 
 ## 3. Template
 
@@ -33,17 +33,17 @@ In step 2, **Template**, click **Choose template** and pick `TeamCard.pptx`. A p
 
 ## 4. Columns for text and pictures
 
-Open step 3, **Replace text**. Each placeholder of the slide has a box. Click the column that belongs in it: **+ Name** under *Name*, **+ Role** under *Role*, and so on.
+Open step 3, **Replace Text**. Each placeholder of the slide has a box. Click the column that belongs in it: **+ Name** under *Name*, **+ Role** under *Role*, and so on.
 
 ![Step 3 with a column for each placeholder](/img/en/step-3.png)
 
-Open step 4, **Replace pictures**. Click the round picture on the slide, then **+ Photo** under **Picture column**. Leave the crop methods as they are.
+Open step 4, **Replace Pictures**. Click the round picture on the slide, then **+ Photo** under **Picture column**. Leave the crop methods as they are.
 
 ![Step 4 with the column Photo chosen](/img/en/step-4.png)
 
 ## 5. Final check and run
 
-Step 5, **Presentations to create**, lists what you are about to get: `Design.pptx` with 4 slides and `Support.pptx` with 3.
+Step 5, **Output**, lists what you are about to get: `Design.pptx` with 4 slides and `Support.pptx` with 3.
 
 ![Step 5 with the two presentations](/img/en/step-5.png)
 

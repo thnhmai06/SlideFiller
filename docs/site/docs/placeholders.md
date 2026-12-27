@@ -1,8 +1,8 @@
 ---
-title: Replace text
+title: Replace Text
 ---
 
-In step 3, **Replace text**, you say which column fills each placeholder of the slide.
+In step 3, **Replace Text**, you say which column fills each placeholder of the slide.
 
 ![Step 3 with a column for each placeholder](/img/en/step-3.png)
 

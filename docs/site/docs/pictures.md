@@ -1,8 +1,8 @@
 ---
-title: Replace pictures
+title: Replace Pictures
 ---
 
-In step 4, **Replace pictures**, you replace pictures of the template with those your workbook names. What a cell can hold is described in [Picture cells](prepare-workbook.md#picture-cells).
+In step 4, **Replace Pictures**, you replace pictures of the template with those your workbook names. What a cell can hold is described in [Picture cells](prepare-workbook.md#picture-cells).
 
 ![Step 4 with the column Photo chosen](/img/en/step-4.png)
 

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -86,6 +86,9 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     }, 300);
   };
 
+  const [sending, setSending] = useState<"sent" | "asked" | null>(null);
+  /* Two presses can come before the first is drawn, and the second must not end what the first shows. */
+  const started = useRef(false);
   const start = async () => {
     // Ctrl+Enter can come from inside a field: it is left first, so what was typed counts.
     const active = document.activeElement;
@@ -98,12 +101,23 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
       wrong.focus();
       return;
     }
+    if (started.current) return;
+    started.current = true;
     onFail(null);
+    setSending("sent");
     try {
-      const name = await draft.start(confirm);
+      const name = await draft.start(async (replaced) => {
+        setSending("asked");
+        const yes = await confirm(replaced);
+        setSending("sent");
+        return yes;
+      });
       if (name) navigation.setState({ tab: "progress", target: { run: name } });
     } catch (error) {
       onFail(error instanceof ProblemError ? error.problem : { type: "Daemon.Failed", message: String(error) });
+    } finally {
+      started.current = false;
+      setSending(null);
     }
   };
   const onKey = useEffectEvent((event: KeyboardEvent) => {
@@ -133,6 +147,7 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
 
   return (
     <StickyFooter
+      busy={sending === "sent"}
       summary={
         sum.books ? (
           <>
@@ -152,7 +167,12 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
           {text.reading(sum.reading)}
         </span>
       ) : null}
-      <Button variant="primary" disabled={!sum.canStart} title={text.runTip} onClick={() => void start()}>
+      <Button
+        variant="primary"
+        disabled={!sum.canStart || sending !== null}
+        title={text.runTip}
+        onClick={() => void start()}
+      >
         <Icon name="play" size={16} filled />
         <span>{text.run}</span>
       </Button>
