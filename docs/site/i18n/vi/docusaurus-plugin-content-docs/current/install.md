@@ -8,14 +8,13 @@ SlideFiller không có trình cài đặt. Bạn tải một gói về, giải n
 
 Lấy file cho hệ điều hành của bạn từ [bản phát hành mới nhất](https://github.com/thnhmai06/SlideFiller/releases/latest).
 
-| Hệ điều hành | Bộ xử lý | File |
+| Hệ điều hành | Intel / AMD (x64) | ARM64 |
 |---|---|---|
-| Windows | Intel hoặc AMD | [`SlideFiller-win-x64-Portable.zip`](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-x64-Portable.zip) |
-| Windows | ARM | [`SlideFiller-win-arm64-Portable.zip`](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-arm64-Portable.zip) |
-| macOS | Apple silicon (dòng M) | [`SlideFiller-osx-arm64-Portable.zip`](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
-| macOS | Intel | [`SlideFiller-osx-x64-Portable.zip`](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) |
-| Linux | Intel hoặc AMD | [`SlideFiller-linux-x64.AppImage`](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-x64.AppImage) |
-| Linux | ARM | [`SlideFiller-linux-arm64.AppImage`](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-arm64.AppImage) |
+| 🪟&nbsp;Windows | [![x64 .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-x64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-x64-Portable.zip) | [![arm64 .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-arm64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-arm64-Portable.zip) |
+| 🍎&nbsp;macOS | [![Intel .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Intel%20.zip-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) | [![Apple silicon .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Apple%20silicon%20.zip-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
+| 🐧&nbsp;Linux | [![x64 .AppImage](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-x64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-x64.AppImage) | [![arm64 .AppImage](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-arm64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-arm64.AppImage) |
+
+Trên máy Mac, chọn *Apple silicon* nếu máy dùng chip dòng M.
 
 ## Lần mở đầu tiên {#first-launch}
 
