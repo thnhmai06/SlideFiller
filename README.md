@@ -131,9 +131,9 @@ Bug reports and pull requests are welcome too. Start with [CONTRIBUTING.md](CONT
 
 ## 🙌 Credits
 
-| [<img src="https://github.com/thnhmai06.png" width="100" alt=""><br><sub>**Mai Thành**</sub><br><sub><i>@thnhmai06</i></sub>](https://github.com/thnhmai06) | [<img src="https://github.com/NAV-adsf23fd.png" width="100" alt=""><br><sub>**Nguyễn Hoàng Văn**</sub><br><sub><i>@NAV-adsf23fd</i></sub>](https://github.com/NAV-adsf23fd) | [<img src="https://github.com/Hair-Nguyeenx.png" width="100" alt=""><br><sub>**Hải Nguyễn**</sub><br><sub><i>@Hair-Nguyeenx</i></sub>](https://github.com/Hair-Nguyeenx) |
-|:---:|:---:|:---:|
-| <span title="Creator">👑</span> <span title="Designer">🎨</span> <span title="Developer">💻</span> | <span title="Designer">🎨</span> | <span title="Developer">💻</span> |
+| [<img src="https://github.com/thnhmai06.png" width="100" alt=""><br><sub>**Mai Thành**</sub><br><sub><i>@thnhmai06</i></sub>](https://github.com/thnhmai06) | [<img src="https://github.com/NAV-adsf23fd.png" width="100" alt=""><br><sub>**Nguyễn Hoàng Văn**</sub><br><sub><i>@NAV-adsf23fd</i></sub>](https://github.com/NAV-adsf23fd) |
+|:---:|:---:|
+| 👑 Author<br>💻 Developer<br>🎨 UI designer | 🖌️ Logo |
 
 ## 📄 License
 

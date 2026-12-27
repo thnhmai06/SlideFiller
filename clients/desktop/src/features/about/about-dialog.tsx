@@ -14,8 +14,9 @@ const SPONSOR = "https://github.com/sponsors/thnhmai06";
 const AUTHOR = { name: "Mai Thành", login: "thnhmai06" };
 const CREDITS = [
   { role: "creator", people: [AUTHOR] },
-  { role: "designer", people: [AUTHOR, { name: "Nguyễn Hoàng Văn", login: "NAV-adsf23fd" }] },
-  { role: "developer", people: [AUTHOR, { name: "Hải Nguyễn", login: "Hair-Nguyeenx" }] },
+  { role: "developer", people: [AUTHOR] },
+  { role: "designer", people: [AUTHOR] },
+  { role: "logo", people: [{ name: "Nguyễn Hoàng Văn", login: "NAV-adsf23fd" }] },
 ] as const;
 type Person = (typeof CREDITS)[number]["people"][number];
 

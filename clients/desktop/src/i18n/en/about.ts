@@ -53,5 +53,5 @@ export const about = {
   supportHint: "Click the blue heart on the right to open the support page.",
   heart: "Support SlideFiller",
   credits: "Credits",
-  roles: { creator: "Author", designer: "Designer", developer: "Developer" },
+  roles: { creator: "Author", developer: "Developer", designer: "UI designer", logo: "Logo" },
 };
