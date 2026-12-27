@@ -1,8 +1,19 @@
 # Releases
 
 There is no installer: the app is one portable package with the daemon in the
-folder `daemon/`, because both programs are called `SlideFiller`. The data is never stored beside the program, because an
-update replaces that folder. The packages are not signed.
+folder `daemon/`, because both programs are called `SlideFiller`. The packages are not signed.
+
+The data goes with the package, outside of what an update replaces. The app chooses the folder (`folder.rs`) and gives it to
+the daemon it starts in `SLIDEFILLER_USER_PATH`.
+
+| System | An update replaces | The data |
+|---|---|---|
+| Windows | `current` in the unpacked folder | `Data` in the unpacked folder |
+| Linux | the `.AppImage` | `SlideFiller-Data` beside it |
+| macOS | the `.app` | `SlideFiller-Data` beside it |
+
+A folder that cannot be written, such as the read-only place where macOS can run an app that was not moved after the download,
+and a build that Velopack did not package use the local application data folder instead.
 
 `bun run pack` in `clients/desktop` makes the package of the system it runs on, with Velopack. The channel of the updates
 is the name of the system, such as `linux-x64`. `package.yml` runs it for all six systems, for a release or when it

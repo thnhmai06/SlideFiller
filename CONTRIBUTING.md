@@ -6,7 +6,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Open an [issue](https://github.com/thnhmai06/SlideFiller/issues). For a bug, write down the steps that lead to it, what you expected and what happened instead. If you can, attach a small template and workbook that show it.
 
-The logs are in the `Logs` folder of SlideFiller's data folder: `%LOCALAPPDATA%\SlideFiller` on Windows, `~/.local/share/SlideFiller` on Linux and `~/Library/Application Support/SlideFiller` on macOS. The log of a run contains file paths, worksheet names and picture links. Read it before you post it.
+The logs are in the `Logs` folder of SlideFiller's data folder: `Data` in the folder you unpacked on Windows, and `SlideFiller-Data` beside the app on Linux and macOS. The log of a run contains file paths, worksheet names and picture links. Read it before you post it.
 
 For a larger change, open an issue before you write code, so we can agree on the approach.
 

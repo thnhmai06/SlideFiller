@@ -5,6 +5,7 @@ import type { Mirror } from "@/daemon/mirror";
 import { nameKey } from "@/lib/names";
 import { isKind, pathKey, pathProblem } from "@/lib/paths";
 import type { Files, Machine } from "@/platform/platform";
+import type { KeptDraft } from "@/services/services";
 import { countBook, type Entry, NO_ENTRIES } from "./checks";
 import {
   type Book,
@@ -28,9 +29,8 @@ import { type Place, toFile, toRequest } from "./request";
 export type Preflight = { problems: Problem[]; entries: ReadonlyMap<string, Entry[]> };
 export type DraftState = { draft: Draft; preflight: Preflight };
 
-type Needs = { client: DaemonClient; mirror: StoreApi<Mirror>; files: Files; machine: Machine; storage: Storage };
+type Needs = { client: DaemonClient; mirror: StoreApi<Mirror>; files: Files; machine: Machine; draft: KeptDraft };
 
-const KEY = "create-draft";
 const NO_PREFLIGHT: Preflight = { problems: [], entries: new Map() };
 const COMPILE_DELAY = 300;
 const SAVE_DELAY = 300;
@@ -40,10 +40,10 @@ const READS_AT_ONCE = 4;
 export type DraftStore = ReturnType<typeof createDraftStore>;
 
 /** The draft of New: reads its files through the daemon, asks what a run would do, and keeps it between two starts. */
-export function createDraftStore({ client, mirror, files, machine, storage }: Needs) {
+export function createDraftStore({ client, mirror, files, machine, draft: file }: Needs) {
   const { os } = machine;
   const blank = emptyDraft();
-  const store = createStore<DraftState>(() => ({ draft: restore(storage, blank), preflight: NO_PREFLIGHT }));
+  const store = createStore<DraftState>(() => ({ draft: restore(file.kept, blank), preflight: NO_PREFLIGHT }));
   const inTurn = limit(READS_AT_ONCE);
   const same = (a: string, b: string) => pathKey(os, a) === pathKey(os, b);
   const bookOf = (id: string) => store.getState().draft.books.find((book) => book.id === id);
@@ -307,7 +307,7 @@ export function createDraftStore({ client, mirror, files, machine, storage }: Ne
   // #endregion
 
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  const save = () => storage.setItem(KEY, JSON.stringify(store.getState().draft, withoutContents));
+  const save = () => file.save(JSON.parse(JSON.stringify(store.getState().draft, withoutContents)));
   store.subscribe(({ draft }, before) => {
     if (draft === before.draft) return;
     clearTimeout(saveTimer);
@@ -413,9 +413,9 @@ function withoutContents(key: string, value: unknown): unknown {
   return value;
 }
 
-function restore(storage: Storage, blank: Draft): Draft {
+function restore(kept: unknown, blank: Draft): Draft {
   try {
-    const stored = JSON.parse(storage.getItem(KEY) ?? "null") as Draft | null;
+    const stored = kept as Draft | null;
     if (!stored) return blank;
     return {
       ...blank,

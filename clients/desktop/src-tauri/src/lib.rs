@@ -29,7 +29,7 @@ pub fn run() {
     let name = pipe::name(pipe_override.clone(), &user);
     let app = env::current_exe().expect("the app has no path");
     let program = daemon::program(env::var_os("SLIDEFILLER_DAEMON"), &app);
-    let command = daemon::command(&program, pipe_override.as_deref());
+    let mut command = daemon::command(&program, pipe_override.as_deref());
     let lock = daemon::lock_file(dirs::data_local_dir(), &name);
     let context = tauri::generate_context!();
     #[cfg(not(target_os = "macos"))]
@@ -41,6 +41,7 @@ pub fn run() {
     #[cfg(windows)]
     let updates = updates.set_app_user_model_id(&identifier);
     { updates }.run();
+    command.env(folder::VARIABLE, folder::current());
     let launcher = Mutex::new(daemon::Launcher::new(command));
     let pipe = pipe::Pipe::new(pipe::address(&name, env::var_os("TMPDIR")), move || {
         if let Ok(mut launcher) = launcher.lock() {
@@ -97,6 +98,8 @@ pub fn run() {
             pipe::pipe_release,
             preferences::preferences_load,
             preferences::preferences_save,
+            preferences::draft_load,
+            preferences::draft_save,
             files::machine,
             files::pick_files,
             files::pick_folder,

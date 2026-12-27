@@ -61,6 +61,8 @@ attempt for a few seconds before you conclude that nothing listens.
 
 Only the same user may connect. `SlideFiller serve --pipe <name>` makes the daemon listen on another name, which is useful
 for tests. Set `SLIDEFILLER_USER_PATH` to another folder as well, or both daemons share one database.
+The packaged app sets that variable to the data folder beside it. A client that starts the daemon of a package itself does the
+same, or the daemon uses the local application data folder.
 
 If nothing listens, start `SlideFiller serve` detached and try again every few hundred milliseconds. A daemon that finds
 another one running exits with code 0, so starting it twice is harmless. After `daemon.shutdown` the old process may

@@ -9,6 +9,9 @@ type ShellMessage = { type: keyof ShellListener; id: string };
 // Two invokes under way may reach Rust in either order, so each write waits for the one before.
 let written: Promise<unknown> = Promise.resolve();
 
+// The same for the draft, which is saved apart from the window and so could be written twice at once.
+let drafted: Promise<unknown> = Promise.resolve();
+
 /** The platform of the packaged app: the Rust side holds the pipe and reaches the files. */
 export const tauriPlatform: Platform = {
   pipe: {
@@ -30,6 +33,14 @@ export const tauriPlatform: Platform = {
   preferences: {
     load: () => invoke("preferences_load"),
     save: (preferences) => invoke("preferences_save", { preferences }),
+  },
+  draft: {
+    load: () => invoke("draft_load"),
+    save(draft) {
+      const saved = drafted.then(() => invoke<void>("draft_save", { draft }));
+      drafted = saved.catch(() => {});
+      return saved;
+    },
   },
   files: {
     pick: ({ many = false, ...ask }) => invoke("pick_files", { ...ask, many }),

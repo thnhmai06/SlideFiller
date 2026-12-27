@@ -19,15 +19,28 @@ export type Services = {
   shell: Shell;
   leaving: Leaving;
   machine: Machine;
+  draft: KeptDraft;
+};
+
+/** The draft of New between two starts. */
+export type KeptDraft = {
+  /** What was kept when the app started, `null` when there was nothing. */
+  kept: unknown;
+  save(draft: object): void;
 };
 
 export async function createServices(platform: Platform): Promise<Services> {
   const client = new DaemonClient(platform.pipe);
   const mirror = createMirror(client);
-  const [preferences, machine] = await Promise.all([createPreferences(platform.preferences), platform.machine()]);
+  const [preferences, machine, kept] = await Promise.all([
+    createPreferences(platform.preferences),
+    platform.machine(),
+    platform.draft.load(),
+  ]);
+  const draft: KeptDraft = { kept, save: (content) => void platform.draft.save(content) };
   const { files, shell } = platform;
   const leaving = createLeaving(client, platform);
-  return { client, mirror, preferences, navigation: createNavigation(), files, shell, leaving, machine };
+  return { client, mirror, preferences, navigation: createNavigation(), files, shell, leaving, machine, draft };
 }
 
 const ServicesContext = createContext<Services | null>(null);

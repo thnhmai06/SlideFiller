@@ -24,5 +24,9 @@ These limits were checked in the code and are accepted for now. Open an issue be
 - A full disk is told as `Daemon.DiskFull` only where the daemon writes files of a run; the database and the settings
   still give `Daemon.Failed`.
 - StreamJsonRpc sets no message-size limit; the pipe is protected only by `CurrentUserOnly`.
+- One daemon serves all copies of the app a user has. A copy opened while the daemon of another one runs shows the runs and the
+  daemon's settings of that one, and cannot show its slide previews and logs. The daemon ends 5 minutes after its last work.
+- The lock of the daemon, the cache of the web view and the entries for notifications and the menu stay on the machine and do
+  not go with a portable copy.
 - Installing an update was tried on Linux only, with a package put where the daemon downloads it to.
 - Linux has no taskbar progress without an end, and Windows reports a click on a notification only while it is on the screen.

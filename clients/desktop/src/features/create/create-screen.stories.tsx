@@ -30,12 +30,10 @@ const kept = (path: string): Draft["books"][number] => ({
   fillNotes: false,
 });
 
-/** Sets up what the app kept from before. */
-const remember = (...paths: string[]) =>
-  localStorage.setItem(
-    "create-draft",
-    JSON.stringify({ ...emptyDraft(), saveFolder: "/home/user/Slides", books: paths.map(kept) }),
-  );
+/** What the app kept from before. */
+const remember = (...paths: string[]) => ({
+  load: async () => ({ ...emptyDraft(), saveFolder: "/home/user/Slides", books: paths.map(kept) }),
+});
 
 const answers = {
   "document.workbook.summarize": () => ({ sheets: sheets(2) }),
@@ -65,7 +63,6 @@ let app: Services;
 const meta = {
   component: CreateScreen,
   parameters: { ...keptColors, layout: "fullscreen" },
-  beforeEach: () => localStorage.removeItem("create-draft"),
   decorators: [
     (Story) => (
       <div className="kit" style={{ height: "100vh", overflow: "auto" }}>
@@ -151,8 +148,8 @@ export const ReadyToRun: Story = {
   decorators: [
     withServices({
       replies: answers,
+      draft: remember("/data/A.xlsx", "/data/B.xlsx"),
       prepare: (services) => {
-        remember("/data/A.xlsx", "/data/B.xlsx");
         app = services;
       },
     }),
@@ -191,8 +188,8 @@ export const Unread: Story = {
   decorators: [
     withServices({
       replies: answers,
+      draft: remember("/data/locked.xlsx", "/data/gone.xlsx"),
       prepare: (services) => {
-        remember("/data/locked.xlsx", "/data/gone.xlsx");
         const send = services.client.send.bind(services.client);
         services.client.send = ((method: string, body: { path: string; password?: string }) => {
           if (method !== "document.workbook.summarize" || body.password === "open")
@@ -229,7 +226,7 @@ export const ManyWorksheets: Story = {
   decorators: [
     withServices({
       replies: { ...answers, "document.workbook.summarize": () => ({ sheets: sheets(300) }) },
-      prepare: () => remember("/data/A.xlsx"),
+      draft: remember("/data/A.xlsx"),
     }),
   ],
   play: async ({ canvasElement }) => {

@@ -1,29 +1,15 @@
 use std::fs;
 
 use serde_json::json;
-use slidefiller_desktop_lib::{folder::user_folder, preferences};
+use slidefiller_desktop_lib::preferences;
 
-#[test]
-fn user_folder_with_an_override_is_the_override() {
-    let folder = user_folder(Some("/elsewhere".into()), Some("/data".into()));
-
-    assert_eq!(folder, std::path::Path::new("/elsewhere"));
-}
-
-#[test]
-fn user_folder_without_an_override_is_inside_the_local_data_folder() {
-    for unset in [None, Some("".into())] {
-        let folder = user_folder(unset, Some("/data".into()));
-
-        assert_eq!(folder, std::path::Path::new("/data").join("SlideFiller"));
-    }
-}
+const FILE: &str = "Settings/DesktopSettings.json";
 
 #[test]
 fn load_without_a_file_is_none() {
     let folder = tempfile::tempdir().unwrap();
 
-    assert_eq!(preferences::load(folder.path()), None);
+    assert_eq!(preferences::load(&folder.path().join(FILE)), None);
 }
 
 #[test]
@@ -33,7 +19,7 @@ fn load_of_a_corrupt_file_is_none() {
     fs::create_dir(&settings).unwrap();
     fs::write(settings.join("DesktopSettings.json"), "{ \"theme\": ").unwrap();
 
-    assert_eq!(preferences::load(folder.path()), None);
+    assert_eq!(preferences::load(&folder.path().join(FILE)), None);
 }
 
 #[test]
@@ -43,11 +29,11 @@ fn save_then_load_gives_what_was_saved_and_leaves_the_daemon_settings_alone() {
     fs::create_dir(&settings).unwrap();
     fs::write(settings.join("UserSettings.json"), "daemon's").unwrap();
 
-    preferences::save(folder.path(), &json!({ "theme": "tối" })).unwrap();
-    preferences::save(folder.path(), &json!({ "theme": "sáng" })).unwrap();
+    preferences::save(&folder.path().join(FILE), &json!({ "theme": "tối" })).unwrap();
+    preferences::save(&folder.path().join(FILE), &json!({ "theme": "sáng" })).unwrap();
 
     assert_eq!(
-        preferences::load(folder.path()),
+        preferences::load(&folder.path().join(FILE)),
         Some(json!({ "theme": "sáng" }))
     );
     assert_eq!(
@@ -60,15 +46,15 @@ fn save_then_load_gives_what_was_saved_and_leaves_the_daemon_settings_alone() {
 #[test]
 fn save_that_fails_leaves_the_old_file() {
     let folder = tempfile::tempdir().unwrap();
-    preferences::save(folder.path(), &json!({ "theme": "dark" })).unwrap();
+    preferences::save(&folder.path().join(FILE), &json!({ "theme": "dark" })).unwrap();
     // A folder where the temporary file goes makes the write fail.
     fs::create_dir(folder.path().join("Settings/DesktopSettings.json.tmp")).unwrap();
 
-    let saved = preferences::save(folder.path(), &json!({ "theme": "light" }));
+    let saved = preferences::save(&folder.path().join(FILE), &json!({ "theme": "light" }));
 
     assert!(saved.is_err());
     assert_eq!(
-        preferences::load(folder.path()),
+        preferences::load(&folder.path().join(FILE)),
         Some(json!({ "theme": "dark" }))
     );
 }

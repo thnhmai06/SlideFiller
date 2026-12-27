@@ -100,7 +100,7 @@ pub fn read_log(user: &Path, path: &Path, from: u64) -> io::Result<LogPart> {
 }
 
 /// Runs what may hang, such as a file on a network drive, off the main thread and the async workers.
-async fn blocking<T: Send + 'static>(
+pub(crate) async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, String> {
     spawn_blocking(work)
@@ -178,7 +178,7 @@ pub async fn save_preview(
     name: String,
 ) -> Result<bool, String> {
     blocking(move || {
-        let source = self::preview(&folder::current(), &preview)?;
+        let source = self::preview(folder::current(), &preview)?;
         let dialog = window.dialog().file().set_parent(&window);
         let dialog = dialog.set_file_name(name).add_filter("PNG", &["png"]);
         let Some(target) = dialog.blocking_save_file() else {
@@ -238,7 +238,7 @@ pub async fn reveal(app: AppHandle, path: PathBuf) -> Result<(), String> {
 /// [`read_log`] for the page.
 #[tauri::command]
 pub async fn log_read(path: PathBuf, from: u64) -> Result<LogPart, String> {
-    blocking(move || read_log(&folder::current(), &path, from))
+    blocking(move || read_log(folder::current(), &path, from))
         .await?
         .map_err(|error| error.to_string())
 }
