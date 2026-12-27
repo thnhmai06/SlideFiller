@@ -42,7 +42,7 @@ export const create = {
   noBoxMatch: "No matching template slides.",
   drop: "Drop PowerPoint templates here",
   dropHint: "Supported: .pptx, .potx.",
-  addBox: "Add template slide",
+  addBox: "Add template file",
   pickTemplate: "Choose template files",
   needBox: "Open or add a template slide first.",
   add: "Add workbook",

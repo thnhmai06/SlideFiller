@@ -3,6 +3,7 @@ import { classNames } from "@/components/ui/class-names";
 import { Icon } from "@/components/ui/icon";
 import { CopyLog, type LogEntry, LogEntryLine, LogLines } from "@/components/ui/log-lines";
 import { EASING, isStill } from "@/components/ui/motion";
+import { scrollToOpened } from "@/components/ui/scroll-to-opened";
 import { Why } from "@/components/ui/why";
 import type { Words } from "@/i18n/en";
 import { type LinePlace, logText } from "@/i18n/log-text";
@@ -65,8 +66,9 @@ export function LogBox({ id, lines, name, workbook, row, live, rows, compact = f
     if (!was) return;
     if (!isStill()) {
       const heights = [{ height: `${was.height}px` }, { height: `${box.offsetHeight}px` }];
-      box.animate(heights, { duration: 200, easing: EASING });
-    }
+      const roll = box.animate(heights, { duration: 200, easing: EASING });
+      if (full && pressed.current) roll.onfinish = () => scrollToOpened(box);
+    } else if (full && pressed.current) scrollToOpened(box);
     if (!pressed.current) return;
     pressed.current = false;
     box.querySelector<HTMLElement>(".kit-log__fold")?.focus({ preventScroll: true });

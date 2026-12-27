@@ -3,6 +3,7 @@ import { useStore } from "zustand";
 import { classNames } from "@/components/ui/class-names";
 import { isStill } from "@/components/ui/motion";
 import { pointAt } from "@/components/ui/point-at";
+import { scrollToOpened } from "@/components/ui/scroll-to-opened";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useFollowEnd } from "@/components/ui/use-follow-end";
 import { VirtualList } from "@/components/ui/virtual-list";
@@ -106,6 +107,12 @@ export function SheetRows({ sheet }: { sheet: Sheet }) {
     }, 80);
   };
 
+  const toggle = (row: number) => {
+    const opens = row !== openRow;
+    view.openIn(openKey.row(sheet.key), opens ? row : null);
+    if (opens) setTimeout(() => whenDrawn(row, scrollToOpened), ROLL);
+  };
+
   if (!rows.length) return null;
   return (
     <div ref={root} className={classNames("kit-run__rows", shutting && "is-rolling")}>
@@ -128,7 +135,7 @@ export function SheetRows({ sheet }: { sheet: Sheet }) {
               sheet={sheet}
               open={open}
               shutting={shutting?.row === item.row}
-              onToggle={() => view.openIn(openKey.row(sheet.key), open ? null : item.row)}
+              onToggle={() => toggle(item.row)}
             />
           );
         }}

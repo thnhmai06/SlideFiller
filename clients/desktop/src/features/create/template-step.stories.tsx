@@ -23,7 +23,7 @@ export const TakenSlide: Story = {
   decorators: [some.decorator],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const first = await canvas.findByRole("button", { name: /Slide 1.*used in another box/ });
+    const first = await canvas.findByRole("button", { name: /Slide 1.*in use/ });
     await expect(first).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(first);
     await expect(first).toHaveAttribute("aria-pressed", "false");
@@ -31,7 +31,7 @@ export const TakenSlide: Story = {
     const number = canvas.getByRole("spinbutton", { name: "Slide number" });
     await userEvent.clear(number);
     await userEvent.type(number, "1{Enter}");
-    await expect(canvas.getByRole("alert")).toHaveTextContent("Slide 01 is used in another box.");
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Slide 01 is in use.");
     await expect(canvas.getByRole("button", { name: /Slide 2/ })).toHaveAttribute("aria-pressed", "true");
   },
 };

@@ -10,7 +10,7 @@ test("adds workbooks to a template slide, reads their worksheets and says what a
 }) => {
   await expect(app.getByRole("heading", { name: "New" })).toBeVisible();
   files.next([`${fixtures}/Template.pptx`]);
-  await app.getByRole("button", { name: "Add template slide" }).click();
+  await app.getByRole("button", { name: "Add template file" }).click();
   await app.getByRole("button", { name: /^2\s*Data/ }).click();
   files.next([`${fixtures}/Data.xlsx`, `${fixtures}/formats/People-protected.xlsx`]);
   await app.getByRole("button", { name: "Add workbook" }).click();
@@ -41,7 +41,7 @@ test("adds workbooks to a template slide, reads their worksheets and says what a
 
 test("runs what was prepared, and the presentation is there", async ({ app, files }) => {
   files.next([`${fixtures}/Template.pptx`]);
-  await app.getByRole("button", { name: "Add template slide" }).click();
+  await app.getByRole("button", { name: "Add template file" }).click();
   await expect(app.getByRole("button", { name: /^Slide 2/ })).toBeVisible();
   await app.getByRole("button", { name: /^2\s*Data/ }).click();
   files.next([`${fixtures}/Data.xlsx`]);

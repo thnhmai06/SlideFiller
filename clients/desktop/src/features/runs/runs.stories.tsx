@@ -283,6 +283,39 @@ export const DrawsWorksheetsAsTheyComeNear: Story = {
   },
 };
 
+const deep = daemon([
+  ...Array.from({ length: 12 }, (_, index) => run(`Earlier ${index + 1}`, index + 1, [sheet("Class A", "Paused")])),
+  run(
+    "Term 3",
+    13,
+    Array.from({ length: 30 }, (_, index) => sheet(`Class ${index + 1}`, "Paused", { order: index + 1 })),
+  ),
+  ...Array.from({ length: 12 }, (_, index) => run(`Later ${index + 1}`, index + 14, [sheet("Class A", "Paused")])),
+]);
+/** Whatever was opened comes right under the heads that stay in view, on the page and in a list of its own. */
+export const ScrollsToWhatWasOpened: Story = {
+  parameters: { app: true },
+  decorators: [deep.decorator],
+  play: async ({ canvas, canvasElement }) => {
+    const pin = canvasElement.querySelector(".kit-run__pin") as HTMLElement;
+    const head = (name: string) =>
+      canvas.getByRole("button", { name }).closest(".kit-run__head")?.getBoundingClientRect() as DOMRect;
+    const open = async (name: string, above?: string) => {
+      await userEvent.click(await canvas.findByRole("button", { name }));
+      await waitFor(() => {
+        const top = above ? head(above).bottom : pin.getBoundingClientRect().bottom;
+        const gap = head(name).top - top;
+        expect(gap).toBeGreaterThanOrEqual(-2);
+        expect(gap).toBeLessThan(16);
+      });
+    };
+    await open("Term 3");
+    await open("Report card", "Term 3");
+    await open("Grades.xlsx", "Report card");
+    await open("Class 6", "Grades.xlsx");
+  },
+};
+
 const far = daemon([
   run(
     "Term 3",

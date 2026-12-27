@@ -12,7 +12,7 @@ import { EXTENSIONS, fileName, folderOf } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import type { Ask } from "./box-card";
 import { hasNoData } from "./checks";
-import { findBooks, useView } from "./create-view";
+import { addBooks, findBooks, useView } from "./create-view";
 import type { Box } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { bookTwins, WorkbookCard } from "./workbook-card";
@@ -148,7 +148,7 @@ function AddWorkbook({ box, onSkip }: { box: Box; onSkip: (text: string) => void
     button()?.focus();
   };
   const add = (paths: string[]) => {
-    const { known } = draft.addBooks(box.id, paths);
+    const known = addBooks(draft, box.id, paths);
     onSkip(known ? text.skippedKnown(known) : "");
   };
   const pick = async () => {

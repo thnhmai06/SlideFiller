@@ -196,7 +196,7 @@ export const AddAndSetUp: Story = {
     dropped.dropped(["/data/A.xlsx"]);
     await expect(await canvas.findByText("Open or add a template slide first.")).toBeVisible();
 
-    await userEvent.click(canvas.getByRole("button", { name: "Add template slide" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Add template file" }));
     await waitFor(() => expect(canvas.getByText("Template slides (02):")).toBeVisible());
     // The last one added is open, at its slide.
     await openStep(canvas, /^2\s*Data/);
@@ -215,6 +215,8 @@ export const AddAndSetUp: Story = {
     await openBox(canvas, /B\.pptx · Slide 01.*presentation/);
 
     const again = within(await canvas.findByRole("region", { name: "B.xlsx" }));
+    // The one that was dropped last is open.
+    await userEvent.click(again.getByRole("button", { name: /^B\.xlsx/ }));
     await expect(await again.findByRole("checkbox", { name: "Use worksheet Class 1" })).toBeChecked();
     await userEvent.click(again.getAllByRole("radio", { name: "Range" })[0]);
     const to = again.getByRole("spinbutton", { name: "To" });
@@ -318,8 +320,10 @@ export const Unread: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await openBox(canvas, /A\.pptx.*Password required/);
+    await userEvent.click(await canvas.findByRole("button", { name: /^gone\.xlsx/ }));
     await waitFor(() => expect(canvas.getByText("The file does not exist or cannot be reached.")).toBeVisible());
 
+    await userEvent.click(canvas.getByRole("button", { name: /^locked\.xlsx/ }));
     const password = await canvas.findByLabelText("Workbook password");
     await userEvent.type(password, "no{Enter}");
     await waitFor(() => expect(canvas.getByText("Incorrect password.")).toBeVisible());
@@ -464,16 +468,29 @@ export const FoldsWorkbooks: Story = {
     const list = within(await canvas.findByRole("region", { name: "Các workbook" }));
     const heads = () => list.getAllByRole("button", { name: /\.xlsx.*worksheet/ });
     const states = () => heads().map((head) => head.getAttribute("aria-expanded"));
-    await expect(new Set(states())).toEqual(new Set(["true"]));
+    // Only the first is open, and another one that opens shuts it and comes to the top of the list.
+    const opened = () => states().flatMap((state, index) => (state === "true" ? [index] : []));
+    await expect(opened()).toEqual([0]);
+    const next = heads()[1];
+    await userEvent.click(next);
+    await waitFor(() => expect(opened()).toEqual([1]));
+    // It comes right under the heads that stay in view, or its list ends before it can.
+    const step = canvas.getByRole("button", { name: /^2\s*Dữ liệu/ });
+    await waitFor(() => {
+      const gap = next.getBoundingClientRect().top - step.getBoundingClientRect().bottom;
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThan(60);
+    });
 
     const [first] = heads();
+    await userEvent.click(first);
     const card = first.closest<HTMLElement>("[data-book]") as HTMLElement;
     const sheet = card.querySelector<HTMLElement>("[data-sheet]")?.dataset.sheet ?? "";
     await userEvent.click(first);
     await waitFor(() => expect(card.querySelector("[data-sheet]")).toBeNull());
-    await expect(states().filter((open) => open === "false")).toHaveLength(1);
+    await waitFor(() => expect(opened()).toEqual([]));
 
-    // The way to a worksheet unfolds its workbook.
+    // The way to a worksheet opens its workbook.
     await openStep(canvas, /^5\s*Kết quả/);
     await userEvent.click((await canvas.findAllByRole("button", { name: sheet }))[0]);
     await waitFor(() => expect(canvasElement.querySelector(`[data-sheet="${sheet}"]`)).toBeVisible());
@@ -484,7 +501,7 @@ const twicePlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   await openBox(canvas, /GiayKhen\.pptx · Slide 02.*presentation/);
   await openStep(canvas, /^1\s*Mẫu/);
-  await expect(await canvas.findByRole("button", { name: /Slide 1.*đang dùng ở hộp khác/ })).toHaveAttribute(
+  await expect(await canvas.findByRole("button", { name: /Slide 1.*đang sử dụng/ })).toHaveAttribute(
     "aria-disabled",
     "true",
   );

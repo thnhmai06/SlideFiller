@@ -8,7 +8,7 @@ import { fileName } from "@/lib/paths";
 import { unfinished } from "@/services/navigation";
 import { useServices, useWords } from "@/services/services";
 import { type Entry, entryIssue, hasNoRule } from "./checks";
-import { findBooks, foldBook, viewOf } from "./create-view";
+import { findBooks, openBook, viewOf } from "./create-view";
 import { type Box, countRows } from "./draft";
 import { useDraft, useEntries } from "./draft-context";
 import type { DraftStore } from "./draft-store";
@@ -22,7 +22,7 @@ const ROLLING = [".kit-book > .sg-disc__body", ".kit-steps > .sg-disc > .sg-disc
 /** Opens step 2 at a worksheet, once that step and the workbook have rolled open. */
 function showSheet(draft: DraftStore, box: string, { book, sheet }: Entry) {
   findBooks(draft, box, "");
-  foldBook(draft, box, book, false);
+  openBook(draft, box, book);
   viewOf(draft).setState(({ steps }) => ({ steps: { ...steps, [box]: 2 } }));
   requestAnimationFrame(() => {
     const at = `[data-box="${box}"] [data-book="${CSS.escape(book)}"] [data-sheet="${CSS.escape(sheet)}"]`;

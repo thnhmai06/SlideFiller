@@ -19,7 +19,7 @@ import { EXTENSIONS, fileName, isKind } from "@/lib/paths";
 import { useMirror, useServices, useWords } from "@/services/services";
 import { type Ask, BoxCard } from "./box-card";
 import { CopyDialog } from "./copy-dialog";
-import { openBoxes, viewOf } from "./create-view";
+import { addBooks, openBoxes, viewOf } from "./create-view";
 import { useDraft, useDraftState } from "./draft-context";
 import { RunFooter } from "./run-footer";
 import { RunOptions } from "./run-options";
@@ -96,7 +96,7 @@ function Screen() {
       const { open } = view.getState();
       const box = draft.store.getState().draft.boxes.find((other) => other.id === open);
       if (box) {
-        ({ known } = draft.addBooks(box.id, books));
+        known = addBooks(draft, box.id, books);
         view.setState(({ steps }) => ({ steps: { ...steps, [box.id]: 2 } }));
       } else homeless = true;
     }

@@ -9,8 +9,8 @@ import { ProblemError } from "@/daemon/client";
 import type { Problem } from "@/daemon/contract";
 import { pathProblem } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
-import { countStep, type Level, NO_ENTRIES, STEPS } from "./checks";
-import { findBooks, viewOf } from "./create-view";
+import { countBook, countStep, type Level, NO_ENTRIES, STEPS } from "./checks";
+import { findBooks, openBook, viewOf } from "./create-view";
 import { countSlides, isReading, runName } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { repeatedBoxes, runProblems, totals } from "./draft-store";
@@ -67,12 +67,13 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     const { box, step, field } = place;
     if (box) {
       findBooks(draft, box, "");
-      viewOf(draft).setState(({ steps, folded }) => ({
+      viewOf(draft).setState(({ steps }) => ({
         open: box,
         steps: step ? { ...steps, [box]: step } : steps,
-        // What it leads to may be in any of the workbooks.
-        folded: step === 2 ? { ...folded, [box]: [] } : folded,
       }));
+      const found = draft.store.getState().draft.boxes.find(({ id }) => id === box);
+      const book = step === 2 && found?.books.find((item) => countBook(found, item, level));
+      if (book) openBook(draft, box, book.path);
     }
     // Once the boxes have rolled open.
     setTimeout(() => {

@@ -236,7 +236,7 @@ export function RunFold({
   /** The key of the worksheet of this row. */
   sheet?: string;
 }) {
-  const [shown, ref] = useRoll<HTMLDivElement>(open, ".kit-run__item", ".kit-run__body");
+  const [shown, ref] = useRoll<HTMLDivElement>(open, ".kit-run__item", ".kit-run__body", true);
   useEffect(() => {
     const row = ref.current?.closest<HTMLElement>(".kit-run__item");
     if (gone && row) passFocus(row);

@@ -296,7 +296,7 @@ function SheetPreview({ boxId, path, sheet, used, open, onToggle }: PreviewProps
           {total ? text.using(first, last, total) : sheet.rows ? text.noneInRange : text.emptySheet}
         </p>
       ) : null}
-      <Fold title={text.preview} open={open} onToggle={onToggle}>
+      <Fold reveal title={text.preview} open={open} onToggle={onToggle}>
         {filter ? (
           <>
             {total ? <p className="small muted">{text.showing(Math.min(PREVIEW_ROWS, total))}</p> : null}

@@ -11,7 +11,7 @@ import { nameKey } from "@/lib/names";
 import { EXTENSIONS, fileName, folderOf } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import type { Ask } from "./box-card";
-import { foldBook, useView } from "./create-view";
+import { openBook, openedBook, useView } from "./create-view";
 import { type Book, type Box, countRows, hasChoices, isLocked, isOpen, isUnread, twinNames } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { PathField } from "./path-field";
@@ -123,7 +123,7 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
   const { path } = book;
   const twin = useDraftState((state) => bookTwins(state.draft.boxes).has(nameKey(fileName(path))));
   const [taken, setTaken] = useState<string | null>(null);
-  const folded = useView((view) => view.folded[box.id]?.includes(path) ?? false);
+  const open = useView((view) => openedBook(view, box) === path);
   const locked = isLocked(book);
   const unread = isUnread(book);
   const name = fileName(path);
@@ -133,7 +133,6 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
       const at = box.books.indexOf(book);
       const near = box.books[at + 1] ?? box.books[at - 1];
       draft.removeBook(box.id, path);
-      foldBook(draft, box.id, path, false);
       focusNear(box.id, near?.path);
     };
     if (!hasChoices(book)) return away();
@@ -160,7 +159,10 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
       setTaken(fileName(next));
       return false;
     }
-    const swap = () => draft.replaceBook(box.id, path, next);
+    const swap = () => {
+      draft.replaceBook(box.id, path, next);
+      openBook(draft, box.id, next);
+    };
     if (!hasChoices(book)) {
       swap();
       return true;
@@ -192,11 +194,12 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
   const chosen = book.sheets.filter((sheet) => sheet.included);
   return (
     <Fold
+      reveal
       className="kit-book"
       aria-label={name}
       data-book={path}
-      open={!folded}
-      onToggle={() => foldBook(draft, box.id, path, !folded)}
+      open={open}
+      onToggle={() => openBook(draft, box.id, open ? null : path)}
       title={
         <span className="mono" title={path}>
           <strong>{name}</strong>

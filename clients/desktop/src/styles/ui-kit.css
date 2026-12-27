@@ -859,7 +859,6 @@
   box-shadow: inset 0 0 0 1px var(--kit-box-ring);
   border-radius: var(--radius-panel);
   padding: var(--space-1);
-  scroll-margin-top: 0;
 }
 .kit-page .kit-inputs {
   --surface: var(--kit-box-bg);
@@ -887,7 +886,7 @@
 }
 .kit-steps > .sg-disc {
   border-top: 1px solid var(--border);
-  scroll-margin-top: calc(var(--pin) - 1px);
+  scroll-margin-top: -1px;
 }
 .kit-steps > .sg-disc:first-child {
   border-top: none;
@@ -2488,12 +2487,12 @@
 }
 .kit-box.is-open > .sg-disc__head {
   position: sticky;
-  top: 0;
+  top: var(--bar, 0px);
   z-index: 12;
   border-radius: calc(var(--radius-panel) - 4px) calc(var(--radius-panel) - 4px) 0 0;
 }
 .kit-steps > .sg-disc.is-open > .sg-disc__head {
-  top: var(--pin);
+  top: calc(var(--bar, 0px) + var(--pin));
   z-index: 11;
   border-radius: var(--radius-input) var(--radius-input) 0 0;
   box-shadow: 0 1px 0 var(--border);
@@ -2965,6 +2964,27 @@
   gap: var(--space-1);
   padding-left: var(--run-step);
   min-width: 0;
+  position: relative;
+}
+/* A line down from the head of an open level, in the room its content is set in by. The lines of a run show
+   together while the pointer is on it. */
+.kit-run__body::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto var(--space-2) calc(var(--run-step) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.kit-run:hover .kit-run__body::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-run__body::before {
+    transition: none;
+  }
 }
 .kit-run > .kit-run__body {
   padding-bottom: var(--space-2);
@@ -2976,7 +2996,7 @@
 }
 .kit-run__body .kit-run__item {
   border-top: 1px solid var(--border);
-  scroll-margin-top: 63px;
+  scroll-margin-top: -1px;
 }
 .kit-run__head {
   display: flex;
@@ -3779,6 +3799,7 @@
 
 /* A workbook inside step 2 of a box. */
 .kit-book {
+  scroll-margin-top: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-panel);
   box-shadow: inset 0 0 0 1px var(--kit-box-ring);

@@ -1,5 +1,6 @@
 import type { CompiledWorksheet, Problem } from "@/daemon/contract";
 import {
+  type Book,
   type Box,
   countRows,
   headerIssues,
@@ -81,24 +82,22 @@ export function lostFallbacks(box: Box, entries: Entry[]) {
   return lost.size ? box.images.filter((rule) => !rule.gone && lost.has(rule.fallback)) : [];
 }
 
+/** What is wrong with one workbook of a box and its worksheets. */
+export function countBook(box: Box, book: Book, level: Level): number {
+  if (level === "warn")
+    return book.sheets.reduce((sum, s) => sum + (lacksSome(box, s) ? 1 : 0) + headerIssues(box, book, s).length, 0);
+  const unread = !book.reading && book.problem ? 1 : 0;
+  return unread + book.sheets.filter((s) => s.included && !isValid(s.filter)).length;
+}
+
 export function countStep(box: Box, entries: Entry[], step: Step, level: Level): number {
   if (level === "block") {
     if (step === 1) return !box.template.file || (usable(box) && slideOf(box)) ? 0 : 1;
-    if (step === 2) {
-      const unread = box.books.filter((book) => !book.reading && book.problem).length;
-      if (hasNoData(box)) return 1;
-      return unread + sheetsOf(box).filter((s) => s.included && !isValid(s.filter)).length;
-    }
+    if (step === 2) return hasNoData(box) ? 1 : box.books.reduce((sum, book) => sum + countBook(box, book, level), 0);
     if (step === 5) return countEntries(entries, "block") + (hasNoRule(box) ? 1 : 0);
     return 0;
   }
-  if (step === 2) {
-    return box.books.reduce(
-      (all, book) =>
-        book.sheets.reduce((sum, s) => sum + (lacksSome(box, s) ? 1 : 0) + headerIssues(box, book, s).length, all),
-      0,
-    );
-  }
+  if (step === 2) return box.books.reduce((sum, book) => sum + countBook(box, book, level), 0);
   if (step === 5) return countEntries(entries, "warn");
   if (step === 1 || !usable(box)) return 0;
   if (step === 3) return textsOf(box).filter((rule) => rule.gone || !isSet(rule) || lacksAll(box, rule)).length;
