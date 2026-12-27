@@ -9,7 +9,7 @@ A client sees it, so the contract comes first.
 
 1. Write the record of the body and the answer in `src/SlideFiller.Protocol/Contract/`.
 2. Add one line to `MessageCatalog`. The name is `module.action` and is never derived from the type.
-3. For a request, add a route in `src/SlideFiller/Server/Routes/`. It turns the body into a Mediator message and the answer
+3. For a request, add a route in `src/SlideFiller.Daemon/Server/Routes/`. It turns the body into a Mediator message and the answer
    back. For an event, translate the internal event in `EventRelay`.
 4. Add the internal message in `Messages/` of the Application module that owns the work, and its handler in `Handlers/`.
    A handler makes one call into an object or a port.

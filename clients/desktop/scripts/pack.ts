@@ -27,7 +27,7 @@ const date = process.env.RELEASE_DATE || new Date().toISOString().slice(0, 10);
 
 const app = JSON.parse(readFileSync(join(desktop, "src-tauri/tauri.conf.json"), "utf8"));
 const version: string = app.version;
-const project = join(root, "daemon/src/SlideFiller/SlideFiller.csproj");
+const project = join(root, "daemon/src/SlideFiller.Daemon/SlideFiller.Daemon.csproj");
 if (!readFileSync(project, "utf8").includes(`<Version>${version}</Version>`)) {
   throw new Error(`The daemon does not have the version of the app, ${version}.`);
 }
@@ -45,10 +45,10 @@ mkdirSync(content);
 
 run("bun", "run", "tauri", "build", "--no-bundle");
 copyFileSync(join(desktop, "src-tauri/target/release", `SlideFiller${exe}`), join(content, `SlideFiller${exe}`));
-// Both programs are called SlideFiller, so the daemon has a folder of its own.
+// The daemon has a folder of its own, apart from the app.
 run("dotnet", "publish", project, "-c", "Release", "-r", target, "--self-contained", "-o", join(content, "daemon"));
 // Publishing cuts out the code that is not used. What was cut by mistake shows here, and not at a user's.
-process.env.SLIDEFILLER_DAEMON = join(content, "daemon", `SlideFiller${exe}`);
+process.env.SLIDEFILLER_DAEMON = join(content, "daemon", `SlideFiller.Daemon${exe}`);
 run("bun", "run", "test:e2e", "package.spec.ts");
 
 const folder = resolve(output);

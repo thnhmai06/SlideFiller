@@ -16,6 +16,6 @@
 		<ProjectReference Include="..\SlideFiller.Shared\SlideFiller.Shared.csproj" PrivateAssets="none"/>
 	</ItemGroup>
 	<ItemGroup>
-		<InternalsVisibleTo Include="SlideFiller.Tests"/>
+		<InternalsVisibleTo Include="SlideFiller.Daemon.Tests"/>
 	</ItemGroup>
 </Project>

@@ -10,7 +10,7 @@
 	</Folder>
 	<Folder Name="/Sources/">
 		<Project Path="src/SlideFiller.Shared/SlideFiller.Shared.csproj"/>
-		<Project Path="src/SlideFiller/SlideFiller.csproj"/>
+		<Project Path="src/SlideFiller.Daemon/SlideFiller.Daemon.csproj"/>
 		<Project Path="src/SlideFiller.Protocol/SlideFiller.Protocol.csproj"/>
 		<Project Path="src/SlideFiller.Client/SlideFiller.Client.csproj"/>
 	</Folder>
@@ -58,7 +58,7 @@
 		<Project Path="tests/SlideFiller.Architecture.Tests/SlideFiller.Architecture.Tests.csproj"/>
 		<Project Path="tests/SlideFiller.Protocol.Tests/SlideFiller.Protocol.Tests.csproj"/>
 		<Project Path="tests/SlideFiller.Shared.Tests/SlideFiller.Shared.Tests.csproj"/>
-		<Project Path="tests/SlideFiller.Tests/SlideFiller.Tests.csproj"/>
+		<Project Path="tests/SlideFiller.Daemon.Tests/SlideFiller.Daemon.Tests.csproj"/>
 	</Folder>
 	<Folder Name="/Tests/Application/">
 		<Project

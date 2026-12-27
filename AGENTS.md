@@ -77,7 +77,7 @@ dotnet build SlideFiller.slnx
 dotnet build SlideFiller.slnx -c Release
 
 # Run the daemon (headless; stops on Ctrl+C)
-dotnet run --project src/SlideFiller/SlideFiller.csproj -- serve
+dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve
 
 # Run all tests
 dotnet test SlideFiller.slnx
@@ -113,7 +113,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   ├── PROTOCOL.md                 — the wire contract, for client authors
 │   ├── SlideFiller.slnx, Directory.Build.props, global.json, nuget.config, Taskfile.yml, .editorconfig
 │   ├── src/
-│   │   ├── SlideFiller/                — the exe (composition root): Program, Daemon, Composition, AppRelease, SingleInstanceLock, SystemLogs, appsettings.json
+│   │   ├── SlideFiller.Daemon/         — the exe (composition root): Program, DaemonHost, Composition, AppRelease, SingleInstanceLock, SystemLogs, appsettings.json
 │   │   │   └── Server/                 — the only code in the daemon that knows the wire: pipe, sessions, Router and Routes/, RunBoard, EventRelay, WireModels
 │   │   ├── SlideFiller.Shared/         — shared kernel: Sha256, Naming, Geometry, Problem, Result
 │   │   ├── SlideFiller.Protocol/       — every type that crosses the wire (Contract/), MessageCatalog, ProblemNames, ProtocolJson, pipe name
@@ -135,7 +135,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   ├── tests/                          — one test project per source project with logic, mirroring src
 │   │   ├── SlideFiller.Architecture.Tests   layer rules checked on the csproj files
 │   │   ├── SlideFiller.Protocol.Tests       the JSON of every wire type, pinned
-│   │   ├── SlideFiller.Tests                the exe: composition, in-process daemon, real daemon process
+│   │   ├── SlideFiller.Daemon.Tests         the exe: composition, in-process daemon, real daemon process
 │   │   └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
 │   └── tools/ApplyCopyright/           — build-time tool (in the slnx, not a module)
 ├── .env(.example)                      — Syncfusion license and MCP key, GitHub Packages credentials (`.env` is git-ignored)
@@ -215,13 +215,13 @@ policy in `tauri.conf.json`.
 
 **Releases.** Changes a user notices go under `[Unreleased]` in `CHANGELOG.md` in the same pull request. The daemon is published
 trimmed, so work with a new library or file format belongs in `e2e/package.spec.ts`. A version is raised in
-`tauri.conf.json`, `Cargo.toml`, `package.json` and `SlideFiller.csproj` together.
+`tauri.conf.json`, `Cargo.toml`, `package.json` and `SlideFiller.Daemon.csproj` together.
 
 ## Dependency rules (enforced by `SlideFiller.Architecture.Tests`)
 
 - Source dependencies point inward: exe → Infrastructure → Application → Domain. Domain references only Domain and
   `SlideFiller.Shared`; Application references only Domain, Application and Shared (plus `Mediator.Abstractions`).
-  Neither references the exe project. The code in `src/SlideFiller/Server` uses no `SlideFiller.Infrastructure`
+  Neither references the exe project. The code in `src/SlideFiller.Daemon/Server` uses no `SlideFiller.Infrastructure`
   namespace: only `Composition` and `Program` wire Infrastructure.
 - `SlideFiller.Protocol` references only Domain and Shared. Only the exe and `SlideFiller.Client` reference it, and the
   client references nothing else.
@@ -245,7 +245,7 @@ trimmed, so work with a new library or file format belongs in `e2e/package.spec.
 
 A service implemented in Application is registered by that module's `Registration.cs` in Application, never by an
 Infrastructure module; an Infrastructure module registers only the contracts it implements. The exe wires them in
-`src/SlideFiller/Composition.cs`:
+`src/SlideFiller.Daemon/Composition.cs`:
 
 | Module | Extension method |
 |---|---|
@@ -263,10 +263,10 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 | Application.Images | `AddImageApplication()` — `ICropper`, `IAnchorCropper` |
 | Application.Cloud | `AddCloudApplication()` — `ICloudClient`, `BandwidthLimiter` |
 | Application.Updates | `AddUpdateApplication()` — `Updater` |
-| SlideFiller (`Server/`) | `AddDaemon()` — Mediator (handlers), publisher, `RunBoard`, `EventRelay`, `Router`, `DaemonServer` |
+| SlideFiller.Daemon (`Server/`) | `AddDaemon()` — Mediator (handlers), publisher, `RunBoard`, `EventRelay`, `Router`, `DaemonServer` |
 
 Mediator (martinothamar, source generated) lives in the exe with singleton lifetime and resolves every handler eagerly, so
-a handler whose ports are not registered breaks start-up. `SlideFiller.Tests` composes the real container with
+a handler whose ports are not registered breaks start-up. `SlideFiller.Daemon.Tests` composes the real container with
 `ValidateOnBuild` to catch this. A container built by hand (`WorkflowTestHarness`, `DaemonHarness`) must register every
 dependency a new constructor parameter needs: the compiler does not notice a missing one.
 
@@ -309,7 +309,7 @@ instead (`WorkflowTestHarness.PauseAfter(slide)`), or wait for a condition that 
 on CI, widen the suspected gap with a temporary `Thread.Sleep` in the code until it is red here, then fix it.
 
 - `RuntimeRandomTests` sends random commands and checks the rules of the queue after each.
-- `SlideFiller.Tests/Server` runs an in-process daemon on a unique pipe with two clients; `DaemonProcessTests` starts the
+- `SlideFiller.Daemon.Tests/Server` runs an in-process daemon on a unique pipe with two clients; `DaemonProcessTests` starts the
   real process. One test runs the Python example of `PROTOCOL.md`.
 - `SlideFiller.Protocol.Tests` compares the JSON of every wire type with `fixtures/protocol`. A red test there means the
   contract changed.

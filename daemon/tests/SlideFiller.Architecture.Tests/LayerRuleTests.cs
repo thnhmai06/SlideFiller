@@ -134,7 +134,7 @@ public sealed class LayerRuleTests
 	public void Protocol_IsReferencedOnlyByTheHostAndTheClient()
 	{
 		Projects.Where(p => p.References.Contains("SlideFiller.Protocol")).Select(p => p.Name)
-			.Should().BeEquivalentTo("SlideFiller", "SlideFiller.Client");
+			.Should().BeEquivalentTo("SlideFiller.Daemon", "SlideFiller.Client");
 	}
 
 	/// <summary>A workflow knows nothing about the business it runs.</summary>
@@ -157,7 +157,7 @@ public sealed class LayerRuleTests
 	[Fact]
 	public void Server_DoesNotUseInfrastructure()
 	{
-		var files = Directory.EnumerateFiles(Path.Combine(SolutionRoot(), "src", "SlideFiller", "Server"), "*.cs",
+		var files = Directory.EnumerateFiles(Path.Combine(SolutionRoot(), "src", "SlideFiller.Daemon", "Server"), "*.cs",
 			SearchOption.AllDirectories).ToList();
 		files.Should().NotBeEmpty();
 		files.Where(f => File.ReadAllText(f).Contains("SlideFiller.Infrastructure")).Should().BeEmpty();

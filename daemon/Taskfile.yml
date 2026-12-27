@@ -3,7 +3,7 @@ version: "3"
 vars:
   DAEMON_SOLUTION: SlideFiller.slnx
   DAEMON_RESULTS_DIR: '{{.DAEMON_RESULTS_DIR | default "TestResults"}}'
-  DAEMON_RUN_PROJECT: src/SlideFiller/SlideFiller.csproj
+  DAEMON_RUN_PROJECT: src/SlideFiller.Daemon/SlideFiller.Daemon.csproj
 
 env:
   DOTNET_NOLOGO: "true"

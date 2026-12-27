@@ -14,7 +14,7 @@ Give it a pipe and a data folder of its own. Then your runs do not mix with thos
 ```bash
 export SLIDEFILLER_USER_PATH=/tmp/slidefiller-play
 cd daemon
-dotnet run --project src/SlideFiller/SlideFiller.csproj -- serve --pipe play
+dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve --pipe play
 ```
 
 It stops by itself after five minutes without a client.
