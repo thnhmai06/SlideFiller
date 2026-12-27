@@ -133,7 +133,7 @@ Bug reports and pull requests are welcome too. Start with [CONTRIBUTING.md](CONT
 
 | [<img src="https://github.com/thnhmai06.png" width="100" alt=""><br><sub>**Mai Thành**</sub><br><sub><i>@thnhmai06</i></sub>](https://github.com/thnhmai06) | [<img src="https://github.com/NAV-adsf23fd.png" width="100" alt=""><br><sub>**Nguyễn Hoàng Văn**</sub><br><sub><i>@NAV-adsf23fd</i></sub>](https://github.com/NAV-adsf23fd) |
 |:---:|:---:|
-| 👑 Author<br>💻 Developer<br>🎨 UI designer | 🖌️ Logo |
+| 👑 Author<br>💻 Developer<br>🎨 UI/UX designer | 🖌️ Logo |
 
 ## 📄 License
 
