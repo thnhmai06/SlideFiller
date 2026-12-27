@@ -24,7 +24,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   it. To remove that part from the file, use **Compress Pictures** in PowerPoint.
 - The steps of a workbook in New are now called *Worksheets*, *Template*, *Replace Text*, *Replace Pictures* and *Output*.
 - **About** no longer shows the folder and the log file of the app. Look in **Settings** for the folder and the log.
-- **Run** glows when the run is ready to start. After a click it is off, and a light circles the bar until the run starts.
+- **Run** glows when the run is ready to start. After a click it is off, and a light goes around the bar once.
 - In the previews, a slide shimmers until its picture is ready. One that cannot be drawn stays blank, with only the frames
   of its pictures.
 - Any key skips the opening animation.

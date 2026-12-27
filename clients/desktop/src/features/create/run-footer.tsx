@@ -3,7 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { isStill } from "@/components/ui/motion";
-import { StickyFooter } from "@/components/ui/sticky-footer";
+import { ROUND, StickyFooter } from "@/components/ui/sticky-footer";
 import { Why } from "@/components/ui/why";
 import { ProblemError } from "@/daemon/client";
 import type { Problem } from "@/daemon/contract";
@@ -104,14 +104,23 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     if (started.current) return;
     started.current = true;
     onFail(null);
-    setSending("sent");
+    // The light goes round once before the screen changes.
+    let round = Promise.resolve();
+    const send = () => {
+      setSending("sent");
+      if (!isStill()) round = new Promise((resolve) => setTimeout(resolve, ROUND));
+    };
+    send();
     try {
-      const name = await draft.start(async (replaced) => {
-        setSending("asked");
-        const yes = await confirm(replaced);
-        setSending("sent");
-        return yes;
-      });
+      const name = await draft.start(
+        async (replaced) => {
+          setSending("asked");
+          const yes = await confirm(replaced);
+          if (yes) send();
+          return yes;
+        },
+        () => round,
+      );
       if (name) navigation.setState({ tab: "progress", target: { run: name } });
     } catch (error) {
       onFail(error instanceof ProblemError ? error.problem : { type: "Daemon.Failed", message: String(error) });

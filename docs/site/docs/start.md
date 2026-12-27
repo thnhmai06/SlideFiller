@@ -20,7 +20,7 @@ The counts cover the run information and all steps of all workbooks. Click a cou
 
 ## Run button
 
-Click **Run** or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> on macOS). The button glows when the run is ready to start. Once you click it, it is off and a light circles the bar while the app does the following:
+Click **Run** or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> on macOS). The button glows when the run is ready to start. Once you click it, it is off and a light goes around the bar once. Meanwhile the app does the following:
 
 1. Files that were saved in the meantime are read again, and everything is checked once more. If something breaks the run, nothing is made and you see what it is.
 2. If files would be replaced, you are asked.

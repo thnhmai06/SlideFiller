@@ -1823,26 +1823,16 @@
   fill: none;
   stroke: var(--accent);
   stroke-width: 2px;
-  stroke-dasharray: calc(var(--tail) * 1px) calc(100px - var(--tail) * 1px);
-  animation: sg-beam 1.8s linear infinite;
-}
-.sg-footbar__beam rect:nth-child(1) {
-  --tail: 20;
-  opacity: 0.25;
-}
-.sg-footbar__beam rect:nth-child(2) {
-  --tail: 13;
-  opacity: 0.45;
-}
-.sg-footbar__beam rect:nth-child(3) {
-  --tail: 6;
+  stroke-dasharray: calc(var(--tail) * 1px) 200px;
+  opacity: 0.12;
+  animation: sg-beam var(--round) linear both;
 }
 @keyframes sg-beam {
   from {
     stroke-dashoffset: calc(var(--tail) * 1px);
   }
   to {
-    stroke-dashoffset: calc(var(--tail) * 1px - 100px);
+    stroke-dashoffset: calc(var(--tail) * 1px - 124px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

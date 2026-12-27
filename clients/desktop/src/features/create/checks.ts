@@ -78,7 +78,7 @@ export function lostFallbacks(book: Book, entries: Entry[]) {
 export function countStep(book: Book, entries: Entry[], step: Step, level: Level): number {
   if (level === "block") {
     if (step === 1) return hasNoData(book) ? 1 : book.sheets.filter((s) => s.included && !isValid(s.filter)).length;
-    if (step === 2) return usable(book) && slideOf(book) ? 0 : 1;
+    if (step === 2) return isReading(book) || (usable(book) && slideOf(book)) ? 0 : 1;
     if (step === 5) return countEntries(entries, "block") + (hasNoRule(book) ? 1 : 0);
     return 0;
   }

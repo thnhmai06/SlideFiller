@@ -30,7 +30,7 @@ export const Totals: Story = {
   },
 };
 
-/** Press Run: the light leaves the button and runs round the footer until the run is there. */
+/** Press Run: the light leaves the button and goes round the footer once. */
 export const Sending: Story = {
   render: function Render(args) {
     const [busy, setBusy] = useState(false);

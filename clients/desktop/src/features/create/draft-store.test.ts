@@ -4,6 +4,7 @@ import type { CompiledWorksheet, GenerationRequest, Problem, WorkbookFile } from
 import { FakePipe } from "@/daemon/fake-pipe";
 import { createMirror } from "@/daemon/mirror";
 import type { Files } from "@/platform/platform";
+import { countStep, NO_ENTRIES } from "./checks";
 import { isLocked } from "./draft";
 import { createDraftStore, totals } from "./draft-store";
 
@@ -202,6 +203,41 @@ test("start_twiceAtOnce_startsOneRun_andEmptiesTheDraft", async () => {
   expect(await both).toEqual(["DiemHK2", null]);
   expect(sent("generation.run")).toHaveLength(1);
   expect(books(draft)).toEqual([]);
+});
+
+test("setTemplate_whileItIsRead_countsNoProblemInItsStep", async () => {
+  const draft = open();
+  pipe.connect();
+  draft.addBooks([BOOK]);
+  await settle();
+  const [{ id }] = books(draft);
+  expect(countStep(books(draft)[0], NO_ENTRIES, 2, "block")).toBe(1);
+
+  replies["document.template.summarize"] = () => HOLD;
+  draft.setTemplate(id, TEMPLATE);
+  await settle();
+
+  expect(countStep(books(draft)[0], NO_ENTRIES, 2, "block")).toBe(0);
+});
+
+test("start_theScreenIsNotReady_sendsTheRunOnlyAfterIt", async () => {
+  const { draft } = await ready();
+  let go = () => {};
+  const shown = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+
+  const started = draft.start(
+    async () => true,
+    () => shown,
+  );
+  await settle();
+  expect(sent("generation.run")).toHaveLength(0);
+  expect(books(draft)).toHaveLength(1);
+
+  go();
+  await settle();
+  expect(await started).toBe("DiemHK2");
 });
 
 test("start_presentationsExist_asksFirst", async () => {
