@@ -28,5 +28,7 @@ These limits were checked in the code and are accepted for now. Open an issue be
   daemon's settings of that one, and cannot show its slide previews and logs. The daemon ends 5 minutes after its last work.
 - The lock of the daemon, the cache of the web view and the entries for notifications and the menu stay on the machine and do
   not go with a portable copy.
+- On Windows the data folder has the permissions of the folder the app was unpacked in, so in a shared one others can read it.
+  Permissions of its own would name an account of this machine and lock the user out of a drive taken to another one.
 - Installing an update was tried on Linux only, with a package put where the daemon downloads it to.
 - Linux has no taskbar progress without an end, and Windows reports a click on a notification only while it is on the screen.

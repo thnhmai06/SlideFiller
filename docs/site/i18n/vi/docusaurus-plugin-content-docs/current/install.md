@@ -23,7 +23,7 @@ Các gói chưa được ký số nên hệ điều hành sẽ hỏi trước kh
 
 ### Windows
 
-1. Giải nén file `.zip` vào thư mục bạn có quyền ghi, ví dụ trong thư mục người dùng của bạn. Dữ liệu của bạn cũng được lưu ở đó.
+1. Giải nén file `.zip` vào thư mục bạn có quyền ghi, ví dụ trong thư mục người dùng của bạn. Dữ liệu của bạn cũng được lưu ở đó, nên đừng dùng thư mục mà người khác mở được.
 2. Mở **SlideFiller**.
 3. Nếu Windows hiện "Windows protected your PC", chọn **More info** rồi **Run anyway**.
 

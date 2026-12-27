@@ -23,7 +23,7 @@ The packages are not signed, so your system asks before it opens one. Download S
 
 ### Windows
 
-1. Unpack the `.zip` file into a folder you can write to, such as one in your user folder. Your data is kept there too.
+1. Unpack the `.zip` file into a folder you can write to, such as one in your user folder. Your data is kept there too, so do not use a folder that others can open.
 2. Open **SlideFiller**.
 3. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**.
 

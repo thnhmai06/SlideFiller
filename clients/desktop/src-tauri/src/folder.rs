@@ -63,7 +63,29 @@ fn prepare(folder: &Path) -> io::Result<()> {
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder.recursive(true).create(folder)?;
+    #[cfg(unix)]
+    keep_private(folder)?;
     let probe = folder.join(format!(".probe-{}", std::process::id()));
     fs::write(&probe, [])?;
     fs::remove_file(probe)
+}
+
+/// Refuses a folder that another user put there, and closes one that others can open.
+#[cfg(unix)]
+fn keep_private(folder: &Path) -> io::Result<()> {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+    let user = rustix::process::geteuid().as_raw();
+    let target = fs::metadata(folder)?;
+    if fs::symlink_metadata(folder)?.uid() != user || target.uid() != user {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "the folder belongs to another user",
+        ));
+    }
+    if target.mode() & 0o077 != 0 {
+        // Drives without permissions, such as most USB drives, refuse or ignore this.
+        let _ = fs::set_permissions(folder, fs::Permissions::from_mode(0o700));
+    }
+    Ok(())
 }

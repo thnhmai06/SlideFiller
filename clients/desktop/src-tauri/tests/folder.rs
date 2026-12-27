@@ -61,3 +61,38 @@ fn user_folder_of_a_package_that_cannot_be_written_beside_is_inside_the_local_da
 
     assert_eq!(folder, Path::new("/data").join("SlideFiller"));
 }
+
+#[cfg(unix)]
+#[test]
+fn user_folder_of_a_package_that_others_can_open_is_closed() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let place = tempfile::tempdir().unwrap();
+    let package = place.path().join("SlideFiller.package");
+    fs::create_dir(beside(&package)).unwrap();
+    fs::set_permissions(beside(&package), fs::Permissions::from_mode(0o777)).unwrap();
+
+    let folder = user_folder(None, Some(package.clone()), Some("/data".into()));
+
+    assert_eq!(folder, beside(&package));
+    assert_eq!(
+        fs::metadata(folder).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn user_folder_of_a_package_that_belongs_to_another_user_is_inside_the_local_data_folder() {
+    let place = tempfile::tempdir().unwrap();
+    let package = place.path().join("SlideFiller.package");
+    // Anyone can write in `/tmp`, but it belongs to root.
+    if rustix::process::geteuid().is_root() {
+        return;
+    }
+    std::os::unix::fs::symlink("/tmp", beside(&package)).unwrap();
+
+    let folder = user_folder(None, Some(package), Some("/data".into()));
+
+    assert_eq!(folder, Path::new("/data").join("SlideFiller"));
+}
