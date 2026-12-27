@@ -57,6 +57,7 @@
       "attempt": 1,
       "content": {
         "type": "Run.Started",
+        "templates": 1,
         "worksheets": 2
       },
       "message": "Started with 2 files.",

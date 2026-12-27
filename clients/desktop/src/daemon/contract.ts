@@ -234,15 +234,16 @@ type ItemColumn = OfItem & { column: string };
 type ItemCrop = OfItem & { crop: Crop };
 
 type ContentData = {
-  "Run.Started": { worksheets: number };
+  "Run.Started": { templates: number; worksheets: number };
   "Run.Paused": object;
   "Run.Resumed": object;
   "Run.Stopped": object;
-  "Run.Finished": { worksheets: number; warnings: number; failed: number; seconds: number };
+  "Run.Finished": { templates: number; worksheets: number; warnings: number; failed: number; seconds: number };
   "Run.NetworkLost": object;
   "Run.NetworkWaiting": object;
   "Run.NetworkBack": object;
   "Run.WorksheetDone": { template: string; workbook: string; worksheet: string; slides: number; warnings: number };
+  "Run.TemplateDone": { template: string; worksheets: number; warnings: number; failed: number };
   "Run.WorksheetFailed": { template: string; workbook: string; worksheet: string; cause: Problem };
   "Workbook.Opened": object;
   "Worksheet.Waiting": object;

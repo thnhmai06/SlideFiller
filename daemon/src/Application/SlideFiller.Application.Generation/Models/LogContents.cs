@@ -69,6 +69,18 @@ public sealed record WorksheetFailed(string Template, string Workbook, string Wo
 	public override string Message => $"Worksheet '{Worksheet}' stopped: {Cause.Message}";
 }
 
+/// <summary>All worksheets of a template of the run have ended.</summary>
+/// <param name="Template">What the template is called in the run.</param>
+/// <param name="Worksheets">How many worksheets it has.</param>
+/// <param name="Warnings">How many warnings they have.</param>
+/// <param name="Failed">How many of them failed.</param>
+public sealed record TemplateDone(string Template, int Worksheets, int Warnings, int Failed) : LogContent
+{
+	/// <inheritdoc />
+	public override string Message =>
+		$"Template '{Template}' is done: {Worksheets} worksheets, {Failed} failed, {Warnings} warnings.";
+}
+
 /// <summary>The rows of a worksheet were counted.</summary>
 /// <param name="Rows">How many there are after the row filter.</param>
 public sealed record WorksheetRead(int Rows) : LogContent

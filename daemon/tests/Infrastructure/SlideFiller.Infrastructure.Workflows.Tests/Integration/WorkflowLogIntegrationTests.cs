@@ -14,6 +14,8 @@
 
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
+using SlideFiller.Application.Generation.Models;
+using SlideFiller.Application.Workflows.Models;
 using SlideFiller.Domain.Documents.Workbooks;
 using Xunit;
 using SlideFiller.Shared;
@@ -70,6 +72,43 @@ public sealed class WorkflowLogIntegrationTests
 		failure.At.Should().ContainSingle(at => at.Key == "worksheet")
 			.Which.Value.ToString().Should().Be(workflow.Worksheets[1].Plan.Name);
 		failure.Message.Should().Contain("NonExistent");
+	}
+
+	/// <summary>Each template of a run is summed up once, after the last of its worksheets, whether they failed or not.</summary>
+	[Fact(DisplayName = "INTEGRATION: a run with two templates tells when each of them is done")]
+	public async Task Log_TwoTemplates_SumsUpEachOnceAfterItsWorksheets()
+	{
+		await using var harness = new WorkflowTestHarness();
+		var rows = new IndexRangeFilter(1, 1);
+		var workflow = await harness.StartAsync(
+		[
+			harness.BuildSpec(rowRange: rows) with { TemplateName = "A" },
+			harness.BuildSpec("NonExistent") with { TemplateName = "A" },
+			harness.BuildSpec(rowRange: rows) with { TemplateName = "B" }
+		], "templates");
+		await harness.IdleAsync();
+
+		var contents = harness.Announced(workflow.Name).Select(line => line.Content).ToList();
+		contents.OfType<WorkflowStarted>().Should().Equal(new WorkflowStarted(2, 3));
+		contents.OfType<WorkflowFinished>().Should().ContainSingle().Which.Groups.Should().Be(2);
+		contents.OfType<TemplateDone>().Select(done => (done.Template, done.Worksheets, done.Failed)).Should()
+			.BeEquivalentTo([("A", 2, 1), ("B", 1, 0)]);
+		var last = contents.FindLastIndex(content =>
+			content is WorksheetDone { Template: "A" } or WorksheetFailed { Template: "A" });
+		contents.FindIndex(content => content is TemplateDone { Template: "A" }).Should().BeGreaterThan(last);
+	}
+
+	/// <summary>With one template the last line of the run already says it.</summary>
+	[Fact(DisplayName = "INTEGRATION: a run with one template is summed up once")]
+	public async Task Log_OneTemplate_HasNoLineOfItsOwn()
+	{
+		await using var harness = new WorkflowTestHarness();
+		var workflow = await harness.StartAsync([harness.BuildSpec(rowRange: new IndexRangeFilter(1, 1))], "single");
+		await harness.IdleAsync();
+
+		var contents = harness.Announced(workflow.Name).Select(line => line.Content).ToList();
+		contents.OfType<TemplateDone>().Should().BeEmpty();
+		contents.OfType<WorkflowFinished>().Should().ContainSingle();
 	}
 
 	/// <summary>Deleting a workflow leaves no log file behind, and nothing writes it again.</summary>

@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Logging.Ports;
 using SlideFiller.Domain.Documents.Workbooks;
+using SlideFiller.Domain.Workflows.Control;
 using SlideFiller.Domain.Workflows.Workflows;
 using SlideFiller.Shared;
 using Job = SlideFiller.Application.Workflows.Services.Job;
@@ -57,6 +58,9 @@ public sealed class GenerationRun : Workflow
 
 	/// <summary>The worksheets, one per output, in queue order.</summary>
 	public IReadOnlyList<WorksheetJob> Worksheets => [.. Jobs.Cast<WorksheetJob>()];
+
+	/// <inheritdoc />
+	public override int Groups => Worksheets.Select(worksheet => worksheet.Plan.TemplateName).Distinct().Count();
 
 	/// <summary>The downloads shared by the worksheets that are at work.</summary>
 	internal ImageCache Images
@@ -121,6 +125,20 @@ public sealed class GenerationRun : Workflow
 		// A workbook several files share is told of once, on its own level.
 		else if (Untold((WorksheetJob)job, problem))
 			WorkbookLog((WorksheetJob)job).Write(LogLevel.Error, problem, error);
+	}
+
+	/// <inheritdoc />
+	public override void LogEnded(Job job)
+	{
+		// With a single template the last line of the run says the same.
+		if (Groups < 2) return;
+
+		var template = ((WorksheetJob)job).Plan.TemplateName;
+		WorksheetJob[] worksheets = [.. Worksheets.Where(worksheet => worksheet.Plan.TemplateName == template)];
+		if (worksheets.All(worksheet => worksheet.Status.IsOver))
+			Log.Write(LogLevel.Information,
+				new TemplateDone(template, worksheets.Length, worksheets.Sum(worksheet => worksheet.Warnings),
+					worksheets.Count(worksheet => worksheet.Status == Domain.Workflows.Control.Status.Failed)));
 	}
 
 	// Tells that the workbook of a worksheet was read, once for each attempt at it.

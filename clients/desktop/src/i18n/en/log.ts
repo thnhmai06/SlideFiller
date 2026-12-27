@@ -31,18 +31,21 @@ type Texts = { [T in keyof Contents]: (content: Contents[T], context: LineContex
 
 /** The lines of the log of a run. Each says one thing; a figure or a reason is in brackets. Numbers follow no region. */
 const lines: Texts = {
-  "Run.Started": (c) => `Started the run (${many(c.worksheets, "worksheet")})`,
+  "Run.Started": (c) => `Started the run (${many(c.templates, "template slide")}, ${many(c.worksheets, "worksheet")})`,
   "Run.Paused": () => "Paused the run",
   "Run.Resumed": () => "Resumed the run",
   "Run.Stopped": () => "Stopped the run",
   "Run.Finished": (c) =>
-    `Finished the run${details(many(c.worksheets, "worksheet"), some(c.warnings, "warning"), some(c.failed, "error"), duration(c.seconds))}`,
+    `Finished the run${details(many(c.templates, "template slide"), many(c.worksheets, "worksheet"), some(c.warnings, "warning"), some(c.failed, "error"), duration(c.seconds))}`,
   "Run.NetworkLost": () => "Lost the network",
   "Run.NetworkWaiting": () => "Waiting for the network",
   "Run.NetworkBack": () => "The network is back",
   "Run.WorksheetDone": (c) =>
-    `Finished worksheet ${c.worksheet}${details(many(c.slides, "slide"), some(c.warnings, "warning"))}`,
-  "Run.WorksheetFailed": (c, { reason }) => `Stopped worksheet ${c.worksheet} (${reason(c.cause)})`,
+    `Template ${c.template}: finished worksheet ${c.worksheet}${details(many(c.slides, "slide"), some(c.warnings, "warning"))}`,
+  "Run.WorksheetFailed": (c, { reason }) =>
+    `Template ${c.template}: stopped worksheet ${c.worksheet} (${reason(c.cause)})`,
+  "Run.TemplateDone": (c) =>
+    `Finished the part for template ${c.template}${details(many(c.worksheets, "worksheet"), some(c.warnings, "warning"), some(c.failed, "error"))}`,
   "Workbook.Opened": (_, { workbook }) => `Opened ${workbook}`,
   "Worksheet.Waiting": () => "Waiting for its turn",
   "Worksheet.Started": () => "Started the worksheet",

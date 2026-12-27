@@ -583,11 +583,12 @@ Content of the log of a run (▲: counted as a warning):
 
 | Level | Type | Data | When |
 |---|---|---|---|
-| run | `Run.Started` | `worksheets` | |
+| run | `Run.Started` | `templates`, `worksheets` | |
 | run | `Run.Paused`, `Run.Resumed`, `Run.Stopped` | | |
 | run | `Run.WorksheetDone` | `template`, `workbook`, `worksheet`, `slides`, `warnings` | a worksheet is complete |
 | run | `Run.WorksheetFailed` | `template`, `workbook`, `worksheet`, `cause: Problem` | a worksheet stopped, at level `Error` |
-| run | `Run.Finished` | `worksheets`, `warnings`, `failed`, `seconds` | the last line, a summary; `seconds` is the time at work since the daemon started, without pauses |
+| run | `Run.TemplateDone` | `template`, `worksheets`, `warnings`, `failed` | all worksheets of a template have ended; only in a run with two templates or more |
+| run | `Run.Finished` | `templates`, `worksheets`, `warnings`, `failed`, `seconds` | the last line, a summary; `seconds` is the time at work since the daemon started, without pauses |
 | run | `Run.NetworkLost`, `Run.NetworkWaiting`, `Run.NetworkBack` | | no server answers, so the pictures that are needed wait; the rows show `WaitingForNetwork` |
 | workbook | `Workbook.Opened` | | |
 | worksheet | `Worksheet.Waiting` | | it wants to run and has no place |

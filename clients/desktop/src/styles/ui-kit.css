@@ -2966,8 +2966,8 @@
   min-width: 0;
   position: relative;
 }
-/* A line down from the head of an open level, in the room its content is set in by. The lines of a run show
-   together while the pointer is on it. */
+/* A line down from the head of an open level, in the room its content is set in by. That of the
+   innermost open level stays; the pointer on the run shows those of all levels. */
 .kit-run__body::before {
   content: "";
   position: absolute;
@@ -2978,7 +2978,8 @@
   opacity: 0;
   transition: opacity 150ms;
 }
-.kit-run:hover .kit-run__body::before {
+.kit-run:hover .kit-run__body::before,
+.kit-run__body:not(:has(.kit-run__body))::before {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {

@@ -32,11 +32,12 @@ internal static class WireModels
 
 	static WireModels()
 	{
-		Add<WorkflowStarted>(c => new WorksheetsContent("Run.Started", c.Jobs));
+		Add<WorkflowStarted>(c => new RunStartedContent("Run.Started", c.Groups, c.Jobs));
 		Add<WorkflowPaused>(_ => new PlainContent("Run.Paused"));
 		Add<WorkflowResumed>(_ => new PlainContent("Run.Resumed"));
 		Add<WorkflowStopped>(_ => new PlainContent("Run.Stopped"));
-		Add<WorkflowFinished>(c => new SummaryContent("Run.Finished", c.Jobs, c.Warnings, c.Failed, Seconds(c.Time)));
+		Add<WorkflowFinished>(c => 
+			new SummaryContent("Run.Finished", c.Groups, c.Jobs, c.Warnings, c.Failed, Seconds(c.Time)));
 		Add<NetworkLost>(_ => new PlainContent("Run.NetworkLost"));
 		Add<NetworkWaiting>(_ => new PlainContent("Run.NetworkWaiting"));
 		Add<NetworkBack>(_ => new PlainContent("Run.NetworkBack"));
@@ -44,6 +45,8 @@ internal static class WireModels
 			new WorksheetDoneContent("Run.WorksheetDone", c.Template, c.Workbook, c.Worksheet, c.Slides, c.Warnings));
 		Add<WorksheetFailed>(c =>
 			new WorksheetFailedContent("Run.WorksheetFailed", c.Template, c.Workbook, c.Worksheet, ProblemNames.ToWire(c.Cause)));
+		Add<TemplateDone>(c =>
+			new TemplateDoneContent("Run.TemplateDone", c.Template, c.Worksheets, c.Warnings, c.Failed));
 		Add<JobWaiting>(_ => new PlainContent("Worksheet.Waiting"));
 		Add<JobStarted>(_ => new PlainContent("Worksheet.Started"));
 		Add<JobResumed>(_ => new PlainContent("Worksheet.Resumed"));

@@ -70,6 +70,9 @@ public abstract class Workflow
 	/// <summary>The jobs, in queue order.</summary>
 	public IReadOnlyList<Job> Jobs => _jobs;
 
+	/// <summary>How many groups the jobs are in, for a run that tells them apart.</summary>
+	public virtual int Groups => 1;
+
 	/// <summary>The log of the run.</summary>
 	protected ILog Log => RunLog;
 
@@ -142,5 +145,10 @@ public abstract class Workflow
 	public virtual void LogFailure(Job job, Problem problem, Exception? error)
 	{
 		LogOf(job).Write(LogLevel.Error, problem, error);
+	}
+
+	/// <summary>Called once a job is complete, failed or stopped, after what it wrote itself.</summary>
+	public virtual void LogEnded(Job job)
+	{
 	}
 }
