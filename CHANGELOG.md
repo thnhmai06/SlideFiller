@@ -41,7 +41,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   of its pictures.
 - Any key skips the opening animation.
 - **Turn off motion** in the settings makes everything change at once. Only the opening animation and the logo still move.
-- The credits in **About** name who did what in this version: author, developer, UI designer and logo.
+- The credits in **About** name who did what in this version: author, developer, UI/UX and logo.
 
 ### Fixed
 
