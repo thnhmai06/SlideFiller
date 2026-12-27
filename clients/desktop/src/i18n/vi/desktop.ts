@@ -32,7 +32,7 @@ export const desktop: Words["desktop"] = {
   },
   refused: {
     title: "SlideFiller không lưu được ở đây",
-    why: "Cài đặt ứng dụng và thông tin lượt chạy được lưu bên cạnh ứng dụng, nhưng không dùng được thư mục này:",
+    why: "Cài đặt ứng dụng và thông tin lượt chạy được lưu bên cạnh ứng dụng, nhưng không lưu được tại đó:",
     remedy: {
       windows: "Chuyển cả thư mục SlideFiller vào một thư mục của bạn rồi mở ứng dụng từ đó.",
       macos: "Dùng Finder chuyển SlideFiller sang thư mục khác, ví dụ Applications, rồi mở từ đó.",
