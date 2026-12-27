@@ -16,6 +16,8 @@ A picture that is set up has a mark. One with a warning has a `!` before its nam
 
 ## Picture source
 
+A picture can be a JPEG, PNG, WebP, TIFF, AVIF, BMP or HEIC file, such as a photo from an iPhone. What the file holds counts, not its name. GIF files and moving WebP or HEIC pictures are not accepted. A BMP or HEIC picture goes into the presentation as a PNG.
+
 | Part | What it does |
 |---|---|
 | **Picture column** | The columns with the links or paths. The first one with a usable picture wins. The box works like [the one for text](placeholders.md#columns-of-a-placeholder) |

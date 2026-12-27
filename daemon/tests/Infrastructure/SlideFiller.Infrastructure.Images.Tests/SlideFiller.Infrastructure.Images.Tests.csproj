@@ -21,6 +21,7 @@
 		<PackageReference Remove="coverlet.collector"/>
 	</ItemGroup>
 	<ItemGroup>
+		<Content Include="../../fixtures/pictures/*" LinkBase="Pictures" CopyToOutputDirectory="PreserveNewest"/>
 		<Content Include="../../../src/Infrastructure/SlideFiller.Infrastructure.Images/ML/YuNet.onnx">
 			<Link>ML/YuNet.onnx</Link>
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

@@ -7,6 +7,8 @@ import { expect, test } from "./test";
 
 const DATA = resolve(import.meta.dirname, "../../../daemon/tests/fixtures/data");
 const PHOTO = resolve(import.meta.dirname, "../../../assets/logo/app-icon.png");
+// The pictures libvips does not read, each with a library of its own.
+const PICTURES = resolve(import.meta.dirname, "../../../daemon/tests/fixtures/pictures");
 
 /**
  * `scripts/pack.ts` runs this against the daemon it is about to pack. Code that is not used is cut out of that one, and
@@ -52,12 +54,22 @@ test("the daemon does all of its work", async ({ daemon }) => {
   });
 
   await test.step("fills charts and notes, and crops pictures from the network", async () => {
-    const server = createServer((_, response) => response.end(readFileSync(PHOTO)));
+    const served: Record<string, string> = {
+      "/photo.png": PHOTO,
+      "/photo.heic": join(PICTURES, "rotated.heic"),
+      "/photo.bmp": join(PICTURES, "drawing.bmp"),
+    };
+    const server = createServer((request, response) =>
+      response.end(readFileSync(served[new URL(request.url ?? "", "http://127.0.0.1").pathname])),
+    );
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
-    const photo = `http://127.0.0.1:${(server.address() as AddressInfo).port}/photo.png`;
+    const photo = `http://127.0.0.1:${(server.address() as AddressInfo).port}/photo`;
     const workbook = join(daemon.folder, "People.csv");
-    writeFileSync(workbook, `Name,Photo\nAn,${photo}?1\nBình,${photo}?2\n`);
+    writeFileSync(
+      workbook,
+      `Name,Photo\nAn,${photo}.png?1\nBình,${photo}.png?2\nChi,${photo}.heic\nDũng,${photo}.bmp\n`,
+    );
     const middle = { x: 0.5, y: 0.5 };
     const anchor = (anchorType: string) => ({ type: "Anchor", anchorRatio: middle, pivot: middle, anchorType });
     const mapping = (template: string, slide: number, shape: string, placeholder: string, crops: unknown[]) => ({

@@ -128,7 +128,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   │   ├── Generation     Compiler, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
 │   │   │   └── Workflows      Runtime, live Workflow and Job/Job<TState>, store/codec/factory ports
 │   │   ├── Infrastructure/             — implementations of Application ports that depend on a third-party library
-│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble, Syncfusion for previews), Images (NetVips + OpenCV), Logging, Settings, Storage, Updates (Velopack)
+│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble, Syncfusion for previews), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
 │   │   │   ├── Generation     JSON converters of the stored input
 │   │   │   ├── Workflows      WorkflowsDbContext (+ migrations), WorkflowStore, StateCodec
 │   │   │   └── Persistence    DatabaseMigrator

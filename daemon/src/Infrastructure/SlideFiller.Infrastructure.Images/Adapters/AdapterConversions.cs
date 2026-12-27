@@ -51,4 +51,16 @@ internal static class AdapterConversions
 			_ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null)
 		};
 	}
+
+	/// <summary>A libvips image of interleaved 8-bit pixels: grey, RGB or RGBA.</summary>
+	/// <param name="pixels">The pixels, row by row from the top, without padding.</param>
+	/// <param name="width">The width in pixels.</param>
+	/// <param name="height">The height in pixels.</param>
+	/// <param name="bands">The bytes of one pixel.</param>
+	/// <returns>An image that reads the array, which therefore must not change.</returns>
+	public static NetVips.Image ToVipsImage(this byte[] pixels, int width, int height, int bands)
+	{
+		using var raw = NetVips.Image.NewFromMemory(pixels, width, height, bands, Enums.BandFormat.Uchar);
+		return raw.Copy(interpretation: bands == 1 ? Enums.Interpretation.Bw : Enums.Interpretation.Srgb);
+	}
 }

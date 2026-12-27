@@ -16,6 +16,8 @@ Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách 
 
 ## Nguồn ảnh {#picture-source}
 
+Ảnh có thể là file JPEG, PNG, WebP, TIFF, AVIF, BMP hoặc HEIC, chẳng hạn ảnh chụp bằng iPhone. Ứng dụng xét nội dung của file, không xét tên file. File GIF và ảnh WebP hay HEIC động không được nhận. Ảnh BMP hoặc HEIC được đưa vào bản trình chiếu dưới dạng PNG.
+
 | Thành phần | Chức năng |
 |---|---|
 | **Cột chứa ảnh** | Các cột có link hoặc đường dẫn. Cột đầu tiên có ảnh dùng được sẽ được chọn. Ô này dùng giống [ô của văn bản](placeholders.md#columns-of-a-placeholder) |

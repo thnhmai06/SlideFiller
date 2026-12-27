@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
+		<!-- LibraryImport of the macOS frameworks. -->
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
@@ -48,6 +50,14 @@
         and $([MSBuild]::IsOSPlatform('OSX'))
         and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64')">
 		<PackageReference Include="SlideFiller.OpenCvSharp4.runtime.osx-arm64" Version="4.14.0.20261127"/>
+	</ItemGroup>
+
+	<!-- ImageMagick reads HEIC. macOS does that with its own ImageIO, so the native library is left out there. -->
+	<ItemGroup>
+		<PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.2"/>
+		<PackageReference Update="Magick.NET-Q8-AnyCPU" ExcludeAssets="native"
+		                  Condition="$(RuntimeIdentifier.StartsWith('osx'))
+    or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX')))"/>
 	</ItemGroup>
 
 	<!-- NetVips platform natives -->
