@@ -525,4 +525,38 @@ public sealed class MustacheEngineTests
 	}
 
 	#endregion
+
+	/// <summary>Only a name written outside every block is always on the slide.</summary>
+	[Theory]
+	[InlineData("{{A}} {{{B}}} {{&C}}", "A,B,C")]
+	[InlineData("{{#A}}{{A}} {{B}}{{/A}}", "")]
+	[InlineData("{{#A}}{{B}}{{/A}} {{B}} {{^A}}{{C}}{{/A}}", "B")]
+	[InlineData("{{A.Name}}", "A")]
+	public void ScanShown_Text_GivesTheNamesOutsideBlocks(string text, string names)
+	{
+		new MustacheEngine().ScanShown(text).Should().BeEquivalentTo(names.Split(',', StringSplitOptions.RemoveEmptyEntries));
+	}
+
+	/// <summary>A blank value is missed only where its block is shown, and not where an item has a field of that name.</summary>
+	[Theory]
+	[InlineData("{{Mail}}", "Mail")]
+	[InlineData("{{^None}}{{{mail}}}{{/None}}", "mail")]
+	[InlineData("{{^Phone}}{{Mail}}{{/Phone}}", "")]
+	[InlineData("{{#Phone}}{{&Mail}}{{/Phone}}", "Mail")]
+	[InlineData("{{#Phone}}{{^None}}{{Mail.Home}}{{/None}}{{/Phone}}", "Mail")]
+	[InlineData("{{#Mail}}{{Mail}}{{/Mail}}{{^Mail}}no mail{{/Mail}}", "")]
+	[InlineData("{{#People}}{{Mail}}{{/People}}", "")]
+	[InlineData("{{#Tags}}{{Mail}}{{/Tags}}", "Mail")]
+	[InlineData("{{#Phone}}{{Other}}{{/Phone}}", "")]
+	[InlineData("{{#Phone}}{{Mail}}", "")]
+	public void ScanMissed_Text_GivesTheBlankNamesItShows(string text, string names)
+	{
+		var values = new Dictionary<string, string>
+		{
+			["Mail"] = "", ["None"] = "", ["Phone"] = "1", ["Tags"] = "a, b", ["People"] = """[{"Mail": "x@y"}]"""
+		};
+
+		new MustacheEngine().ScanMissed(text, values).Should()
+			.BeEquivalentTo(names.Split(',', StringSplitOptions.RemoveEmptyEntries));
+	}
 }

@@ -195,7 +195,8 @@ an id, and never parse the name of a job. Names are compared with `Naming.Names`
 
 **Generation.** What only the running job can find is the error of the job; everything else is found by the compiler. The count
 of the slides in the file is right, not the stored number. What another column or crop makes good is `Information`, what
-nothing makes good is one warning. The first chosen row is slide 1. Never look a slide up by index.
+nothing makes good is one warning, blank cells included. One line of a log says one thing and never holds the value of a cell,
+not even the link of a picture: it names the column. The first chosen row is slide 1. Never look a slide up by index.
 
 **Files and database.** Workbooks are read-only, and cells get the text Excel shows: add no formatting of our own. Files with
 macros are not accepted. Stored values stay plain text and number columns: never switch a property to an EF value converter
@@ -248,7 +249,7 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 
 | Module | Extension method |
 |---|---|
-| Infrastructure.Logging | `AddLoggingServices()` — `IRunLogFactory`, `ISystemLogReader` |
+| Infrastructure.Logging | `AddLoggingServices()` — `IRunLogFactory` |
 | Infrastructure.Storage | `AddStorageServices()` — `IFileStore` (`LocalFileStore`), `IWorkspace` (`AppWorkspace`) |
 | Infrastructure.Settings | `AddSettingsServices()` — `ISettingManager`, `ISettingProvider` |
 | Infrastructure.Cloud | `AddCloudServices()` — the `CloudResolver`s |

@@ -31,6 +31,9 @@ namespace SlideFiller.Infrastructure.Workflows.Tests.Integration;
 [Trait("Category", "Integration")]
 public sealed class WorksheetJobImageIntegrationTests
 {
+	// Placeholders of the template that get no column here, each one warning.
+	private const int Unbound = 4;
+
 	private static readonly ShapeIdentifier Picture = new("Picture 7");
 
 	private static readonly string WorkbookPath = Path.GetFullPath(Path.Combine("fixtures", "data", "Data.xlsx"));
@@ -53,11 +56,11 @@ public sealed class WorksheetJobImageIntegrationTests
 		using var template =
 			await harness.OpenPresentationReadOnlyAsync(TemplatePath, TestContext.Current.CancellationToken);
 		pictures.Should().ContainSingle().Which.Image.Should().Equal(ReadPictures(template).Single().Image);
-		workflow.Worksheets[0].Warnings.Should().Be(1);
-		harness.ReadLog(workflow.Name).Should().Contain("broken.png");
+		workflow.Worksheets[0].Warnings.Should().Be(Unbound + 1);
+		harness.ReadLog(workflow.Name).Should().NotContain("broken.png", "the log tells no path of a picture");
 	}
 
-	/// <summary>A cell that holds no image gives way to the fallback, and the row needs no warning.</summary>
+	/// <summary>A cell that holds no image gives way to the fallback, which is a warning.</summary>
 	[Fact]
 	public async Task Run_CellIsNotAnImage_UsesFallback()
 	{
@@ -69,8 +72,7 @@ public sealed class WorksheetJobImageIntegrationTests
 		using var template =
 			await harness.OpenPresentationReadOnlyAsync(TemplatePath, TestContext.Current.CancellationToken);
 		pictures.Should().ContainSingle().Which.Image.Should().NotEqual(ReadPictures(template).Single().Image);
-		// The cell was not blank, so the fallback taking its place is still told.
-		workflow.Worksheets[0].Warnings.Should().Be(1);
+		workflow.Worksheets[0].Warnings.Should().Be(Unbound + 1, "the picture is not the one of the row");
 	}
 
 	/// <summary>Every shape with the instruction's name gets the image, in the proportions of its own frame.</summary>
@@ -126,7 +128,7 @@ public sealed class WorksheetJobImageIntegrationTests
 
 		var (workflow, _) = await RunAsync(harness, TemplatePath, [], broken, new ShapeIdentifier("TextBox 4"));
 
-		workflow.Worksheets[0].Warnings.Should().Be(1, "the recipe names no picture of the slide");
+		workflow.Worksheets[0].Warnings.Should().Be(Unbound + 1, "the recipe names no picture of the slide");
 		harness.ReadLog(workflow.Name).Should().NotContain("broken.png");
 	}
 

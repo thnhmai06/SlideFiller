@@ -27,7 +27,7 @@ test("withLines_sortsByLevel_andLeavesOutTechnicalLines", () => {
       line({ ...onRun, workbook: "W" }, "Workbook.Opened") +
       line(onSheet("A"), "Worksheet.Started") +
       line(onSheet("A", 1), "Row.Done", { slide: 1 }) +
-      line(onSheet("A", 1), "Picture.Placed", { level: "Debug" }) +
+      line(onSheet("A", 1), "Item.Filled", { level: "Debug" }) +
       '{"number":',
   );
   expect([log.own.length, log.books.W.length, log.sheets[A].own.length]).toEqual([1, 1, 1]);

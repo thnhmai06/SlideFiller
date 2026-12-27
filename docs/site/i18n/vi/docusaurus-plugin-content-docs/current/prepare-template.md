@@ -67,7 +67,7 @@ Với đoạn sau, ai không có số điện thoại sẽ hiện "Chưa có s�
 {{#SĐT}}Gọi {{{.}}}{{/SĐT}}{{^SĐT}}Chưa có số{{/SĐT}}
 ```
 
-Hàng đó vẫn có cảnh báo vì ô trống. Bên trong khối, hãy viết `{{{.}}}` thay vì lặp lại tên: ở đó, ô có dấu phẩy được coi là một danh sách.
+Bên trong khối, hãy viết `{{{.}}}` thay vì lặp lại tên: ở đó, ô có dấu phẩy được coi là một danh sách.
 
 Bạn chỉ cần gắn cột vào `SĐT` một lần cho mọi chỗ dùng tên này.
 

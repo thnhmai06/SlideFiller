@@ -15,6 +15,7 @@
 using System.Net;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using SlideFiller.Application.Cloud.Ports;
 using SlideFiller.Application.Generation.Messages;
@@ -214,14 +215,14 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		var job = await PauseAtAsync(harness, 4, images: Pictures("Provider"));
 
 		job.State.Saved.Should().Be(3);
-		job.Warnings.Should().Be(3);
+		job.Warnings.Should().Be(JobFiles.Unbound + 3);
 		(await RecordsOn(harness, _files.Output)).Should().Equal(Names(1, 3));
 
 		slow = false;
 		await ResumeAsync(harness, job);
 
 		await ShouldHaveResult(harness, job, Names(1, 12));
-		job.Warnings.Should().Be(12);
+		job.Warnings.Should().Be(JobFiles.Unbound + 12);
 	}
 
 	/// <summary>A row added at the top moves the records, so one of them is made twice.</summary>
@@ -282,7 +283,7 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		await ResumeAsync(harness, job);
 
 		await ShouldHaveResult(harness, job, ["new-1", .. Names(2, 12)]);
-		harness.ReadLog(job.Workflow.Name).Should().Contain("starts over");
+		harness.ReadLog(job.Workflow.Name).Should().Contain("The saved slides are gone");
 	}
 
 	/// <summary>A file that cannot be read is told and left alone, whoever wrote it.</summary>
@@ -543,7 +544,7 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		await using var __ = second;
 
 		job.Status.Should().Be(Status.Complete);
-		job.Warnings.Should().Be(12);
+		job.Warnings.Should().Be(JobFiles.Unbound + 12);
 	}
 
 	/// <summary>The progress a client sees never goes back while a worksheet is saved.</summary>
@@ -571,8 +572,11 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		var workflow = await harness.StartAsync([_files.Plan(images: Pictures("Provider", "Other"))]);
 		await harness.IdleAsync();
 
-		workflow.Worksheets[0].Warnings.Should().Be(0);
-		harness.ReadLog(workflow.Name).Should().Contain("Placed the picture of column 'Other'");
+		workflow.Worksheets[0].Warnings.Should().Be(JobFiles.Unbound);
+		harness.Announced(workflow.Name).Select(line => line.Content).OfType<ItemFilled>()
+			.Where(filled => filled.Item.Kind == LogItemKind.Image).Select(filled => filled.Column).Should()
+			.Equal("Other", "Other");
+		harness.ReadLog(workflow.Name).Should().NotContain(photo).And.NotContain(_files.Root + "/rec");
 	}
 
 	/// <summary>The log tells no cell text, and the workbook once however many of its files fail with it.</summary>
@@ -591,7 +595,10 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		]);
 		await harness.IdleAsync();
 
-		harness.ReadLog(failing.Name).Split('\n').Count(line => line.Contains("\"level\":\"Error\"")).Should().Be(1);
+		var errors = harness.Announced(failing.Name).Where(line => line.Level == LogLevel.Error).Select(line => line.Content)
+			.ToList();
+		errors.OfType<WorksheetFailed>().Should().HaveCount(2);
+		errors.Where(content => content is not WorksheetFailed).Should().ContainSingle();
 	}
 
 	#endregion

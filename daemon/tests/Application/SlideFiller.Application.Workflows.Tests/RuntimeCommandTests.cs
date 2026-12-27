@@ -13,8 +13,11 @@
  */
 
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
+using SlideFiller.Application.Workflows.Services;
 using NSubstitute;
 using SlideFiller.Application.Workflows.Messages;
+using SlideFiller.Application.Workflows.Models;
 using SlideFiller.Domain.Workflows.Control;
 using SlideFiller.Domain.Workflows.Jobs;
 using SlideFiller.Domain.Workflows.Workflows;
@@ -605,6 +608,28 @@ public sealed class RuntimeCommandTests
 		run.Idles.Should().Equal(false, true);
 	}
 
+	/// <summary>The time at the end of the log is that of the work: a pause does not count.</summary>
+	[Fact]
+	public async Task Log_RunWasPaused_TellsTheTimeOfTheWorkOnly()
+	{
+		var host = new Host(1);
+		var run = await host.Start("A");
+		await run["A"].Started();
+		host.Clock.Advance(TimeSpan.FromSeconds(5));
+		host.Pause(run, "A");
+		await host.Becomes(run["A"], Status.Paused);
+		await host.Runtime.WaitIdleAsync();
+		host.Clock.Advance(TimeSpan.FromHours(1));
+		host.Resume(run, "A");
+		await run["A"].Started();
+		host.Clock.Advance(TimeSpan.FromSeconds(7));
+		run["A"].Complete();
+		await host.Runtime.WaitIdleAsync();
+
+		host.Logs.Contents.OfType<WorkflowFinished>().Should().ContainSingle()
+			.Which.Time.Should().Be(TimeSpan.FromSeconds(12));
+	}
+
 	/// <summary>A run whose log cannot be opened runs anyway.</summary>
 	[Fact]
 	public async Task Log_CannotOpen_RunGoesOn()
@@ -617,6 +642,20 @@ public sealed class RuntimeCommandTests
 		run["A"].Complete();
 
 		await host.Becomes(run["A"], Status.Complete);
+	}
+
+	/// <summary>A run whose log cannot be written goes on, and the daemon's log says so once.</summary>
+	[Fact]
+	public void Log_CannotWrite_IsToldOnceAndNeverThrown()
+	{
+		var told = new List<Exception>();
+		var logs = new FakeLogs { Full = true };
+		var log = new RunLog(new RunFile(() => logs.Open("", "Run", _ => { }), told.Add));
+
+		log.Write(LogLevel.Information, "first");
+		log.Write(LogLevel.Information, "second");
+
+		told.Should().ContainSingle().Which.Should().BeOfType<IOException>();
 	}
 
 	/// <summary>A later execution waits for the clean-up of an idle run.</summary>

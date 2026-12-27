@@ -120,51 +120,51 @@ Cảnh báo trên Windows. Đường dẫn dài hơn 259 ký tự nên PowerPoin
 
 ## Hình ảnh {#pictures}
 
-Slide vẫn được tạo, với cột dùng được tiếp theo, ảnh thay thế, hoặc ảnh trên mẫu. Nếu một cột khác có ảnh dùng được, đây chỉ là ghi chú trong log. Nếu không, đây là cảnh báo.
+Slide vẫn được tạo, với cột dùng được tiếp theo, ảnh thay thế, hoặc ảnh trên mẫu. Log ghi lý do trong ngoặc, sau tên cột liên quan. Nếu một cột khác có ảnh dùng được thì chỉ có vậy. Nếu không, sẽ có một [cảnh báo](#picture-missing).
 
-### … không tải được {#picture-linkunreachable}
+### Không truy cập được, hoặc lỗi 404 {#picture-linkunreachable}
 
-Con số phía sau, nếu có, là mã phản hồi của trang web. 404 nghĩa là ảnh không có ở đó. 401 và 403 nghĩa là phải đăng nhập hoặc không được phép xem. Thử mở link trong cửa sổ ẩn danh của trình duyệt: nếu bạn không thấy ảnh thì SlideFiller cũng không lấy được. Với Google Drive, hãy chia sẻ file cho bất kỳ ai có link. Với đường dẫn trên máy, thông báo này nghĩa là file không còn hoặc không mở được.
+Con số, nếu có, là mã phản hồi của trang web. 404 nghĩa là ảnh không có ở đó. 401 và 403 nghĩa là phải đăng nhập hoặc không được phép xem. Thử mở link trong cửa sổ ẩn danh của trình duyệt: nếu bạn không thấy ảnh thì SlideFiller cũng không lấy được. Với Google Drive, hãy chia sẻ file cho bất kỳ ai có link. Với đường dẫn trên máy, thông báo này nghĩa là file không còn hoặc không mở được.
 
-### … không phải là ảnh {#picture-notapicture}
+### Không phải là ảnh {#picture-notapicture}
 
 Link dẫn tới một trang web chứ không phải chính tấm ảnh, hoặc ô chỉ có chữ. Hãy dùng địa chỉ của ảnh. File GIF và ảnh WebP động cũng không được nhận: hãy lưu lại thành PNG hoặc JPEG. Nếu ô chứa đường dẫn trên máy, bật **Cho phép đường dẫn ảnh trên máy**.
 
-### … ảnh quá lớn {#picture-toolarge}
+### Ảnh quá lớn {#picture-toolarge}
 
 File lớn hơn **Kích thước ảnh tối đa** trong [cài đặt](settings.md#network). Tăng giới hạn hoặc dùng file nhỏ hơn.
 
-### … đường dẫn không đầy đủ {#picture-pathnotfull}
+### Đường dẫn không đầy đủ {#picture-pathnotfull}
 
 Ô chứa đường dẫn kiểu `anh\ha.jpg`. Hãy viết cả đường dẫn, ví dụ `D:\anh\ha.jpg`.
 
-### … không cắt được ảnh {#picture-cropfailed}
+### Không cắt được ảnh {#picture-cropfailed}
 
 File bị hỏng, hoặc không cách cắt nào tìm được thứ để bám vào, ví dụ khuôn mặt. Thêm một cách cắt kiểu **Vùng** vào cuối danh sách; kiểu này dùng được với mọi ảnh.
 
-### … ứng dụng gặp lỗi khi xử lý ảnh {#picture-processingfailed}
+### Ứng dụng gặp lỗi khi xử lý ảnh {#picture-processingfailed}
 
 Lỗi nằm ở SlideFiller, không phải ở ảnh của bạn. Nếu ứng dụng tìm được cách khác, slide vẫn có ảnh. Hãy [báo lỗi](faq.md#bug-reports) kèm log.
 
-### … không tìm thấy ảnh thay thế {#picture-fallbacknotfound}
+### Không tìm thấy ảnh thay thế {#picture-fallbacknotfound}
 
 File bạn chọn làm **Ảnh thay thế** không còn. Hàng nào không có ảnh dùng được sẽ giữ ảnh trên mẫu. Chọn lại file.
 
-### Không có ảnh cho "Ảnh" {#picture-missing}
+### "Ảnh" giữ ảnh của file mẫu, hoặc dùng ảnh thay thế {#picture-missing}
 
-Không cột nào có ảnh dùng được ở hàng này. Phần còn lại của dòng cho biết vì sao từng cột không được, hoặc các cột đều trống.
-
-### Phải dùng cách khác để có ảnh cho "Ảnh" {#picture-recovered}
-
-Ứng dụng gặp lỗi với một cách tạo ảnh và đã tìm được cách khác. Xem lại slide để chắc rằng ảnh ổn.
+Không cột nào có ảnh dùng được ở hàng này. Đây là cảnh báo, kể cả khi mọi cột đều trống. Các dòng phía trên cho biết vì sao từng cột không được.
 
 ## Văn bản {#text}
 
-### Không có chữ cho 1 placeholder, để trống {#texts-missing}
+### Để trống {#texts-missing}
 
-Cảnh báo về một hàng. Mọi cột của placeholder đều trống ở hàng đó, hoặc có lỗi Excel như `#N/A`. Điền vào ô, hoặc gắn thêm một cột dự phòng.
+Không cột nào của placeholder có chữ ở hàng này nên chỗ đó trên slide để trống. Các dòng phía trên cho biết ô trống hay bị lỗi Excel như `#N/A`. Hãy điền ô, sửa công thức, hoặc gắn thêm một cột dự phòng. Nếu chữ này có thể vắng, hãy đặt nó trong [khối điều kiện](prepare-template.md#placeholder-syntax) mang chính tên nó: khi đó ô trống không bị cảnh báo. Nếu nằm trong khối của tên khác, ô trống vẫn bị cảnh báo mỗi khi khối đó hiện.
 
-### Đã bỏ liên kết tới slide khác trong file mẫu {#slide-links-removed}
+### Giữ nguyên trên slide {#placeholder-unbound}
+
+Slide mẫu có placeholder chưa gắn cột nào nên mọi slide đều hiện nó như bạn đã viết, ví dụ `{{Họ tên}}`. Cảnh báo, một lần cho mỗi file. Hãy gắn cột cho nó ở mục Tạo mới, hoặc xóa nó khỏi file mẫu.
+
+### File mới không có các liên kết tới slide khác của file mẫu {#slide-links-removed}
 
 Cảnh báo, một lần cho mỗi file. Slide mẫu có liên kết hoặc nút dẫn tới slide khác của file mẫu. Những slide đó không có trong file tạo ra nên liên kết bị bỏ. Liên kết tới trang web vẫn còn.
 

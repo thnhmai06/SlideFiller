@@ -126,7 +126,7 @@ public sealed class NameAndRowTests : IAsyncDisposable
 
 		var job = _harness.Runtime.All.Single().Jobs.Single();
 		job.Error.Should().BeNull();
-		_harness.Runtime.List().Single().Jobs.Single().Warnings.Should().Be(Missing.Length);
+		_harness.Runtime.List().Single().Jobs.Single().Warnings.Should().Be(Missing.Length + JobFiles.Unbound);
 		_harness.Announced(run).Select(line => line.Content?.GetType()).Where(Missing.Contains).Should()
 			.BeEquivalentTo(Missing);
 	}

@@ -78,7 +78,7 @@ public sealed class NetworkWatchTests : IDisposable
 		_network.Silent.TryRemove(Link.Host, out _);
 		var second = await _cache.FetchAsync(Link, null, Ct);
 
-		first.Problem.Should().Be(new PictureProblem.LinkUnreachable(null, Link.OriginalString));
+		first.Problem.Should().Be(new PictureProblem.LinkUnreachable(null));
 		second.Value.Should().NotBeNull();
 		_log.DidNotReceive().Write(LogLevel.Information, Arg.Any<NetworkLost>());
 	}
@@ -135,7 +135,7 @@ public sealed class NetworkWatchTests : IDisposable
 
 		_network.IsGone = false;
 
-		(await fetch).Problem.Should().Be(new PictureProblem.LinkUnreachable(null, Link.OriginalString));
+		(await fetch).Problem.Should().Be(new PictureProblem.LinkUnreachable(null));
 	}
 
 	/// <summary>A download that breaks off because the network goes away is done again when it is back.</summary>
@@ -194,11 +194,12 @@ public sealed class NetworkWatchTests : IDisposable
 	{
 		var waits = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var told = new List<bool>();
-		var fetch = _cache.FetchAsync(link, null, ct ?? Ct, isWaiting =>
+		var fetch = _cache.FetchAsync(link, step =>
 		{
-			told.Add(isWaiting);
-			if (isWaiting) waits.TrySetResult();
-		});
+			if (step is not (DownloadStep.NetworkLost or DownloadStep.NetworkBack)) return;
+			told.Add(step is DownloadStep.NetworkLost);
+			if (step is DownloadStep.NetworkLost) waits.TrySetResult();
+		}, ct ?? Ct);
 		return (fetch, waits.Task, told);
 	}
 

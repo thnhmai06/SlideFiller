@@ -13,6 +13,7 @@
  */
 
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Logging;
 using Polly;
@@ -45,7 +46,7 @@ namespace SlideFiller.Application.Generation.Services;
 ///     <para>
 ///         All shared work uses the cache's own <see cref="CancellationToken" />; per-caller cancellation
 ///         only cancels that caller's <see cref="Task.WaitAsync(CancellationToken)" /> and never poisons
-///         the shared <see cref="Lazy{T}" /> for other callers.
+///         the <see cref="SharedDownload{T}" /> for other callers.
 ///     </para>
 /// </remarks>
 internal sealed class ImageCache(
@@ -60,9 +61,9 @@ internal sealed class ImageCache(
 	private const int MaxParallelDownloads = 8;
 	private readonly CancellationTokenSource _cts = new();
 	private readonly SemaphoreSlim _downloadSlots = new(MaxParallelDownloads);
-	private readonly ConcurrentDictionary<string, Lazy<Task<Result<string>>>> _downloads = new();
+	private readonly ConcurrentDictionary<string, SharedDownload<Result<string>>> _downloads = new();
 
-	private readonly ConcurrentDictionary<string, Lazy<Task<Inspection>>> _inspections = new();
+	private readonly ConcurrentDictionary<string, SharedDownload<Inspection>> _inspections = new();
 	private readonly NetworkWatch _network = new(cloudClient, httpClientFactory, settingProvider, log);
 	private bool _disposed;
 
@@ -93,46 +94,67 @@ internal sealed class ImageCache(
 	///     <see cref="PictureProblem" /> that says why there is none.
 	/// </summary>
 	/// <param name="source">The image source URI as it appears in the worksheet cell.</param>
-	/// <param name="onDownloading">Optional callback invoked exactly once, right before each distinct download starts.</param>
+	/// <param name="watch">
+	///     Told what happens until the picture is there, one step at a time; <see langword="null" /> for work ahead.
+	/// </param>
 	/// <param name="ct">Token to cancel THIS caller's wait — does not cancel the shared work.</param>
-	/// <param name="onWaiting">Optional callback told when a wait for the network starts and when it ends.</param>
 	/// <exception cref="OperationCanceledException">Propagated when <paramref name="ct" /> is cancelled.</exception>
-	public async Task<Result<string>> FetchAsync(Uri source, Action<Uri>? onDownloading, CancellationToken ct,
-		Action<bool>? onWaiting = null)
+	public async Task<Result<string>> FetchAsync(Uri source, Action<DownloadStep>? watch, CancellationToken ct)
 	{
-		var fetched = await FetchOnceAsync(source, onDownloading, onWaiting, ct).ConfigureAwait(false);
+		// The shared work goes on after the wait of this caller was cancelled.
+		var (result, forget) = await FetchOnceAsync(source,
+			watch is null
+				? null
+				: step =>
+				{
+					if (!ct.IsCancellationRequested) watch(step);
+				}, ct).ConfigureAwait(false);
 		// Without an answer there is nothing to remember: the next row that needs the link asks again.
-		if (fetched.Result.Problem is PictureProblem.LinkUnreachable { Status: null }) fetched.Forget();
-		return fetched.Result;
+		if (result.Problem is PictureProblem.LinkUnreachable { Status: null }) forget();
+		return result;
 	}
 
-	private async Task<(Result<string> Result, Action Forget)> FetchOnceAsync(Uri source, Action<Uri>? onDownloading,
-		Action<bool>? onWaiting, CancellationToken ct)
+	private async Task<(Result<string> Result, Action Forget)> FetchOnceAsync(Uri source, Action<DownloadStep>? watch,
+		CancellationToken ct)
 	{
 		var key = Normalize(source);
+		var (begun, ended) = (false, false);
 		var inspection = _inspections.GetOrAdd(
 			key,
-			_ => new Lazy<Task<Inspection>>(() => Shared(() => InspectAsync(source))));
+			_ => new SharedDownload<Inspection>(tell => Shared(() => InspectAsync(source, tell))));
+		Watch(inspection);
 
-		var inspected = await FollowAsync(inspection.Value, onWaiting, ct).ConfigureAwait(false);
+		var inspected = await FollowAsync(inspection.Task, watch, ct).ConfigureAwait(false);
 		if (inspected.Content is not { } info)
-			return (new PictureProblem.LinkUnreachable(null, source.OriginalString, inspected.Status),
+			return (new PictureProblem.LinkUnreachable(null, inspected.Status),
 				() => _inspections.TryRemove(KeyValuePair.Create(key, inspection)));
 
 		// Relaxed MIME filter: only reject known non-image types. Unknown / null / octet-stream still download —
 		// validation after the download decides whether the bytes are usable.
-		if (!IsAcceptableMime(info.MimeType))
-			return (new PictureProblem.NotAPicture(null, source.OriginalString), () => { });
+		if (!IsAcceptableMime(info.MimeType)) return (new PictureProblem.NotAPicture(null), () => { });
 
 		var target = info.Uri.AbsoluteUri.HashText();
 		var download = _downloads.GetOrAdd(
 			target,
-			_ => new Lazy<Task<Result<string>>>(() => Shared(() => DownloadAsync(source, info, target, onDownloading))));
+			_ => new SharedDownload<Result<string>>(tell => Shared(() => DownloadAsync(source, info, target, tell))));
+		Watch(download);
 
-		var result = await FollowAsync(download.Value, onWaiting, ct).ConfigureAwait(false);
-		// The download is shared: its problem takes the source this caller asked for.
-		if (result.Problem is PictureProblem problem) result = problem with { Source = source.OriginalString };
+		var result = await FollowAsync(download.Task, watch, ct).ConfigureAwait(false);
+		// It was over before this caller came, or ended just as it did.
+		if (!ended && result.Problem is null) watch?.Invoke(new DownloadStep.Reused());
 		return (result, () => _downloads.TryRemove(KeyValuePair.Create(target, download)));
+
+		void Watch<T>(SharedDownload<T> shared)
+		{
+			if (watch is null || !shared.HasNews) return;
+			if (!begun) watch(new DownloadStep.Started());
+			begun = true;
+			shared.Watch(step =>
+			{
+				ended |= step is DownloadStep.Finished or DownloadStep.Reused;
+				watch(step);
+			});
+		}
 	}
 
 	/// <summary>
@@ -176,7 +198,7 @@ internal sealed class ImageCache(
 	///     exponential backoff and jitter. The last attempt's exception propagates.
 	/// </summary>
 	private static async Task<T> RetryAsync<T>(Setting.RetrySetting retry, Func<Task<T>> action,
-		CancellationToken ct)
+		Action<DownloadStep> tell, CancellationToken ct)
 	{
 		if (retry.MaxRetries < 1) return await action().ConfigureAwait(false); // Polly needs at least one retry.
 
@@ -189,7 +211,13 @@ internal sealed class ImageCache(
 				UseJitter = true,
 				MaxDelay = TimeSpan.FromSeconds(retry.MaxRetryDelay),
 				ShouldHandle = new PredicateBuilder()
-					.Handle<Exception>(e => !ct.IsCancellationRequested && !IsPermanent(e))
+					.Handle<Exception>(e => !ct.IsCancellationRequested && !IsPermanent(e)),
+				OnRetry = args =>
+				{
+					tell(new DownloadStep.TryFailed(Status(args.Outcome.Exception)));
+					tell(new DownloadStep.Retrying(args.AttemptNumber + 1, retry.MaxRetries, args.RetryDelay));
+					return default;
+				}
 			})
 			.Build();
 		return await pipeline.ExecuteAsync(async _ => await action().ConfigureAwait(false), ct).ConfigureAwait(false);
@@ -201,7 +229,8 @@ internal sealed class ImageCache(
 	/// </summary>
 	/// <param name="source">The link as written in its cell, which is asked while waiting.</param>
 	/// <param name="action">The request, made with a client of its own for each round of tries.</param>
-	private async Task<T> ReachAsync<T>(Uri source, Func<HttpClient, Task<T>> action)
+	/// <param name="tell">Told of each try that failed and of the wait before the next one.</param>
+	private async Task<T> ReachAsync<T>(Uri source, Func<HttpClient, Task<T>> action, Action<DownloadStep> tell)
 	{
 		while (true)
 		{
@@ -209,7 +238,7 @@ internal sealed class ImageCache(
 			using var httpClient = httpClientFactory.CreateHttpClientWithSetting(settingProvider);
 			try
 			{
-				return await RetryAsync(settingProvider.Current.Network.Retry, () => action(httpClient), _cts.Token)
+				return await RetryAsync(settingProvider.Current.Network.Retry, () => action(httpClient), tell, _cts.Token)
 					.ConfigureAwait(false);
 			}
 			catch (Exception ex) when (!_cts.IsCancellationRequested && IsSilence(ex))
@@ -227,16 +256,16 @@ internal sealed class ImageCache(
 	}
 
 	/// <summary>Waits for shared work, and tells when it stands still because the network is gone.</summary>
-	private async Task<T> FollowAsync<T>(Task<T> work, Action<bool>? onWaiting, CancellationToken ct)
+	private async Task<T> FollowAsync<T>(Task<T> work, Action<DownloadStep>? watch, CancellationToken ct)
 	{
-		while (onWaiting is not null && !work.IsCompleted)
+		while (watch is not null && !work.IsCompleted)
 		{
 			await Task.WhenAny(work, _network.Lost).WaitAsync(ct).ConfigureAwait(false);
 			if (work.IsCompleted) break;
 
-			onWaiting(true);
+			watch(new DownloadStep.NetworkLost());
 			await Task.WhenAny(work, _network.Back).WaitAsync(ct).ConfigureAwait(false);
-			onWaiting(false);
+			watch(new DownloadStep.NetworkBack());
 		}
 
 		return await work.WaitAsync(ct).ConfigureAwait(false);
@@ -265,12 +294,12 @@ internal sealed class ImageCache(
 		}
 	}
 
-	private async Task<Inspection> InspectAsync(Uri source)
+	private async Task<Inspection> InspectAsync(Uri source, Action<DownloadStep> tell)
 	{
 		try
 		{
-			var content = await ReachAsync(source, client => cloudClient.InspectAsync(source, client, _cts.Token))
-				.ConfigureAwait(false);
+			var content = await ReachAsync(source, client => cloudClient.InspectAsync(source, client, _cts.Token),
+				tell).ConfigureAwait(false);
 			return new Inspection(content, null);
 		}
 		catch (OperationCanceledException) when (_cts.IsCancellationRequested)
@@ -279,7 +308,7 @@ internal sealed class ImageCache(
 		}
 		catch (Exception ex)
 		{
-			log.Write(LogLevel.Debug, $"'{source}' could not be inspected: {ex.GetType().Name}.");
+			log.Write(LogLevel.Debug, $"A link could not be looked up: {ex.GetType().Name}.");
 			return new Inspection(null, Status(ex));
 		}
 	}
@@ -289,23 +318,23 @@ internal sealed class ImageCache(
 	///     <see cref="IImageLoader.TryGetMetadata" />, then moves it onto the final path.
 	///     A previously cached final file is returned as-is (resume path). A leftover <c>.tmp</c> is never
 	///     treated as a hit — it is overwritten on the next attempt. Any failure cleans up the tmp and
-	///     returns its problem so the shared Lazy records the failure for the rest of the run.
+	///     returns its problem so the shared work records the failure for the rest of the run.
 	/// </summary>
 	private async Task<Result<string>> DownloadAsync(
-		Uri source, ContentInformation information, string target, Action<Uri>? onDownloading)
+		Uri source, ContentInformation information, string target, Action<DownloadStep> tell)
 	{
 		var final = Path.Combine(folder, target);
-		if (files.FileExists(final)) return final;
+		if (files.FileExists(final)) return Reuse();
 
 		await _downloadSlots.WaitAsync(_cts.Token).ConfigureAwait(false);
 		try
 		{
 			// A previous caller may have completed while we waited.
-			if (files.FileExists(final)) return final;
+			if (files.FileExists(final)) return Reuse();
 
 			files.CreateDirectory(folder);
 			var tmp = final + ".tmp";
-			onDownloading?.Invoke(information.Uri);
+			var begun = Stopwatch.GetTimestamp();
 
 			var maxBytes = (long)settingProvider.Current.Network.MaxDownloadBytes;
 			var rejected = false;
@@ -328,7 +357,7 @@ internal sealed class ImageCache(
 							rejected = true;
 							return tmp;
 						}
-					}).ConfigureAwait(false);
+					}, tell).ConfigureAwait(false);
 			}
 			catch (OperationCanceledException) when (_cts.IsCancellationRequested)
 			{
@@ -346,15 +375,14 @@ internal sealed class ImageCache(
 			{
 				TryDelete(tmp);
 				// A resolved address can carry a temporary token, so only its server is told.
-				var server = information.Uri.GetComponents(UriComponents.SchemeAndServer, UriFormat.UriEscaped);
-				log.Write(LogLevel.Debug, $"Download failed from {server}: {ex.GetType().Name}.");
-				return new PictureProblem.LinkUnreachable(null, information.Uri.OriginalString, Status(ex));
+				log.Write(LogLevel.Debug, $"A download failed: {ex.GetType().Name}.");
+				return new PictureProblem.LinkUnreachable(null, Status(ex));
 			}
 
 			if (rejected)
 			{
 				TryDelete(tmp);
-				return new PictureProblem.TooLarge(null, information.Uri.OriginalString);
+				return new PictureProblem.TooLarge(null);
 			}
 
 			// Validate the bytes are a real image BEFORE promoting to the final path.
@@ -363,17 +391,20 @@ internal sealed class ImageCache(
 				if (!imageLoader.TryGetMetadata(tmp, out _))
 				{
 					TryDelete(tmp);
-					return new PictureProblem.NotAPicture(null, information.Uri.OriginalString);
+					return new PictureProblem.NotAPicture(null);
 				}
 			}
 			catch (Exception ex) when (IImageLoader.IsBroken(ex))
 			{
 				TryDelete(tmp);
 				log.Write(LogLevel.Debug, $"The image library does not work: {ex.GetType().Name}.");
-				return new PictureProblem.ProcessingFailed(null, information.Uri.OriginalString);
+				return new PictureProblem.ProcessingFailed(null);
 			}
 
+			long size;
+			using (var file = files.OpenRead(tmp)) size = file.Length;
 			files.MoveFile(tmp, final, true);
+			tell(new DownloadStep.Finished(size, Stopwatch.GetElapsedTime(begun)));
 			_network.Answered(information.Uri);
 			return final;
 		}
@@ -390,6 +421,12 @@ internal sealed class ImageCache(
 		{
 			_downloadSlots.Release();
 		}
+
+		Result<string> Reuse()
+		{
+			tell(new DownloadStep.Reused());
+			return final;
+		}
 	}
 
 	private async Task PrefetchAsync(Uri source)
@@ -397,11 +434,11 @@ internal sealed class ImageCache(
 		try
 		{
 			// Its failure is kept for the row it was fetched for.
-			await FetchOnceAsync(source, null, null, _cts.Token).ConfigureAwait(false);
+			await FetchOnceAsync(source, null, _cts.Token).ConfigureAwait(false);
 		}
 		catch (Exception ex)
 		{
-			log.Write(LogLevel.Debug, $"Prefetch of '{source}' failed: {ex.GetType().Name}.");
+			log.Write(LogLevel.Debug, $"Fetching ahead failed: {ex.GetType().Name}.");
 		}
 	}
 
@@ -421,7 +458,7 @@ internal sealed class ImageCache(
 		}
 	}
 
-	private static int? Status(Exception exception)
+	private static int? Status(Exception? exception)
 	{
 		return (int?)(exception as HttpRequestException)?.StatusCode;
 	}

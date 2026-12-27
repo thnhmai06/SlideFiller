@@ -26,6 +26,11 @@ internal sealed class LiveRun(Workflow workflow, RunFile file)
 	// Executions of its jobs.
 	public int Active { get; set; }
 
+	// When the first of them began, and how long there were any before that.
+	public long Since { get; set; }
+
+	public TimeSpan Worked { get; set; }
+
 	// The clean-up that the next execution waits for.
 	public Task Idle { get; set; } = Task.CompletedTask;
 

@@ -23,7 +23,7 @@ A picture that is set up has a mark. One with a warning has a `!` before its nam
 | **Remove picture** | Takes the alternative picture away |
 | **Clear all** | Removes the columns and the alternative picture of this shape |
 
-Without an alternative picture, those rows keep the picture of the template, uncropped. Either way you get a [warning](errors.md#picture-missing) for the row.
+Without an alternative picture, those rows keep the picture of the template, uncropped. The row gets a [warning](errors.md#picture-missing) either way, also when its cells are blank.
 
 ## Crop methods {#crops}
 

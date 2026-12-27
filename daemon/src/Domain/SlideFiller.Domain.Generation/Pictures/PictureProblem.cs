@@ -16,67 +16,59 @@ using SlideFiller.Shared;
 
 namespace SlideFiller.Domain.Generation.Pictures;
 
-/// <summary>Why a source gave no picture.</summary>
+/// <summary>Why a source gave no picture. The source itself is not named: these go into the log, which holds no cell.</summary>
 /// <param name="Column">The column the source came from, or <see langword="null" /> for the fallback picture.</param>
-/// <param name="Source">The link or the path, as written.</param>
-public abstract record PictureProblem(string? Column, string Source) : Problem
+public abstract record PictureProblem(string? Column) : Problem
 {
 	/// <summary>The link or the local file cannot be reached.</summary>
 	/// <param name="Column">The column the source came from, or <see langword="null" /> for the fallback picture.</param>
-	/// <param name="Source">The link or the path, as written.</param>
 	/// <param name="Status">The HTTP status, when the server answered.</param>
-	public sealed record LinkUnreachable(string? Column, string Source, int? Status = null)
-		: PictureProblem(Column, Source)
+	public sealed record LinkUnreachable(string? Column, int? Status = null) : PictureProblem(Column)
 	{
 		/// <inheritdoc />
 		public override string Message => Status is { } status
-			? $"'{Source}' cannot be reached (HTTP {status})."
-			: $"'{Source}' cannot be reached.";
+			? $"The link cannot be reached (HTTP {status})."
+			: "The link or the file cannot be reached.";
 	}
 
 	/// <summary>What is there is not a picture.</summary>
 	/// <param name="Column">The column the source came from, or <see langword="null" /> for the fallback picture.</param>
-	/// <param name="Source">The link or the path, as written.</param>
-	public sealed record NotAPicture(string? Column, string Source) : PictureProblem(Column, Source)
+	public sealed record NotAPicture(string? Column) : PictureProblem(Column)
 	{
 		/// <inheritdoc />
-		public override string Message => $"'{Source}' is not a picture.";
+		public override string Message => "What is there is not a picture.";
 	}
 
 	/// <summary>The picture is larger than the download limit.</summary>
 	/// <param name="Column">The column the source came from, or <see langword="null" /> for the fallback picture.</param>
-	/// <param name="Source">The link or the path, as written.</param>
-	public sealed record TooLarge(string? Column, string Source) : PictureProblem(Column, Source)
+	public sealed record TooLarge(string? Column) : PictureProblem(Column)
 	{
 		/// <inheritdoc />
-		public override string Message => $"'{Source}' is larger than the download limit.";
+		public override string Message => "The picture is larger than the download limit.";
 	}
 
 	/// <summary>A local path that is not absolute.</summary>
 	/// <param name="Column">The column the source came from, or <see langword="null" /> for the fallback picture.</param>
-	/// <param name="Source">The link or the path, as written.</param>
-	public sealed record PathNotFull(string? Column, string Source) : PictureProblem(Column, Source)
+	public sealed record PathNotFull(string? Column) : PictureProblem(Column)
 	{
 		/// <inheritdoc />
-		public override string Message => $"'{Source}' is not a full path.";
+		public override string Message => "The path is not a full one.";
 	}
 
 	/// <summary>None of the crops works on the picture.</summary>
 	/// <param name="Column">The column the source came from, or <see langword="null" /> for the fallback picture.</param>
-	/// <param name="Source">The link or the path, as written.</param>
-	public sealed record CropFailed(string? Column, string Source) : PictureProblem(Column, Source)
+	public sealed record CropFailed(string? Column) : PictureProblem(Column)
 	{
 		/// <inheritdoc />
-		public override string Message => $"No crop works on '{Source}'.";
+		public override string Message => "No crop works on the picture.";
 	}
 
 	/// <summary>The app failed while it worked on the picture, which itself may be fine.</summary>
 	/// <param name="Column">The column the source came from, or <see langword="null" /> for the fallback picture.</param>
-	/// <param name="Source">The link or the path, as written.</param>
-	public sealed record ProcessingFailed(string? Column, string Source) : PictureProblem(Column, Source)
+	public sealed record ProcessingFailed(string? Column) : PictureProblem(Column)
 	{
 		/// <inheritdoc />
-		public override string Message => $"The app failed while it worked on '{Source}'.";
+		public override string Message => "The app failed while it worked on the picture.";
 	}
 }
 

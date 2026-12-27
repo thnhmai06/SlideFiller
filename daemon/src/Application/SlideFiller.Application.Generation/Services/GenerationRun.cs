@@ -102,8 +102,18 @@ public sealed class GenerationRun : Workflow
 	}
 
 	/// <inheritdoc />
+	public override void LogComplete(Job job)
+	{
+		var worksheet = (WorksheetJob)job;
+		Log.Write(LogLevel.Information,
+			new WorksheetDone(worksheet.Plan.WorkbookName, worksheet.Plan.Name, worksheet.State.Saved, job.Warnings));
+	}
+
+	/// <inheritdoc />
 	public override void LogFailure(Job job, Problem problem, Exception? error)
 	{
+		var plan = ((WorksheetJob)job).Plan;
+		Log.Write(LogLevel.Error, new WorksheetFailed(plan.WorkbookName, plan.Name, problem));
 		if (problem is not WorkbookProblem)
 			base.LogFailure(job, problem, error);
 		// A workbook several files share is told of once, on its own level.

@@ -61,9 +61,7 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 		{
 			if (tag.Groups["kind"].Value is "!" or "/" or "=") continue;
 
-			// The value of a nested property comes from its first part. A name cannot span lines, as no column has such a one.
-			var key = NameOf(tag).Split('.')[0].Trim();
-			if (key.Length > 0 && !key.Any(char.IsControl)) keys.Add(key);
+			if (KeyOf(tag) is { } key) keys.Add(key);
 		}
 
 		if (keys.Count > 0)
@@ -71,6 +69,62 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 				keys.Count, string.Join(", ", keys));
 
 		return keys;
+	}
+
+	/// <inheritdoc />
+	public IReadOnlySet<string> ScanShown(string templateText)
+	{
+		var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var depth = 0;
+		foreach (Match tag in AnyTag().Matches(templateText))
+		{
+			var kind = tag.Groups["kind"].Value;
+			if (kind is "#" or "^") depth++;
+			else if (kind == "/") depth--;
+			else if (depth <= 0 && kind is "" or "&" && KeyOf(tag) is { } key) keys.Add(key);
+		}
+
+		return keys;
+	}
+
+	/// <inheritdoc />
+	public IReadOnlySet<string> ScanMissed(string templateText, IReadOnlyDictionary<string, string> resolvedValue)
+	{
+		var missed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		if (BraceChange().IsMatch(templateText)) return missed;
+
+		var data = Parse(templateText, resolvedValue);
+		var probes = new List<string>();
+		// A block that is shown only without the value: it is looked up as the tag would be, also in the item of a list.
+		var probed = AnyTag().Replace(templateText, tag =>
+		{
+			if (tag.Groups["kind"].Value is not ("" or "&") || KeyOf(tag) is not { } key ||
+			    !data.TryGetValue(key, out var value) || value is not "") return tag.Value;
+
+			probes.Add(key);
+			return $"{{{{^{NameOf(tag)}}}}}{Marker(probes.Count - 1)}{{{{/{NameOf(tag)}}}}}";
+		});
+		if (probes.Count == 0) return missed;
+
+		try
+		{
+			var rendered = Renderer.Render(probed, data);
+			for (var i = 0; i < probes.Count; i++)
+				if (rendered.Contains(Marker(i), StringComparison.Ordinal)) missed.Add(probes[i]);
+		}
+		catch (Exception exception) when (exception is StubbleException or IndexOutOfRangeException)
+		{
+			// Such a text stays as it is written.
+		}
+
+		return missed;
+	}
+
+	// The value of a nested property comes from its first part. A name cannot span lines, as no column has such a one.
+	private static string? KeyOf(Match tag)
+	{
+		var key = NameOf(tag).Split('.')[0].Trim();
+		return key.Length > 0 && !key.Any(char.IsControl) ? key : null;
 	}
 
 	/// <inheritdoc />
@@ -83,18 +137,9 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 
 		logger?.LogDebug("Attempting text replacement with {Count} values", resolvedValue.Count);
 
-		// 1. Identify keys used in complex contexts (sections, property access)
-		var complexKeys = GetComplexKeys(templateText);
+		var data = Parse(templateText, resolvedValue);
 
-		// 2. Smart Parse instructions into a data dictionary
-		var data = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-		foreach (var kvp in resolvedValue)
-		{
-			var isComplex = complexKeys.Contains(kvp.Key);
-			data[kvp.Key] = SmartParse(kvp.Value, isComplex);
-		}
-
-		// 3. Render the template, with the tags that have no value set aside so that they stay as written
+		// Render the template, with the tags that have no value set aside so that they stay as written
 		var unbound = new List<string>();
 		string rendered;
 		try
@@ -115,6 +160,15 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 			: "Successfully rendered template text");
 
 		return rendered;
+	}
+
+	// The values by name, those used in sections or with property access parsed.
+	private static Dictionary<string, object> Parse(string templateText, IReadOnlyDictionary<string, string> resolvedValue)
+	{
+		var complexKeys = GetComplexKeys(templateText);
+		var data = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+		foreach (var (key, value) in resolvedValue) data[key] = SmartParse(value, complexKeys.Contains(key));
+		return data;
 	}
 
 	/// <summary>

@@ -97,6 +97,93 @@ public sealed class ImageCacheTests : IDisposable
 			Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>());
 	}
 
+	/// <summary>
+	///     Everyone who waits for a link sees its tries, the first one also those from before it came; whoever comes later
+	///     only hears that the picture is there.
+	/// </summary>
+	[Fact]
+	public async Task FetchAsync_TryFails_TellsThoseWhoWaitAndNotThoseWhoComeLater()
+	{
+		var uri = new Uri("https://example.com/img.png");
+		var bytes = MakePngBytes(8);
+		var tries = 0;
+		var second = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var goOn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var cloud = Substitute.For<ICloudClient>();
+		cloud.InspectAsync(uri, Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>())
+			.Returns(new ContentInformation(uri, "image/png", (uint)bytes.Length));
+		cloud.DownloadToFileAsync(uri, Arg.Any<string>(), Arg.Any<long>(), Arg.Any<HttpClient?>(),
+				Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>())
+			.Returns(async call =>
+			{
+				if (Interlocked.Increment(ref tries) == 1)
+					throw new HttpRequestException("busy", null, HttpStatusCode.ServiceUnavailable);
+				second.SetResult();
+				await goOn.Task;
+				await File.WriteAllBytesAsync((string)call[1]!, bytes);
+			});
+		using var cache = new ImageCache(new LocalFileStore(), CreateCacheFolder(), cloud, MakeLoader(true),
+			MakeHttpClientFactory(), MakeSettings(2, 1), Substitute.For<ILog>());
+		var ct = TestContext.Current.CancellationToken;
+		List<DownloadStep> first = [], other = [], late = [];
+
+		// Fetched ahead: its first try is over before any row asks for it.
+		cache.Prefetch(uri);
+		await second.Task.WaitAsync(ct);
+		var one = cache.FetchAsync(uri, first.Add, ct);
+		var two = cache.FetchAsync(uri, other.Add, ct);
+		goOn.SetResult();
+		await Task.WhenAll(one, two);
+		await cache.FetchAsync(uri, late.Add, ct);
+
+		first.Select(step => step.GetType()).Should().Equal(typeof(DownloadStep.Started), typeof(DownloadStep.TryFailed),
+			typeof(DownloadStep.Retrying), typeof(DownloadStep.Finished));
+		first[1].Should().Be(new DownloadStep.TryFailed(503));
+		first[2].Should().BeOfType<DownloadStep.Retrying>().Which.Should().Match<DownloadStep.Retrying>(retry =>
+			retry.Attempt == 1 && retry.Total == 2);
+		first[3].Should().BeOfType<DownloadStep.Finished>().Which.Bytes.Should().Be(bytes.Length);
+		other.Select(step => step.GetType()).Should().Equal(typeof(DownloadStep.Started), typeof(DownloadStep.Finished));
+		late.Should().Equal(new DownloadStep.Reused());
+	}
+
+	/// <summary>Whoever comes while a download ends is told how it ended, whichever of the two is first.</summary>
+	[Fact]
+	public async Task FetchAsync_ComesAsTheDownloadEnds_IsToldThatThePictureIsThere()
+	{
+		var bytes = MakePngBytes(8);
+		var cloud = Substitute.For<ICloudClient>();
+		cloud.InspectAsync(Arg.Any<Uri>(), Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>())
+			.Returns(call => new ContentInformation((Uri)call[0]!, "image/png", (uint)bytes.Length));
+		cloud.DownloadToFileAsync(Arg.Any<Uri>(), Arg.Any<string>(), Arg.Any<long>(), Arg.Any<HttpClient?>(),
+				Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>())
+			.Returns(call => File.WriteAllBytesAsync((string)call[1]!, bytes));
+		using var cache = new ImageCache(new LocalFileStore(), CreateCacheFolder(), cloud, MakeLoader(true),
+			MakeHttpClientFactory(), MakeSettings(1, 1), Substitute.For<ILog>());
+		var ct = TestContext.Current.CancellationToken;
+
+		for (var i = 0; i < 200; i++)
+		{
+			var uri = new Uri($"https://example.com/{i}.png");
+			var steps = new List<DownloadStep>();
+			var other = Task.CompletedTask;
+			await cache.FetchAsync(uri, step =>
+			{
+				if (step is not DownloadStep.Finished) return;
+				using var comes = new ManualResetEventSlim();
+				other = Task.Run(() =>
+				{
+					comes.Set();
+					return cache.FetchAsync(uri, steps.Add, ct);
+				}, ct);
+				comes.Wait(ct);
+			}, ct);
+			await other;
+
+			steps.Should().NotBeEmpty();
+			steps[^1].Should().Match(step => step is DownloadStep.Finished || step is DownloadStep.Reused);
+		}
+	}
+
 	/// <summary>Two source URIs whose <c>InspectAsync</c> resolves to the same final URI share one download.</summary>
 	[Fact]
 	public async Task FetchAsync_TwoSourcesResolvingToTheSameUri_DownloadOnceAndShareTheFile()
@@ -280,7 +367,7 @@ public sealed class ImageCacheTests : IDisposable
 
 		path1.Should().BeNull();
 		path2.Should().BeNull();
-		second.Problem.Should().Be(new PictureProblem.NotAPicture(null, uri.OriginalString));
+		second.Problem.Should().Be(new PictureProblem.NotAPicture(null));
 		await cloud.Received(1).DownloadToFileAsync(uri, Arg.Any<string>(), Arg.Any<long>(),
 			Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>());
 
@@ -312,7 +399,7 @@ public sealed class ImageCacheTests : IDisposable
 		var fetch = await cache.FetchAsync(uri, null, TestContext.Current.CancellationToken);
 
 		fetch.Value.Should().BeNull();
-		fetch.Problem.Should().Be(new PictureProblem.LinkUnreachable(null, uri.OriginalString, (int)status));
+		fetch.Problem.Should().Be(new PictureProblem.LinkUnreachable(null, (int)status));
 		await cloud.Received(attempts).InspectAsync(uri, Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>());
 	}
 
@@ -338,7 +425,7 @@ public sealed class ImageCacheTests : IDisposable
 			var result = await cache.FetchAsync(uri, null, TestContext.Current.CancellationToken);
 			var path = result.Value;
 			path.Should().BeNull();
-			result.Problem.Should().Be(new PictureProblem.LinkUnreachable(null, uri.OriginalString, 404));
+			result.Problem.Should().Be(new PictureProblem.LinkUnreachable(null, 404));
 		}
 
 		await cloud.Received(1).InspectAsync(uri, Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>());
@@ -398,7 +485,7 @@ public sealed class ImageCacheTests : IDisposable
 		var path = result.Value;
 
 		path.Should().BeNull();
-		result.Problem.Should().Be(new PictureProblem.NotAPicture(null, uri.OriginalString));
+		result.Problem.Should().Be(new PictureProblem.NotAPicture(null));
 		await cloud.DidNotReceive().DownloadToFileAsync(Arg.Any<Uri>(), Arg.Any<string>(), Arg.Any<long>(),
 			Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>());
 	}
@@ -430,7 +517,7 @@ public sealed class ImageCacheTests : IDisposable
 
 		path1.Should().BeNull();
 		path2.Should().BeNull();
-		second.Problem.Should().Be(new PictureProblem.TooLarge(null, uri.OriginalString));
+		second.Problem.Should().Be(new PictureProblem.TooLarge(null));
 		await cloud.Received(1).DownloadToFileAsync(uri, Arg.Any<string>(), Arg.Any<long>(),
 			Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>());
 
@@ -508,7 +595,7 @@ public sealed class ImageCacheTests : IDisposable
 
 		var result = await cache.FetchAsync(uri, null, TestContext.Current.CancellationToken);
 
-		result.Problem.Should().Be(new PictureProblem.ProcessingFailed(null, uri.OriginalString));
+		result.Problem.Should().Be(new PictureProblem.ProcessingFailed(null));
 	}
 
 	/// <summary>A caller that cancels while waiting does not poison the lazy for other callers.</summary>

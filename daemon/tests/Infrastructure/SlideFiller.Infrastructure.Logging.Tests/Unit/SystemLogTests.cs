@@ -17,7 +17,6 @@ using Microsoft.Extensions.Logging;
 using Serilog;
 using SlideFiller.Application.Logging.Models;
 using SlideFiller.Infrastructure.Logging.Adapters;
-using SlideFiller.Infrastructure.Logging.Services;
 using Xunit;
 
 namespace SlideFiller.Infrastructure.Logging.Tests.Unit;

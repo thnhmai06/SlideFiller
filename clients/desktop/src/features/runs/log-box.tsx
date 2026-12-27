@@ -5,8 +5,8 @@ import { CopyLog, type LogEntry, LogEntryLine, LogLines } from "@/components/ui/
 import { EASING, isStill } from "@/components/ui/motion";
 import { Why } from "@/components/ui/why";
 import type { Words } from "@/i18n/en";
-import { logText } from "@/i18n/log-text";
-import { formatCount, formatDateTime } from "@/lib/format";
+import { type LinePlace, logText } from "@/i18n/log-text";
+import { formatCount, logTime } from "@/lib/format";
 import { useWords } from "@/services/services";
 import { isError, isNewAttempt, isResumed, isWarning, type Line, presentFrom } from "./run-log";
 import { useRuns, useRunsView } from "./runs-view";
@@ -19,6 +19,8 @@ export type LogBoxProps = {
   name: string;
   /** The file name of the workbook, for the lines of one. */
   workbook?: string;
+  /** The number of the row, for the lines of one. */
+  row?: number;
   /** Lines can still come. */
   live: boolean;
   /** How many lines are in sight when all are shown. */
@@ -31,7 +33,7 @@ const LINE = 20;
 const PREVIEW = 3;
 
 /** The log of a run, a workbook, a worksheet or a row. Only the reader opens and folds it, so a new line never moves the page. */
-export function LogBox({ id, lines, name, workbook, live, rows, compact = false }: LogBoxProps) {
+export function LogBox({ id, lines, name, workbook, row, live, rows, compact = false }: LogBoxProps) {
   const words = useWords();
   const text = words.log.box;
   const view = useRunsView();
@@ -42,7 +44,10 @@ export function LogBox({ id, lines, name, workbook, live, rows, compact = false 
 
   const from = useMemo(() => presentFrom(lines), [lines]);
   const start = full ? 0 : Math.max(0, lines.length - PREVIEW);
-  const entries = useMemo(() => toEntries(words, lines, from, start, workbook), [words, lines, from, start, workbook]);
+  const entries = useMemo(
+    () => toEntries(words, lines, from, start, { workbook, row }),
+    [words, lines, from, start, workbook, row],
+  );
   const [warnings, errors] = useMemo(() => {
     const now = lines.slice(from);
     return [now.filter(isWarning), now.filter(isError)];
@@ -157,7 +162,7 @@ export function LogBox({ id, lines, name, workbook, live, rows, compact = false 
   );
 }
 
-function toEntries(words: Words, lines: Line[], from: number, start: number, workbook?: string): LogEntry[] {
+function toEntries(words: Words, lines: Line[], from: number, start: number, place: LinePlace): LogEntry[] {
   return lines.slice(start).map((line, step) => {
     const index = start + step;
     const only = isResumed(line);
@@ -167,10 +172,10 @@ function toEntries(words: Words, lines: Line[], from: number, start: number, wor
       number: line.number,
       timestamp: line.timestamp,
       level: line.level,
-      text: logText(words, line, workbook),
+      text: logText(words, line, place),
       error: line.error,
       old: index < from,
-      ...(divided ? { divider: words.log.again(formatDateTime(line.timestamp)), only } : {}),
+      ...(divided ? { divider: words.log.again(logTime(line.timestamp)), only } : {}),
     };
   });
 }

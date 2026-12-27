@@ -3,6 +3,22 @@ const number = new Intl.NumberFormat();
 /** A number as the region of the machine writes it, whatever the language of the app. */
 export const formatNumber = (value: number) => number.format(value);
 
+/**
+ * The time of a line of a log, `dd/mm/yyyy hh:mm:ss +hh:mm`, as the daemon wrote it: a log reads the same on every
+ * machine, whatever its region.
+ */
+export const logTime = (at: string) =>
+  at.replace(
+    /^(\d+)-(\d+)-(\d+)T(\d+:\d+:\d+)(?:\.\d+)?(Z|[+-]\d+:\d+)$/,
+    (_, year, month, day, time, zone) => `${day}/${month}/${year} ${time} ${zone === "Z" ? "+00:00" : zone}`,
+  );
+
+/** The size of a file in a log, with a dot in every region. */
+export const logSize = (bytes: number) => {
+  const megabytes = bytes / 1024 / 1024;
+  return megabytes < 0.1 ? `${Math.ceil(bytes / 1024)} KB` : `${megabytes.toFixed(1)} MB`;
+};
+
 const twoDigits = new Intl.NumberFormat(undefined, { minimumIntegerDigits: 2 });
 
 /** A count in a head or a total: one under ten is written with two digits. */

@@ -77,17 +77,17 @@ public static class ProblemNames
 		Add("Presentation.UsedByAnotherRun", (string n, PresentationProblem.UsedByAnotherRun p) => new PathProblem(n, p.Message, p.Path));
 		Add("Presentation.WillOverwrite", (string n, PresentationProblem.WillOverwrite p) => new PathProblem(n, p.Message, p.Path));
 		Add("Picture.LinkUnreachable",
-			(string n, PictureProblem.LinkUnreachable p) => new LinkProblem(n, p.Message, p.Column, p.Source, p.Status));
+			(string n, PictureProblem.LinkUnreachable p) => new LinkProblem(n, p.Message, p.Column, p.Status));
 		Add("Picture.NotAPicture",
-			(string n, PictureProblem.NotAPicture p) => new PictureSourceProblem(n, p.Message, p.Column, p.Source));
+			(string n, PictureProblem.NotAPicture p) => new PictureSourceProblem(n, p.Message, p.Column));
 		Add("Picture.TooLarge",
-			(string n, PictureProblem.TooLarge p) => new PictureSourceProblem(n, p.Message, p.Column, p.Source));
+			(string n, PictureProblem.TooLarge p) => new PictureSourceProblem(n, p.Message, p.Column));
 		Add("Picture.PathNotFull",
-			(string n, PictureProblem.PathNotFull p) => new PictureSourceProblem(n, p.Message, p.Column, p.Source));
+			(string n, PictureProblem.PathNotFull p) => new PictureSourceProblem(n, p.Message, p.Column));
 		Add("Picture.CropFailed",
-			(string n, PictureProblem.CropFailed p) => new PictureSourceProblem(n, p.Message, p.Column, p.Source));
+			(string n, PictureProblem.CropFailed p) => new PictureSourceProblem(n, p.Message, p.Column));
 		Add("Picture.ProcessingFailed",
-			(string n, PictureProblem.ProcessingFailed p) => new PictureSourceProblem(n, p.Message, p.Column, p.Source));
+			(string n, PictureProblem.ProcessingFailed p) => new PictureSourceProblem(n, p.Message, p.Column));
 		Add("Picture.FallbackNotFound", (string n, FallbackNotFound p) => new PathProblem(n, p.Message, p.Path));
 		Add("Settings.OutOfRange",
 			(string n, SettingProblem.OutOfRange p) => new FieldsProblem(n, p.Message, p.Fields.Select(CamelCased).ToList()));
@@ -125,17 +125,40 @@ public static class ProblemNames
 		["Worksheet.StartedOver"] = typeof(PlainContent),
 		["Worksheet.SlideLinksRemoved"] = typeof(PlainContent),
 		["Worksheet.NothingToCreate"] = typeof(PlainContent),
-		["Row.Done"] = typeof(SlideContent),
+		["Run.NetworkWaiting"] = typeof(PlainContent),
 		["Run.Started"] = typeof(WorksheetsContent),
+		["Run.WorksheetDone"] = typeof(WorksheetDoneContent),
+		["Run.WorksheetFailed"] = typeof(WorksheetFailedContent),
 		["Run.Finished"] = typeof(SummaryContent),
 		["Worksheet.Read"] = typeof(RowsContent),
 		["Worksheet.RowsChanged"] = typeof(ChangeContent),
+		["Worksheet.TemplateOpened"] = typeof(TemplateContent),
+		["Worksheet.ColumnSkipped"] = typeof(ColumnContent),
+		["Worksheet.Replaced"] = typeof(PathContent),
+		["Worksheet.SlidesFound"] = typeof(SlidesContent),
+		["Worksheet.WentOn"] = typeof(SlideContent),
+		["Worksheet.SlidesSaved"] = typeof(SavedSlidesContent),
 		["Worksheet.Saved"] = typeof(SavedContent),
-		["Row.TextsFilled"] = typeof(FilledContent),
-		["Row.TextsMissing"] = typeof(EmptyContent),
-		["Picture.Placed"] = typeof(PlacedContent),
-		["Picture.Recovered"] = typeof(RecoveredContent),
-		["Picture.Missing"] = typeof(MissingContent)
+		["Row.Started"] = typeof(PlainContent),
+		["Row.Done"] = typeof(RowDoneContent),
+		["Item.ColumnBlank"] = typeof(ItemColumnContent),
+		["Item.ColumnError"] = typeof(ItemErrorContent),
+		["Item.ColumnFailed"] = typeof(ItemCauseContent),
+		["Item.NextColumn"] = typeof(ItemColumnContent),
+		["Item.Downloading"] = typeof(ItemColumnContent),
+		["Item.TryFailed"] = typeof(ItemStatusContent),
+		["Item.Retrying"] = typeof(ItemRetryContent),
+		["Item.NetworkLost"] = typeof(ItemContent),
+		["Item.NetworkBack"] = typeof(ItemContent),
+		["Item.Downloaded"] = typeof(ItemDownloadContent),
+		["Item.Reused"] = typeof(ItemContent),
+		["Item.CropSkipped"] = typeof(ItemCropContent),
+		["Item.CropFailed"] = typeof(ItemCropContent),
+		["Item.NextCrop"] = typeof(ItemCropContent),
+		["Item.Filled"] = typeof(ItemColumnContent),
+		["Item.Conditional"] = typeof(ItemContent),
+		["Item.Missing"] = typeof(ItemMissingContent),
+		["Item.Unbound"] = typeof(ItemContent)
 	};
 
 	/// <summary>Checks whether a problem of the daemon has a name of its own.</summary>

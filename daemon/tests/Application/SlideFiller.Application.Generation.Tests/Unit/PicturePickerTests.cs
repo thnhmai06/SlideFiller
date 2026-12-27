@@ -19,6 +19,7 @@ using FluentAssertions;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using SlideFiller.Application.Cloud.Ports;
+using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Generation.Services;
 using SlideFiller.Application.Images.Ports;
 using SlideFiller.Application.Images.Services;
@@ -42,12 +43,15 @@ public sealed class PicturePickerTests : IDisposable
 	private static readonly RoiOption First = new InterestOption { Type = InterestType.Entropy };
 	private static readonly RoiOption Second = new InterestOption { Type = InterestType.Attention };
 
+	private static readonly LogItem Item = new(LogItemKind.Image, "Photo");
+
 	private readonly ImageCache _cache;
 	private readonly ICloudClient _cloud = Substitute.For<ICloudClient>();
 	private readonly ICropper _cropper = Substitute.For<ICropper>();
 	private readonly string _folder = Directory.CreateTempSubdirectory("slidefiller-picker-").FullName;
 	private readonly Image _image = Substitute.For<Image>();
 	private readonly IImageLoader _loader = Substitute.For<IImageLoader>();
+	private readonly List<ItemContent> _steps = [];
 
 	/// <summary>Every file opens and every crop works, until a test says otherwise.</summary>
 	public PicturePickerTests()
@@ -78,7 +82,7 @@ public sealed class PicturePickerTests : IDisposable
 
 	/// <summary>A blank column is skipped, and the next one gives the picture.</summary>
 	[Fact]
-	public async Task PickAsync_FirstColumnBlank_TakesTheNextWithoutProblems()
+	public async Task PickAsync_FirstColumnBlank_TellsEachStepToTheNext()
 	{
 		var file = CreateFile("an.jpg");
 
@@ -86,12 +90,10 @@ public sealed class PicturePickerTests : IDisposable
 
 		picked.Image.Should().NotBeNull();
 		picked.Column.Should().Be("c1");
-		picked.Crop.Should().Be(First);
-		picked.IsFallback.Should().BeFalse();
-		picked.Problems.Should().BeEmpty();
+		_steps.Should().Equal(new ItemColumnBlank(Item, "c0"), new ItemNextColumn(Item, "c1"), new ItemFilled(Item, "c1"));
 	}
 
-	/// <summary>Each failed column is reported as written, and the first that works wins.</summary>
+	/// <summary>Each failed column is told without its cell, and the first that works wins.</summary>
 	[Fact]
 	public async Task PickAsync_EarlierColumnsFail_ReportsEachAndTakesTheFirstThatWorks()
 	{
@@ -103,11 +105,14 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync(["abc", "an.jpg", " example.com/a.jpg ", missing, good]);
 
 		picked.Column.Should().Be("c4");
-		picked.Problems.Should().Equal(
-			new PictureProblem.NotAPicture("c0", "abc"),
-			new PictureProblem.PathNotFull("c1", "an.jpg"),
-			new PictureProblem.LinkUnreachable("c2", "example.com/a.jpg", 404),
-			new PictureProblem.LinkUnreachable("c3", missing));
+		_steps.Should().Equal(
+			new ItemColumnFailed(Item, new PictureProblem.NotAPicture("c0")), new ItemNextColumn(Item, "c1"),
+			new ItemColumnFailed(Item, new PictureProblem.PathNotFull("c1")), new ItemNextColumn(Item, "c2"),
+			new ItemDownloading(Item, "c2"),
+			new ItemColumnFailed(Item, new PictureProblem.LinkUnreachable("c2", 404)), new ItemNextColumn(Item, "c3"),
+			new ItemColumnFailed(Item, new PictureProblem.LinkUnreachable("c3")), new ItemNextColumn(Item, "c4"),
+			new ItemFilled(Item, "c4"));
+		_steps.Should().NotContain(step => step.Message.Contains("example.com") || step.Message.Contains(_folder));
 	}
 
 	/// <summary>A local path is not a picture when the request forbids local paths.</summary>
@@ -119,7 +124,7 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync([file], allowLocalPaths: false);
 
 		picked.Image.Should().BeNull();
-		picked.Problems.Should().Equal(new PictureProblem.NotAPicture("c0", file));
+		Failures().Should().Equal(new PictureProblem.NotAPicture("c0"));
 	}
 
 	/// <summary>A file the loader rejects is not a picture.</summary>
@@ -129,9 +134,9 @@ public sealed class PicturePickerTests : IDisposable
 		var file = CreateFile("text.jpg");
 		_loader.Open(file).Throws(new InvalidDataException());
 
-		var picked = await PickAsync([file]);
+		await PickAsync([file]);
 
-		picked.Problems.Should().Equal(new PictureProblem.NotAPicture("c0", file));
+		Failures().Should().Equal(new PictureProblem.NotAPicture("c0"));
 	}
 
 	/// <summary>The crops are tried in order, and the one that works is told.</summary>
@@ -143,9 +148,8 @@ public sealed class PicturePickerTests : IDisposable
 
 		var picked = await PickAsync([CreateFile("an.jpg")]);
 
-		picked.Crop.Should().Be(Second);
-		picked.Skipped.Should().Equal(First);
-		picked.Problems.Should().BeEmpty();
+		picked.Image.Should().NotBeNull();
+		_steps.Should().Equal(new ItemCropSkipped(Item, First), new ItemNextCrop(Item, Second), new ItemFilled(Item, "c0"));
 	}
 
 	/// <summary>A crop that throws gives way to the next one, and the failure of the app is told.</summary>
@@ -158,10 +162,7 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync([file]);
 
 		picked.Image.Should().NotBeNull();
-		picked.Crop.Should().Be(Second);
-		picked.Skipped.Should().BeEmpty();
-		picked.AppFailed.Should().BeTrue();
-		picked.Problems.Should().Equal(new PictureProblem.ProcessingFailed("c0", file));
+		_steps.Should().Equal(new ItemCropFailed(Item, First), new ItemNextCrop(Item, Second), new ItemFilled(Item, "c0"));
 	}
 
 	/// <summary>When every crop throws the next column has its turn, and the fallback the same crops.</summary>
@@ -175,8 +176,7 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync([file], fallback);
 
 		picked.Image.Should().BeNull();
-		picked.Problems.Should().Equal(new PictureProblem.ProcessingFailed("c0", file),
-			new PictureProblem.ProcessingFailed(null, fallback));
+		Failures().Should().Equal(new PictureProblem.ProcessingFailed("c0"), new PictureProblem.ProcessingFailed(null));
 	}
 
 	/// <summary>The fallback too gets the second crop when the first throws.</summary>
@@ -187,9 +187,9 @@ public sealed class PicturePickerTests : IDisposable
 
 		var picked = await PickAsync([""], CreateFile("fallback.png"));
 
-		picked.IsFallback.Should().BeTrue();
-		picked.Crop.Should().Be(Second);
-		picked.AppFailed.Should().BeTrue();
+		picked.Image.Should().NotBeNull();
+		picked.Column.Should().BeNull();
+		_steps.Should().Equal(new ItemColumnBlank(Item, "c0"), new ItemCropFailed(Item, First), new ItemNextCrop(Item, Second));
 	}
 
 	/// <summary>Pixels that cannot be read are the fault of the file, not of the app, and end its crops.</summary>
@@ -202,8 +202,8 @@ public sealed class PicturePickerTests : IDisposable
 
 		var picked = await PickAsync([file]);
 
-		picked.AppFailed.Should().BeFalse();
-		picked.Problems.Should().Equal(new PictureProblem.CropFailed("c0", file));
+		picked.Image.Should().BeNull();
+		Failures().Should().Equal(new PictureProblem.CropFailed("c0"));
 		await _cropper.DidNotReceive().CropAsync(Arg.Any<Image>(), Arg.Any<Size>(), Arg.Is<RoiOption[]>(o => o![0] == Second));
 	}
 
@@ -214,9 +214,9 @@ public sealed class PicturePickerTests : IDisposable
 		var file = CreateFile("an.jpg");
 		_loader.Open(file).Throws(new DllNotFoundException());
 
-		var picked = await PickAsync([file]);
+		await PickAsync([file]);
 
-		picked.Problems.Should().Equal(new PictureProblem.ProcessingFailed("c0", file));
+		Failures().Should().Equal(new PictureProblem.ProcessingFailed("c0"));
 	}
 
 	/// <summary>Without a working crop there is no picture.</summary>
@@ -230,8 +230,7 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync([file]);
 
 		picked.Image.Should().BeNull();
-		picked.Crop.Should().BeNull();
-		picked.Problems.Should().Equal(new PictureProblem.CropFailed("c0", file));
+		Failures().Should().Equal(new PictureProblem.CropFailed("c0"));
 	}
 
 	/// <summary>The fallback follows the columns, and their problems stay.</summary>
@@ -241,9 +240,8 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync(["abc"], CreateFile("fallback.png"), false);
 
 		picked.Image.Should().NotBeNull();
-		picked.IsFallback.Should().BeTrue();
 		picked.Column.Should().BeNull();
-		picked.Problems.Should().Equal(new PictureProblem.NotAPicture("c0", "abc"));
+		Failures().Should().Equal(new PictureProblem.NotAPicture("c0"));
 	}
 
 	/// <summary>A missing fallback leaves no picture and is told.</summary>
@@ -255,18 +253,22 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync([""], fallback);
 
 		picked.Image.Should().BeNull();
-		picked.IsFallback.Should().BeFalse();
-		picked.Problems.Should().Equal(new FallbackNotFound(fallback));
+		Failures().Should().Equal(new PictureProblem.LinkUnreachable(null));
 	}
 
 	/// <summary>All blank columns without a fallback are not a failure.</summary>
 	[Fact]
-	public async Task PickAsync_AllBlank_GivesNothingAndNoProblem()
+	public async Task PickAsync_AllBlank_TellsEachBlankColumn()
 	{
 		var picked = await PickAsync(["", "  "]);
 
 		picked.Image.Should().BeNull();
-		picked.Problems.Should().BeEmpty();
+		_steps.Should().Equal(new ItemColumnBlank(Item, "c0"), new ItemNextColumn(Item, "c1"), new ItemColumnBlank(Item, "c1"));
+	}
+
+	private IEnumerable<Shared.Problem> Failures()
+	{
+		return _steps.OfType<ItemColumnFailed>().Select(step => step.Cause);
 	}
 
 	private void CropsThrow(params RoiOption[] options)
@@ -289,6 +291,7 @@ public sealed class PicturePickerTests : IDisposable
 		var instruction = new ImageInstruction(new HashSet<ShapeIdentifier>(), columns,
 			new ImageEditInstruction([First, Second]), fallback);
 		var picker = new PicturePicker(new LocalFileStore(), _loader, _cropper, _cache, allowLocalPaths);
-		return picker.PickAsync(instruction, row, new Size(10, 10), null, null, Substitute.For<ILog>(), TestContext.Current.CancellationToken);
+		return picker.PickAsync(instruction, row, new Size(10, 10), Item, _steps.Add, _ => { }, Substitute.For<ILog>(),
+			TestContext.Current.CancellationToken);
 	}
 }

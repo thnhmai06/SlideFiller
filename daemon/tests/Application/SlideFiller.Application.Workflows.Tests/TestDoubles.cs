@@ -354,7 +354,9 @@ internal sealed class RecordingEvents : IEventPublisher
 internal sealed class FakeLogs : IRunLogFactory
 {
 	public List<string> Lines { get; } = [];
+	public ConcurrentQueue<LogContent> Contents { get; } = new();
 	public bool Broken { get; set; }
+	public bool Full { get; set; }
 	public int Open_ { get; private set; }
 
 	public IRunLog Open(string path, string? run, Action<LogLine> written)
@@ -377,6 +379,7 @@ internal sealed class FakeLogs : IRunLogFactory
 
 		public void Write(LogLevel level, LogContent content)
 		{
+			owner.Contents.Enqueue(content);
 			Add(level, content.GetType().Name);
 		}
 
@@ -400,12 +403,25 @@ internal sealed class FakeLogs : IRunLogFactory
 
 		private void Add(LogLevel level, string text)
 		{
+			if (owner.Full) throw new IOException("no space");
 			lock (owner.Lines)
 			{
 				owner.Lines.Add($"{at}{level} {text}");
 			}
 		}
 	}
+}
+
+/// <summary>The clock of the system, whose stopwatch moves only when a test says so.</summary>
+internal sealed class ManualClock : TimeProvider
+{
+	private long _ticks;
+
+	public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+	public override long GetTimestamp() => Interlocked.Read(ref _ticks);
+
+	public void Advance(TimeSpan time) => Interlocked.Add(ref _ticks, time.Ticks);
 }
 
 /// <summary>A runtime over doubles.</summary>
@@ -427,7 +443,7 @@ internal sealed class Host
 			return new TestWorkflow(record.Name, Codec.Read<TestInput>(record.Input), Entered);
 		});
 		Files = Substitute.For<IFileStore>();
-		Runtime = new Runtime(Store, Codec, Events, Logs, workspace, Files, () => Places, TimeProvider.System,
+		Runtime = new Runtime(Store, Codec, Events, Logs, workspace, Files, () => Places, Clock,
 			[factory], NullLogger<Runtime>.Instance);
 	}
 
@@ -436,6 +452,7 @@ internal sealed class Host
 	public TestCodec Codec { get; } = new();
 	public RecordingEvents Events { get; } = new();
 	public FakeLogs Logs { get; } = new();
+	public ManualClock Clock { get; } = new();
 	public IFileStore Files { get; }
 	public int Places { get; set; }
 

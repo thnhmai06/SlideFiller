@@ -150,7 +150,7 @@ type InFile = { path: string };
 type InWorksheet = { path: string; worksheet: string };
 type OnSlide = { path: string; slide: number };
 /** `column` is `null` for the fallback picture, which no cell names. */
-type FromCell = { column: string | null; source: string };
+type FromCell = { column: string | null };
 
 type ProblemData = {
   "Workbook.NotFound": InFile;
@@ -208,17 +208,25 @@ export type Problem = Problems[keyof Problems];
 
 export type Level = "Trace" | "Debug" | "Information" | "Warning" | "Error" | "Critical";
 
-/** A column that gave no text: blank, or with an error of Excel such as `#N/A`. */
-export type SkippedColumn = { column: string; error: string | null };
+/** What one line of a row is about: a placeholder or a picture shape of the template. */
+export type LogItem = { kind: "Text" | "Image"; name: string };
+/** How many got their text or picture from a column, of how many. */
+export type Share = { filled: number; of: number };
+type OfItem = { item: LogItem };
+type ItemColumn = OfItem & { column: string };
+type ItemCrop = OfItem & { crop: Crop };
 
 type ContentData = {
   "Run.Started": { worksheets: number };
   "Run.Paused": object;
   "Run.Resumed": object;
   "Run.Stopped": object;
-  "Run.Finished": { worksheets: number; warnings: number; failed: number };
+  "Run.Finished": { worksheets: number; warnings: number; failed: number; seconds: number };
   "Run.NetworkLost": object;
+  "Run.NetworkWaiting": object;
   "Run.NetworkBack": object;
+  "Run.WorksheetDone": { workbook: string; worksheet: string; slides: number; warnings: number };
+  "Run.WorksheetFailed": { workbook: string; worksheet: string; cause: Problem };
   "Workbook.Opened": object;
   "Worksheet.Waiting": object;
   "Worksheet.Started": object;
@@ -227,16 +235,37 @@ type ContentData = {
   "Worksheet.Stopped": object;
   "Worksheet.Read": { rows: number };
   "Worksheet.RowsChanged": { before: number; after: number };
+  "Worksheet.TemplateOpened": { path: string; slide: number };
+  "Worksheet.ColumnSkipped": { column: string };
+  "Worksheet.Replaced": { path: string };
+  "Worksheet.SlidesFound": { slides: number };
   "Worksheet.StartedOver": object;
+  "Worksheet.WentOn": { slide: number };
+  "Worksheet.SlidesSaved": { slides: number; of: number };
   "Worksheet.SlideLinksRemoved": object;
-  "Worksheet.Saved": { path: string };
+  "Worksheet.Saved": { path: string; slides: number };
   "Worksheet.NothingToCreate": object;
-  "Row.TextsFilled": { texts: { placeholder: string; column: string; skipped: SkippedColumn[] }[] };
-  "Row.TextsMissing": { texts: { placeholder: string; skipped: SkippedColumn[] }[] };
-  "Picture.Placed": { shape: string; column: string; crop: Crop | null; skipped: Crop[] };
-  "Picture.Recovered": { shape: string; causes: Problem[] };
-  "Picture.Missing": { shape: string; usedFallback: boolean; causes: Problem[] };
-  "Row.Done": { slide: number };
+  "Row.Started": object;
+  "Row.Done": { slide: number; texts: Share; images: Share; warnings: number; seconds: number };
+  "Item.ColumnBlank": ItemColumn;
+  /** `error`: an error of Excel such as `#N/A`. */
+  "Item.ColumnError": ItemColumn & { error: string };
+  "Item.ColumnFailed": OfItem & { cause: Problem };
+  "Item.NextColumn": ItemColumn;
+  "Item.Downloading": ItemColumn;
+  "Item.TryFailed": OfItem & { status: number | null };
+  "Item.Retrying": OfItem & { attempt: number; of: number; seconds: number };
+  "Item.NetworkLost": OfItem;
+  "Item.NetworkBack": OfItem;
+  "Item.Downloaded": OfItem & { bytes: number; seconds: number };
+  "Item.Reused": OfItem;
+  "Item.CropSkipped": ItemCrop;
+  "Item.CropFailed": ItemCrop;
+  "Item.NextCrop": ItemCrop;
+  "Item.Filled": ItemColumn;
+  "Item.Conditional": OfItem;
+  "Item.Missing": OfItem & { columns: string[]; result: "Empty" | "TemplatePicture" | "AlternativePicture" };
+  "Item.Unbound": OfItem;
 };
 export type Contents = { [T in keyof ContentData]: { type: T } & ContentData[T] };
 export type Content = Contents[keyof Contents];

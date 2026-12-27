@@ -13,6 +13,8 @@
  */
 
 using System.Drawing;
+using Microsoft.Extensions.Logging;
+using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Logging.Ports;
 using SlideFiller.Domain.Documents.Workbooks;
 using SlideFiller.Domain.Generation.Jobs;
@@ -23,8 +25,9 @@ namespace SlideFiller.Application.Generation.Services;
 /// <summary>A shape of the slide that gets a picture.</summary>
 /// <param name="Instruction">Where the picture comes from.</param>
 /// <param name="Shape">The position of the shape among the shapes of the slide.</param>
+/// <param name="Name">The name of the shape.</param>
 /// <param name="Size">The size of its frame.</param>
-internal readonly record struct PictureFrame(ImageInstruction Instruction, int Shape, Size Size);
+internal readonly record struct PictureFrame(ImageInstruction Instruction, int Shape, string Name, Size Size);
 
 /// <summary>
 ///     Gives the pictures of a worksheet, row after row and frame after frame, and prepares the next ones meanwhile.
@@ -85,16 +88,18 @@ internal sealed class PictureQueue(
 
 	private Search Start(int row, PictureFrame frame)
 	{
-		var search = new Search(stage => report(row, stage));
+		var log = logOf(row);
+		var search = new Search(stage => report(row, stage), log);
 		search.Picked = Task.Run(() => picker.PickAsync(frame.Instruction, rows[row], frame.Size,
-			_ => search.Enter(RowStage.Downloading), () => search.Enter(RowStage.CroppingImage), logOf(row), _stop.Token,
-			isWaiting => search.Enter(isWaiting ? RowStage.WaitingForNetwork : RowStage.Downloading)), _stop.Token);
+			new LogItem(LogItemKind.Image, frame.Name), search.Tell, search.Enter, log, _stop.Token), _stop.Token);
 		return search;
 	}
 
-	// What it is at is told only once its slide waits for it: a row that is not at work shows no stage.
-	private sealed class Search(Action<RowStage> report)
+	// What it is at and what happened is told only once its slide waits for it: a row that is not at work shows no
+	// stage, and its log begins with its start.
+	private sealed class Search(Action<RowStage> report, ILog log)
 	{
+		private readonly List<ItemContent> _untold = [];
 		private readonly Lock _lock = new();
 		private bool _isAwaited;
 		private RowStage _stage;
@@ -110,11 +115,22 @@ internal sealed class PictureQueue(
 			}
 		}
 
+		public void Tell(ItemContent step)
+		{
+			lock (_lock)
+			{
+				if (_isAwaited) log.Write(LogLevel.Information, step);
+				else _untold.Add(step);
+			}
+		}
+
 		public Task<PickedPicture> WaitAsync()
 		{
 			lock (_lock)
 			{
 				_isAwaited = true;
+				foreach (var step in _untold) log.Write(LogLevel.Information, step);
+				_untold.Clear();
 				if (_stage != RowStage.None && !Picked.IsCompleted) report(_stage);
 			}
 

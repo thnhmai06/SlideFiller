@@ -505,12 +505,12 @@ has its `type` and `message`.
 | `Presentation.OverwritesInput` | `path` | The presentation is also an input of this run |
 | `Presentation.UsedByAnotherRun` | `path` | A run that is not over makes the same presentation |
 | `Presentation.WillOverwrite` | `path` | A file is there and will be replaced |
-| `Picture.LinkUnreachable` | `column`, `source`, `status` | The link or the local file cannot be reached |
-| `Picture.NotAPicture` | `column`, `source` | What is there is not a picture, or one that moves (GIF, animated WebP) |
-| `Picture.TooLarge` | `column`, `source` | It is larger than `maxDownloadBytes` |
-| `Picture.PathNotFull` | `column`, `source` | A local path that is not absolute |
-| `Picture.CropFailed` | `column`, `source` | None of the crops works on it, or its pixels cannot be read |
-| `Picture.ProcessingFailed` | `column`, `source` | The app failed while it cut or read it, or its image library does not work; the picture itself may be fine |
+| `Picture.LinkUnreachable` | `column`, `status` | The link or the local file cannot be reached |
+| `Picture.NotAPicture` | `column` | What is there is not a picture, or one that moves (GIF, animated WebP) |
+| `Picture.TooLarge` | `column` | It is larger than `maxDownloadBytes` |
+| `Picture.PathNotFull` | `column` | A local path that is not absolute |
+| `Picture.CropFailed` | `column` | None of the crops works on it, or its pixels cannot be read |
+| `Picture.ProcessingFailed` | `column` | The app failed while it cut or read it, or its image library does not work; the picture itself may be fine |
 | `Picture.FallbackNotFound` | `path` | The fallback picture does not exist |
 | `Generation.NameMissing` | | The run has no name |
 | `Generation.NameTaken` | `name` | A run of this name, or with the same folder, is there, or a deleted one has not stopped yet |
@@ -557,7 +557,7 @@ trace.
 - The file keeps every level. Show `Information` and higher. Events are sent for those only, so a gap in the numbers of
   events is normal and does not mean that one was lost.
 - The log of the daemon is in English; show it as it is. The newest 20 files are kept.
-- Passwords and the text of cells are never logged. The source of a picture is, because a user needs it to repair the cell.
+- Passwords and what a cell holds are never logged, the link or path of a picture included. A line names the column.
 
 Content of the log of a run (▲: counted as a warning):
 
@@ -565,32 +565,55 @@ Content of the log of a run (▲: counted as a warning):
 |---|---|---|---|
 | run | `Run.Started` | `worksheets` | |
 | run | `Run.Paused`, `Run.Resumed`, `Run.Stopped` | | |
-| run | `Run.Finished` | `worksheets`, `warnings`, `failed` | the last line, a summary |
-| run | `Run.NetworkLost`, `Run.NetworkBack` | | no server answers, so the pictures that are needed wait; the rows show `WaitingForNetwork` |
+| run | `Run.WorksheetDone` | `workbook`, `worksheet`, `slides`, `warnings` | a worksheet is complete |
+| run | `Run.WorksheetFailed` | `workbook`, `worksheet`, `cause: Problem` | a worksheet stopped, at level `Error` |
+| run | `Run.Finished` | `worksheets`, `warnings`, `failed`, `seconds` | the last line, a summary; `seconds` is the time at work since the daemon started, without pauses |
+| run | `Run.NetworkLost`, `Run.NetworkWaiting`, `Run.NetworkBack` | | no server answers, so the pictures that are needed wait; the rows show `WaitingForNetwork` |
 | workbook | `Workbook.Opened` | | |
 | worksheet | `Worksheet.Waiting` | | it wants to run and has no place |
 | worksheet | `Worksheet.Started`, `Worksheet.Resumed` | | |
 | worksheet | `Worksheet.Paused`, `Worksheet.Stopped` | | the user did it to this worksheet alone |
 | worksheet | `Worksheet.Read` | `rows` | |
 | worksheet | `Worksheet.RowsChanged` | `before`, `after` | the total differs from the last attempt |
-| worksheet | `Worksheet.StartedOver` | | the saved slides are gone, so it begins at slide 1 |
+| worksheet | `Worksheet.TemplateOpened` | `path`, `slide` | |
+| worksheet | `Worksheet.ColumnSkipped` | `column` | the worksheet does not have it, and another column of the same instruction stands in; once per worksheet |
+| worksheet | `Worksheet.Replaced` | `path` | an older file gives way to the result |
+| worksheet | `Worksheet.SlidesFound` | `slides` | slides of an earlier attempt are in the file |
+| worksheet | `Worksheet.StartedOver` | | the saved slides are gone |
+| worksheet | `Worksheet.WentOn` | `slide` | where it goes on after either of these |
+| worksheet | `Worksheet.SlidesSaved` | `slides`, `of` | a save before the last one |
 | worksheet | `Worksheet.SlideLinksRemoved` ▲ | | the template links to other slides; once per worksheet |
-| worksheet | `Worksheet.Saved` | `path` | the result is in place |
+| worksheet | `Worksheet.Saved` | `path`, `slides` | the result is in place |
 | worksheet | `Worksheet.NothingToCreate` | | no row was left and no slide was made |
-| row | `Row.TextsFilled` | `texts: { placeholder, column, skipped }[]` | the placeholders that have a text and the column it came from |
-| row | `Row.TextsMissing` ▲ | `texts: { placeholder, skipped }[]` | the placeholders that stay empty, because no column has a text; once per row |
-| row | `Picture.Placed` | `shape`, `column`, `crop`, `skipped: Crop[]` | `skipped`: the crops before it that found nothing to go by, such as a face |
-| row | `Picture.Recovered` ▲ | `shape`, `causes: Problem[]` | the picture was placed, but the app failed on the way (`Picture.ProcessingFailed`) and another crop or column was used; once per picture |
-| row | `Picture.Missing` ▲ | `shape`, `usedFallback`, `causes: Problem[]` | once per picture, whatever was tried; no `causes`: all columns are blank |
-| row | a `Picture.*` problem | | what was wrong with a column before the one that gave the picture |
-| row | `Row.Done` | `slide` | |
+| worksheet | `Item.Unbound` ▲ | `item` | a placeholder has no column, so it stays as it is written; once per worksheet |
+| row | `Row.Started` | | |
+| row | `Item.ColumnBlank` | `item`, `column` | |
+| row | `Item.ColumnError` | `item`, `column`, `error` | the cell holds an error of Excel, such as `#N/A`; it counts as blank |
+| row | `Item.ColumnFailed` | `item`, `cause: Problem` | the column gave no usable picture; `cause.column` is `null` for the alternative picture |
+| row | `Item.NextColumn` | `item`, `column` | that column has its turn |
+| row | `Item.Downloading` | `item`, `column` | |
+| row | `Item.TryFailed` | `item`, `status: number \| null` | one try failed; `null`: no answer |
+| row | `Item.Retrying` | `item`, `attempt`, `of`, `seconds` | it is tried again after `seconds` |
+| row | `Item.NetworkLost`, `Item.NetworkBack` | `item` | the picture waits for the network |
+| row | `Item.Downloaded` | `item`, `bytes`, `seconds` | |
+| row | `Item.Reused` | `item` | an earlier row downloaded the same picture |
+| row | `Item.CropSkipped` | `item`, `crop: Crop` | the crop found nothing to go by, such as a face |
+| row | `Item.CropFailed` | `item`, `crop: Crop` | the app failed on it |
+| row | `Item.NextCrop` | `item`, `crop: Crop` | that crop has its turn |
+| row | `Item.Filled` | `item`, `column` | the column the text or picture came from |
+| row | `Item.Conditional` | `item` | no column has a text, and the slide of this row has no gap for it: the name is only used by conditional blocks, or in a block of another name that is not shown |
+| row | `Item.Missing` ▲ | `item`, `columns: string[]`, `result: "Empty" \| "TemplatePicture" \| "AlternativePicture"` | no column gave a text or a picture; once per placeholder and per picture |
+| row | `Row.Done` | `slide`, `texts: Share`, `images: Share`, `warnings`, `seconds` | |
 
-`skipped` lists the columns that were tried before and gave no text, `{ column: string, error: string | null }[]`: `error` is
-the error of Excel in the cell, such as `#N/A`, and `null` when the cell is blank. An error counts as blank. The same text
-typed by someone, or in a `.csv` or `.tsv` file, is a text like any other.
+One line says one thing that happened at that moment. `item` is `{ kind: "Text" | "Image", name: string }`: a placeholder or
+a picture shape of the template. `Share` is `{ filled: number, of: number }`. The lines of a row come in a fixed order:
+its start, the texts, the pictures, its end.
 
-An error is written once, on its own level, as a line whose content is the `Problem`. The end of the run only summarizes
-it. To build the list of rows of a worksheet, read this log: for a row that appears more than once the last `Row.Done`
+A warning means that the result is not what was set up. A step on the way, such as a blank column before one with a text,
+is `Information`. The text of an error typed by someone, or in a `.csv` or `.tsv` file, is a text like any other.
+
+An error is written once, on its own level, as a line whose content is the `Problem`. The log of the run repeats it as
+`Run.WorksheetFailed` for each worksheet it stopped. To build the list of rows of a worksheet, read this log: for a row that appears more than once the last `Row.Done`
 counts, and `Worksheet.StartedOver` clears the rows before it. A `Row.Done` whose `slide` is after
 `Worksheet.current` is not done, whatever older lines say.
 
