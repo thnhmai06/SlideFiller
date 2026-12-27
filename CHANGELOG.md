@@ -8,6 +8,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 - A user guide in English and Vietnamese, with a first run to follow, every setting, and the cause and remedy of every error
   and warning. The book icon at the top of the app opens it.
+- BMP and HEIC pictures, such as photos from an iPhone, are accepted. They go into the presentation as PNG.
 
 ### Changed
 
@@ -16,7 +17,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   start. Settings and runs of 2.0.0-beta.1 are not taken over; they stay in the folder that version used.
 - The English texts of the app say more precisely what they mean. *Replacement picture* is now *Alternative picture*, *Crops* are
   *Crop methods*, and *Choose* in Progress and Results is *Select*.
-- GIF files and animated WebP files are no longer accepted as pictures.
+- GIF files and animated WebP or HEIC files are no longer accepted as pictures.
 - Runs with pictures are faster, and presentations with photos are smaller. The quality of the pictures is the same.
 - Runs with text only are faster, the short ones most, and long worksheets need much less memory.
 - A workbook with thousands of worksheets opens and scrolls without long stops, and so does searching them in New.

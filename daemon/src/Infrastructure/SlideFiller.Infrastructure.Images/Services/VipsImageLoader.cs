@@ -30,6 +30,17 @@ internal sealed class VipsImageLoader : IImageLoader
 
 	public Image Open(string path)
 	{
+		var format = Library.Recognise(path);
+		if (format != PictureFormat.Other)
+		{
+			ReadHeader(path, format);
+			// Upright pixels and no more: the file itself is never put into a slide.
+			using var decoded = format == PictureFormat.Bmp ? OpenCvBmp.Decode(path)
+				: OperatingSystem.IsMacOS() ? ImageIoHeic.Decode(path)
+				: MagickHeic.Decode(path);
+			return new VipsImage(ToStandard(decoded));
+		}
+
 		// Cut off pixels are an error, not grey ones.
 		using var source = Library.Read(path, NetVipsEnums.FailOn.Truncated);
 		using var upright = source.Autorot();
@@ -39,6 +50,9 @@ internal sealed class VipsImageLoader : IImageLoader
 
 	public ImageMetadata GetMetadata(string path)
 	{
+		var format = Library.Recognise(path);
+		if (format != PictureFormat.Other) return ReadHeader(path, format);
+
 		using var img = Library.Read(path); // NetVips lazy-loading
 		return new ImageMetadata(new Size(img.Width, img.Height), img.Bands);
 	}
@@ -55,6 +69,27 @@ internal sealed class VipsImageLoader : IImageLoader
 			metadata = default;
 			return false;
 		}
+	}
+
+	// The header of a BMP or a HEIC, which refuses what is too large or cut off before a pixel is decoded.
+	private static ImageMetadata ReadHeader(string path, PictureFormat format)
+	{
+		using var file = File.OpenRead(path);
+		ImageMetadata metadata;
+		if (format == PictureFormat.Bmp)
+		{
+			Span<byte> head = stackalloc byte[PictureHeader.Length];
+			file.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+			metadata = PictureHeader.ReadBmp(head);
+		}
+		else
+		{
+			if (PictureHeader.IsCut(file)) throw new InvalidDataException("The HEIC is cut off.");
+			metadata = OperatingSystem.IsMacOS() ? ImageIoHeic.ReadHeader(path) : MagickHeic.ReadHeader(path);
+		}
+
+		PictureHeader.CheckSize(metadata.Size);
+		return metadata;
 	}
 
 	// Every program shows the pixels of such a file as they are, without its metadata.
@@ -111,7 +146,36 @@ internal sealed class VipsImageLoader : IImageLoader
 			if (!moves) return image;
 
 			image.Dispose();
-			throw new VipsException("Formats of moving pictures are not accepted.");
+			throw Moving();
+		}
+
+		// Which of the pictures libvips does not read this is, by its first bytes.
+		public static PictureFormat Recognise(string path)
+		{
+			// libvips says what is wrong with a file that is not there.
+			if (!File.Exists(path)) return PictureFormat.Other;
+
+			Span<byte> head = stackalloc byte[PictureHeader.Length];
+			int length;
+			using (var file = File.OpenRead(path))
+			{
+				length = file.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+			}
+
+			var format = PictureHeader.Recognise(head[..length]);
+			if (format == PictureFormat.Sequence) throw Moving();
+			if (format != PictureFormat.Mif1) return format;
+
+			// libvips reads the header of HEVC pictures, though not their pixels.
+			using var image = NetVipsImage.NewFromFile(path);
+			return image.Contains("heif-compression") && (string)image.Get("heif-compression") == "hevc"
+				? PictureFormat.Heic
+				: PictureFormat.Other;
+		}
+
+		private static VipsException Moving()
+		{
+			return new VipsException("Formats of moving pictures are not accepted.");
 		}
 	}
 }
