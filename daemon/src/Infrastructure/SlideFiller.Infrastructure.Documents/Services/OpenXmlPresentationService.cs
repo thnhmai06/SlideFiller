@@ -22,27 +22,28 @@ namespace SlideFiller.Infrastructure.Documents.Services;
 
 /// <summary>
 ///     Open XML SDK implementation of <see cref="IPresentationService" />. A file is read whole into memory and closed, so
-///     a presentation that stays open for a whole job does not hold it.
+///     a presentation that stays open for a whole job does not hold it. All who open the same file share those bytes, and
+///     each gets a presentation of its own over them: the SDK parses a part when it is first read, which two jobs cannot do
+///     at once on one document.
 /// </summary>
-internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine) : IPresentationService
+internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine, TimeProvider? time = null)
+	: IPresentationService
 {
+	private readonly SharedReads<PresentationIdentifier, byte[]> _reads = new(time ?? TimeProvider.System);
+
 	/// <inheritdoc />
 	public Task<Result<Presentation>> OpenPresentationAsync(PresentationIdentifier identifier,
 		CancellationToken ct = default)
 	{
-		ct.ThrowIfCancellationRequested();
-		return Task.FromResult(Open(identifier, true));
+		return OpenAsync(identifier, true, ct);
 	}
 
 	/// <inheritdoc />
-	public Task<Result<ReadOnlyPresentation>> OpenPresentationReadOnlyAsync(PresentationIdentifier identifier,
+	public async Task<Result<ReadOnlyPresentation>> OpenPresentationReadOnlyAsync(PresentationIdentifier identifier,
 		CancellationToken ct = default)
 	{
-		ct.ThrowIfCancellationRequested();
-		var opened = Open(identifier, false);
-		return Task.FromResult<Result<ReadOnlyPresentation>>(opened.TryGet(out var presentation, out var problem)
-			? presentation
-			: problem);
+		var opened = await OpenAsync(identifier, false, ct).ConfigureAwait(false);
+		return opened.TryGet(out var presentation, out var problem) ? presentation : problem;
 	}
 
 	/// <inheritdoc />
@@ -93,11 +94,32 @@ internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine)
 		return exception is not (OperationCanceledException or OutOfMemoryException);
 	}
 
-	private Result<Presentation> Open(PresentationIdentifier identifier, bool isEditable)
+	private async Task<Result<Presentation>> OpenAsync(PresentationIdentifier identifier, bool isEditable,
+		CancellationToken ct)
 	{
-		return Read(identifier.Path).TryGet(out var content, out var problem)
-			? Load(content, identifier, isEditable, templateEngine)
-			: problem;
+		var read = await _reads.GetAsync(identifier, identifier.Path, () => ReadBytes(identifier.Path), ct)
+			.ConfigureAwait(false);
+		if (!read.TryGet(out var bytes, out var problem)) return problem;
+
+		// A presentation that is edited grows and is written into its own copy.
+		var content = isEditable ? new MemoryStream() : new MemoryStream(bytes, 0, bytes.Length, false, true);
+		if (isEditable)
+		{
+			content.Write(bytes);
+			content.Position = 0;
+		}
+
+		return Load(content, identifier, isEditable, templateEngine);
+	}
+
+	private static Result<byte[]> ReadBytes(string path)
+	{
+		if (!Read(path).TryGet(out var content, out var problem)) return problem;
+
+		using (content)
+		{
+			return content.ToArray();
+		}
 	}
 
 	/// <summary>Opens a presentation from its bytes, or says that they are none.</summary>

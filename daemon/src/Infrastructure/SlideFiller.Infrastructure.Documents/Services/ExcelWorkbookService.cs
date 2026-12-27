@@ -24,10 +24,12 @@ namespace SlideFiller.Infrastructure.Documents.Services;
 
 /// <summary>
 ///     ExcelDataReader implementation of <see cref="IWorkbookService" />. Reads the file whole into memory and
-///     closes it, so a workbook holds no file handle and opens concurrently without shared state.
+///     closes it, so a workbook holds no file handle. It never changes, so all who open the same file get the same one.
 /// </summary>
-internal sealed class ExcelWorkbookService : IWorkbookService
+internal sealed class ExcelWorkbookService(TimeProvider? time = null) : IWorkbookService
 {
+	private readonly SharedReads<WorkbookIdentifier, Workbook> _reads = new(time ?? TimeProvider.System);
+
 	// The library needs code page 1252 even for CSV; done here so a service built by hand works too.
 	static ExcelWorkbookService()
 	{
@@ -37,8 +39,7 @@ internal sealed class ExcelWorkbookService : IWorkbookService
 	/// <inheritdoc />
 	public Task<Result<Workbook>> OpenWorkbookAsync(WorkbookIdentifier identifier, CancellationToken ct = default)
 	{
-		ct.ThrowIfCancellationRequested();
-		return Task.FromResult(Open(identifier, ct));
+		return _reads.GetAsync(identifier, identifier.Path, () => Open(identifier), ct);
 	}
 
 	/// <inheritdoc />
@@ -71,7 +72,7 @@ internal sealed class ExcelWorkbookService : IWorkbookService
 		}
 	}
 
-	private static Result<Workbook> Open(WorkbookIdentifier identifier, CancellationToken ct)
+	private static Result<Workbook> Open(WorkbookIdentifier identifier)
 	{
 		var type = identifier.Type;
 		var path = identifier.Path;
@@ -83,7 +84,7 @@ internal sealed class ExcelWorkbookService : IWorkbookService
 		{
 			try
 			{
-				return Read(content, type, identifier, ct);
+				return Read(content, type, identifier);
 			}
 			catch (InvalidPasswordException)
 			{
@@ -92,15 +93,14 @@ internal sealed class ExcelWorkbookService : IWorkbookService
 					: new WorkbookProblem.WrongPassword(path);
 			}
 			// Damaged content makes the reader throw nearly anything, from its own exceptions to an index out of range.
-			catch (Exception ex) when (ex is not (OperationCanceledException or OutOfMemoryException))
+			catch (Exception ex) when (ex is not OutOfMemoryException)
 			{
 				return new WorkbookProblem.Corrupt(path);
 			}
 		}
 	}
 
-	private static ExcelWorkbook Read(Stream stream, WorkbookType type, WorkbookIdentifier identifier,
-		CancellationToken ct)
+	private static ExcelWorkbook Read(Stream stream, WorkbookType type, WorkbookIdentifier identifier)
 	{
 		var isText = type is WorkbookType.Csv or WorkbookType.Tsv;
 		using var reader = isText
@@ -110,7 +110,6 @@ internal sealed class ExcelWorkbookService : IWorkbookService
 		var sheets = new List<ExcelWorksheet>();
 		do
 		{
-			ct.ThrowIfCancellationRequested();
 			// A text file has no sheets, so it is shown as one, named after the file.
 			var name = isText ? Path.GetFileNameWithoutExtension(identifier.Path) : reader.Name;
 			sheets.Add(ReadSheet(reader, name));
