@@ -19,6 +19,8 @@ export const settings = {
   // Each language is named in itself.
   languages: { en: "English", vi: "Tiếng Việt" },
   theme: "Theme",
+  still: "Turn off motion",
+  stillNote: "Everything changes at once. Only the opening animation and the logo still move.",
   closeToTray: "Close to tray",
   closeToTrayNote: "Closing the window keeps the app running in the system tray.",
   closeToDock: "Close to Dock",

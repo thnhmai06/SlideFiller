@@ -19,6 +19,8 @@ export const settings: typeof en = {
   language: "Ngôn ngữ",
   languages: { en: "English", vi: "Tiếng Việt" },
   theme: "Màu giao diện",
+  still: "Tắt chuyển động",
+  stillNote: "Mọi thứ thay đổi tức thì. Chỉ màn hình mở đầu và logo còn chuyển động.",
   closeToTray: "Đóng xuống khay",
   closeToTrayNote: "Nút Đóng sẽ thu nhỏ cửa sổ xuống khay hệ thống.",
   closeToDock: "Đóng xuống Dock",

@@ -314,6 +314,10 @@
     opacity: 0.4;
   }
 }
+[data-still] .sg-progress--indeterminate .sg-progress__fill {
+  width: 100%;
+  opacity: 0.4;
+}
 
 /* Outlined frame over a picture shape on a slide preview: dashed until picked, solid once it has a rule. */
 .sg-shape-overlay {
@@ -1852,6 +1856,12 @@
   .sg-footbar__beam rect {
     stroke-dasharray: none;
   }
+}
+[data-still] .sg-footbar .sg-btn--primary::after {
+  content: none;
+}
+[data-still] .sg-footbar__beam rect {
+  stroke-dasharray: none;
 }
 .sg-footbar__sum {
   flex: 1;

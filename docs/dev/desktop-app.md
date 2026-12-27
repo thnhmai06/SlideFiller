@@ -37,6 +37,9 @@ src/i18n/        en and vi, one file for each feature
   `StickyFooter`) until the daemon has taken the run. The light stops while the user is asked about files to replace.
 - **The theme** spreads from the button with a view transition on Windows and macOS. On Linux the colours fade
   (`app/theme.ts`): a view transition can end the process of WebKitGTK, and nothing tells beforehand on which machine.
+- **Motion can be turned off** in the settings (`still` of the preferences). `data-still` on the page then stops every CSS
+  animation but those of the splash and the logo (`tokens/base.css`), and code that moves something asks `isStill()` first.
+  It is also true when the system asks for less motion.
 - **The save folder of a run starts empty**, and is empty again after each run. Without one nothing is compiled.
 - **Quitting goes through `services/leaving.ts`**, from the tray, the window and an update. It asks nothing: it stops
   the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the

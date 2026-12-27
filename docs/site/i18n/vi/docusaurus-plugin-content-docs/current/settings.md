@@ -24,6 +24,7 @@ Các mục trong **Giao diện** có hiệu lực ngay, không cần **Lưu**. N
 |---|---|---|
 | **Ngôn ngữ** | English | Tiếng Anh hoặc tiếng Việt |
 | **Màu giao diện** | Hệ thống | **Sáng**, **Tối**, hoặc **Hệ thống** để theo máy của bạn. Nút ở góc trên bên phải của ứng dụng cũng đổi được mục này |
+| **Tắt chuyển động** | Tắt | Mọi thứ thay đổi tức thì, kể cả màu giao diện. Chỉ màn hình mở đầu và logo còn chuyển động |
 | **Đóng xuống khay**, trên macOS là **Đóng xuống Dock** | Bật | Đóng cửa sổ thì [ứng dụng vẫn chạy](controls.md#closed-window-and-exit) |
 
 Nếu hệ thống không có khay, mục cuối bị tắt và không đổi được.

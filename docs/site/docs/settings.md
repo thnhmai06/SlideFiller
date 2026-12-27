@@ -24,6 +24,7 @@ Settings under **Appearance** apply at once, without **Save**. If you close the 
 |---|---|---|
 | **Language** | English | English or Vietnamese |
 | **Theme** | System | **Light**, **Dark**, or **System** to follow your computer. The button at the top right of the app changes this too |
+| **Turn off motion** | Off | Everything changes at once, the theme too. Only the opening animation and the logo still move |
 | **Close to tray**, on macOS **Close to Dock** | On | Closing the window [keeps the app running](controls.md#closed-window-and-exit) |
 
 If your system has no tray, the last setting is off and cannot be changed.

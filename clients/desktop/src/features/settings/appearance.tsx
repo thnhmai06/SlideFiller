@@ -22,11 +22,13 @@ export function Appearance({ theme }: { theme: ThemeChoice }) {
   const text = words.settings;
   const { preferences, machine } = useServices();
   const language = usePreferences((now) => now.language);
+  const still = usePreferences((now) => now.still);
   const closeToTray = usePreferences((now) => now.closeToTray);
   const isMac = machine.os === "macos";
   const closing = isMac ? text.closeToDock : text.closeToTray;
   const note = isMac ? text.closeToDockNote : text.closeToTrayNote;
   const tray = (on: boolean) => preferences.setState({ closeToTray: on });
+  const stop = (on: boolean) => preferences.setState({ still: on });
   return (
     <div className="kit-set__grid">
       <Field label={text.language}>
@@ -52,6 +54,14 @@ export function Appearance({ theme }: { theme: ThemeChoice }) {
             ))}
           </div>
         </Field>
+      </div>
+      <div className="kit-span2">
+        <SettingRow
+          title={text.still}
+          description={text.stillNote}
+          onToggle={() => stop(!still)}
+          control={<Switch aria-label={text.still} checked={still} onChange={stop} />}
+        />
       </div>
       <div className="kit-set__rule" />
       <div className="kit-span2">

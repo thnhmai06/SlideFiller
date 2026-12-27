@@ -7,7 +7,7 @@ export type Language = (typeof LANGUAGES)[number];
 export type Theme = (typeof THEMES)[number];
 
 /** The settings of this app on this machine. The daemon keeps its own. */
-export type Preferences = { language: Language; theme: Theme; closeToTray: boolean };
+export type Preferences = { language: Language; theme: Theme; still: boolean; closeToTray: boolean };
 
 /** Reads the file once and writes it at every change. */
 export async function createPreferences(file: PreferenceFile): Promise<StoreApi<Preferences>> {
@@ -15,6 +15,7 @@ export async function createPreferences(file: PreferenceFile): Promise<StoreApi<
   const store = createStore<Preferences>(() => ({
     language: known(LANGUAGES, stored.language) ?? "en",
     theme: known(THEMES, stored.theme) ?? "system",
+    still: stored.still === true,
     closeToTray: typeof stored.closeToTray === "boolean" ? stored.closeToTray : true,
   }));
   store.subscribe((preferences) => void file.save(preferences));
