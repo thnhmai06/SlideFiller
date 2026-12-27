@@ -11,7 +11,7 @@ export function useDraft(): DraftStore {
   const services = useServices();
   let store = stores.get(services);
   if (!store) {
-    store = createDraftStore({ ...services, storage: localStorage });
+    store = createDraftStore(services);
     stores.set(services, store);
   }
   return store;

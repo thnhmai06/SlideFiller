@@ -11,6 +11,9 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- The app is fully portable: settings, runs, logs and the draft in New are in a folder beside it, and stay there when it updates.
+  To move SlideFiller to another place or computer, move both. Where it cannot write beside itself, it says so and does not
+  start. Settings and runs of 2.0.0-beta.1 are not taken over; they stay in the folder that version used.
 - The English texts of the app say more precisely what they mean. *Replacement picture* is now *Alternative picture*, *Crops* are
   *Crop methods*, and *Choose* in Progress and Results is *Select*.
 - GIF files and animated WebP files are no longer accepted as pictures.

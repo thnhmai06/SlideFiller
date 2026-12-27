@@ -50,8 +50,9 @@ src/i18n/        en and vi, one file for each feature
   page, so there the Rust side tells the daemon (`Pipe::stop_daemon`).
 - **A closed window hides** in the tray, and on macOS in the Dock, where the app has no tray icon. Without a tray, or with
   the setting off, closing is quitting.
-- The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon. The draft of New is in the
-  storage of the web view, without passwords.
+- The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon, and the draft of New
+  is in `Settings/Draft.json`, without passwords. Nothing a user would miss belongs in the storage of the web view: it does
+  not go with a portable copy. [Releases](releases.md) says where the folder is.
 - `SLIDEFILLER_PIPE`, `SLIDEFILLER_DAEMON` and `SLIDEFILLER_USER_PATH` run the app beside the installed one.
 - The content security policy is in `tauri.conf.json`. Another address the page loads from has to be added there; links
   open in the browser through `shell_open_page`, `https` only.

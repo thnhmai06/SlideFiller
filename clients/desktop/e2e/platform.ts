@@ -41,6 +41,10 @@ export const tauriPlatform: Platform = {
     load: async () => JSON.parse(localStorage.getItem("preferences") ?? "null"),
     save: async (preferences) => localStorage.setItem("preferences", JSON.stringify(preferences)),
   },
+  draft: {
+    load: async () => JSON.parse(localStorage.getItem("draft") ?? "null"),
+    save: async (draft) => localStorage.setItem("draft", JSON.stringify(draft)),
+  },
   files: {
     pick: (ask) => window.bridgeFiles("pick", ask),
     pickFolder: (ask) => window.bridgeFiles("pickFolder", ask),
@@ -71,6 +75,7 @@ export const tauriPlatform: Platform = {
     quit: told("quit"),
   },
   machine: () => window.bridgeFiles("machine"),
+  refusedFolder: async () => null,
 };
 // For the tests of the bridge itself.
 window.testPlatform = tauriPlatform;

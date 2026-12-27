@@ -1,36 +1,61 @@
-use std::{fs, io::Write, path::Path};
+use std::{
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+};
 
 use serde_json::Value;
 
-use crate::folder;
+use crate::{files::blocking, folder};
 
-/// The saved preferences in the user folder, or `None` when there are none or they cannot be read.
-pub fn load(folder: &Path) -> Option<Value> {
-    let file = fs::read(folder.join("Settings/DesktopSettings.json")).ok()?;
-    serde_json::from_slice(&file).ok()
+/// What was saved in `file`, or `None` when there is nothing or it cannot be read.
+pub fn load(file: &Path) -> Option<Value> {
+    serde_json::from_slice(&fs::read(file).ok()?).ok()
 }
 
-/// Replaces the saved preferences whole, or leaves the old ones.
-pub fn save(folder: &Path, preferences: &Value) -> std::io::Result<()> {
-    let settings = folder.join("Settings");
-    fs::create_dir_all(&settings)?;
-    let temporary = settings.join("DesktopSettings.json.tmp");
-    let mut file = fs::File::create(&temporary)?;
-    file.write_all(preferences.to_string().as_bytes())?;
+/// Replaces what was saved in `file` whole, or leaves the old content.
+pub fn save(file: &Path, content: &Value) -> std::io::Result<()> {
+    if let Some(folder) = file.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    let temporary = file.with_extension("json.tmp");
+    let mut written = fs::File::create(&temporary)?;
+    written.write_all(content.to_string().as_bytes())?;
     // Without this a power loss can leave the renamed file empty.
-    file.sync_all()?;
-    drop(file);
-    fs::rename(temporary, settings.join("DesktopSettings.json"))
+    written.sync_all()?;
+    drop(written);
+    fs::rename(temporary, file)
 }
 
-/// [`load`] for the page.
+fn preferences() -> PathBuf {
+    folder::current().join("Settings/DesktopSettings.json")
+}
+
+fn draft() -> PathBuf {
+    folder::current().join("Settings/Draft.json")
+}
+
+/// The saved preferences for the page.
 #[tauri::command]
 pub fn preferences_load() -> Option<Value> {
-    load(&folder::current())
+    load(&preferences())
 }
 
-/// [`save`] for the page. Not `async`, so that saves happen in the order they were asked for.
+/// Saves the preferences of the page. Not `async`, so that saves happen in the order they were asked for.
 #[tauri::command]
 pub fn preferences_save(preferences: Value) -> Result<(), String> {
-    save(&folder::current(), &preferences).map_err(|error| error.to_string())
+    save(&self::preferences(), &preferences).map_err(|error| error.to_string())
+}
+
+/// The saved draft of New for the page.
+#[tauri::command]
+pub fn draft_load() -> Option<Value> {
+    load(&draft())
+}
+
+/// Saves the draft of New. It is saved while the user types, so a slow drive must not hold up the window; the page asks
+/// for one save at a time.
+#[tauri::command]
+pub async fn draft_save(draft: Value) -> Result<(), String> {
+    blocking(move || save(&self::draft(), &draft).map_err(|error| error.to_string())).await?
 }

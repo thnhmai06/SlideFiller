@@ -19,12 +19,12 @@ const template = {
 let pipe: FakePipe;
 let replies: Record<string, (body: never) => unknown>;
 let onDisk: Record<string, number>;
-let stored: Map<string, string>;
+let stored: object | null;
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("window", new EventTarget());
-  stored = new Map();
+  stored = null;
   onDisk = { [BOOK]: 1, [TEMPLATE]: 1 };
   replies = {
     "run.list": () => ({ revision: 0, runs: [] }),
@@ -59,15 +59,17 @@ function open() {
   const client = new DaemonClient(pipe);
   const mirror = createMirror(client);
   const files = { modified: async (paths: string[]) => paths.map((path) => onDisk[path] ?? null) } as Files;
-  const storage = {
-    getItem: (key: string) => stored.get(key) ?? null,
-    setItem: (key: string, value: string) => void stored.set(key, value),
-  } as Storage;
+  const draft = {
+    kept: stored,
+    save: (content: object) => {
+      stored = content;
+    },
+  };
   return createDraftStore({
     client,
     mirror,
     files,
-    storage,
+    draft,
     machine: { os: "linux", tray: true },
   });
 }
@@ -171,7 +173,7 @@ test("unlock_theRightPassword_opensTheFile_andIsNeverStored", async () => {
   const right = draft.unlock(id, "secret-7");
   await settle();
   expect(await right).toBe(true);
-  expect([...stored.values()].join()).not.toContain("secret-7");
+  expect(JSON.stringify(stored)).not.toContain("secret-7");
 });
 
 test("compile_anEdit_asksOnceItIsQuiet_andNotAgainForTheSame", async () => {
@@ -302,7 +304,7 @@ test("refresh_aFileSavedAgain_isReadAgainWithItsChoices", async () => {
 
 test("restore_readsTheFilesAgain_andKeepsTheRulesThatLostTheirPlace", async () => {
   await ready();
-  expect([...stored.values()].join()).not.toContain("placeholders");
+  expect(JSON.stringify(stored)).not.toContain("placeholders");
   replies["document.template.summarize"] = () => ({ slides: [{ ...template.slides[0], placeholders: ["Ten"] }] });
 
   const draft = open();

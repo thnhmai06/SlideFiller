@@ -363,7 +363,8 @@ filePath = Path.GetFullPath(filePath); // method entry — breaks the taint chai
 ```
 
 `NameAndPaths.UserPath` is `%LOCALAPPDATA%\SlideFiller` (the local application data folder on other systems), or the
-folder in the environment variable `SLIDEFILLER_USER_PATH` (the tests use it). Both are wrapped in `Path.GetFullPath`, so
+folder in the environment variable `SLIDEFILLER_USER_PATH`: the packaged app sets it to the data folder beside the package
+(see [releases.md](docs/dev/releases.md)), and the tests use it. Both are wrapped in `Path.GetFullPath`, so
 all derived paths inherit the sanitization. **Do not remove those wrappers.**
 
 `NameAndPaths` lives in `SlideFiller.Infrastructure.Storage/Services/NameAndPaths.cs`; Application code sees only
@@ -372,8 +373,8 @@ answers as `folder`:
 
 ```
 UserPath/                  — per-user, so other users of the machine cannot read or plant files in it (the shared OS
-│                            temp folder is deliberately not used)
-├── Settings/UserSettings.json   — SettingsFolder
+│                            temp folder is deliberately not used; beside a package it is made with mode 700 on Unix)
+├── Settings/UserSettings.json   — SettingsFolder; the app keeps DesktopSettings.json and Draft.json there
 ├── Runs/                        — RunsFolder
 │   ├── Data.db                  — SQLite: Workflows / Jobs
 │   ├── Cache/{run}/{hash(url)}  — IWorkspace.CacheRoot; ImageCache. Shared by the run's jobs, deleted when the run is

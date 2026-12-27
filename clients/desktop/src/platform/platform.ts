@@ -2,10 +2,13 @@
 export interface Platform {
   readonly pipe: Pipe;
   readonly preferences: PreferenceFile;
+  readonly draft: PreferenceFile;
   readonly files: Files;
   readonly shell: Shell;
   /** What the app needs to know of the machine before its first screen. */
   machine(): Promise<Machine>;
+  /** The data folder beside the app when it cannot be used, else `null`. Nothing may be started then. */
+  refusedFolder(): Promise<string | null>;
 }
 
 export type Machine = {
@@ -30,11 +33,11 @@ export interface PipeListener {
   closed(): void;
 }
 
-/** The file of the settings that belong to this app and not to the daemon. */
+/** A file of this app in the data folder: its settings, or the draft of New. */
 export interface PreferenceFile {
   /** The parsed file, or `null` when there is none or it cannot be read. */
   load(): Promise<unknown>;
-  save(preferences: object): Promise<void>;
+  save(content: object): Promise<void>;
 }
 
 /** The files of the user. Every path is a full one of the machine. */

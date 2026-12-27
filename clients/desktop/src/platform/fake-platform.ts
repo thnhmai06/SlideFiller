@@ -6,6 +6,7 @@ export function fakePlatform(
   over: {
     machine?: Partial<Machine>;
     preferences?: Partial<PreferenceFile>;
+    draft?: Partial<PreferenceFile>;
     files?: Partial<Files>;
     shell?: Partial<Shell>;
   } = {},
@@ -13,6 +14,7 @@ export function fakePlatform(
   return {
     pipe: new FakePipe(),
     preferences: { load: async () => null, save: async () => {}, ...over.preferences },
+    draft: { load: async () => null, save: async () => {}, ...over.draft },
     files: {
       pick: async () => [],
       pickFolder: async () => null,
@@ -38,5 +40,6 @@ export function fakePlatform(
       ...over.shell,
     },
     machine: async () => ({ os: "linux", tray: true, ...over.machine }),
+    refusedFolder: async () => null,
   };
 }
