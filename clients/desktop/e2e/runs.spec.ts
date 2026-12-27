@@ -15,7 +15,8 @@ test("a run is listed while it works, ends in Results and can be deleted there",
   await expect(app.getByText("No runs in progress")).toBeVisible();
   await app.getByRole("tab", { name: /Results/ }).click();
   await run.click();
-  await app.getByRole("button", { name: "Go to 01 warning" }).first().click();
+  // The picture, and three placeholders of the template that got no column.
+  await app.getByRole("button", { name: "Go to 04 warnings" }).first().click();
   // The workbook and its one worksheet have the same name.
   await expect(app.getByRole("button", { name: "Grades", exact: true }).last()).toHaveAttribute(
     "aria-expanded",

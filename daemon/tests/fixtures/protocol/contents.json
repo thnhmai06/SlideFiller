@@ -16,7 +16,8 @@
     "type": "Run.Finished",
     "worksheets": 2,
     "warnings": 1,
-    "failed": 0
+    "failed": 0,
+    "seconds": 252.4
   },
   "Run.NetworkLost": {
     "type": "Run.NetworkLost"
@@ -59,44 +60,175 @@
   },
   "Worksheet.Saved": {
     "type": "Worksheet.Saved",
-    "path": "/out/a.pptx"
+    "path": "/out/a.pptx",
+    "slides": 32
   },
   "Worksheet.NothingToCreate": {
     "type": "Worksheet.NothingToCreate"
   },
-  "Row.TextsFilled": {
-    "type": "Row.TextsFilled",
-    "texts": [
-      {
-        "placeholder": "Name",
-        "column": "Old name",
-        "skipped": [
-          {
-            "column": "Name",
-            "error": null
-          }
-        ]
-      }
-    ]
+  "Row.Done": {
+    "type": "Row.Done",
+    "slide": 6,
+    "texts": {
+      "filled": 1,
+      "of": 2
+    },
+    "images": {
+      "filled": 1,
+      "of": 1
+    },
+    "warnings": 1,
+    "seconds": 1.8
   },
-  "Row.TextsMissing": {
-    "type": "Row.TextsMissing",
-    "texts": [
-      {
-        "placeholder": "Score",
-        "skipped": [
-          {
-            "column": "Score",
-            "error": "#N/A"
-          }
-        ]
-      }
-    ]
+  "Run.NetworkWaiting": {
+    "type": "Run.NetworkWaiting"
   },
-  "Picture.Placed": {
-    "type": "Picture.Placed",
-    "shape": "Picture 1",
-    "column": "Photo",
+  "Run.WorksheetDone": {
+    "type": "Run.WorksheetDone",
+    "workbook": "Grades.xlsx",
+    "worksheet": "Class A",
+    "slides": 32,
+    "warnings": 2
+  },
+  "Run.WorksheetFailed": {
+    "type": "Run.WorksheetFailed",
+    "workbook": "Grades.xlsx",
+    "worksheet": "Class B",
+    "cause": {
+      "type": "Presentation.Locked",
+      "message": "m",
+      "path": "/out/b.pptx"
+    }
+  },
+  "Worksheet.TemplateOpened": {
+    "type": "Worksheet.TemplateOpened",
+    "path": "/in/t.pptx",
+    "slide": 2
+  },
+  "Worksheet.ColumnSkipped": {
+    "type": "Worksheet.ColumnSkipped",
+    "column": "Mobile"
+  },
+  "Worksheet.Replaced": {
+    "type": "Worksheet.Replaced",
+    "path": "/out/a.pptx"
+  },
+  "Worksheet.SlidesFound": {
+    "type": "Worksheet.SlidesFound",
+    "slides": 9
+  },
+  "Worksheet.WentOn": {
+    "type": "Worksheet.WentOn",
+    "slide": 10
+  },
+  "Worksheet.SlidesSaved": {
+    "type": "Worksheet.SlidesSaved",
+    "slides": 20,
+    "of": 32
+  },
+  "Row.Started": {
+    "type": "Row.Started"
+  },
+  "Item.ColumnBlank": {
+    "type": "Item.ColumnBlank",
+    "item": {
+      "kind": "Text",
+      "name": "Score"
+    },
+    "column": "Score"
+  },
+  "Item.ColumnError": {
+    "type": "Item.ColumnError",
+    "item": {
+      "kind": "Text",
+      "name": "Score"
+    },
+    "column": "Score",
+    "error": "#N/A"
+  },
+  "Item.ColumnFailed": {
+    "type": "Item.ColumnFailed",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "cause": {
+      "type": "Picture.LinkUnreachable",
+      "message": "m",
+      "column": "Photo",
+      "status": 404
+    }
+  },
+  "Item.NextColumn": {
+    "type": "Item.NextColumn",
+    "item": {
+      "kind": "Text",
+      "name": "Score"
+    },
+    "column": "Old score"
+  },
+  "Item.Downloading": {
+    "type": "Item.Downloading",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "column": "Photo"
+  },
+  "Item.TryFailed": {
+    "type": "Item.TryFailed",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "status": null
+  },
+  "Item.Retrying": {
+    "type": "Item.Retrying",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "attempt": 2,
+    "of": 5,
+    "seconds": 2
+  },
+  "Item.NetworkLost": {
+    "type": "Item.NetworkLost",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    }
+  },
+  "Item.NetworkBack": {
+    "type": "Item.NetworkBack",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    }
+  },
+  "Item.Downloaded": {
+    "type": "Item.Downloaded",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "bytes": 2516582,
+    "seconds": 1.3
+  },
+  "Item.Reused": {
+    "type": "Item.Reused",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    }
+  },
+  "Item.CropSkipped": {
+    "type": "Item.CropSkipped",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
     "crop": {
       "type": "Anchor",
       "anchorRatio": {
@@ -108,49 +240,70 @@
         "y": 0.5
       },
       "anchorType": "Face"
+    }
+  },
+  "Item.CropFailed": {
+    "type": "Item.CropFailed",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
     },
-    "skipped": [
-      {
-        "type": "Anchor",
-        "anchorRatio": {
-          "x": 0.5,
-          "y": 0.25
-        },
-        "pivot": {
-          "x": 0.5,
-          "y": 0.5
-        },
-        "anchorType": "Eyes"
-      }
-    ]
+    "crop": {
+      "type": "Anchor",
+      "anchorRatio": {
+        "x": 0.5,
+        "y": 0.25
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchorType": "Face"
+    }
   },
-  "Picture.Recovered": {
-    "type": "Picture.Recovered",
-    "shape": "Picture 1",
-    "causes": [
-      {
-        "type": "Picture.ProcessingFailed",
-        "message": "m",
-        "column": "Photo",
-        "source": "a.png"
-      }
-    ]
+  "Item.NextCrop": {
+    "type": "Item.NextCrop",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "crop": {
+      "type": "Interest",
+      "interestType": "Entropy"
+    }
   },
-  "Picture.Missing": {
-    "type": "Picture.Missing",
-    "shape": "Picture 1",
-    "usedFallback": true,
-    "causes": [
-      {
-        "type": "Picture.NotAPicture",
-        "message": "m",
-        "column": "Photo",
-        "source": "a.png"
-      }
-    ]
+  "Item.Filled": {
+    "type": "Item.Filled",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "column": "Photo"
   },
-  "Row.Done": {
-    "type": "Row.Done",
-    "slide": 6
+  "Item.Conditional": {
+    "type": "Item.Conditional",
+    "item": {
+      "kind": "Text",
+      "name": "Score"
+    }
+  },
+  "Item.Missing": {
+    "type": "Item.Missing",
+    "item": {
+      "kind": "Text",
+      "name": "Score"
+    },
+    "columns": [
+      "Score",
+      "Old score"
+    ],
+    "result": "Empty"
+  },
+  "Item.Unbound": {
+    "type": "Item.Unbound",
+    "item": {
+      "kind": "Text",
+      "name": "Score"
+    }
   }
 }

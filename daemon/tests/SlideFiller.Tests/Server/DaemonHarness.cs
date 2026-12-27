@@ -34,7 +34,7 @@ using SlideFiller.Client;
 using SlideFiller.Domain.Workflows.Workflows;
 using Workflow = SlideFiller.Application.Workflows.Services.Workflow;
 using SlideFiller.Infrastructure.Logging.Adapters;
-using SlideFiller.Infrastructure.Logging.Services;
+using SlideFiller.Infrastructure.Logging.Tests;
 using SlideFiller.Server;
 using ILogger = Serilog.ILogger;
 
@@ -55,7 +55,6 @@ internal sealed class DaemonHarness : IAsyncDisposable
 		services.AddSingleton(Substitute.For<IRunLogFactory>());
 		services.AddSingleton(Substitute.For<IWorkspace>());
 		services.AddSingleton(Substitute.For<IFileStore>());
-		services.AddSingleton(Substitute.For<ISystemLogReader>());
 		services.AddSingleton(Substitute.For<IWorkflowStore>());
 		services.AddSingleton<IStateCodec, JsonCodec>();
 		services.AddSingleton<IWorkflowFactory, GatedFactory>();
@@ -73,7 +72,6 @@ internal sealed class DaemonHarness : IAsyncDisposable
 				.WriteTo.Sink(new SystemLogSink(_logFile, daemonLog.Write))
 				.CreateLogger();
 			services.AddLogging(builder => builder.AddSerilog(_system));
-			services.AddSingleton<ISystemLogReader>(new SystemLogReader());
 		}
 
 		services.AddSingleton<Func<string, RunShape>>(provider => name =>

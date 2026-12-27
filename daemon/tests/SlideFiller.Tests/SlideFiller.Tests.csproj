@@ -52,5 +52,6 @@
 		<ProjectReference Include="..\..\src\Infrastructure\SlideFiller.Infrastructure.Workflows\SlideFiller.Infrastructure.Workflows.csproj"/>
 	</ItemGroup>
 	<ItemGroup>
+		<Compile Include="..\Infrastructure\SlideFiller.Infrastructure.Logging.Tests\SystemLogReader.cs" Link="SystemLogReader.cs"/>
 	</ItemGroup>
 </Project>

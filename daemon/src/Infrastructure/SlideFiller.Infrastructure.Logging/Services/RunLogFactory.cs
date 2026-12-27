@@ -107,15 +107,8 @@ internal sealed class RunLogFactory(ContentWriter content, TimeProvider time) : 
 		private void Append(LogLevel level, object? content, string message, Exception? error)
 		{
 			var line = new LogLine(0, factory.Now, level, at, attempt, content, message, error?.ToString());
-			try
-			{
-				file.Append(writer => factory.Fields(writer, line),
-					level < LogLevel.Information ? null : number => written(line with { Number = number }));
-			}
-			catch (IOException)
-			{
-				// A full disk loses a line of the log, never the work it is about.
-			}
+			file.Append(writer => factory.Fields(writer, line),
+				level < LogLevel.Information ? null : number => written(line with { Number = number }));
 		}
 	}
 

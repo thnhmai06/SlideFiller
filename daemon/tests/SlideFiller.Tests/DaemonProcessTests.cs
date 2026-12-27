@@ -17,7 +17,7 @@ using System.Diagnostics;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Client;
-using SlideFiller.Infrastructure.Logging.Services;
+using SlideFiller.Infrastructure.Logging.Tests;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using SlideFiller.Application.Generation.Models;

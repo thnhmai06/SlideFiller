@@ -28,6 +28,14 @@ public interface ITemplateEngine
 	IReadOnlySet<string> ScanPlaceholders(string templateText);
 
 	/// <summary>
+	///     Finds the placeholders whose text is always shown: those written outside every block, such as
+	///     <c>{{Name}}</c> but not one that is only in <c>{{#Name}}...{{/Name}}</c>.
+	/// </summary>
+	/// <param name="templateText">The text of the template.</param>
+	/// <returns>Their names, compared ignoring case.</returns>
+	IReadOnlySet<string> ScanShown(string templateText);
+
+	/// <summary>
 	///     Renders the provided template text by replacing placeholders with their corresponding resolved values.
 	///     The replacement values are supplied through a dictionary where the key is the placeholder name
 	///     and the value is the content to replace it with.

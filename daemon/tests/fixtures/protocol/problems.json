@@ -114,45 +114,38 @@
     "type": "Picture.LinkUnreachable",
     "message": "m",
     "column": "Photo",
-    "source": "https://example.com/a.png",
     "status": 404
   },
   "Picture.LinkUnreachable (local file)": {
     "type": "Picture.LinkUnreachable",
     "message": "m",
     "column": null,
-    "source": "/in/a.png",
     "status": null
   },
   "Picture.NotAPicture": {
     "type": "Picture.NotAPicture",
     "message": "m",
-    "column": "Photo",
-    "source": "a.png"
+    "column": "Photo"
   },
   "Picture.TooLarge": {
     "type": "Picture.TooLarge",
     "message": "m",
-    "column": "Photo",
-    "source": "a.png"
+    "column": "Photo"
   },
   "Picture.PathNotFull": {
     "type": "Picture.PathNotFull",
     "message": "m",
-    "column": "Photo",
-    "source": "a.png"
+    "column": "Photo"
   },
   "Picture.CropFailed": {
     "type": "Picture.CropFailed",
     "message": "m",
-    "column": "Photo",
-    "source": "a.png"
+    "column": "Photo"
   },
   "Picture.ProcessingFailed": {
     "type": "Picture.ProcessingFailed",
     "message": "m",
-    "column": "Photo",
-    "source": "a.png"
+    "column": "Photo"
   },
   "Picture.FallbackNotFound": {
     "type": "Picture.FallbackNotFound",

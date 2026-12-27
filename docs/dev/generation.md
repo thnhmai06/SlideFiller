@@ -80,25 +80,29 @@ than a rule that fits in one sentence.
   the speaker notes when `fillNotes` is on), then place the pictures. `ct.ThrowIfCancellationRequested()` is called before each slide.
   A slide interrupted in the middle is dropped.
 - **Text.** For each `TextInstruction` the first column with a non-blank cell wins. A cell with an error of Excel counts as
-  blank (`Worksheet.GetRowErrors`, by the type of the cell, so a typed `#N/A` is a text). All blank gives empty text and
-  one warning a row, `Row.TextsMissing`. The log names columns and error codes, never what a cell holds. A
-  placeholder no column is bound to stays as it is written, so a forgotten one is visible.
+  blank (`Worksheet.GetRowErrors`, by the type of the cell, so a typed `#N/A` is a text). When none has a text the place
+  stays empty, which is one warning per placeholder (`ItemMissing`). A name that the template uses in conditional blocks only
+  (`ITemplateEngine.ScanShown`) is there to be blank, so then it is `ItemConditional` and no warning, unless a cell holds an
+  error. A placeholder no column is bound to stays as it is written, and the worksheet warns of it once (`ItemUnbound`).
 - **Pictures** (`PicturePicker`). The columns are tried in turn and the first that gives a *usable* picture wins, then the
   fallback, then the template keeps its own. Example: column "Ảnh" has a dead link and "Ảnh cũ" a good one, so the slide
-  gets "Ảnh cũ" and no warning. When no column works, blank ones included, all failed attempts are one `Picture.Missing`,
+  gets "Ảnh cũ" and no warning. When no column works, blank ones included, that is one warning per picture (`ItemMissing`),
   also when the fallback took its place. A picture never fails a slide. Only a folder of the app that cannot be written
   stops the worksheet (`Daemon.DiskFull`, `Daemon.NotWritable`).
 - **Pictures ahead** (`PictureQueue`). While a slide is made, the pictures of the next 3 rows are fetched and cropped, at
   most 8 at once in a worksheet. The slides take them in order. All worksheets together work on half as many pictures at a
   time as the processor has cores, so the user can go on working. Cutting and encoding is most of the time of a run
   with pictures. A stage is told only for the row at work.
-- **Fallbacks and warnings.** What another column or crop makes good is logged as `Information`. What nothing makes good is
-  a warning. A failure of the app itself (`Picture.ProcessingFailed`: a crop throws, a native library does not load) is
-  always a warning, `Picture.Recovered` when the picture was found another way. There is one warning per picture at most.
+- **Log and warnings.** The user set up a text or a picture and expects it on the slide, so a warning means: the result is
+  not that. Everything on the way there is `Information`, also a failure of the app that another crop or column made good. Each step
+  is a line of its own (`ItemContents`), and none holds what is in a cell: only the name of the column. The pictures of the
+  next rows are fetched before those rows begin, so `PictureQueue` holds their lines until the slide waits for them, and
+  `SharedDownload` tells the steps of one download to every row that waits for it. The first of them also gets what happened before
+  it came. A row that comes after the download only gets `ItemReused`.
 - **What a cell may mean** is decided by `ImageSourcePolicy` alone: a full local path (only with `allowLocalPaths`), an
   `http`/`https` URL with a dotted DNS or IP host (a value without `://` gets `https://` first), or nothing usable. The
   fallback picture belongs to the author of the request and is exempt.
-- **Warnings** are missing texts, missing pictures, pictures the app failed on, removed links to other slides, and the names the recipe uses that the files do not
+- **Warnings of a worksheet** are removed links to other slides, placeholders without a column, and the names the recipe uses that the files do not
   have (`MissingNames`: column, duplicate column, picture shape, placeholder), and nothing else. A missing column counts
   only when the worksheet has none of the columns of its instruction. The compiler and the job share that rule. They
   describe the file as it is: a slide made again is not counted twice, and `WorksheetState.Missing` keeps a name from

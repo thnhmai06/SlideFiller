@@ -67,7 +67,7 @@ With this text, people without a number get "No phone":
 {{#Phone}}Call {{{.}}}{{/Phone}}{{^Phone}}No phone{{/Phone}}
 ```
 
-The row still gets a warning, because the cell is empty. Write `{{{.}}}` inside the block and not the name again: a cell with a comma is a list there.
+Write `{{{.}}}` inside the block and not the name again: a cell with a comma is a list there.
 
 Assign the column to `Phone` once. It counts for every place the name is used.
 

@@ -52,6 +52,15 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 {
 	#region Public API
 
+	/// <summary>Finds the placeholders whose text is always shown, as opposed to those only in conditional blocks.</summary>
+	/// <param name="boxes">The boxes of the template.</param>
+	/// <returns>Their names, compared ignoring case.</returns>
+	public IReadOnlySet<string> FindShown(IEnumerable<ReadOnlyTextBox> boxes)
+	{
+		return boxes.SelectMany(box => templateEngine.ScanShown(box.DisplayText))
+			.ToHashSet(StringComparer.OrdinalIgnoreCase);
+	}
+
 	/// <summary>
 	///     Renders all template placeholders in the given text box, replacing them with values
 	///     from <paramref name="resolvedValue" /> while preserving the formatting of each text part.

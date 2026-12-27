@@ -40,8 +40,8 @@ Thường thì một cột là đủ. Nếu gắn nhiều cột, cột đầu ti
 | Trường hợp | Trên slide |
 |---|---|
 | Có cột chứa nội dung | Hiện nội dung đó |
-| Mọi cột đã gắn đều trống ở hàng này | Để trống, và hàng này có một [cảnh báo](errors.md#texts-missing) |
-| Chưa gắn cột nào | Giữ nguyên placeholder như bạn viết, để bạn nhận ra. Riêng khối mang tên này có thể biến mất |
+| Mọi cột đã gắn đều trống ở hàng này | Để trống. Hàng này có một [cảnh báo](errors.md#texts-missing), trừ khi tên đó chỉ dùng trong điều kiện |
+| Chưa gắn cột nào | Giữ nguyên placeholder như bạn viết, kèm một [cảnh báo](errors.md#placeholder-unbound) cho file đó. Riêng khối mang tên này có thể biến mất |
 
 Điều kiện, danh sách và trường của giá trị JSON được viết ngay trong mẫu. Xem [Cú pháp placeholder](prepare-template.md#placeholder-syntax).
 

@@ -120,51 +120,51 @@ A warning on Windows. The path has more than 259 characters, and PowerPoint may 
 
 ## Pictures
 
-The slide is made all the same, with the next usable column, the alternative picture, or the picture of the template. When another column has a good picture, this is only a note in the log. Otherwise it is a warning.
+The slide is made all the same, with the next usable column, the alternative picture, or the picture of the template. The log tells it in brackets behind the column it is about. When another column has a good picture, that is all. Otherwise there is a [warning](#picture-missing).
 
-### … cannot be downloaded {#picture-linkunreachable}
+### It cannot be reached, or error 404 {#picture-linkunreachable}
 
-The number behind it, if there is one, is the answer of the website. 404 means that the picture is not there. 401 and 403 mean that you have to sign in or are not allowed. Open the link in a private window of your browser: if you do not see the picture there, SlideFiller cannot get it either. Share files on Google Drive with anyone who has the link. For a path on your computer, it means that the file is missing or cannot be opened.
+The number, if there is one, is the answer of the website. 404 means that the picture is not there. 401 and 403 mean that you have to sign in or are not allowed. Open the link in a private window of your browser: if you do not see the picture there, SlideFiller cannot get it either. Share files on Google Drive with anyone who has the link. For a path on your computer, it means that the file is missing or cannot be opened.
 
-### … is not a picture {#picture-notapicture}
+### Not a picture {#picture-notapicture}
 
 The link leads to a web page and not to the picture itself, or the cell holds plain text. Use the address of the picture. GIF files and animated WebP files are not accepted either: save them as PNG or JPEG. If the cell holds a path on your computer, switch on **Allow pictures from this computer**.
 
-### … is too large {#picture-toolarge}
+### The picture is too large {#picture-toolarge}
 
 The file is larger than **Maximum picture size** in the [settings](settings.md#network). Raise the limit or use a smaller file.
 
-### … is not a full path {#picture-pathnotfull}
+### Not a full path {#picture-pathnotfull}
 
 The cell holds something like `photos\laura.jpg`. Write the whole path, such as `D:\photos\laura.jpg`.
 
-### … cannot be cropped {#picture-cropfailed}
+### The picture cannot be cropped {#picture-cropfailed}
 
 The file is damaged, or none of your crop methods found anything to go by, such as a face. Add a crop method of the type **Region** at the end of the list; it works for every picture.
 
-### … the app failed while processing it {#picture-processingfailed}
+### The app failed while processing the picture {#picture-processingfailed}
 
 A fault in SlideFiller, not in your picture. If another way was found, the slide has its picture. Please [report it](faq.md#bug-reports) with the log.
 
-### … alternative picture not found {#picture-fallbacknotfound}
+### Alternative picture not found {#picture-fallbacknotfound}
 
 The file you chose as **Alternative picture** is gone. Rows without a usable picture keep that of the template. Choose the file again.
 
-### No picture for "Photo" {#picture-missing}
+### "Photo" kept the template picture, or got the alternative one {#picture-missing}
 
-No column gave a usable picture in this row. The rest of the line says why each one failed, or that the columns are blank.
-
-### Had to use another way to get a picture for "Photo" {#picture-recovered}
-
-The app failed on one way to make the picture and found another. Look at the slide to see whether the picture is all right.
+No column gave a usable picture in this row. It is a warning, also when all columns are blank. The lines above it say why each column failed.
 
 ## Text
 
-### No text for 1 placeholder, left empty {#texts-missing}
+### Left empty {#texts-missing}
 
-A warning about a row. All columns of the placeholder are blank there, or hold an Excel error such as `#N/A`. Fill the cell, or add another column as a second choice.
+No column of the placeholder has a text in this row, so its place on the slide is empty. The lines above it say whether the cells are blank or hold an Excel error such as `#N/A`. Fill the cell, correct the formula, or add another column as a second choice. If the text may be missing, put it in a [conditional block](prepare-template.md#placeholder-syntax): a blank cell is no warning then.
 
-### Removed the links to other slides in the template {#slide-links-removed}
+### Stays as it is on the slides {#placeholder-unbound}
+
+The template slide has a placeholder without a column, so every slide shows it as you wrote it, such as `{{Name}}`. A warning, once per file. Give it a column in New, or remove it from the template.
+
+### Links to other slides of the template are not in the new file {#slide-links-removed}
 
 A warning, once per file. The template slide has links or buttons that lead to other slides of the template. Those slides are not in the finished file, so the links are taken off. Links to websites stay.
 

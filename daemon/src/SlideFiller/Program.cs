@@ -14,7 +14,6 @@
 
 using System.Globalization;
 using System.Reflection;
-using System.Runtime;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -23,7 +22,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using Serilog.Events;
-using Serilog.Exceptions;
 using SlideFiller.Infrastructure.Logging.Adapters;
 using SlideFiller.Infrastructure.Storage.Services;
 using SlideFiller.Protocol;
@@ -99,11 +97,11 @@ internal static partial class Program
 		}
 
 		var systemLog = BootstrapSystemLogger(bootstrapConfiguration);
-		PrintMetadata();
 		RegisterExceptionHandlers();
 
 		try
 		{
+			PrintMetadata();
 			SystemLogs.Prune(Path.GetDirectoryName(systemLog.Path)!, systemLog.Path, SystemLogs.Kept);
 			NameAndPaths.InitializeDirectories();
 
@@ -167,9 +165,6 @@ internal static partial class Program
 		var serilogLogger = new LoggerConfiguration()
 			.MinimumLevel.Is(level)
 			.Enrich.FromLogContext()
-			.Enrich.WithExceptionDetails()
-			.Enrich.WithProperty("LoggerName", "System")
-			.Enrich.WithProperty("Scope", "Global")
 			.WriteTo.Sink(new SystemLogSink(log.Path, log.Write))
 			.WriteTo.Console(new ConsoleLogFormatter(), standardErrorFromLevel: LogEventLevel.Verbose)
 			.CreateLogger();
@@ -178,7 +173,7 @@ internal static partial class Program
 		return log;
 	}
 
-	/// <summary>Prints the ASCII art banner and build metadata to the system log.</summary>
+	/// <summary>Writes the ASCII art banner, the version and the machine to the system log.</summary>
 	private static void PrintMetadata()
 	{
 		var assembly = typeof(Program).Assembly;
@@ -186,75 +181,26 @@ internal static partial class Program
 			assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
 			?? assembly.GetName().Version?.ToString()
 			?? "unknown";
-		var gcInfo = GC.GetGCMemoryInfo();
-		var appDrive = new DriveInfo(Path.GetPathRoot(AppContext.BaseDirectory)!);
 
 		foreach (var line in Banner.Split('\n')) Log.Information(line);
-		PrintLine();
-		Log.Information(
-			$"{NameAndPaths.Application.Name} v{version}");
-		PrintLine();
-
-		Log.Information("System Information");
-		PrintKeyValue("Machine", Environment.MachineName);
-		PrintKeyValue("OS", RuntimeInformation.OSDescription);
-		PrintKeyValue("OS Version", Environment.OSVersion.Version);
-		PrintKeyValue("OS Architecture", RuntimeInformation.OSArchitecture);
-		PrintKeyValue("Runtime", RuntimeInformation.FrameworkDescription);
-		PrintKeyValue("Runtime Identifier", RuntimeInformation.RuntimeIdentifier);
-		PrintKeyValue("CLR", Environment.Version);
-		PrintKeyValue("Process Architecture", RuntimeInformation.ProcessArchitecture);
-		PrintKeyValue("Process ID", Environment.ProcessId);
-		PrintKeyValue("Process Name",
-			Environment.ProcessPath is { } path
-				? Path.GetFileNameWithoutExtension(path)
-				: "Unknown");
-		PrintKeyValue("Logical CPUs", Environment.ProcessorCount);
-		PrintKeyValue("64-bit OS", Environment.Is64BitOperatingSystem);
-		PrintKeyValue("64-bit Process", Environment.Is64BitProcess);
-
-		Log.Information("GC");
-		PrintKeyValue("Server GC", GCSettings.IsServerGC);
-		PrintKeyValue("Latency Mode", GCSettings.LatencyMode);
-		PrintKeyValue(
-			"Memory Limit",
-			$"{gcInfo.TotalAvailableMemoryBytes / 1024d / 1024 / 1024:F2} GiB");
-		PrintKeyValue(
-			"Heap Size",
-			$"{gcInfo.HeapSizeBytes / 1024d / 1024:F2} MiB");
-
-		Log.Information("Localization");
-		PrintKeyValue("Time Zone", TimeZoneInfo.Local.DisplayName);
-		PrintKeyValue("Time Zone ID", TimeZoneInfo.Local.Id);
-		PrintKeyValue("Culture", CultureInfo.CurrentCulture.Name);
-		PrintKeyValue("UI Culture", CultureInfo.CurrentUICulture.Name);
-
-		Log.Information("Storage");
-		PrintKeyValue("Application Drive", appDrive.Name);
-		PrintKeyValue("Drive Format", appDrive.DriveFormat);
-		PrintKeyValue(
-			"Total Space",
-			$"{appDrive.TotalSize / 1024d / 1024 / 1024:F2} GiB");
-		PrintKeyValue(
-			"Free Space",
-			$"{appDrive.AvailableFreeSpace / 1024d / 1024 / 1024:F2} GiB");
-
-		Log.Information("Paths");
-		PrintKeyValue("Working Directory", Environment.CurrentDirectory);
-		PrintKeyValue("Base Directory", AppContext.BaseDirectory);
-		PrintKeyValue("Command Line", Environment.CommandLine);
-
-		PrintLine();
-		return;
-
-		static void PrintKeyValue(string key, object? value)
+		Log.Information("{Name:l} v{Version:l}", NameAndPaths.Application.Name, version);
+		Log.Information("System: {Os:l}, {Architecture:l}, {Runtime:l}, {Processors} processors, {Memory:F1} GiB of memory",
+			RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
+			RuntimeInformation.FrameworkDescription, Environment.ProcessorCount,
+			GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024d / 1024 / 1024);
+		Log.Information("Culture: {Culture:l}, time zone {TimeZone:l}", CultureInfo.CurrentCulture.Name,
+			TimeZoneInfo.Local.Id);
+		Log.Information("Command line: {CommandLine:l}", Environment.CommandLine);
+		try
 		{
-			Log.Information($"\t{key,-22}: {value}");
+			var drive = new DriveInfo(Path.GetPathRoot(AppContext.BaseDirectory)!);
+			Log.Information("Drive {Drive:l}: {Format:l}, {Free:F1} of {Total:F1} GiB free", drive.Name, drive.DriveFormat,
+				drive.AvailableFreeSpace / 1024d / 1024 / 1024, drive.TotalSize / 1024d / 1024 / 1024);
 		}
-
-		static void PrintLine()
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
 		{
-			Log.Information("────────────────────────────────────────────────────────");
+			// A network folder is no drive.
+			Log.Information("The space on the drive is unknown: {Reason:l}", ex.Message);
 		}
 	}
 
@@ -270,7 +216,7 @@ internal static partial class Program
 
 		TaskScheduler.UnobservedTaskException += (_, e) =>
 		{
-			Log.Fatal(e.Exception, "Unobserved Task exception.");
+			Log.Error(e.Exception, "A task failed and nobody looked at it.");
 #if !DEBUG
             e.SetObserved();
 #endif

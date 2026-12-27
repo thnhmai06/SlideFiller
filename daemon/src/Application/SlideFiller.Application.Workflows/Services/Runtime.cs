@@ -754,7 +754,7 @@ public sealed class Runtime(
 
 	private void Launch(LiveRun run, Job job, Execution execution)
 	{
-		run.Active++;
+		if (run.Active++ == 0) run.Since = clock.GetTimestamp();
 		_busy++;
 		var idle = run.Idle;
 		_ = Task.Run(() => ExecuteAsync(run, job, execution, idle));
@@ -830,7 +830,7 @@ public sealed class Runtime(
 			job.Execution = null;
 		}
 
-		run.Active--;
+		if (--run.Active == 0) run.Worked += clock.GetElapsedTime(run.Since);
 
 		if (job.Deleting)
 		{
@@ -842,6 +842,8 @@ public sealed class Runtime(
 			job.Reset();
 			if (status == Status.Failed)
 				run.Workflow.LogFailure(job, problem!, error);
+			else if (status == Status.Complete)
+				run.Workflow.LogComplete(job);
 			else if (execution.Alone && status == Status.Paused)
 				job.Log.Write(LogLevel.Information, new JobPaused());
 			else if (execution.Alone && status == Status.Cancelled)
@@ -963,8 +965,12 @@ public sealed class Runtime(
 
 		var over = run.Workflow.Status.IsOver;
 		if (over && !run.Over && !run.Deleting)
+		{
 			run.Log.Write(LogLevel.Information, new WorkflowFinished(run.Workflow.Jobs.Count, row.Warnings,
-				run.Workflow.Jobs.Count(job => job.Status == Status.Failed)));
+				run.Workflow.Jobs.Count(job => job.Status == Status.Failed), run.Worked));
+			run.Worked = TimeSpan.Zero;
+		}
+
 		run.Over = over;
 	}
 
@@ -1004,7 +1010,7 @@ public sealed class Runtime(
 		var name = workflow.Name;
 		var file = new RunFile(
 			() => logs.Open(LogPath(name), name, line => events.Publish(new WorkflowLogWritten(name, line))),
-			ex => logger.LogWarning(ex, "The log of workflow {Name} cannot be opened.", name));
+			ex => logger.LogWarning(ex, "The log of workflow {Name} cannot be written, so lines of it are missing.", name));
 		var run = new LiveRun(workflow, file);
 		workflow.Runtime = this;
 		workflow.RunLog = run.Log;

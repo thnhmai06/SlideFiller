@@ -525,4 +525,15 @@ public sealed class MustacheEngineTests
 	}
 
 	#endregion
+
+	/// <summary>Only a name written outside every block is always on the slide.</summary>
+	[Theory]
+	[InlineData("{{A}} {{{B}}} {{&C}}", "A,B,C")]
+	[InlineData("{{#A}}{{A}} {{B}}{{/A}}", "")]
+	[InlineData("{{#A}}{{B}}{{/A}} {{B}} {{^A}}{{C}}{{/A}}", "B")]
+	[InlineData("{{A.Name}}", "A")]
+	public void ScanShown_Text_GivesTheNamesOutsideBlocks(string text, string names)
+	{
+		new MustacheEngine().ScanShown(text).Should().BeEquivalentTo(names.Split(',', StringSplitOptions.RemoveEmptyEntries));
+	}
 }

@@ -19,6 +19,7 @@ using Microsoft.Extensions.Logging;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using SlideFiller.Application.Cloud.Ports;
+using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Generation.Services;
 using SlideFiller.Application.Images;
 using SlideFiller.Application.Images.Ports;
@@ -27,6 +28,7 @@ using SlideFiller.Application.Logging.Ports;
 using SlideFiller.Application.Settings.Ports;
 using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Domain.Documents.Workbooks;
+using SlideFiller.Domain.Generation.Jobs;
 using SlideFiller.Domain.Generation.Pictures;
 using SlideFiller.Domain.Generation.Recipes;
 using SlideFiller.Domain.Images.Cropping;
@@ -46,6 +48,7 @@ public sealed class PicturePipelineTests : IDisposable
 	private readonly ImageCache _cache;
 	private readonly string _folder = Directory.CreateTempSubdirectory("slidefiller-pipeline-").FullName;
 	private readonly ILog _log = Substitute.For<ILog>();
+	private readonly List<ItemContent> _steps = [];
 	private readonly ServiceProvider _provider;
 
 	/// <summary>Composes the real image services; the pictures are local files, so nothing is downloaded.</summary>
@@ -255,7 +258,6 @@ public sealed class PicturePipelineTests : IDisposable
 		using var result = Vips.NewFromBuffer(bytes);
 		using var original = Vips.NewFromFile(path);
 		result.WriteToMemory<byte>().Should().Equal(original.WriteToMemory<byte>());
-		picked.Crop.Should().NotBeNull();
 	}
 
 	/// <summary>A file that is no picture is told apart from a crop that fails, and the log says why.</summary>
@@ -265,9 +267,10 @@ public sealed class PicturePipelineTests : IDisposable
 		var path = Path.Combine(_folder, "broken.jpg");
 		await File.WriteAllTextAsync(path, "not a picture", TestContext.Current.CancellationToken);
 
-		var picked = await PickAsync(path, new Size(10, 10));
+		await PickAsync(path, new Size(10, 10));
 
-		picked.Problems.Should().Equal(new PictureProblem.NotAPicture("c0", path));
+		_steps.OfType<ItemColumnFailed>().Select(step => step.Cause).Should()
+			.Equal(new PictureProblem.NotAPicture("c0"));
 		LoggedDetails().Should().ContainSingle().Which.Should().NotContain(path);
 	}
 
@@ -287,7 +290,8 @@ public sealed class PicturePipelineTests : IDisposable
 		var picked = await PickAsync(path, new Size(width, height));
 
 		picked.Image.Should().BeNull();
-		picked.Problems.Should().Equal(new PictureProblem.CropFailed("c0", path));
+		_steps.OfType<ItemColumnFailed>().Select(step => step.Cause).Should()
+			.Equal(new PictureProblem.CropFailed("c0"));
 		LoggedDetails().Should().ContainSingle().Which.Should().NotContain(path);
 	}
 
@@ -302,10 +306,11 @@ public sealed class PicturePipelineTests : IDisposable
 			.Throws(new InvalidOperationException("boom"));
 		var stages = 0;
 
-		var picked = await PickAsync(path, new Size(10, 10), cropper: cropper, onCropping: () => stages++);
+		await PickAsync(path, new Size(10, 10), cropper: cropper, onCropping: () => stages++);
 
 		stages.Should().Be(1);
-		picked.Problems.Should().Equal(new PictureProblem.ProcessingFailed("c0", path));
+		_steps.OfType<ItemColumnFailed>().Select(step => step.Cause).Should()
+			.Equal(new PictureProblem.ProcessingFailed("c0"));
 		LoggedDetails().Should().ContainSingle().Which.Should().Contain("boom");
 	}
 
@@ -352,7 +357,7 @@ public sealed class PicturePipelineTests : IDisposable
 	private async Task<Vips> PickImageAsync(string path, Size size, RoiOption? option = null)
 	{
 		var picked = await PickAsync(path, size, option);
-		picked.Problems.Should().BeEmpty();
+		_steps.OfType<ItemColumnFailed>().Should().BeEmpty();
 		return Shown(picked);
 	}
 
@@ -365,6 +370,9 @@ public sealed class PicturePipelineTests : IDisposable
 		var picker = new PicturePicker(new LocalFileStore(), _provider.GetRequiredService<IImageLoader>(),
 			cropper ?? _provider.GetRequiredService<ICropper>(), _cache, true);
 		return picker.PickAsync(instruction, new Dictionary<ColumnIdentifier, string> { [column] = path }, size,
-			null, onCropping, _log, TestContext.Current.CancellationToken);
+			new LogItem(LogItemKind.Image, "Photo"), _steps.Add, stage =>
+			{
+				if (stage is RowStage.CroppingImage) onCropping?.Invoke();
+			}, _log, TestContext.Current.CancellationToken);
 	}
 }

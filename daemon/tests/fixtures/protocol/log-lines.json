@@ -31,8 +31,7 @@
     "content": {
       "type": "Picture.TooLarge",
       "message": "m",
-      "column": "Photo",
-      "source": "a.png"
+      "column": "Photo"
     },
     "message": "m",
     "error": null

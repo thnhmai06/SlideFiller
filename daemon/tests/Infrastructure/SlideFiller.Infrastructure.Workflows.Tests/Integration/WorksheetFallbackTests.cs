@@ -55,28 +55,89 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 		var job = await RunTextAsync(harness, "First", "Second", "Third");
 
-		job.Warnings.Should().Be(0);
-		Contents(harness, LogLevel.Information).OfType<RowTextsFilled>().Should().ContainSingle()
-			.Which.Texts.Should().BeEquivalentTo([
-				new FilledText("Provider", "Third", [new SkippedColumn("First", null), new SkippedColumn("Second", "#N/A")])
-			]);
+		job.Warnings.Should().Be(JobFiles.Unbound);
+		Contents(harness, LogLevel.Warning).Should().BeEmpty();
+		Contents(harness, LogLevel.Information).OfType<ItemContent>().Should().Equal(
+			new ItemColumnBlank(Provider, "First"), new ItemNextColumn(Provider, "Second"),
+			new ItemColumnError(Provider, "Second", "#N/A"), new ItemNextColumn(Provider, "Third"),
+			new ItemFilled(Provider, "Third"));
 		(await JobFiles.RecordsOn(harness, _files.Output)).Should().Equal("rec-1");
 	}
 
-	/// <summary>A place that no column fills stays empty with one warning a row, and never shows the error.</summary>
+	/// <summary>A placeholder without a text is not what was set up, so it is a warning that names every column.</summary>
 	[Fact]
-	public async Task Run_NoColumnGivesAText_LeavesItEmptyAndWarnsOncePerRow()
+	public async Task Run_TextColumnsBlank_LeavesItEmptyAndWarns()
+	{
+		_files.Cells(["First", "Second"], ["", ""], ["rec-2", ""]);
+		await using var harness = new WorkflowTestHarness();
+
+		var job = await RunTextAsync(harness, "First", "Second");
+
+		job.Warnings.Should().Be(JobFiles.Unbound + 1);
+		ShouldBeMissing(Contents(harness, LogLevel.Warning).Should().ContainSingle().Which, Provider,
+			LogItemResult.Empty, "First", "Second");
+	}
+
+	/// <summary>A blank cell is what a conditional block of the template is for, so it is no warning; an error is.</summary>
+	[Fact]
+	public async Task Run_NameIsOnlyOfABlock_WarnsOfAnErrorAndNotOfABlankCell()
+	{
+		_files.Cells(["Provider", "List"], ["rec-1", ""], ["rec-2", "!#N/A"]);
+		await using var harness = new WorkflowTestHarness();
+		var block = new LogItem(LogItemKind.Text, "DataList");
+
+		await RunAsync(harness, _files.Plan() with
+		{
+			TextInstructions = [new TextInstruction(new HashSet<string> { "DataList" }, [new ColumnIdentifier("List")])]
+		});
+
+		Contents(harness, LogLevel.Information).Should().Contain(new ItemConditional(block));
+		ShouldBeMissing(Contents(harness, LogLevel.Warning).Should().ContainSingle().Which, block, LogItemResult.Empty, "List");
+	}
+
+	/// <summary>A row is told from its start to its end, and the last line sums it up.</summary>
+	[Fact]
+	public async Task Run_Row_IsToldFromItsStartToItsEnd()
+	{
+		_files.Cells(["First", "Other"], ["rec-1", "x"], ["", "x"]);
+		await using var harness = new WorkflowTestHarness();
+
+		await RunTextAsync(harness, "First");
+
+		var rows = Contents(harness, LogLevel.Information).Where(content => content is RowStarted or RowDone).ToList();
+		rows.Select(content => content.GetType()).Should()
+			.Equal(typeof(RowStarted), typeof(RowDone), typeof(RowStarted), typeof(RowDone));
+		rows[1].Should().BeEquivalentTo(new { Slide = 1, Texts = new FilledShare(1, 1), Warnings = 0 });
+		rows[3].Should().BeEquivalentTo(new { Slide = 2, Texts = new FilledShare(0, 1), Warnings = 1 });
+		Contents(harness, LogLevel.Information).OfType<WorksheetDone>().Should().ContainSingle()
+			.Which.Should().Match<WorksheetDone>(done => done.Slides == 2 && done.Warnings == JobFiles.Unbound + 1);
+	}
+
+	/// <summary>A column that another one stands in for is told once for the worksheet, and is no warning.</summary>
+	[Fact]
+	public async Task Run_OneColumnIsNotInTheWorksheet_IsToldOnceWithoutAWarning()
+	{
+		_files.Cells(["Second"], ["rec-1"], ["rec-2"]);
+		await using var harness = new WorkflowTestHarness();
+
+		var job = await RunTextAsync(harness, "First", "Second");
+
+		job.Warnings.Should().Be(JobFiles.Unbound);
+		Contents(harness, LogLevel.Information).OfType<WorksheetColumnSkipped>().Should()
+			.Equal(new WorksheetColumnSkipped("First"));
+	}
+
+	/// <summary>An error of Excel that no column makes good is one warning a row, and is never shown on the slide.</summary>
+	[Fact]
+	public async Task Run_ErrorInTheCell_LeavesItEmptyAndWarnsOncePerRow()
 	{
 		_files.Cells(["First", "Second"], ["!#REF!", ""], ["rec-2", ""]);
 		await using var harness = new WorkflowTestHarness();
 
 		var job = await RunTextAsync(harness, "First", "Second");
 
-		job.Warnings.Should().Be(1);
-		Contents(harness, LogLevel.Warning).Should().ContainSingle().Which.Should().BeOfType<RowTextsMissing>()
-			.Which.Texts.Should().BeEquivalentTo([
-				new MissingText("Provider", [new SkippedColumn("First", "#REF!"), new SkippedColumn("Second", null)])
-			]);
+		job.Warnings.Should().Be(JobFiles.Unbound + 1);
+		Contents(harness, LogLevel.Warning).Should().ContainSingle().Which.Should().BeOfType<ItemMissing>();
 		(await harness.TextsOfAsync(_files.Output, TestContext.Current.CancellationToken)).Should()
 			.NotContain(text => text.Contains("#REF!"));
 	}
@@ -90,7 +151,7 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 		var job = await RunTextAsync(harness, "First", "Second");
 
-		job.Warnings.Should().Be(0);
+		job.Warnings.Should().Be(JobFiles.Unbound);
 		(await harness.TextsOfAsync(_files.Output, TestContext.Current.CancellationToken)).Should()
 			.ContainSingle().Which.Should().Contain("#N/A");
 	}
@@ -110,7 +171,7 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 	#region Pictures
 
-	/// <summary>A row without any picture source is a warning of its own, and says so.</summary>
+	/// <summary>A shape without a picture is not what was set up, so it is a warning that names every column.</summary>
 	[Fact]
 	public async Task Run_PictureColumnsBlank_WarnsOncePerRow()
 	{
@@ -119,9 +180,10 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 		var job = await RunAsync(harness, "Photo", "Old");
 
-		job.Warnings.Should().Be(2);
-		Contents(harness, LogLevel.Warning).Should().AllBeOfType<PictureMissing>()
-			.Which.Should().OnlyContain(content => !content.UsedFallback && content.Causes.Count == 0);
+		job.Warnings.Should().Be(JobFiles.Unbound + 2);
+		var warnings = Contents(harness, LogLevel.Warning);
+		warnings.Should().HaveCount(2);
+		foreach (var warning in warnings) ShouldBeMissing(warning, Shape, LogItemResult.TemplatePicture, "Photo", "Old");
 	}
 
 	/// <summary>A column the worksheet does not have is told once, and not again for every row.</summary>
@@ -133,7 +195,7 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 		var job = await RunAsync(harness, "Photo");
 
-		job.Warnings.Should().Be(1);
+		job.Warnings.Should().Be(JobFiles.Unbound + 1);
 		Contents(harness, LogLevel.Warning).Should().ContainSingle().Which.Should().BeOfType<WorksheetProblem.ColumnNotFound>();
 	}
 
@@ -146,10 +208,10 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 		var job = await RunAsync(harness, "Photo", "Old");
 
-		job.Warnings.Should().Be(0);
-		Contents(harness, LogLevel.Information).Should().Contain(new PictureProblem.NotAPicture("Photo", "abc"))
-			.And.ContainSingle(content => content is PicturePlaced).Which.Should().BeOfType<PicturePlaced>()
-			.Which.Column.Should().Be("Old");
+		job.Warnings.Should().Be(JobFiles.Unbound);
+		Contents(harness, LogLevel.Information).OfType<ItemContent>().Where(step => step.Item == Shape).Should().StartWith([
+			new ItemColumnFailed(Shape, new PictureProblem.NotAPicture("Photo")), new ItemNextColumn(Shape, "Old")
+		]).And.EndWith(new ItemFilled(Shape, "Old"));
 	}
 
 	/// <summary>Without a face the next crop is used, and the log names the one that found none.</summary>
@@ -161,30 +223,39 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 		var job = await RunAsync(harness, "Photo");
 
-		job.Warnings.Should().Be(0);
-		Contents(harness, LogLevel.Information).OfType<PicturePlaced>().Should().ContainSingle()
-			.Which.Skipped.Should().Equal(Face);
+		job.Warnings.Should().Be(JobFiles.Unbound);
+		Contents(harness, LogLevel.Information).OfType<ItemContent>().Where(step => step.Item == Shape).Should().Equal(
+			new ItemCropSkipped(Shape, Face), new ItemNextCrop(Shape, Middle), new ItemFilled(Shape, "Photo"));
 	}
 
-	/// <summary>A face detector that does not work leaves the picture to the next crop, with one warning.</summary>
+	/// <summary>A face detector that does not work leaves the picture to the next crop, and the picture is there, so it is no warning.</summary>
 	[Fact]
-	public async Task Run_FaceDetectorIsBroken_UsesTheNextCropAndWarns()
+	public async Task Run_FaceDetectorIsBroken_UsesTheNextCropWithoutAWarning()
 	{
-		var picture = Picture();
-		_files.Cells(["Provider", "Photo"], ["rec-1", picture]);
+		_files.Cells(["Provider", "Photo"], ["rec-1", Picture()]);
 		var faces = Faces();
 		faces.DetectAsync(Arg.Any<Image>()).ThrowsAsyncForAnyArgs(new TypeInitializationException("OpenCv", null));
 		await using var harness = new WorkflowTestHarness(services => services.AddSingleton(faces));
 
 		var job = await RunAsync(harness, "Photo");
 
-		job.Warnings.Should().Be(1);
-		Contents(harness, LogLevel.Warning).Should().ContainSingle().Which.Should().BeOfType<PictureRecovered>()
-			.Which.Causes.Should().Equal(new PictureProblem.ProcessingFailed("Photo", picture));
-		Contents(harness, LogLevel.Information).OfType<PicturePlaced>().Should().ContainSingle();
+		job.Warnings.Should().Be(JobFiles.Unbound);
+		Contents(harness, LogLevel.Information).OfType<ItemContent>().Where(step => step.Item == Shape).Should().Equal(
+			new ItemCropFailed(Shape, Face), new ItemNextCrop(Shape, Middle), new ItemFilled(Shape, "Photo"));
 	}
 
 	#endregion
+
+	private static readonly LogItem Provider = new(LogItemKind.Text, "Provider");
+	private static readonly LogItem Shape = new(LogItemKind.Image, "Picture 7");
+
+	private static void ShouldBeMissing(object content, LogItem item, LogItemResult result, params string[] columns)
+	{
+		var missing = content.Should().BeOfType<ItemMissing>().Subject;
+		missing.Item.Should().Be(item);
+		missing.Result.Should().Be(result);
+		missing.Columns.Should().Equal(columns);
+	}
 
 	private static readonly RoiOption Face = new AnchorOption { Type = AnchorType.Face };
 	private static readonly RoiOption Middle = new AnchorOption { Type = AnchorType.Image };
@@ -223,6 +294,11 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 	private static List<object> Contents(WorkflowTestHarness harness, LogLevel level)
 	{
-		return [.. harness.Announced("fallback").Where(line => line.Level == level).Select(line => line.Content).OfType<object>()];
+		// The template has placeholders no test here is about.
+		return
+		[
+			.. harness.Announced("fallback").Where(line => line.Level == level).Select(line => line.Content).OfType<object>()
+				.Where(content => content is not ItemUnbound)
+		];
 	}
 }

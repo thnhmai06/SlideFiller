@@ -40,7 +40,7 @@ public sealed class ConsoleLogFormatter : ITextFormatter
 	/// <inheritdoc />
 	public void Format(LogEvent logEvent, TextWriter output)
 	{
-		var timestamp = logEvent.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture);
+		var timestamp = logEvent.Timestamp.ToString("dd/MM/yyyy HH:mm:ss zzz", CultureInfo.InvariantCulture);
 		var levelAbbr = logEvent.Level switch
 		{
 			LogEventLevel.Verbose => "VRB",
@@ -64,7 +64,7 @@ public sealed class ConsoleLogFormatter : ITextFormatter
 
 		var loggerName = logEvent.GetScalarValue("LoggerName")
 		                 ?? logEvent.GetScalarValue("SourceContext")
-		                 ?? "?";
+		                 ?? "Daemon";
 		var scope = logEvent.GetScalarValue("Scope") ?? "Global";
 		var message = logEvent.RenderMessage(CultureInfo.InvariantCulture);
 

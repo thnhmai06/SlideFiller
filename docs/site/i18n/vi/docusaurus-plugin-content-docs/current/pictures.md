@@ -23,7 +23,7 @@ Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách 
 | **Bỏ ảnh** | Bỏ ảnh thay thế |
 | **Xóa tất cả** | Xóa các cột và ảnh thay thế của shape này |
 
-Nếu không có ảnh thay thế, các hàng đó giữ ảnh trên mẫu và không cắt. Trường hợp nào thì hàng đó cũng có một [cảnh báo](errors.md#picture-missing).
+Nếu không có ảnh thay thế, các hàng đó giữ ảnh trên mẫu và không cắt. Cả hai trường hợp đều có một [cảnh báo](errors.md#picture-missing), kể cả khi ô trống.
 
 ## Cách cắt {#crops}
 

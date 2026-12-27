@@ -12,10 +12,16 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-using SlideFiller.Application.Generation.Models;
 using SlideFiller.Domain.Documents.Workbooks;
 
 namespace SlideFiller.Application.Generation.Logic;
+
+/// <summary>A column that gave no text for a row.</summary>
+/// <param name="Column">The name of the column.</param>
+/// <param name="Error">
+///     The error of the spreadsheet in its cell, such as <c>#N/A</c>, or <see langword="null" /> when it is blank.
+/// </param>
+internal sealed record SkippedColumn(string Column, string? Error);
 
 /// <summary>The text one instruction gives for one row.</summary>
 /// <param name="Value">The text, empty when no column gives one.</param>

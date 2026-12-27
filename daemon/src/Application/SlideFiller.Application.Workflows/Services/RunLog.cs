@@ -20,7 +20,7 @@ using SlideFiller.Shared;
 namespace SlideFiller.Application.Workflows.Services;
 
 // The log file of one run: opened by the first line, closed while the run is idle, opened again by a later line.
-internal sealed class RunFile(Func<IRunLog> open, Action<Exception> unopened)
+internal sealed class RunFile(Func<IRunLog> open, Action<Exception> failed)
 {
 	private readonly Lock _lock = new();
 	private IRunLog? _log;
@@ -39,13 +39,27 @@ internal sealed class RunFile(Func<IRunLog> open, Action<Exception> unopened)
 				}
 				catch (Exception ex)
 				{
-					if (!_warned) unopened(ex);
-					_warned = true;
+					Warn(ex);
 					return;
 				}
 
-			write(at(_log));
+			try
+			{
+				write(at(_log));
+			}
+			catch (IOException ex)
+			{
+				// A full disk loses a line of the log, never the work it is about.
+				Warn(ex);
+			}
 		}
+	}
+
+	// Once a run: whatever keeps one line out keeps out the next ones too.
+	private void Warn(Exception exception)
+	{
+		if (!_warned) failed(exception);
+		_warned = true;
 	}
 
 	public void Close()

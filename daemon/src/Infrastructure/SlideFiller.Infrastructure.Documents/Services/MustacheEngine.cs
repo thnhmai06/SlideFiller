@@ -61,9 +61,7 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 		{
 			if (tag.Groups["kind"].Value is "!" or "/" or "=") continue;
 
-			// The value of a nested property comes from its first part. A name cannot span lines, as no column has such a one.
-			var key = NameOf(tag).Split('.')[0].Trim();
-			if (key.Length > 0 && !key.Any(char.IsControl)) keys.Add(key);
+			if (KeyOf(tag) is { } key) keys.Add(key);
 		}
 
 		if (keys.Count > 0)
@@ -71,6 +69,29 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 				keys.Count, string.Join(", ", keys));
 
 		return keys;
+	}
+
+	/// <inheritdoc />
+	public IReadOnlySet<string> ScanShown(string templateText)
+	{
+		var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var depth = 0;
+		foreach (Match tag in AnyTag().Matches(templateText))
+		{
+			var kind = tag.Groups["kind"].Value;
+			if (kind is "#" or "^") depth++;
+			else if (kind == "/") depth--;
+			else if (depth <= 0 && kind is "" or "&" && KeyOf(tag) is { } key) keys.Add(key);
+		}
+
+		return keys;
+	}
+
+	// The value of a nested property comes from its first part. A name cannot span lines, as no column has such a one.
+	private static string? KeyOf(Match tag)
+	{
+		var key = NameOf(tag).Split('.')[0].Trim();
+		return key.Length > 0 && !key.Any(char.IsControl) ? key : null;
 	}
 
 	/// <inheritdoc />

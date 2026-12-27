@@ -1,5 +1,5 @@
 import { type KeyboardEvent, memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { formatDateTime } from "@/lib/format";
+import { logTime } from "@/lib/format";
 import { classNames } from "./class-names";
 import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
@@ -43,7 +43,7 @@ export const LogEntryLine = memo(function LogEntryLine({ entry, here }: { entry:
             {isWarning(entry) ? <Icon name="warning" size={13} filled /> : null}
             {isError(entry) ? <Icon name="error-circle" size={13} filled /> : null}
           </span>
-          <span className="kit-log__time">{formatDateTime(entry.timestamp)}</span>
+          <span className="kit-log__time">{logTime(entry.timestamp)}</span>
           <span className="kit-log__text">
             {entry.text}
             {entry.error ? <span className="kit-log__detail">{entry.error}</span> : null}
@@ -126,7 +126,7 @@ export function CopyLog({ entries, label, doneLabel }: { entries: LogEntry[]; la
   );
 }
 const asText = ({ timestamp, level, text, error, divider, only }: LogEntry) =>
-  [only ? "" : `${formatDateTime(timestamp)} [${level}] ${text}`, error ?? ""].reduce(
+  [only ? "" : `${logTime(timestamp)} [${level}] ${text}`, error ?? ""].reduce(
     (all, part) => (part ? `${all}${all ? "\n" : ""}${part}` : all),
     divider ? `--- ${divider} ---` : "",
   );

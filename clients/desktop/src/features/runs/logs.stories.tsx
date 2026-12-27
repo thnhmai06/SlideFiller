@@ -68,14 +68,23 @@ function makeLog(): string {
   ];
   for (let row = 1; row <= ROWS; row++) {
     lines.push(
+      line(row, "Information", { type: "Item.Filled", item: { kind: "Text", name: "Name" }, column: "Name" }, 2),
+    );
+    lines.push(
       line(
         row,
         "Information",
-        { type: "Row.TextsFilled", texts: [{ placeholder: "Name", column: "Name", skipped: [] }] },
+        {
+          type: "Row.Done",
+          slide: row,
+          texts: { filled: 1, of: 1 },
+          images: { filled: 0, of: 0 },
+          warnings: 0,
+          seconds: 0.1,
+        },
         2,
       ),
     );
-    lines.push(line(row, "Information", { type: "Row.Done", slide: row }, 2));
   }
   return `${lines.join("\n")}\n`;
 }
@@ -121,7 +130,7 @@ export const LogOpensAndSteps: Story = {
     await expect(canvas.queryByRole("button", { name: /01 error/ }), "it was given up").toBeNull();
 
     await userEvent.click(canvas.getByRole("button", { name: "Go to 01 warning in the log" }));
-    const line = within(box).getByText("Removed the links to other slides in the template").parentElement;
+    const line = within(box).getByText("Links to other slides of the template are not in the new file").parentElement;
     await waitFor(() => expect(line).toHaveClass("is-at"));
   },
 };
@@ -136,7 +145,7 @@ export const RowsStayFewAndCanBeReached: Story = {
     const row = await canvas.findByRole("button", { name: "Row 1,234" });
     await waitFor(() => expect(row).toHaveFocus());
     await expect(row).toHaveAttribute("aria-expanded", "true");
-    await expect(canvas.getByText("Created slide 1,234")).toBeVisible();
+    await expect(canvas.getByText("Finished row 1234 (slide 1234, 1/1 text, 0.1 seconds)")).toBeVisible();
 
     await userEvent.type(canvas.getByRole("textbox", { name: "Go to a row of Class A" }), "{Control>}a{/Control}3050");
     await expect(await canvas.findByText("Row 3,050 has not been created yet.")).toBeVisible();
