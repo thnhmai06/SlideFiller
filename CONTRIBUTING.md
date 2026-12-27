@@ -48,7 +48,7 @@ Run the .NET commands from `daemon/`:
 ```bash
 dotnet build SlideFiller.slnx
 dotnet test SlideFiller.slnx
-dotnet run --project src/SlideFiller/SlideFiller.csproj -- serve
+dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve
 ```
 
 To run the tests of one project, pass its `.csproj` file to `dotnet test`. Some image tests download sample photos and are skipped when you are offline.

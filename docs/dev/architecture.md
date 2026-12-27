@@ -1,6 +1,6 @@
 # Architecture
 
-SlideFiller fills PowerPoint templates with the rows of Excel workbooks. One process, the **daemon** (`SlideFiller serve`,
+SlideFiller fills PowerPoint templates with the rows of Excel workbooks. One process, the **daemon** (`SlideFiller.Daemon serve`,
 the default command of the exe), owns the runs, the settings and the database. Clients never call the core: they send
 requests over StreamJsonRpc on a per-user named pipe and receive events. Every event goes to every client, so two windows
 see each other's work.
@@ -57,7 +57,7 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
 
 ## Startup / shutdown sequence
 
-`Program.Main` (`src/SlideFiller/Program.cs`):
+`Program.Main` (`src/SlideFiller.Daemon/Program.cs`):
 
 1. `VelopackApp.Build().SetAutoApplyOnStartup(false).Run()` (install and update hooks, may exit the process). The daemon
    never applies a waiting update by itself; the app the user opens does.
@@ -76,7 +76,7 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
    the EF Core migrations to `Runs/Data.db` and reads every row. Only when SQLite calls the file damaged or no database
    (result codes 11 and 26) is it deleted, with its journals, and a new one made; a locked file, a
    missing permission or a failing migration ends the daemon and leaves the file.
-6. `Daemon.RunAsync`: compose the container → attach the log to the event relay → load settings →
+6. `DaemonHost.RunAsync`: compose the container → attach the log to the event relay → load settings →
    `Runtime.RecoverAsync()` → `Runtime.DeleteOrphans()` (the folders under `Runs/Cache` and `Runs/Working` and the logs in
    `Logs/Runs` of no stored run; skipped when a run could not be read) → listen on the pipe (logs `Ready on pipe X`) →
    start the `Updater` (looks for an update at start and every six hours when `autoUpdate` is on).

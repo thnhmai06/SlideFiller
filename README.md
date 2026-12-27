@@ -100,7 +100,7 @@ The packages are not signed, so your system asks before it opens one:
 You need the .NET 11 SDK, a GitHub token for one package feed, Bun and Rust. [CONTRIBUTING.md](CONTRIBUTING.md#set-up) explains them.
 
 ```bash
-dotnet build daemon/src/SlideFiller/SlideFiller.csproj
+dotnet build daemon/src/SlideFiller.Daemon/SlideFiller.Daemon.csproj
 cd clients/desktop
 bun install
 bun run pack

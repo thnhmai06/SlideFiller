@@ -41,7 +41,7 @@ jobs:
             clients/desktop/src-tauri/target
           key: cargo-${{ matrix.name }}-${{ hashFiles('clients/desktop/src-tauri/Cargo.lock') }}
       - name: Build the daemon
-        run: dotnet build src/SlideFiller/SlideFiller.csproj
+        run: dotnet build src/SlideFiller.Daemon/SlideFiller.Daemon.csproj
         working-directory: daemon
         env:
           SYNCFUSION_LICENSE_KEY: ${{ secrets.SYNCFUSION_LICENSE_KEY || 'empty' }}
@@ -77,5 +77,5 @@ jobs:
         working-directory: clients/desktop/src-tauri
         run: |
           $exe = $IsWindows ? '.exe' : ''
-          $env:SLIDEFILLER_DAEMON = Resolve-Path "../../../daemon/src/SlideFiller/bin/Debug/net11.0/SlideFiller$exe"
+          $env:SLIDEFILLER_DAEMON = Resolve-Path "../../../daemon/src/SlideFiller.Daemon/bin/Debug/net11.0/SlideFiller.Daemon$exe"
           cargo test --test real_daemon

@@ -17,7 +17,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="SlideFiller.Infrastructure.Logging.Tests"/>
-		<InternalsVisibleTo Include="SlideFiller.Tests"/>
+		<InternalsVisibleTo Include="SlideFiller.Daemon.Tests"/>
 		<InternalsVisibleTo Include="SlideFiller.Infrastructure.Workflows.Tests"/>
 		<InternalsVisibleTo Include="SlideFiller.Shared.Tests"/>
 	</ItemGroup>

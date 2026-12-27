@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 const EXE = process.platform === "win32" ? ".exe" : "";
 const PROGRAM =
   process.env.SLIDEFILLER_DAEMON ??
-  resolve(import.meta.dirname, `../../../daemon/src/SlideFiller/bin/Debug/net11.0/SlideFiller${EXE}`);
+  resolve(import.meta.dirname, `../../../daemon/src/SlideFiller.Daemon/bin/Debug/net11.0/SlideFiller.Daemon${EXE}`);
 
 /** A real daemon on a pipe and in a folder of its own, so that tests never touch the developer's. */
 export class TestDaemon {

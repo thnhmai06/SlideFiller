@@ -10,7 +10,7 @@ use slidefiller_desktop_lib::daemon::{self, Launcher};
 #[test]
 fn program_is_beside_the_app_unless_overridden() {
     let app = Path::new("/opt/app/SlideFiller");
-    let name = format!("SlideFiller{}", std::env::consts::EXE_SUFFIX);
+    let name = format!("SlideFiller.Daemon{}", std::env::consts::EXE_SUFFIX);
 
     assert_eq!(
         daemon::program(None, app),

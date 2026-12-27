@@ -1,7 +1,7 @@
 # Releases
 
 There is no installer: the app is one portable package with the daemon in the
-folder `daemon/`, because both programs are called `SlideFiller`. The packages are not signed.
+folder `daemon/`. The packages are not signed.
 
 The data goes with the package, outside of what an update replaces. The app chooses the folder (`folder.rs`) and gives it to
 the daemon it starts in `SLIDEFILLER_USER_PATH`.
@@ -23,14 +23,14 @@ is started by hand, never on a push. Start it after a change of a library, of th
 `release.yml` puts the packages in a draft release when it is started by hand, and adds them to a release that is published
 without. GitHub shows the buttons for both only once the files are on the default branch.
 
-The daemon is published trimmed (`SlideFiller.csproj`): the package is about a tenth smaller. Trimming loses the machine code of
+The daemon is published trimmed (`SlideFiller.Daemon.csproj`): the package is about a tenth smaller. Trimming loses the machine code of
 .NET, so all but the large libraries is compiled again (`PublishReadyToRun`), which makes the start faster than uncut. `TieredPGO` is off: with it the
 Open XML SDK ran unoptimised for the first ten seconds of a run, so 1,000 rows took twice as long. Only .NET and the libraries
 that say they allow it are cut (`TrimMode` is `partial`), and what only reflection uses can be cut by mistake, which shows
 when it is called and not when it is built. So `pack` runs `e2e/package.spec.ts` against the daemon it is about to pack. Work
 with a new library or a new file format belongs in that test. `SLIDEFILLER_DAEMON` runs any e2e test against such a daemon.
 
-To release a version: raise it in `tauri.conf.json`, `Cargo.toml`, `package.json` and `SlideFiller.csproj` (`pack.ts`
+To release a version: raise it in `tauri.conf.json`, `Cargo.toml`, `package.json` and `SlideFiller.Daemon.csproj` (`pack.ts`
 refuses when the first and the last differ), give its section in `CHANGELOG.md` its number, start `release.yml`, and publish
 the draft.
 

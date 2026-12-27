@@ -16,7 +16,7 @@ pub fn program(overridden: Option<OsString>, app: &Path) -> PathBuf {
         Some(path) => path.into(),
         None => app
             .with_file_name("daemon")
-            .join(format!("SlideFiller{}", std::env::consts::EXE_SUFFIX)),
+            .join(format!("SlideFiller.Daemon{}", std::env::consts::EXE_SUFFIX)),
     }
 }
 
