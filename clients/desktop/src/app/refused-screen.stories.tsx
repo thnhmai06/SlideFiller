@@ -6,12 +6,12 @@ import { RefusedScreen } from "./refused-screen";
 const meta = {
   component: RefusedScreen,
   parameters: { ...keptColors, layout: "fullscreen" },
-  args: { folder: "/opt/SlideFiller-Data", os: "linux", language: "en", theme: "light", onQuit: fn() },
+  args: { folder: "/opt/SlideFiller-Data", language: "en", theme: "light", onQuit: fn() },
 } satisfies Meta<typeof RefusedScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Linux: Story = {
+export const English: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const copy = spyOn(navigator.clipboard, "writeText").mockResolvedValue();
@@ -23,8 +23,10 @@ export const Linux: Story = {
   },
 };
 
-export const LinuxInVietnamese: Story = { args: { language: "vi" } };
+export const Vietnamese: Story = { args: { language: "vi" } };
 
-export const MacInVietnamese: Story = {
-  args: { folder: "/private/var/folders/x/SlideFiller-Data", os: "macos", language: "vi", theme: "dark" },
+export const VietnameseDark: Story = { args: { language: "vi", theme: "dark" } };
+
+export const LongPath: Story = {
+  args: { language: "vi", folder: "C:\\Program Files\\Phần mềm của trường\\SlideFiller\\SlideFiller-Data" },
 };

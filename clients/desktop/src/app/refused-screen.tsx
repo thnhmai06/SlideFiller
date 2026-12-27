@@ -1,20 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CopyPath } from "@/components/ui/path-row";
-import type { Machine } from "@/platform/platform";
 import type { Language, Theme } from "@/services/preferences";
 import { wordsOf } from "@/services/services";
 
 type RefusedScreenProps = {
   folder: string;
-  os: Machine["os"];
   language: Language;
   theme: Theme;
   onQuit: () => void;
 };
 
 /** Takes the place of the app when it cannot keep its data beside itself: says how to put that right. */
-export function RefusedScreen({ folder, os, language, theme, onQuit }: RefusedScreenProps) {
+export function RefusedScreen({ folder, language, theme, onQuit }: RefusedScreenProps) {
   const { desktop, settings } = wordsOf(language);
   const text = desktop.refused;
   const dark = theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark";
@@ -36,7 +34,7 @@ export function RefusedScreen({ folder, os, language, theme, onQuit }: RefusedSc
             <CopyPath value={folder} copyHint={settings.copyPath} doneLabel={settings.copied} />
             <br />
             <br />
-            {text.remedy[os]}
+            {text.remedy}
           </EmptyState>
         </main>
       </div>
