@@ -11,8 +11,6 @@ const drive = (path: string) =>
 const again = "then click Resume.";
 const kept = (now: Situation) => (now.kept ? "The finished part is kept. " : "");
 
-const picture = (source: string, why: string) => `${source}: ${why}`;
-
 /** What a problem is, on a row or in a log line. */
 const short: Short = {
   "Workbook.NotFound": (p) => `Cannot find ${fileName(p.path)}`,
@@ -40,13 +38,13 @@ const short: Short = {
   "Presentation.OverwritesInput": (p) => `${fileName(p.path)} is also a template of this run`,
   "Presentation.UsedByAnotherRun": (p) => `Another run is creating ${fileName(p.path)}`,
   "Presentation.WillOverwrite": (p) => `Replaces ${fileName(p.path)}`,
-  "Picture.LinkUnreachable": (p) => picture(p.source, `cannot be downloaded${p.status ? ` (${p.status})` : ""}`),
-  "Picture.NotAPicture": (p) => picture(p.source, "is not a picture"),
-  "Picture.TooLarge": (p) => picture(p.source, "is too large"),
-  "Picture.PathNotFull": (p) => picture(p.source, "is not a full path"),
-  "Picture.CropFailed": (p) => picture(p.source, "cannot be cropped"),
-  "Picture.ProcessingFailed": (p) => picture(p.source, "the app failed while processing it"),
-  "Picture.FallbackNotFound": (p) => picture(p.path, "alternative picture not found"),
+  "Picture.LinkUnreachable": (p) => (p.status ? `error ${p.status}` : "it cannot be reached"),
+  "Picture.NotAPicture": () => "not a picture",
+  "Picture.TooLarge": () => "the picture is too large",
+  "Picture.PathNotFull": () => "not a full path",
+  "Picture.CropFailed": () => "the picture cannot be cropped",
+  "Picture.ProcessingFailed": () => "the app failed while processing the picture",
+  "Picture.FallbackNotFound": (p) => `${p.path}: alternative picture not found`,
   "Generation.NameMissing": () => "The run has no name",
   "Generation.NameTaken": (p) => `There is already a run named “${p.name}”`,
   "Generation.CompileFailed": () => "Some worksheets cannot be created",

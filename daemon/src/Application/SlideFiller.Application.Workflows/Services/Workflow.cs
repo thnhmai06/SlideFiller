@@ -133,6 +133,11 @@ public abstract class Workflow
 		return Log.At("job", job.Name, job.Attempt);
 	}
 
+	/// <summary>Writes that a job is complete, for a run whose own log lists its jobs.</summary>
+	public virtual void LogComplete(Job job)
+	{
+	}
+
 	/// <summary>Writes why a job failed.</summary>
 	public virtual void LogFailure(Job job, Problem problem, Exception? error)
 	{

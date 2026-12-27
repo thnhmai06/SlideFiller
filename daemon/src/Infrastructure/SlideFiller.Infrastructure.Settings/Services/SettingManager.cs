@@ -58,7 +58,7 @@ internal sealed class SettingManager(ILogger<SettingManager>? logger = null, str
 	{
 		if (!File.Exists(FilePath))
 		{
-			logger?.LogWarning("Setting file not found at {Path}. Creating with default settings.", L(FilePath));
+			logger?.LogInformation("There are no settings at {Path} yet. Creating them with the defaults.", L(FilePath));
 			await StoreDefaults().ConfigureAwait(false);
 			return false;
 		}

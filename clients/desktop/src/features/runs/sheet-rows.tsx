@@ -170,6 +170,7 @@ function SheetRow({ item, sheet, open, shutting, onToggle }: SheetRowProps) {
         <LogBox
           id={`${sheet.key}\n${row}`}
           lines={lines}
+          row={row}
           live
           name={`${words.name(formatNumber(row))} · ${sheet.name}`}
           rows={4}

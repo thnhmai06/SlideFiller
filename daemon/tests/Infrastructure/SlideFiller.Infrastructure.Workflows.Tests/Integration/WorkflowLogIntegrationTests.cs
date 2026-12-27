@@ -63,7 +63,10 @@ public sealed class WorkflowLogIntegrationTests
 			[harness.BuildSpec(rowRange: new IndexRangeFilter(1, 2)), harness.BuildSpec("NonExistent")], "fails");
 		await harness.IdleAsync();
 
-		var failure = harness.Announced(workflow.Name).Single(e => e.Level == LogLevel.Error);
+		var failures = harness.Announced(workflow.Name).Where(e => e.Level == LogLevel.Error).ToList();
+		failures.Should().HaveCount(2, "the log of the run sums up what the one of the job tells");
+		failures.Should().ContainSingle(e => e.At.All(at => at.Key != "worksheet")).Which.Message.Should().Contain("NonExistent");
+		var failure = failures.Single(e => e.At.Any(at => at.Key == "worksheet"));
 		failure.At.Should().ContainSingle(at => at.Key == "worksheet")
 			.Which.Value.ToString().Should().Be(workflow.Worksheets[1].Plan.Name);
 		failure.Message.Should().Contain("NonExistent");

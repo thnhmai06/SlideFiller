@@ -51,13 +51,11 @@ public sealed record NameProblem(string Type, string Message, string Name) : Pro
 public sealed record SlideProblem(string Type, string Message, string Path, int Slide) : Problem(Type, Message);
 
 /// <summary>A problem with the picture a cell points to.</summary>
-public sealed record PictureSourceProblem(string Type, string Message, string? Column, string Source)
-	: Problem(Type, Message);
+public sealed record PictureSourceProblem(string Type, string Message, string? Column) : Problem(Type, Message);
 
 /// <summary>A link or a local file that cannot be reached.</summary>
 /// <param name="Status">The HTTP status, when a server answered.</param>
-public sealed record LinkProblem(string Type, string Message, string? Column, string Source, int? Status)
-	: Problem(Type, Message);
+public sealed record LinkProblem(string Type, string Message, string? Column, int? Status) : Problem(Type, Message);
 
 /// <summary>A run that was not started.</summary>
 public sealed record CompileProblem(

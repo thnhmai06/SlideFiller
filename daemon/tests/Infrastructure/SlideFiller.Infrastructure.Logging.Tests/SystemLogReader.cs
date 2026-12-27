@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Infrastructure.Logging
+ * Project: SlideFiller.Infrastructure.Logging.Tests
  * File: SystemLogReader.cs
  *
  * This file is part of this solution.
@@ -15,17 +15,18 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using SlideFiller.Application.Logging.Models;
-using SlideFiller.Application.Logging.Ports;
 
-namespace SlideFiller.Infrastructure.Logging.Services;
+namespace SlideFiller.Infrastructure.Logging.Tests;
 
-internal sealed class SystemLogReader : ISystemLogReader
+/// <summary>Reads the daemon's own log back.</summary>
+internal sealed class SystemLogReader
 {
 	private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
 	{
 		Converters = { new JsonStringEnumConverter() }
 	};
 
+	/// <summary>Reads every finished line of the file, none when there is no file.</summary>
 	public IReadOnlyList<SystemLine> ReadAll(string logPath)
 	{
 		if (!File.Exists(logPath)) return [];

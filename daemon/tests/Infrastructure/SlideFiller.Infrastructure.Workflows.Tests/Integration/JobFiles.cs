@@ -46,6 +46,9 @@ internal sealed partial class JobFiles : IDisposable
 		Records(12);
 	}
 
+	/// <summary>The placeholders of the template that <see cref="Plan" /> gives no column, each one warning a worksheet.</summary>
+	public const int Unbound = 3;
+
 	public string Root { get; }
 
 	public string Workbook { get; }

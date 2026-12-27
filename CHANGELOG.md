@@ -19,6 +19,13 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - A workbook with thousands of worksheets opens and scrolls without long stops, and so does searching them in New.
 - The pictures of the template's slides are drawn faster, and each appears as soon as it is ready.
 - The app needs much less processor time to show a run at work.
+- The log tells every step on a line of its own: which column was blank, which one came next, each new try of a download, how a
+  picture was cropped, and a summary at the end of each row, worksheet and run.
+- A warning now always means that the result is not what you set up. A second column that steps in no longer gives one. A
+  placeholder or picture that no column fills does, and so does a placeholder without a column.
+- The log no longer holds links or paths of pictures, only the names of their columns. Its times and numbers look the same on
+  every computer.
+- The log of the app itself is shorter and no longer starts with a warning on a new computer.
 - Pictures from links are downloaded faster: up to 8 at once instead of 4.
 - JPEG and PNG pictures are cropped as PowerPoint does it: **Crop** in PowerPoint shows the part that was cut off, and can move
   it. To remove that part from the file, use **Compress Pictures** in PowerPoint.

@@ -23,7 +23,17 @@ public sealed record PlainContent(string Type) : LogContent(Type);
 public sealed record WorksheetsContent(string Type, int Worksheets) : LogContent(Type);
 
 /// <summary>A run is over.</summary>
-public sealed record SummaryContent(string Type, int Worksheets, int Warnings, int Failed) : LogContent(Type);
+/// <param name="Seconds">How long it was at work, without the time it was paused.</param>
+public sealed record SummaryContent(string Type, int Worksheets, int Warnings, int Failed, double Seconds)
+	: LogContent(Type);
+
+/// <summary>A worksheet of the run is done.</summary>
+public sealed record WorksheetDoneContent(string Type, string Workbook, string Worksheet, int Slides, int Warnings)
+	: LogContent(Type);
+
+/// <summary>A worksheet of the run failed.</summary>
+public sealed record WorksheetFailedContent(string Type, string Workbook, string Worksheet, Problem Cause)
+	: LogContent(Type);
 
 /// <summary>The rows of a worksheet were read.</summary>
 public sealed record RowsContent(string Type, int Rows) : LogContent(Type);
@@ -31,42 +41,98 @@ public sealed record RowsContent(string Type, int Rows) : LogContent(Type);
 /// <summary>The number of rows differs from the last attempt.</summary>
 public sealed record ChangeContent(string Type, int Before, int After) : LogContent(Type);
 
-/// <summary>A result is in place.</summary>
-public sealed record SavedContent(string Type, string Path) : LogContent(Type);
+/// <summary>The slide of the template that every slide is a copy of.</summary>
+public sealed record TemplateContent(string Type, string Path, int Slide) : LogContent(Type);
 
-/// <summary>A column that gave no text for a row.</summary>
-/// <param name="Error">The error of Excel in its cell, such as <c>#N/A</c>; <c>null</c> when it is blank.</param>
-public sealed record SkippedColumn(string Column, string? Error);
+/// <summary>Something about a column.</summary>
+public sealed record ColumnContent(string Type, string Column) : LogContent(Type);
 
-/// <summary>Where the text of a placeholder came from.</summary>
-/// <param name="Skipped">The columns before it that gave none.</param>
-public sealed record FilledText(string Placeholder, string Column, IReadOnlyList<SkippedColumn> Skipped);
+/// <summary>Something about a file.</summary>
+public sealed record PathContent(string Type, string Path) : LogContent(Type);
 
-/// <summary>A placeholder that stays empty.</summary>
-/// <param name="Skipped">Its columns, none of which gave a text.</param>
-public sealed record MissingText(string Placeholder, IReadOnlyList<SkippedColumn> Skipped);
+/// <summary>A number of slides.</summary>
+public sealed record SlidesContent(string Type, int Slides) : LogContent(Type);
 
-/// <summary>The texts of a row were filled.</summary>
-public sealed record FilledContent(string Type, IReadOnlyList<FilledText> Texts) : LogContent(Type);
-
-/// <summary>Some placeholders of a row stay empty.</summary>
-public sealed record EmptyContent(string Type, IReadOnlyList<MissingText> Texts) : LogContent(Type);
-
-/// <summary>The slide a row became.</summary>
+/// <summary>Something about a slide.</summary>
 public sealed record SlideContent(string Type, int Slide) : LogContent(Type);
 
-/// <summary>A picture was put into its shape.</summary>
-/// <param name="Skipped">The crops before it that found nothing to go by, such as a face.</param>
-public sealed record PlacedContent(string Type, string Shape, string Column, Crop Crop, IReadOnlyList<Crop> Skipped)
-	: LogContent(Type);
+/// <summary>Some slides are in the file.</summary>
+public sealed record SavedSlidesContent(string Type, int Slides, int Of) : LogContent(Type);
 
-/// <summary>A picture was placed, but the app failed on the way to it.</summary>
-/// <param name="Causes">What was wrong with each source or crop that was tried.</param>
-public sealed record RecoveredContent(string Type, string Shape, IReadOnlyList<Problem> Causes) : LogContent(Type);
+/// <summary>A result is in place.</summary>
+public sealed record SavedContent(string Type, string Path, int Slides) : LogContent(Type);
 
-/// <summary>A shape did not get the picture of its cell.</summary>
-/// <param name="Causes">Why each source that was tried did not do; none when all columns are blank.</param>
-public sealed record MissingContent(string Type, string Shape, bool UsedFallback, IReadOnlyList<Problem> Causes)
+/// <summary>How many of the texts or pictures of a row have what was set up for them.</summary>
+public sealed record Share(int Filled, int Of);
+
+/// <summary>A row has its slide.</summary>
+public sealed record RowDoneContent(
+	string Type, int Slide, Share Texts, Share Images, int Warnings, double Seconds) : LogContent(Type);
+
+#endregion
+
+#region Items
+
+/// <summary>What the user set up to be filled.</summary>
+/// <param name="Kind"><c>Text</c> for a placeholder, <c>Image</c> for the shape of a picture.</param>
+/// <param name="Name">The name of the placeholder or the shape.</param>
+public sealed record Item(ItemKind Kind, string Name);
+
+/// <summary>What kind of thing is filled.</summary>
+public enum ItemKind
+{
+	/// <summary>A placeholder.</summary>
+	Text,
+
+	/// <summary>The shape of a picture.</summary>
+	Image
+}
+
+/// <summary>What an item without a value has instead.</summary>
+public enum ItemResult
+{
+	/// <summary>Nothing.</summary>
+	Empty,
+
+	/// <summary>The picture of the template.</summary>
+	TemplatePicture,
+
+	/// <summary>The alternative picture.</summary>
+	AlternativePicture
+}
+
+/// <summary>Something about an item.</summary>
+public sealed record ItemContent(string Type, Item Item) : LogContent(Type);
+
+/// <summary>Something about an item and one of its columns.</summary>
+public sealed record ItemColumnContent(string Type, Item Item, string Column) : LogContent(Type);
+
+/// <summary>A column has an error of Excel, such as <c>#N/A</c>, in the row.</summary>
+public sealed record ItemErrorContent(string Type, Item Item, string Column, string Error) : LogContent(Type);
+
+/// <summary>A source gave no picture. The column in the cause is <c>null</c> for the alternative picture.</summary>
+public sealed record ItemCauseContent(string Type, Item Item, Problem Cause) : LogContent(Type);
+
+/// <summary>A server refused.</summary>
+/// <param name="Status">The HTTP status; <c>null</c> without an answer.</param>
+public sealed record ItemStatusContent(string Type, Item Item, int? Status) : LogContent(Type);
+
+/// <summary>A download is tried again.</summary>
+/// <param name="Attempt">Which of the new tries it is, from 1.</param>
+/// <param name="Of">How many there are at most.</param>
+/// <param name="Seconds">The wait before it.</param>
+public sealed record ItemRetryContent(string Type, Item Item, int Attempt, int Of, double Seconds) : LogContent(Type);
+
+/// <summary>A picture was downloaded.</summary>
+public sealed record ItemDownloadContent(string Type, Item Item, long Bytes, double Seconds) : LogContent(Type);
+
+/// <summary>Something about an item and a crop.</summary>
+public sealed record ItemCropContent(string Type, Item Item, Crop Crop) : LogContent(Type);
+
+/// <summary>No column gave what the item needs.</summary>
+/// <param name="Columns">The columns that were tried, in order.</param>
+/// <param name="Result">What is there instead.</param>
+public sealed record ItemMissingContent(string Type, Item Item, IReadOnlyList<string> Columns, ItemResult Result)
 	: LogContent(Type);
 
 #endregion

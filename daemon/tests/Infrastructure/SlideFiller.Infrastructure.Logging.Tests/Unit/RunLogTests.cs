@@ -305,9 +305,9 @@ public sealed class RunLogTests : IDisposable
 		File.ReadAllBytes(_path).Should().BeEmpty();
 	}
 
-	/// <summary>A line that cannot be written is lost without disturbing the caller, and leaves no gap.</summary>
+	/// <summary>A line that cannot be written is told to the caller, and leaves no gap.</summary>
 	[Fact]
-	public void Write_DiskRefuses_CallerGoesOnAndNumbersHaveNoGap()
+	public void Write_DiskRefuses_ThrowsAndNumbersHaveNoGap()
 	{
 		var full = true;
 		var factory = new RunLogFactory((writer, _) =>
@@ -317,7 +317,8 @@ public sealed class RunLogTests : IDisposable
 		}, TimeProvider.System);
 		using (var log = factory.Open(_path, null, _ => { }))
 		{
-			log.Write(LogLevel.Information, new Noted("lost"));
+			var lost = () => log.Write(LogLevel.Information, new Noted("lost"));
+			lost.Should().Throw<IOException>();
 			full = false;
 			log.Write(LogLevel.Information, new Noted("kept"));
 		}

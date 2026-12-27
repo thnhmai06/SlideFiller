@@ -79,9 +79,14 @@ test("the daemon does all of its work", async ({ daemon }) => {
         ],
       },
     });
-    const run = async () => (await ask<{ runs: { status: string }[] }>("run.list")).runs[0];
+    const run = async () => (await ask<{ runs: { status: string; logPath: string }[] }>("run.list")).runs[0];
     await expect.poll(async () => (await run())?.status, { timeout: 60_000 }).toMatch(/Complete|Failed/);
-    expect(await run()).toMatchObject({ status: "Complete", warnings: 0 });
+    const { status, logPath } = await run();
+    expect(status).toBe("Complete");
+    const lines = readFileSync(logPath, "utf8").trim().split("\n");
+    const warnings = lines.map((line) => JSON.parse(line)).filter(({ level }) => level === "Warning");
+    // The templates have placeholders that get no column here. Every other text and picture is in its place.
+    expect(new Set(warnings.map(({ content }) => content.type))).toEqual(new Set(["Item.Unbound"]));
     server.close();
   });
 

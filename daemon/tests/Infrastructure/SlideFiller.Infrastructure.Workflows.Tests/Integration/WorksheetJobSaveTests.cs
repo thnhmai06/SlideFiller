@@ -209,7 +209,7 @@ public sealed class WorksheetJobSaveTests : IAsyncLifetime
 		var job = workflow.Worksheets[0];
 
 		job.Error.Should().Be(new DiskFullProblem(Folder(harness)));
-		job.Warnings.Should().Be(0);
+		job.Warnings.Should().Be(JobFiles.Unbound);
 
 		full = false;
 		await ResumeAsync(harness, job);

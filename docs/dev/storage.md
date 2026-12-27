@@ -12,8 +12,14 @@ to page through one.
   read. A file opened again goes on after its last line; a line torn by a crash is ended first.
 - Lines of `Information` and higher are sent as `run.logged`. `run.row.progressed` is live only and is
   written nowhere.
-- A log that cannot be opened or written costs its lines, never the run.
-- **No cell text and no password in any log.** A link from a cell may appear, in a `PictureProblem`.
+- A log that cannot be opened or written costs its lines, never the run. The daemon's own log says so once a run.
+- **No cell text and no password in any log**, and no link or path of a picture either, in no level and no field. A line names
+  the column.
+- **Lines read the same on every computer.** The clients translate the words, but times are `dd/mm/yyyy hh:mm:ss +hh:mm` as
+  the daemon wrote them and numbers have a dot and no separators (`logTime`, `logSize` in `clients/desktop/src/lib/format.ts`).
+  The file itself keeps ISO 8601.
+- **Every sentence has one shape**: `[Text|Image "name": ]what happened[ (figures or reason)]`, one action a line. `logText` adds
+  the first part to every content with an `item`, so a new kind of line needs only its own words.
 
 The daemon's own log is `Logs/System/{start time}.log`, one file per run of the daemon, in the same form without `at` and
 `content`. Sending a log line can itself log. Three rules stop a loop: a line produced while one is being announced is

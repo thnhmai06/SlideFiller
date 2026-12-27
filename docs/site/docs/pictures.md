@@ -30,7 +30,7 @@ Under the box, the app suggests columns. A column named like the picture on the 
 
 The word has to stand on its own and keep its accents: `Staff photo` and `photo_2` count, `Photographer` and `anh the` do not. This only changes the order. You can pick any column.
 
-Without an alternative picture, those rows keep the picture of the template, uncropped. Either way you get a [warning](errors.md#picture-missing) for the row.
+Without an alternative picture, those rows keep the picture of the template, uncropped. The row gets a [warning](errors.md#picture-missing) either way, also when its cells are blank.
 
 ## Crop methods {#crops}
 

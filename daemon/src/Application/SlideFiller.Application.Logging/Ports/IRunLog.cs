@@ -45,7 +45,10 @@ public interface ILog
 	void Write(LogLevel level, string message, Exception? error = null);
 }
 
-/// <summary>The log of one run. Disposing it closes the file; later writes are dropped.</summary>
+/// <summary>
+///	 The log of one run. Disposing it closes the file; later writes are dropped. A line that cannot be written throws an
+///	 <see cref="IOException" /> and leaves no gap in the numbers.
+/// </summary>
 public interface IRunLog : ILog, IDisposable;
 
 /// <summary>Opens logs of runs.</summary>

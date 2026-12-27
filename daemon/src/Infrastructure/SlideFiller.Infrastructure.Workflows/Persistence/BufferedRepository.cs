@@ -60,7 +60,7 @@ internal abstract class BufferedRepository<TKey, TValue> : IAsyncDisposable wher
 		}
 		catch (Exception ex)
 		{
-			_logger.LogWarning(ex, "Final flush on dispose failed.");
+			_logger.LogWarning(ex, "The last changes could not be written to the database.");
 		}
 
 		_cts.Dispose();
@@ -145,18 +145,22 @@ internal abstract class BufferedRepository<TKey, TValue> : IAsyncDisposable wher
 	private async Task RunFlushLoopAsync(CancellationToken ct)
 	{
 		using var timer = new PeriodicTimer(TimeSpan.FromSeconds(FlushIntervalSeconds));
+		var failing = false;
 		try
 		{
 			while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
 				try
 				{
 					await FlushAsync(ct).ConfigureAwait(false);
+					failing = false;
 				}
 				catch (Exception ex) when (ex is not OperationCanceledException)
 				{
 					// One failed flush (DB I/O, etc.) must not permanently stop delivery of the following
 					// updates for the rest of the process lifetime.
-					_logger.LogWarning(ex, "Buffered flush failed; will retry on the next tick.");
+					// A database that stays away is told once, not every second.
+					if (!failing) _logger.LogWarning(ex, "The database could not be written. Trying again every second.");
+					failing = true;
 				}
 		}
 		catch (OperationCanceledException)

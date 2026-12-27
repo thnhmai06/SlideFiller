@@ -52,7 +52,7 @@ internal sealed class Generator(
 			var outputs = PlanPresentations(request, compiled);
 			var workflow = await runtime.StartAsync(factory.Create(new GenerationInput(request, outputs)))
 				.ConfigureAwait(false);
-			logger.LogInformation("Request started | Run: {Run} | Worksheets: {Count}", workflow.Name,
+			logger.LogInformation("Run {Run} started with {Count} worksheets.", workflow.Name,
 				outputs.Count);
 			return workflow.Name;
 		}

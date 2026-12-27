@@ -36,9 +36,14 @@ internal static class WireModels
 		Add<WorkflowPaused>(_ => new PlainContent("Run.Paused"));
 		Add<WorkflowResumed>(_ => new PlainContent("Run.Resumed"));
 		Add<WorkflowStopped>(_ => new PlainContent("Run.Stopped"));
-		Add<WorkflowFinished>(c => new SummaryContent("Run.Finished", c.Jobs, c.Warnings, c.Failed));
+		Add<WorkflowFinished>(c => new SummaryContent("Run.Finished", c.Jobs, c.Warnings, c.Failed, Seconds(c.Time)));
 		Add<NetworkLost>(_ => new PlainContent("Run.NetworkLost"));
+		Add<NetworkWaiting>(_ => new PlainContent("Run.NetworkWaiting"));
 		Add<NetworkBack>(_ => new PlainContent("Run.NetworkBack"));
+		Add<WorksheetDone>(c =>
+			new WorksheetDoneContent("Run.WorksheetDone", c.Workbook, c.Worksheet, c.Slides, c.Warnings));
+		Add<WorksheetFailed>(c =>
+			new WorksheetFailedContent("Run.WorksheetFailed", c.Workbook, c.Worksheet, ProblemNames.ToWire(c.Cause)));
 		Add<JobWaiting>(_ => new PlainContent("Worksheet.Waiting"));
 		Add<JobStarted>(_ => new PlainContent("Worksheet.Started"));
 		Add<JobResumed>(_ => new PlainContent("Worksheet.Resumed"));
@@ -47,21 +52,38 @@ internal static class WireModels
 		Add<WorkbookOpened>(_ => new PlainContent("Workbook.Opened"));
 		Add<WorksheetRead>(c => new RowsContent("Worksheet.Read", c.Rows));
 		Add<WorksheetRowsChanged>(c => new ChangeContent("Worksheet.RowsChanged", c.Before, c.After));
+		Add<WorksheetTemplateOpened>(c => new TemplateContent("Worksheet.TemplateOpened", c.Path, c.Slide));
+		Add<WorksheetColumnSkipped>(c => new ColumnContent("Worksheet.ColumnSkipped", c.Column));
+		Add<WorksheetReplaced>(c => new PathContent("Worksheet.Replaced", c.Path));
+		Add<WorksheetSlidesFound>(c => new SlidesContent("Worksheet.SlidesFound", c.Slides));
+		Add<WorksheetWentOn>(c => new SlideContent("Worksheet.WentOn", c.Slide));
+		Add<WorksheetSlidesSaved>(c => new SavedSlidesContent("Worksheet.SlidesSaved", c.Slides, c.Total));
 		Add<WorksheetStartedOver>(_ => new PlainContent("Worksheet.StartedOver"));
 		Add<WorksheetSlideLinksRemoved>(_ => new PlainContent("Worksheet.SlideLinksRemoved"));
-		Add<WorksheetSaved>(c => new SavedContent("Worksheet.Saved", c.Path));
+		Add<WorksheetSaved>(c => new SavedContent("Worksheet.Saved", c.Path, c.Slides));
 		Add<WorksheetNothingToCreate>(_ => new PlainContent("Worksheet.NothingToCreate"));
-		Add<RowTextsFilled>(c => new FilledContent("Row.TextsFilled",
-			[.. c.Texts.Select(text => new Protocol.Contract.FilledText(text.Placeholder, text.Column, SkippedOf(text.Skipped)))]));
-		Add<RowTextsMissing>(c => new EmptyContent("Row.TextsMissing",
-			[.. c.Texts.Select(text => new Protocol.Contract.MissingText(text.Placeholder, SkippedOf(text.Skipped)))]));
-		Add<PicturePlaced>(c => new PlacedContent("Picture.Placed", c.Shape, c.Column, CropOf(c.Crop),
-			[.. c.Skipped.Select(CropOf)]));
-		Add<PictureRecovered>(c => new RecoveredContent("Picture.Recovered", c.Shape,
-			[.. c.Causes.Select(ProblemNames.ToWire)]));
-		Add<PictureMissing>(c => new MissingContent("Picture.Missing", c.Shape, c.UsedFallback,
-			[.. c.Causes.Select(ProblemNames.ToWire)]));
-		Add<RowDone>(c => new SlideContent("Row.Done", c.Slide));
+		Add<RowStarted>(_ => new PlainContent("Row.Started"));
+		Add<RowDone>(c => new RowDoneContent("Row.Done", c.Slide, new Share(c.Texts.Filled, c.Texts.Total),
+			new Share(c.Images.Filled, c.Images.Total), c.Warnings, Seconds(c.Time)));
+		Add<ItemColumnBlank>(c => new ItemColumnContent("Item.ColumnBlank", Of(c.Item), c.Column));
+		Add<ItemColumnError>(c => new ItemErrorContent("Item.ColumnError", Of(c.Item), c.Column, c.Error));
+		Add<ItemColumnFailed>(c => new ItemCauseContent("Item.ColumnFailed", Of(c.Item), ProblemNames.ToWire(c.Cause)));
+		Add<ItemNextColumn>(c => new ItemColumnContent("Item.NextColumn", Of(c.Item), c.Column));
+		Add<ItemDownloading>(c => new ItemColumnContent("Item.Downloading", Of(c.Item), c.Column));
+		Add<ItemTryFailed>(c => new ItemStatusContent("Item.TryFailed", Of(c.Item), c.Status));
+		Add<ItemRetrying>(c =>
+			new ItemRetryContent("Item.Retrying", Of(c.Item), c.Attempt, c.Total, Seconds(c.Delay)));
+		Add<ItemNetworkLost>(c => new Protocol.Contract.ItemContent("Item.NetworkLost", Of(c.Item)));
+		Add<ItemNetworkBack>(c => new Protocol.Contract.ItemContent("Item.NetworkBack", Of(c.Item)));
+		Add<ItemDownloaded>(c => new ItemDownloadContent("Item.Downloaded", Of(c.Item), c.Bytes, Seconds(c.Time)));
+		Add<ItemReused>(c => new Protocol.Contract.ItemContent("Item.Reused", Of(c.Item)));
+		Add<ItemCropSkipped>(c => new ItemCropContent("Item.CropSkipped", Of(c.Item), CropOf(c.Crop)));
+		Add<ItemCropFailed>(c => new ItemCropContent("Item.CropFailed", Of(c.Item), CropOf(c.Crop)));
+		Add<ItemNextCrop>(c => new ItemCropContent("Item.NextCrop", Of(c.Item), CropOf(c.Crop)));
+		Add<ItemFilled>(c => new ItemColumnContent("Item.Filled", Of(c.Item), c.Column));
+		Add<ItemConditional>(c => new Protocol.Contract.ItemContent("Item.Conditional", Of(c.Item)));
+		Add<ItemMissing>(c => new ItemMissingContent("Item.Missing", Of(c.Item), c.Columns, (ItemResult)c.Result));
+		Add<ItemUnbound>(c => new Protocol.Contract.ItemContent("Item.Unbound", Of(c.Item)));
 	}
 
 	/// <summary>Checks whether a type of log content has a wire form.</summary>
@@ -119,10 +141,15 @@ internal static class WireModels
 			state.Error is null ? null : ProblemNames.ToWire(state.Error));
 	}
 
-	private static IReadOnlyList<Protocol.Contract.SkippedColumn> SkippedOf(
-		IReadOnlyList<Application.Generation.Models.SkippedColumn> columns)
+	private static Item Of(LogItem item)
 	{
-		return [.. columns.Select(column => new Protocol.Contract.SkippedColumn(column.Column, column.Error))];
+		return new Item((ItemKind)item.Kind, item.Name);
+	}
+
+	// A tenth of a second is as exact as anyone reads it.
+	private static double Seconds(TimeSpan time)
+	{
+		return Math.Round(time.TotalSeconds, 1);
 	}
 
 	private static Crop CropOf(RoiOption crop)

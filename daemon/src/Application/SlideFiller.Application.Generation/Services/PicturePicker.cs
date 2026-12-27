@@ -15,14 +15,15 @@
 using System.Drawing;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Generation.Logic;
+using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Images.Ports;
 using SlideFiller.Application.Images.Services;
 using SlideFiller.Application.Logging.Ports;
 using SlideFiller.Application.Storage.Ports;
 using SlideFiller.Domain.Documents.Workbooks;
+using SlideFiller.Domain.Generation.Jobs;
 using SlideFiller.Domain.Generation.Pictures;
 using SlideFiller.Domain.Generation.Recipes;
-using SlideFiller.Domain.Images.Cropping;
 using SlideFiller.Shared;
 using Image = SlideFiller.Domain.Images.Image;
 
@@ -31,19 +32,7 @@ namespace SlideFiller.Application.Generation.Services;
 /// <summary>The picture one image instruction gives for one row.</summary>
 /// <param name="Image">The picture for the slide, or <see langword="null" /> when the template keeps its own.</param>
 /// <param name="Column">The column the picture came from, or <see langword="null" /> without one.</param>
-/// <param name="Crop">The crop that was used, or <see langword="null" /> without a picture.</param>
-/// <param name="Skipped">The crops before it that found nothing to go by, such as a face.</param>
-/// <param name="Problems">What was wrong with each source that was tried, also with the one that was used.</param>
-internal sealed record PickedPicture(
-	SlidePicture? Image, string? Column, RoiOption? Crop, IReadOnlyList<RoiOption> Skipped,
-	IReadOnlyList<Problem> Problems)
-{
-	/// <summary>Whether the app itself failed on the way, which is told even when a picture was found.</summary>
-	public bool AppFailed => Problems.Any(problem => problem is PictureProblem.ProcessingFailed);
-
-	/// <summary>Whether the picture is the fallback one.</summary>
-	public bool IsFallback => Image is not null && Column is null;
-}
+internal readonly record struct PickedPicture(SlidePicture? Image, string? Column);
 
 /// <summary>Picks a picture: the columns in order, then the fallback.</summary>
 internal sealed class PicturePicker(
@@ -60,34 +49,35 @@ internal sealed class PicturePicker(
 	/// <param name="instruction">The sources and the crops.</param>
 	/// <param name="row">The cells of the row.</param>
 	/// <param name="size">The size of the frame the picture is cropped to.</param>
-	/// <param name="onDownloading">Told before a download starts.</param>
-	/// <param name="onCropping">Told before a picture is cropped.</param>
-	/// <param name="log">The log of the row.</param>
+	/// <param name="item">The shape the picture is for, as the log names it.</param>
+	/// <param name="tell">Told each step.</param>
+	/// <param name="enter">Told what it is at.</param>
+	/// <param name="log">The log of the row, for technical lines.</param>
 	/// <param name="ct">Cancels the wait for a download.</param>
-	/// <param name="onWaiting">Told when the wait for a lost network starts and ends.</param>
-	public async Task<PickedPicture> PickAsync(
-		ImageInstruction instruction, IReadOnlyDictionary<ColumnIdentifier, string> row, Size size,
-		Action<Uri>? onDownloading, Action? onCropping, ILog log, CancellationToken ct,
-		Action<bool>? onWaiting = null)
+	public async Task<PickedPicture> PickAsync(ImageInstruction instruction,
+		IReadOnlyDictionary<ColumnIdentifier, string> row, Size size, LogItem item, Action<ItemContent> tell,
+		Action<RowStage> enter, ILog log, CancellationToken ct)
 	{
-		var problems = new List<Problem>();
-		foreach (var column in instruction.Columns)
+		// Columns the worksheet does not have were told once for the whole worksheet.
+		var columns = instruction.Columns.Where(row.ContainsKey).ToList();
+		foreach (var column in columns)
 		{
-			var source = row.GetValueOrDefault(column)?.Trim();
+			if (column != columns[0]) tell(new ItemNextColumn(item, column.Name));
+
+			var source = row[column].Trim();
 			string path;
 			switch (ImageSourcePolicy.Classify(source, allowLocalPaths, out var url))
 			{
 				case ImageSourceKind.LocalFile:
-					path = source!;
+					path = source;
 					break;
 
 				case ImageSourceKind.Url:
-					var fetched = await cache.FetchAsync(url!, onDownloading, ct, onWaiting).ConfigureAwait(false);
+					var fetched = await cache.FetchAsync(url!, step => Follow(step, column.Name), ct).ConfigureAwait(false);
 					if (!fetched.TryGet(out var file, out var failure))
 					{
-						problems.Add(failure is PictureProblem picture
-							? picture with { Column = column.Name, Source = source! }
-							: failure);
+						tell(new ItemColumnFailed(item,
+							failure is PictureProblem picture ? picture with { Column = column.Name } : failure));
 						continue;
 					}
 
@@ -95,58 +85,61 @@ internal sealed class PicturePicker(
 					break;
 
 				case ImageSourceKind.NotAPicture:
-					problems.Add(new PictureProblem.NotAPicture(column.Name, source!));
+					tell(new ItemColumnFailed(item, new PictureProblem.NotAPicture(column.Name)));
 					continue;
 
 				case ImageSourceKind.PathNotFull:
-					problems.Add(new PictureProblem.PathNotFull(column.Name, source!));
+					tell(new ItemColumnFailed(item, new PictureProblem.PathNotFull(column.Name)));
 					continue;
 
 				default:
+					tell(new ItemColumnBlank(item, column.Name));
 					continue;
 			}
 
-			onCropping?.Invoke();
-			var cut = await CropAsync(path, column.Name, source!, size, instruction.Edit, log, ct).ConfigureAwait(false);
-			if (cut.Problem is not null) problems.Add(cut.Problem);
-			if (cut.Image is not null)
-				return new PickedPicture(cut.Image, column.Name, cut.Crop, cut.Skipped, problems);
+			if (await CropAsync(path, column.Name).ConfigureAwait(false) is not { } image) continue;
+			tell(new ItemFilled(item, column.Name));
+			return new PickedPicture(image, column.Name);
 		}
 
-		if (instruction.FallbackImagePath is not { } fallback)
-			return new PickedPicture(null, null, null, [], problems);
-		if (!files.FileExists(fallback))
+		if (instruction.FallbackImagePath is not { } fallback) return default;
+		return new PickedPicture(await CropAsync(fallback, null).ConfigureAwait(false), null);
+
+		async Task<SlidePicture?> CropAsync(string path, string? column)
 		{
-			problems.Add(new FallbackNotFound(fallback));
-			return new PickedPicture(null, null, null, [], problems);
+			enter(RowStage.CroppingImage);
+			await Places.WaitAsync(ct).ConfigureAwait(false);
+			try
+			{
+				var cut = await CutAsync(path, column, size, instruction.Edit, item, tell, log).ConfigureAwait(false);
+				if (cut.TryGet(out var image, out var problem)) return image;
+				tell(new ItemColumnFailed(item, problem));
+				return null;
+			}
+			finally
+			{
+				Places.Release();
+			}
 		}
 
-		onCropping?.Invoke();
-		var other = await CropAsync(fallback, null, fallback, size, instruction.Edit, log, ct).ConfigureAwait(false);
-		if (other.Problem is not null) problems.Add(other.Problem);
-		return new PickedPicture(other.Image, null, other.Crop, other.Skipped, problems);
+		void Follow(DownloadStep step, string column)
+		{
+			enter(step is DownloadStep.NetworkLost ? RowStage.WaitingForNetwork : RowStage.Downloading);
+			tell(step switch
+			{
+				DownloadStep.Started => new ItemDownloading(item, column),
+				DownloadStep.TryFailed failed => new ItemTryFailed(item, failed.Status),
+				DownloadStep.Retrying retry => new ItemRetrying(item, retry.Attempt, retry.Total, retry.Delay),
+				DownloadStep.NetworkLost => new ItemNetworkLost(item),
+				DownloadStep.NetworkBack => new ItemNetworkBack(item),
+				DownloadStep.Finished file => new ItemDownloaded(item, file.Bytes, file.Time),
+				_ => new ItemReused(item)
+			});
+		}
 	}
 
-	// A cut picture, a problem, or both when a crop failed and a later one worked.
-	private readonly record struct Cut(
-		SlidePicture? Image, RoiOption? Crop, IReadOnlyList<RoiOption> Skipped, PictureProblem? Problem);
-
-	private async Task<Cut> CropAsync(string path, string? column, string source, Size size, ImageEditInstruction edit,
-		ILog log, CancellationToken ct)
-	{
-		await Places.WaitAsync(ct).ConfigureAwait(false);
-		try
-		{
-			return await CutAsync(path, column, source, size, edit, log).ConfigureAwait(false);
-		}
-		finally
-		{
-			Places.Release();
-		}
-	}
-
-	private async Task<Cut> CutAsync(
-		string path, string? column, string source, Size size, ImageEditInstruction edit, ILog log)
+	private async Task<Result<SlidePicture>> CutAsync(string path, string? column, Size size, ImageEditInstruction edit,
+		LogItem item, Action<ItemContent> tell, ILog log)
 	{
 		try
 		{
@@ -155,7 +148,7 @@ internal sealed class PicturePicker(
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
 			                           or NotSupportedException)
 		{
-			return new Cut(null, null, [], new PictureProblem.LinkUnreachable(column, source));
+			return new PictureProblem.LinkUnreachable(column);
 		}
 
 		Image image;
@@ -166,35 +159,39 @@ internal sealed class PicturePicker(
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			Explain(log, path, ex);
-			return new Cut(null, null, [], IImageLoader.IsBroken(ex)
-				? new PictureProblem.ProcessingFailed(column, source)
-				: new PictureProblem.NotAPicture(column, source));
+			return IImageLoader.IsBroken(ex)
+				? new PictureProblem.ProcessingFailed(column)
+				: new PictureProblem.NotAPicture(column);
 		}
 
 		using var opened = image;
 		// A picture that already has the proportions of the frame has nothing to crop.
 		var fits = Fits(image.Metadata.Size, size);
-		var skipped = new List<RoiOption>();
-		PictureProblem? failure = null;
+		var failed = false;
 		// One option a time: to tell which one was used, and so that one that fails does not keep the next from its turn.
-		foreach (var option in edit.RoiOptions)
+		for (var i = 0; i < edit.RoiOptions.Count; i++)
+		{
+			var option = edit.RoiOptions[i];
+			if (i > 0) tell(new ItemNextCrop(item, option));
 			try
 			{
-				if (fits) return new Cut(Finish(path, image, image), option, skipped, failure);
+				if (fits) return Finish(path, image, image);
 
 				using var cropped = await cropper.CropAsync(image, size, option).ConfigureAwait(false);
-				if (cropped is not null) return new Cut(Finish(path, image, cropped), option, skipped, failure);
-				skipped.Add(option);
+				if (cropped is not null) return Finish(path, image, cropped);
+				tell(new ItemCropSkipped(item, option));
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				Explain(log, path, ex);
 				// Pixels that cannot be read are the fault of the file, and no other crop can help.
 				if (!IsReadable(image)) break;
-				failure = new PictureProblem.ProcessingFailed(column, source);
+				tell(new ItemCropFailed(item, option));
+				failed = true;
 			}
+		}
 
-		return new Cut(null, null, skipped, failure ?? new PictureProblem.CropFailed(column, source));
+		return failed ? new PictureProblem.ProcessingFailed(column) : new PictureProblem.CropFailed(column);
 	}
 
 	private static bool IsReadable(Image image)

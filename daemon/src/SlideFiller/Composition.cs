@@ -49,7 +49,6 @@ internal static class Composition
 		DaemonLog? log = null)
 	{
 		services.AddSingleton(configuration);
-		Log.Information("Registering Infrastructure services...");
 		services.AddLoggingServices();
 		services.AddSingleton<ContentWriter>(WriteContent);
 		services.AddStorageServices();
@@ -61,14 +60,12 @@ internal static class Composition
 		services.AddWorkflowServices();
 		services.AddUpdateServices();
 
-		Log.Information("Registering Application services...");
 		services.AddCloudApplication();
 		services.AddGenerationApplication();
 		services.AddImageApplication();
 		services.AddWorkflowRuntime();
 		services.AddUpdateApplication();
 
-		Log.Information("Registering Daemon services...");
 		services.AddSingleton(new DaemonInfo(AppRelease.Version, AppRelease.ReleasedAt, log?.Path ?? "",
 			NameAndPaths.UserPath));
 		services.AddDaemon(options, log);

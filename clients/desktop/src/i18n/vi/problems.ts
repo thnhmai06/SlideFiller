@@ -4,8 +4,6 @@ import type { problems as en } from "../en/problems";
 const drive = (path: string) => (/^[A-Za-z]:/.test(path) ? `Ổ ${path.slice(0, 2).toUpperCase()}` : "Ổ chứa thư mục");
 const again = "rồi bấm Tiếp tục.";
 const kept = (now: { kept: boolean }) => (now.kept ? "Phần đã làm vẫn còn. " : "");
-const picture = (source: string, why: string) => `${source}: ${why}`;
-
 const short: typeof en.short = {
   "Workbook.NotFound": (p) => `Không tìm thấy ${fileName(p.path)}`,
   "Workbook.Locked": (p) => `${fileName(p.path)} đang được mở ở chương trình khác`,
@@ -32,13 +30,13 @@ const short: typeof en.short = {
   "Presentation.OverwritesInput": (p) => `${fileName(p.path)} cũng là file mẫu của lượt chạy này`,
   "Presentation.UsedByAnotherRun": (p) => `Lượt chạy khác đang tạo ${fileName(p.path)}`,
   "Presentation.WillOverwrite": (p) => `Ghi đè ${fileName(p.path)}`,
-  "Picture.LinkUnreachable": (p) => picture(p.source, `không tải được${p.status ? ` (${p.status})` : ""}`),
-  "Picture.NotAPicture": (p) => picture(p.source, "không phải là ảnh"),
-  "Picture.TooLarge": (p) => picture(p.source, "ảnh quá lớn"),
-  "Picture.PathNotFull": (p) => picture(p.source, "đường dẫn không đầy đủ"),
-  "Picture.CropFailed": (p) => picture(p.source, "không cắt được ảnh"),
-  "Picture.ProcessingFailed": (p) => picture(p.source, "ứng dụng gặp lỗi khi xử lý ảnh"),
-  "Picture.FallbackNotFound": (p) => picture(p.path, "không tìm thấy ảnh thay thế"),
+  "Picture.LinkUnreachable": (p) => (p.status ? `lỗi ${p.status}` : "không truy cập được"),
+  "Picture.NotAPicture": () => "không phải là ảnh",
+  "Picture.TooLarge": () => "ảnh quá lớn",
+  "Picture.PathNotFull": () => "đường dẫn không đầy đủ",
+  "Picture.CropFailed": () => "không cắt được ảnh",
+  "Picture.ProcessingFailed": () => "ứng dụng gặp lỗi khi xử lý ảnh",
+  "Picture.FallbackNotFound": (p) => `${p.path}: không tìm thấy ảnh thay thế`,
   "Generation.NameMissing": () => "Lượt chạy chưa có tên",
   "Generation.NameTaken": (p) => `Đã có lượt chạy tên “${p.name}”`,
   "Generation.CompileFailed": () => "Có worksheet chưa tạo được",

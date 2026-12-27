@@ -30,7 +30,7 @@ Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách 
 
 Từ phải đứng riêng và có đủ dấu: `Ảnh nhân viên` và `photo_2` được tính, `Photographer` và `anh the` thì không. Các từ này chỉ đổi thứ tự gợi ý, bạn vẫn chọn được mọi cột.
 
-Nếu không có ảnh thay thế, các hàng đó giữ ảnh trên mẫu và không cắt. Trường hợp nào thì hàng đó cũng có một [cảnh báo](errors.md#picture-missing).
+Nếu không có ảnh thay thế, các hàng đó giữ ảnh trên mẫu và không cắt. Cả hai trường hợp đều có một [cảnh báo](errors.md#picture-missing), kể cả khi ô trống.
 
 ## Cách cắt {#crops}
 

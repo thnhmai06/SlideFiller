@@ -29,7 +29,7 @@ public static class Registration
 	extension(IServiceCollection services)
 	{
 		/// <summary>
-		///     Adds the system log reader and the factory of run logs.
+		///     Adds the factory of run logs.
 		/// </summary>
 		/// <returns>The updated service collection.</returns>
 		public IServiceCollection AddLoggingServices()
@@ -39,7 +39,6 @@ public static class Registration
 				builder.ClearProviders();
 				builder.AddSerilog(dispose: false);
 			});
-			services.AddSingleton<ISystemLogReader, SystemLogReader>();
 			// The host registers the ContentWriter.
 			services.AddSingleton<IRunLogFactory>(sp => new RunLogFactory(sp.GetRequiredService<ContentWriter>(),
 				sp.GetService<TimeProvider>() ?? TimeProvider.System));

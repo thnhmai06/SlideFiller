@@ -110,6 +110,7 @@ internal sealed class NetworkWatch(
 		if (await IsThereAsync(link, stopped).ConfigureAwait(false)) return false;
 
 		log.Write(LogLevel.Information, new NetworkLost());
+		log.Write(LogLevel.Information, new NetworkWaiting());
 		lock (_lock)
 		{
 			_back = Signal();
