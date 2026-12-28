@@ -191,11 +191,11 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       await expect(app.getByText("04/04")).toBeVisible({ timeout: 40_000 });
       // The second worksheet is nearly at a standstill, so it is still at work in the pictures.
       await daemon.ask("settings.update", { network: { maxBytesPerSecond: 100 } });
-      await app.setViewportSize({ width: 1200, height: 1100 });
+      await app.setViewportSize({ width: 1200, height: 1260 });
       await shot("progress");
       const firstRow = row(words.log.rows.name("1"));
       await firstRow.click();
-      await readme("progress", 1330);
+      await readme("progress", 1410);
       await firstRow.click();
       await app.setViewportSize(VIEWPORT);
       const { frame } = words.runs;
