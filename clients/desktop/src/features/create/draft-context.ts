@@ -1,7 +1,7 @@
 import { useStore } from "zustand";
 import { type Services, useServices } from "@/services/services";
 import { type Entry, NO_ENTRIES } from "./checks";
-import type { Book } from "./draft";
+import type { Box } from "./draft";
 import { createDraftStore, type DraftState, type DraftStore } from "./draft-store";
 
 const stores = new WeakMap<Services, DraftStore>();
@@ -22,9 +22,9 @@ export function useDraftState<T>(select: (state: DraftState) => T): T {
   return useStore(useDraft().store, select);
 }
 
-export const useBook = (id: string): Book | undefined =>
-  useDraftState(({ draft }) => draft.books.find((book) => book.id === id));
+export const useBox = (id: string): Box | undefined =>
+  useDraftState(({ draft }) => draft.boxes.find((box) => box.id === id));
 
-/** What the daemon says about the worksheets of a workbook. */
+/** What the daemon says about the worksheets of a box. */
 export const useEntries = (id: string): Entry[] =>
   useDraftState(({ preflight }) => preflight.entries.get(id) ?? NO_ENTRIES);

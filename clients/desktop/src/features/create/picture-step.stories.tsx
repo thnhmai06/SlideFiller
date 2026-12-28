@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { keptColors } from "@/components/ui/story-setup";
-import type { Book } from "./draft";
+import type { Box } from "./draft";
 import { DEFAULT_CROPS } from "./draft";
 import { PictureStep } from "./picture-step";
 import { StepHost, stepServices } from "./step-story";
@@ -9,12 +9,12 @@ import { StepHost, stepServices } from "./step-story";
 const some = stepServices();
 const vietnamese = stepServices({ language: "vi" });
 
-const ruled = (book: Book): Book => ({
-  ...book,
+const ruled = (box: Box): Box => ({
+  ...box,
   images: [{ shape: "Khung ảnh", columns: ["Ảnh"], crops: DEFAULT_CROPS, fallback: "" }],
 });
-const lost = (book: Book): Book => ({
-  ...book,
+const lost = (box: Box): Box => ({
+  ...box,
   images: [{ shape: "Cũ", columns: ["Ảnh"], crops: DEFAULT_CROPS, fallback: "", gone: true }],
 });
 

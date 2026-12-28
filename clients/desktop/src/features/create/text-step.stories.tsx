@@ -1,19 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { dark, keptColors } from "@/components/ui/story-setup";
-import type { Book } from "./draft";
+import type { Box } from "./draft";
 import { StepHost, slide, stepServices } from "./step-story";
 import { TextStep } from "./text-step";
 
 const some = stepServices();
+const unread = stepServices({ fails: true });
 const many = stepServices({
   slides: [slide(1, { placeholders: Array.from({ length: 40 }, (_, index) => `P${index + 1}`) })],
 });
 
 /** The saved template lost a placeholder that had a column. */
-const lost = (book: Book): Book => ({
-  ...book,
-  texts: [...book.texts, { placeholder: "Cũ", columns: ["Lớp"], gone: true }],
+const lost = (box: Box): Box => ({
+  ...box,
+  texts: [...box.texts, { placeholder: "Cũ", columns: ["Lớp"], gone: true }],
 });
 
 const meta = {
@@ -64,9 +65,9 @@ export const Many: Story = {
   },
 };
 
+/** The template is not read yet, so there is nothing to make rules of. */
 export const NoTemplate: Story = {
-  args: { template: null },
-  decorators: [some.decorator],
+  decorators: [unread.decorator],
 };
 
 export const Dark: Story = { ...dark, args: { arrange: lost }, decorators: [some.decorator, ...dark.decorators] };

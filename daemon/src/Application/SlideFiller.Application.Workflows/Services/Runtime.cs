@@ -173,7 +173,7 @@ public sealed class Runtime(
 			run.Published = view with { Jobs = [] };
 			foreach (var job in workflow.Jobs) job.Published = job.ToView();
 			events.Publish(new WorkflowAdded(view));
-			run.Log.Write(LogLevel.Information, new WorkflowStarted(workflow.Jobs.Count));
+			run.Log.Write(LogLevel.Information, new WorkflowStarted(workflow.Groups, workflow.Jobs.Count));
 			Touch(run);
 			Dispatch();
 		}
@@ -842,12 +842,11 @@ public sealed class Runtime(
 			job.Reset();
 			if (status == Status.Failed)
 				run.Workflow.LogFailure(job, problem!, error);
-			else if (status == Status.Complete)
-				run.Workflow.LogComplete(job);
 			else if (execution.Alone && status == Status.Paused)
 				job.Log.Write(LogLevel.Information, new JobPaused());
 			else if (execution.Alone && status == Status.Cancelled)
 				job.Log.Write(LogLevel.Information, new JobStopped());
+			if (status.IsOver) run.Workflow.LogEnded(job);
 			Changed(run, job);
 		}
 
@@ -966,8 +965,8 @@ public sealed class Runtime(
 		var over = run.Workflow.Status.IsOver;
 		if (over && !run.Over && !run.Deleting)
 		{
-			run.Log.Write(LogLevel.Information, new WorkflowFinished(run.Workflow.Jobs.Count, row.Warnings,
-				run.Workflow.Jobs.Count(job => job.Status == Status.Failed), run.Worked));
+			run.Log.Write(LogLevel.Information, new WorkflowFinished(run.Workflow.Groups,
+				run.Workflow.Jobs.Count, row.Warnings, run.Workflow.Jobs.Count(job => job.Status == Status.Failed), run.Worked));
 			run.Worked = TimeSpan.Zero;
 		}
 

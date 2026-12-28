@@ -8,11 +8,12 @@ The **Progress** tab shows the runs that are not over yet, and everything inside
 
 ## Levels
 
-There are four levels. Click a line to open it and see the next one. In each list one line is open at a time.
+There are five levels. Click a line to open it and see the next one. In each list one line is open at a time. A vertical line shows how far the innermost open level reaches; point at the run to see those of the levels around it too.
 
 | Level | Icon | Inside it |
 |---|---|---|
-| Run | Two linked dots | Its log and its workbooks |
+| Run | Two linked dots | Its log and its template slides |
+| Template slide | Slide | Its log and its workbooks |
 | Workbook | Sheet of paper | Its log and its worksheets |
 | Worksheet | Grid | Its log and its rows. A worksheet makes one presentation |
 | Row | Slide | The log of this row. A row makes one slide |
@@ -25,13 +26,13 @@ The bar stays in sight while you scroll.
 |---|---|
 | Totals on the left | How many runs there are, and how many of them are running |
 | **Pause all**, **Resume all**, **Stop all** | Act on every run in the list. **Resume all** takes the place of **Pause all** once nothing is left to pause. See [Run controls](controls.md) |
-| Search | [Finds](#search-and-filter) runs, workbooks and worksheets |
+| Search | [Finds](#search-and-filter) runs, template slides, workbooks and worksheets |
 | **Select** | [Picks several lines](controls.md#several-at-once) for one action |
 | Funnel | [Filters](#search-and-filter) by status |
 
 ## Search and filter
 
-**Search** looks in the names of runs, workbooks, worksheets and presentations. Accents do not matter, and small gaps are forgiven: `nhansu` finds *Nhân sự*. If the name of a run matches, you see all of it. Otherwise you see only the worksheets that match. Runs whose name matches come first.
+**Search** looks in the names of runs, template slides, workbooks, worksheets and presentations. Accents do not matter, and small gaps are forgiven: `nhansu` finds *Nhân sự*. If the name of a run matches, you see all of it. Otherwise you see only the worksheets that match. Runs whose name matches come first.
 
 The **funnel** keeps only worksheets with the statuses you tick: **Running**, **Waiting**, **Paused** or **Failed**. The box at the top of its list ticks all or none.
 
@@ -39,14 +40,14 @@ The bar shows how many runs were found. A run of which only a part matches says 
 
 While you search or filter, the order cannot be changed.
 
-## Line of a run, workbook or worksheet
+## Line of a run, template slide, workbook or worksheet {#line-of-a-run-workbook-or-worksheet}
 
 From left to right:
 
 | Part | Meaning |
 |---|---|
 | Handle ⠿ | Drag it to [change the order](controls.md#order-and-priority) |
-| Name | A dot behind the name of a run means that it is new and you have not opened it yet |
+| Name | A dot behind the name of a run means that it is new and you have not opened it yet. Behind the name of a template is the number of its slide |
 | Time, only for runs | When it started. Point at the name for the time it was created and the save folder |
 | Folder and file buttons | See [Files](#files) |
 | Number of warnings | Click it to open the next line in the log with a warning. <kbd>Shift</kbd>+click goes backwards |
@@ -68,13 +69,14 @@ From left to right:
 
 While a button takes effect, you see **Pausing…** or **Stopping…**.
 
-A run or workbook has the status of what is inside it. If anything in it is running, it is running; then waiting, paused, failed and stopped count, in this order. It is done only when everything in it is. A red mark beside the status says that something inside has failed while the rest goes on.
+A run, template slide or workbook has the status of what is inside it. If anything in it is running, it is running; then waiting, paused, failed and stopped count, in this order. It is done only when everything in it is. A red mark beside the status says that something inside has failed while the rest goes on.
 
 ## Files
 
 | Button | Where | What it opens |
 |---|---|---|
-| **Open folder** | Runs, workbooks and worksheets that are over | The folder with their presentations |
+| **Open folder** | Runs, template slides, workbooks and worksheets that are over | The folder with their presentations |
+| **Open** … | Template slides | The template in PowerPoint |
 | **Open presentation** | Worksheets that are over or paused and have at least one slide | The file in PowerPoint |
 
 If the folder is gone, the nearest one that is left opens, and a notice says so.

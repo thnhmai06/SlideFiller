@@ -12,7 +12,8 @@ export type RunTab = "progress" | "results";
 /** What this window remembers about the two run tabs. */
 export type RunsView = {
   /**
-   * What is open: one run in each tab, one workbook in a run, one worksheet in a workbook, one row in a worksheet. The key
+   * What is open: one run in each tab, one template in a run, one workbook in a template, one worksheet in a workbook,
+   * one row in a worksheet. The key
    * is what holds it, see `openKey`.
    */
   open: Record<string, string | number | null>;
@@ -41,8 +42,9 @@ type Command = "pause" | "stop" | "delete";
 
 export const openKey = {
   run: (tab: RunTab) => tab,
-  workbook: (run: Name) => `run\n${run}`,
-  worksheet: (run: Name, workbook: Name) => `workbook\n${run}\n${workbook}`,
+  template: (run: Name) => `run\n${run}`,
+  workbook: (run: Name, template: Name) => `template\n${run}\n${template}`,
+  worksheet: (run: Name, template: Name, workbook: Name) => `workbook\n${run}\n${template}\n${workbook}`,
   row: (sheet: string) => `worksheet\n${sheet}`,
 };
 
@@ -200,14 +202,15 @@ export function createRunsView({ client, mirror, navigation, files }: Services) 
     set((now) => ({ fullLogs: new Set([...now.fullLogs, log]), line: { log, number, turn: ++turn } }));
 
   /** Opens a run and what holds the worksheet, clearing a search that hides them. */
-  function show(tab: RunTab, { run, workbook, worksheet }: Target): void {
+  function show(tab: RunTab, { run, template, workbook, worksheet }: Target): void {
     findIn(tab, NO_FIND);
     set((now) => ({
       highlight: run,
       open: {
         ...now.open,
-        ...(workbook ? { [tab]: run, [openKey.workbook(run)]: workbook } : {}),
-        ...(workbook && worksheet ? { [openKey.worksheet(run, workbook)]: worksheet } : {}),
+        ...(template ? { [tab]: run, [openKey.template(run)]: template } : {}),
+        ...(template && workbook ? { [openKey.workbook(run, template)]: workbook } : {}),
+        ...(template && workbook && worksheet ? { [openKey.worksheet(run, template, workbook)]: worksheet } : {}),
       },
     }));
     setTimeout(() => get().highlight === run && set({ highlight: null }), HIGHLIGHT);

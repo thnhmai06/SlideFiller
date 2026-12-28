@@ -22,24 +22,33 @@ const run: Run = {
   saveFolder: "/s",
   logPath: "/log",
   warnings: 1,
-  workbooks: [
+  templates: [
     {
-      name: "Grades.xlsx",
-      path: "/d/Grades.xlsx",
+      name: "Report card",
+      path: "/d/Report card.pptx",
+      slide: 1,
       status: "Running",
       warnings: 1,
-      worksheets: [
+      workbooks: [
         {
-          name: "Class A",
-          source: "Class A",
-          presentation: "/s/Class A.pptx",
+          name: "Grades.xlsx",
+          path: "/d/Grades.xlsx",
           status: "Running",
-          order: 1,
-          current: ROWS,
-          total: ROWS + 100,
           warnings: 1,
-          finished: null,
-          error: null,
+          worksheets: [
+            {
+              name: "Class A",
+              source: "Class A",
+              presentation: "/s/Class A.pptx",
+              status: "Running",
+              order: 1,
+              current: ROWS,
+              total: ROWS + 100,
+              warnings: 1,
+              finished: null,
+              error: null,
+            },
+          ],
         },
       ],
     },
@@ -56,7 +65,7 @@ function makeLog(): string {
       attempt,
       message: "m",
       error: null,
-      at: { run: "R", workbook: "Grades.xlsx", worksheet: "Class A", row },
+      at: { run: "R", template: "Report card", workbook: "Grades.xlsx", worksheet: "Class A", row },
       content,
     });
   const lines = [

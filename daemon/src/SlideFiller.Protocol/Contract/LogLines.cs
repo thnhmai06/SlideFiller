@@ -20,19 +20,15 @@ namespace SlideFiller.Protocol.Contract;
 public sealed record PlainContent(string Type) : LogContent(Type);
 
 /// <summary>A run started.</summary>
-public sealed record WorksheetsContent(string Type, int Worksheets) : LogContent(Type);
+public sealed record RunStartedContent(string Type, int Templates, int Worksheets) : LogContent(Type);
 
 /// <summary>A run is over.</summary>
 /// <param name="Seconds">How long it was at work, without the time it was paused.</param>
-public sealed record SummaryContent(string Type, int Worksheets, int Warnings, int Failed, double Seconds)
+public sealed record SummaryContent(string Type, int Templates, int Worksheets, int Warnings, int Failed, double Seconds)
 	: LogContent(Type);
 
-/// <summary>A worksheet of the run is done.</summary>
-public sealed record WorksheetDoneContent(string Type, string Workbook, string Worksheet, int Slides, int Warnings)
-	: LogContent(Type);
-
-/// <summary>A worksheet of the run failed.</summary>
-public sealed record WorksheetFailedContent(string Type, string Workbook, string Worksheet, Problem Cause)
+/// <summary>All worksheets of a template of the run have ended.</summary>
+public sealed record TemplateDoneContent(string Type, string Template, int Worksheets, int Warnings, int Failed)
 	: LogContent(Type);
 
 /// <summary>The rows of a worksheet were read.</summary>

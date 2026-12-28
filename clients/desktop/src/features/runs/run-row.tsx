@@ -10,8 +10,8 @@ import { formatCount, formatNumber } from "@/lib/format";
 import { useWords } from "@/services/services";
 
 export type RunRowProps = {
-  /** 0 a run, 1 a workbook, 2 a worksheet, 3 a slide. */
-  level: 0 | 1 | 2 | 3;
+  /** 0 a run, 1 a template, 2 a workbook, 3 a worksheet, 4 a slide. */
+  level: 0 | 1 | 2 | 3 | 4;
   /** A row of a slide: its number, `null` while it is being made. */
   slide?: number | null;
   icon: IconName;
@@ -41,7 +41,7 @@ export type RunRowProps = {
 };
 
 /**
- * The one row of a run, a workbook, a worksheet and a slide. Columns: handle, icon, name, files, counts and words, slides,
+ * The one row of a run, a template, a workbook, a worksheet and a slide. Columns: handle, icon, name, files, counts and words, slides,
  * bar, controls. A click anywhere but on a control opens it.
  */
 export function RunRow(props: RunRowProps) {

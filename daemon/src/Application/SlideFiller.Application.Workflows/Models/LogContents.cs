@@ -17,7 +17,9 @@ using SlideFiller.Application.Logging.Models;
 namespace SlideFiller.Application.Workflows.Models;
 
 /// <summary>A run was started.</summary>
-public sealed record WorkflowStarted(int Jobs) : LogContent
+/// <param name="Groups">How many groups its jobs are in.</param>
+/// <param name="Jobs">How many jobs it has.</param>
+public sealed record WorkflowStarted(int Groups, int Jobs) : LogContent
 {
 	/// <inheritdoc />
 	public override string Message => $"Started with {Jobs} jobs.";
@@ -45,11 +47,12 @@ public sealed record WorkflowStopped : LogContent
 }
 
 /// <summary>The run ended.</summary>
+/// <param name="Groups">How many groups its jobs are in.</param>
 /// <param name="Jobs">How many jobs it has.</param>
 /// <param name="Warnings">How many warnings they have.</param>
 /// <param name="Failed">How many of them failed.</param>
 /// <param name="Time">How long jobs of it were at work, since the daemon started.</param>
-public sealed record WorkflowFinished(int Jobs, int Warnings, int Failed, TimeSpan Time) : LogContent
+public sealed record WorkflowFinished(int Groups, int Jobs, int Warnings, int Failed, TimeSpan Time) : LogContent
 {
 	/// <inheritdoc />
 	public override string Message => $"Finished: {Jobs} jobs, {Failed} failed, {Warnings} warnings.";

@@ -232,6 +232,12 @@
     "message": "m",
     "name": "Điểm HK2"
   },
+  "Generation.TemplateRepeated": {
+    "type": "Generation.TemplateRepeated",
+    "message": "m",
+    "path": "/in/t.pptx",
+    "slide": 2
+  },
   "Worksheet.ColumnNotFound": {
     "type": "Worksheet.ColumnNotFound",
     "message": "m",

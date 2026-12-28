@@ -7,6 +7,11 @@ export type LeavingProps<T> = {
   items: T[];
   /** The ids that match a search. The others are hidden and keep their state. Left out: all are shown. */
   shown?: ReadonlySet<string>;
+  /**
+   * Rows added to the list roll open. An item for which this is true is still filling, and its row grows once it is full.
+   * Left out: they are there at once.
+   */
+  filling?: (item: T) => boolean;
   className?: string;
   /** Shown once the last item is gone. */
   empty?: ReactNode;
@@ -17,6 +22,7 @@ export type LeavingProps<T> = {
 export function Leaving<T extends { id: string }>({
   items,
   shown,
+  filling,
   className,
   empty = null,
   children,
@@ -24,11 +30,14 @@ export function Leaving<T extends { id: string }>({
   const rows = useRef<Row<T>[]>([]);
   const [, redraw] = useReducer((count: number) => count + 1, 0);
   const turning = useRef<Turn[]>([]);
+  const started = useRef(false);
 
   // A row on its way out keeps its place while it goes.
   const next: Row<T>[] = items.map((item) => ({ item }));
   const here = new Set(items.map((item) => item.id));
-  const fewer = items.length < rows.current.filter((row) => !row.out).length;
+  const known = rows.current.filter((row) => !row.out);
+  const fewer = items.length < known.length;
+  const more = !!filling && started.current && items.length > known.length;
   rows.current.forEach((row, index) => {
     if (here.has(row.item.id) || !(row.out || fewer)) return;
     const above = rows.current[index - 1];
@@ -37,6 +46,7 @@ export function Leaving<T extends { id: string }>({
   });
   useLayoutEffect(() => {
     rows.current = next;
+    started.current = true;
   });
   // The rows have told which of them come and go. All are shown, then all are measured, then all move: one after the other
   // would lay the page out for each.
@@ -59,6 +69,8 @@ export function Leaving<T extends { id: string }>({
       out={!!out}
       hidden={!!shown && !out && !shown.has(item.id)}
       turning={turning.current}
+      added={more && !known.some((row) => row.item.id === item.id)}
+      filling={!!filling?.(item)}
       onGone={() => {
         rows.current = rows.current.filter((row) => row.item.id !== item.id);
         redraw();
@@ -73,9 +85,17 @@ export function Leaving<T extends { id: string }>({
 type Frames = [ReturnType<typeof open>, ReturnType<typeof shut>];
 /** A row that comes or goes in a search. Without frames nobody can see it, and it does so at once. */
 type Turn = { row: HTMLElement; start: (frames: Frames | null) => void };
-type RowProps = { out: boolean; hidden: boolean; turning: Turn[]; onGone: () => void; children: ReactNode };
+type RowProps = {
+  out: boolean;
+  hidden: boolean;
+  turning: Turn[];
+  added: boolean;
+  filling: boolean;
+  onGone: () => void;
+  children: ReactNode;
+};
 
-function LeavingRow({ out, hidden, turning, onGone, children }: RowProps) {
+function LeavingRow({ out, hidden, turning, added, filling, onGone, children }: RowProps) {
   const ref = useRef<HTMLDivElement>(null);
   const gone = useRef(onGone);
   gone.current = onGone;
@@ -114,6 +134,21 @@ function LeavingRow({ out, hidden, turning, onGone, children }: RowProps) {
     });
     return () => roll?.cancel();
   }, [hidden, turning]);
+
+  /* Rolls open when it was added, and from the height it has by then once it is full. */
+  const height = useRef<number | null>(added ? 0 : null);
+  const growth = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const from = growth.current?.playState === "running" ? row.offsetHeight : height.current;
+    growth.current?.cancel();
+    growth.current = null;
+    height.current = filling ? row.offsetHeight : null;
+    if (from === null || row.hidden || isStill() || from >= row.offsetHeight) return;
+    const start = from ? { ...open(row), height: `${from}px` } : shut(row);
+    growth.current = row.animate([start, open(row)], { duration: 260, easing: EASING });
+  }, [filling]);
 
   useLayoutEffect(() => {
     const row = ref.current;

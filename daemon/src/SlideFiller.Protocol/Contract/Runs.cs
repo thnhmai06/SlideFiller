@@ -28,9 +28,9 @@ public sealed record Run(
 	string SaveFolder,
 	string LogPath,
 	int Warnings,
-	IReadOnlyList<Workbook> Workbooks);
+	IReadOnlyList<Template> Templates);
 
-/// <summary>A run without its workbooks.</summary>
+/// <summary>A run without its templates.</summary>
 public sealed record RunInfo(
 	string Name,
 	Status Status,
@@ -41,10 +41,22 @@ public sealed record RunInfo(
 	string LogPath,
 	int Warnings);
 
-/// <summary>A workbook of a run with its worksheets.</summary>
+/// <summary>A template slide of a run with its workbooks.</summary>
+public sealed record Template(
+	string Name,
+	string Path,
+	int Slide,
+	Status Status,
+	int Warnings,
+	IReadOnlyList<Workbook> Workbooks);
+
+/// <summary>A template slide of a run without its workbooks.</summary>
+public sealed record TemplateInfo(string Name, string Path, int Slide, Status Status, int Warnings);
+
+/// <summary>A workbook of a template with its worksheets.</summary>
 public sealed record Workbook(string Name, string Path, Status Status, int Warnings, IReadOnlyList<Worksheet> Worksheets);
 
-/// <summary>A workbook of a run without its worksheets.</summary>
+/// <summary>A workbook of a template without its worksheets.</summary>
 public sealed record WorkbookInfo(string Name, string Path, Status Status, int Warnings);
 
 /// <summary>A worksheet of a run.</summary>
@@ -67,12 +79,12 @@ public sealed record Worksheet(
 #region Addresses
 
 /// <summary>The address of a worksheet.</summary>
-public sealed record WorksheetRef(string Run, string Workbook, string Worksheet);
+public sealed record WorksheetRef(string Run, string Template, string Workbook, string Worksheet);
 
 /// <summary>A worksheet of a run that is already named.</summary>
-public sealed record WorksheetName(string Workbook, string Worksheet);
+public sealed record WorksheetName(string Template, string Workbook, string Worksheet);
 
 /// <summary>The level of a run that a log line belongs to.</summary>
-public sealed record At(string Run, string? Workbook, string? Worksheet, int? Row);
+public sealed record At(string Run, string? Template, string? Workbook, string? Worksheet, int? Row);
 
 #endregion

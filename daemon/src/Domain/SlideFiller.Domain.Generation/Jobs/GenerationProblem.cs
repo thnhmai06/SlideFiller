@@ -26,6 +26,15 @@ public abstract record GenerationProblem : Problem
 		public override string Message => "The run has no name.";
 	}
 
+	/// <summary>One template slide is in two mappings.</summary>
+	/// <param name="Path">The path of the presentation.</param>
+	/// <param name="Slide">The number of the slide, from 1.</param>
+	public sealed record TemplateRepeated(string Path, int Slide) : GenerationProblem
+	{
+		/// <inheritdoc />
+		public override string Message => $"Slide {Slide} of '{Path}' is chosen twice.";
+	}
+
 	/// <summary>Another run has this name, or one that gives the same folder.</summary>
 	/// <param name="Name">The name that was asked for.</param>
 	public sealed record NameTaken(string Name) : GenerationProblem

@@ -101,6 +101,22 @@ public sealed class NamingTests
 	}
 
 	/// <summary>
+	///     Verifies that <see cref="Naming.SanitizeFileName" /> never returns a name that leads to another folder or
+	///     that Windows treats in its own way.
+	/// </summary>
+	[Theory]
+	[InlineData(".", "_")]
+	[InlineData("..", "_")]
+	[InlineData(". .", "_")]
+	[InlineData("Report.", "Report")]
+	[InlineData("CON", "_CON")]
+	[InlineData("nul.2026", "_nul.2026")]
+	public void SanitizeFileName_NameWithAMeaning_IsMadePlain(string input, string expected)
+	{
+		Naming.SanitizeFileName(input, "_").Should().Be(expected);
+	}
+
+	/// <summary>
 	///     Verifies that <see cref="Naming.SanitizeFileName" /> trims surrounding whitespace
 	///     from the input before processing.
 	/// </summary>

@@ -10,8 +10,8 @@ export type PathRowProps = {
   onOpen: () => void;
 };
 
-/** A path that a click copies, with a button that shows it in the file manager. */
-export function PathRow({ value, copyHint, doneLabel, openLabel, onOpen }: PathRowProps) {
+/** A path that a click copies. */
+export function CopyPath({ value, copyHint, doneLabel }: Pick<PathRowProps, "value" | "copyHint" | "doneLabel">) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
@@ -24,19 +24,26 @@ export function PathRow({ value, copyHint, doneLabel, openLabel, onOpen }: PathR
       () => {}, // refused by the system
     );
   return (
-    <div className="kit-pathrow">
-      <span className="kit-pathrow__value">
-        <button type="button" className="kit-pathrow__copy mono" title={copyHint} onClick={copy}>
-          {value}
-        </button>
-        <span className="kit-pathrow__done" role="status">
-          {done ? (
-            <>
-              <Icon name="checkmark" size={14} /> {doneLabel}
-            </>
-          ) : null}
-        </span>
+    <span className="kit-pathrow__value">
+      <button type="button" className="kit-pathrow__copy mono" title={copyHint} onClick={copy}>
+        {value}
+      </button>
+      <span className="kit-pathrow__done" role="status">
+        {done ? (
+          <>
+            <Icon name="checkmark" size={14} /> {doneLabel}
+          </>
+        ) : null}
       </span>
+    </span>
+  );
+}
+
+/** A path that a click copies, with a button that shows it in the file manager. */
+export function PathRow({ openLabel, onOpen, ...path }: PathRowProps) {
+  return (
+    <div className="kit-pathrow">
+      <CopyPath {...path} />
       <Button variant="tertiary" className="sg-btn--sm" onClick={onOpen}>
         <Icon name="folder-open" size={14} /> <span>{openLabel}</span>
       </Button>

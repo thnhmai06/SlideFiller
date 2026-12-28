@@ -20,6 +20,13 @@ src/i18n/        en and vi, one file for each feature
   daemon will do.
 - **No text in the code.** Every text shown is in `src/i18n`. English is the default and the source of the types, so a
   text missing in Vietnamese does not compile. A `Problem` gets its text from its name, never from `message`.
+- **A run is a tree** in Progress and Results: run, template slide, workbook, worksheet, row. A run always shows its
+  template slides, also with one. There is no command for a template or a workbook: theirs go to the worksheets under
+  them. A name is unique inside its parent only, so what keys or compares a worksheet takes its template too (`keyOf`).
+  A vertical line marks each open level while the pointer is on the run, and only the innermost one otherwise
+  (`.kit-run__body` in `ui-kit.css`).
+- **One of a kind is open at a time**, and what is opened is scrolled into view (`reveal` of `Fold`). The preview of the rows
+  in New is the exception: the page stays where it is.
 - **Large runs.** Events come in batches, components subscribe to the least they need, rows are memoised and long lists
   draw only what is visible. A worksheet that never came near is an empty row (`use-near.ts`), in New too, so dragging
   and the order still see all rows. What moves many rows at once reads all sizes before it writes any (`leaving.tsx`):
@@ -33,14 +40,19 @@ src/i18n/        en and vi, one file for each feature
   of its picture shapes.
 - **The splash can be skipped at any time**, with a click or any key. The app already runs behind it, and its screens
   show skeletons until the daemon answers.
-- **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer once (`busy`
-  of `StickyFooter`). The run is sent after that round, so the screen never changes in the middle of it. The light stops
-  while the user is asked about files to replace, and goes round again after a yes. Without motion nothing waits.
+- **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer (`busy` of
+  `StickyFooter`) until the daemon has the run. The run is sent after the first round at the earliest, so the light is always
+  seen. It stops while the user is asked about files to replace, and goes on after a yes. Without motion nothing waits.
 - **The theme** spreads from the button with a view transition on Windows and macOS. On Linux the colours fade
   (`app/theme.ts`): a view transition can end the process of WebKitGTK, and nothing tells beforehand on which machine.
 - **Motion can be turned off** in the settings (`still` of the preferences). `data-still` on the page then stops every CSS
   animation but those of the splash and the logo (`tokens/base.css`), and code that moves something asks `isStill()` first.
   It is also true when the system asks for less motion.
+- **New is built of boxes**, one for each template slide, each with its workbooks and their worksheets
+  (`features/create/draft.ts`). No two boxes have the same slide: the picker greys it, and the daemon's
+  `Generation.TemplateRepeated` blocks the run. A workbook that several boxes have is read once and its password asked
+  once, while ticks and row filters stay with the box (`draft-store.ts`). A template dropped into the window makes a box, a workbook
+  goes into the open one. A draft of an earlier build is not taken over.
 - **Columns are suggested by name.** The one named like the target comes first, then those that share the most letters with
   it. For a picture, the columns with a word such as *photo*, *ảnh* or *link* come before the latter (`isPictureColumn` in
   `features/create/draft.ts`). The words are listed in the user guide too, so change both.

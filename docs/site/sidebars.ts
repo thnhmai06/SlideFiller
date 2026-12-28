@@ -15,7 +15,7 @@ export default {
       type: "category",
       label: "New",
       collapsed: false,
-      items: ["run", "data", "templates", "placeholders", "pictures", "output", "start"],
+      items: ["run", "templates", "data", "placeholders", "pictures", "output", "start"],
     },
     {
       type: "category",

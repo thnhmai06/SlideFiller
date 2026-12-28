@@ -422,13 +422,13 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 				new PresentationSource(new PresentationIdentifier(InUser("template.pptx")), new SlideIdentifier(1)),
 				[], [], InUser("out", name, "Sheet1.pptx"), false)
 			{
-				WorkbookName = "data", Name = "Sheet1"
+				TemplateName = "template", WorkbookName = "data", Name = "Sheet1"
 			};
 			var input = new GenerationInput(new GenerationRequest(name, InUser("out"), ResultType.Pptx, false,
 				new Recipe([])), [plan]);
 			await store.AddAsync(
 				new WorkflowRecord(name, GenerationRun.KindName, readable ? codec.Write(input) : "{", 1, 1, now, null),
-				[new JobRecord(name, "data/Sheet1", "worksheet", Status.Paused, 1, 1, 0, null, null, "{}", now)]);
+				[new JobRecord(name, "template/data/Sheet1", "worksheet", Status.Paused, 1, 1, 0, null, null, "{}", now)]);
 		}
 	}
 }

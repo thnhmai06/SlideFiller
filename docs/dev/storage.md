@@ -4,10 +4,11 @@
 file themselves, and the state of each finished slide comes from there. There is no second store of slides and no request
 to page through one.
 
-- `at` says where a line belongs (`run`, `workbook`, `worksheet`, `row`), `attempt` how often that item was set going,
+- `at` says where a line belongs (`run`, `template`, `workbook`, `worksheet`, `row`), `attempt` how often that item was set going,
   `content` is a typed `LogContent` or `Problem`, and `message` one English sentence.
 - `ILog.At(level, id)` goes one level deeper; the workflow module does not know what the levels mean. `Generation` writes a
-  problem of a workbook once, on the workbook, even when it stops three jobs.
+  problem of a template once, on the template, and one of a workbook once under each of its templates, even when it stops
+  three jobs.
 - `LineFile` numbers a line, writes it, flushes it, and only then announces it, so a line that an event announced can be
   read. A file opened again goes on after its last line; a line torn by a crash is ended first.
 - Lines of `Information` and higher are sent as `run.logged`. `run.row.progressed` is live only and is

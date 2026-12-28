@@ -1,6 +1,7 @@
 {
   "Run.Started": {
     "type": "Run.Started",
+    "templates": 1,
     "worksheets": 2
   },
   "Run.Paused": {
@@ -14,6 +15,7 @@
   },
   "Run.Finished": {
     "type": "Run.Finished",
+    "templates": 1,
     "worksheets": 2,
     "warnings": 1,
     "failed": 0,
@@ -83,25 +85,15 @@
   "Run.NetworkWaiting": {
     "type": "Run.NetworkWaiting"
   },
-  "Run.WorksheetDone": {
-    "type": "Run.WorksheetDone",
-    "workbook": "Grades.xlsx",
-    "worksheet": "Class A",
-    "slides": 32,
-    "warnings": 2
+  "Template.Done": {
+    "type": "Template.Done",
+    "template": "DiemHK2-mau",
+    "worksheets": 3,
+    "warnings": 2,
+    "failed": 1
   },
-  "Run.WorksheetFailed": {
-    "type": "Run.WorksheetFailed",
-    "workbook": "Grades.xlsx",
-    "worksheet": "Class B",
-    "cause": {
-      "type": "Presentation.Locked",
-      "message": "m",
-      "path": "/out/b.pptx"
-    }
-  },
-  "Worksheet.TemplateOpened": {
-    "type": "Worksheet.TemplateOpened",
+  "Template.Opened": {
+    "type": "Template.Opened",
     "path": "/in/t.pptx",
     "slide": 2
   },

@@ -32,18 +32,18 @@ internal static class WireModels
 
 	static WireModels()
 	{
-		Add<WorkflowStarted>(c => new WorksheetsContent("Run.Started", c.Jobs));
+		Add<WorkflowStarted>(c => new RunStartedContent("Run.Started", c.Groups, c.Jobs));
 		Add<WorkflowPaused>(_ => new PlainContent("Run.Paused"));
 		Add<WorkflowResumed>(_ => new PlainContent("Run.Resumed"));
 		Add<WorkflowStopped>(_ => new PlainContent("Run.Stopped"));
-		Add<WorkflowFinished>(c => new SummaryContent("Run.Finished", c.Jobs, c.Warnings, c.Failed, Seconds(c.Time)));
+		Add<WorkflowFinished>(c =>
+			new SummaryContent("Run.Finished", c.Groups, c.Jobs, c.Warnings, c.Failed, Seconds(c.Time)));
 		Add<NetworkLost>(_ => new PlainContent("Run.NetworkLost"));
 		Add<NetworkWaiting>(_ => new PlainContent("Run.NetworkWaiting"));
 		Add<NetworkBack>(_ => new PlainContent("Run.NetworkBack"));
-		Add<WorksheetDone>(c =>
-			new WorksheetDoneContent("Run.WorksheetDone", c.Workbook, c.Worksheet, c.Slides, c.Warnings));
-		Add<WorksheetFailed>(c =>
-			new WorksheetFailedContent("Run.WorksheetFailed", c.Workbook, c.Worksheet, ProblemNames.ToWire(c.Cause)));
+		Add<TemplateOpened>(c => new TemplateContent("Template.Opened", c.Path, c.Slide));
+		Add<TemplateDone>(c =>
+			new TemplateDoneContent("Template.Done", c.Template, c.Worksheets, c.Warnings, c.Failed));
 		Add<JobWaiting>(_ => new PlainContent("Worksheet.Waiting"));
 		Add<JobStarted>(_ => new PlainContent("Worksheet.Started"));
 		Add<JobResumed>(_ => new PlainContent("Worksheet.Resumed"));
@@ -52,7 +52,6 @@ internal static class WireModels
 		Add<WorkbookOpened>(_ => new PlainContent("Workbook.Opened"));
 		Add<WorksheetRead>(c => new RowsContent("Worksheet.Read", c.Rows));
 		Add<WorksheetRowsChanged>(c => new ChangeContent("Worksheet.RowsChanged", c.Before, c.After));
-		Add<WorksheetTemplateOpened>(c => new TemplateContent("Worksheet.TemplateOpened", c.Path, c.Slide));
 		Add<WorksheetColumnSkipped>(c => new ColumnContent("Worksheet.ColumnSkipped", c.Column));
 		Add<WorksheetReplaced>(c => new PathContent("Worksheet.Replaced", c.Path));
 		Add<WorksheetSlidesFound>(c => new SlidesContent("Worksheet.SlidesFound", c.Slides));
@@ -111,8 +110,9 @@ internal static class WireModels
 		var at = line.At.ToDictionary(level => level.Key, level => level.Value);
 		var worksheet = at.GetValueOrDefault("worksheet")?.ToString();
 		var workbook = at.GetValueOrDefault("workbook")?.ToString();
+		var template = at.GetValueOrDefault("template")?.ToString();
 		return new Protocol.Contract.LogLine(checked((int)line.Number), line.Timestamp, (LineLevel)line.Level,
-			new At(run, workbook, worksheet, at.GetValueOrDefault("row") as int?), line.Attempt,
+			new At(run, template, workbook, worksheet, at.GetValueOrDefault("row") as int?), line.Attempt,
 			Content(line.Content), line.Message, line.Error);
 	}
 

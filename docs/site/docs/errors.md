@@ -30,7 +30,7 @@ The password was changed after you started the run. Set the old one again and re
 
 ### Staff.xlsx has no rows to use {#workbook-norows}
 
-No worksheet has rows, or your choice in step 1 leaves none. Check the checkboxes and **Rows to use**. The names of the columns do not count as a row.
+No worksheet has rows, or your choice in step 2 leaves none. Check the checkboxes and **Rows to use**. The names of the columns do not count as a row.
 
 ## Worksheet
 
@@ -74,7 +74,7 @@ SlideFiller cannot open presentations with a password. Remove it in PowerPoint u
 
 ### Template TeamCard.pptx no longer has slide 3 {#template-invalidslide}
 
-The slide you chose was deleted. Restore it, or choose another in step 2.
+The slide you chose was deleted. Restore it, or choose another in step 1.
 
 ### Nothing on the template slide would be replaced {#template-nothingtoreplace}
 
@@ -178,6 +178,10 @@ Type a **Run name** at the top.
 
 Choose another name, or delete the old run in Progress or Results. Capital and small letters make no difference.
 
+### Slide 1 of TeamCard.pptx is used twice {#generation-templaterepeated}
+
+Two template slides of the run have the same file and the same slide. Choose another slide in step 1, or remove one of them. To fill one slide from several workbooks, add them all in its step 2.
+
 ### Some worksheets cannot be created {#generation-compilefailed}
 
 Something changed since the last check, so the run did not start. Step 5 shows which worksheets are affected and why.
@@ -190,7 +194,7 @@ There is no room left for the presentation, or for the pictures waiting to go in
 
 ### The app cannot write to its own folder {#daemon-notwritable}
 
-SlideFiller keeps its data in a [folder of your user account](install.md#removal) and is not allowed to write there. Check the permissions of the folder, and whether a security program blocks the app.
+SlideFiller keeps its data in a [folder beside the app](install.md#data) and is not allowed to write there. Check the permissions of the folder, and whether a security program blocks the app.
 
 ### Something unexpected went wrong {#daemon-failed}
 

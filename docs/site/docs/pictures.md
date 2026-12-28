@@ -91,7 +91,7 @@ The low coordinate is the left or the top of the picture, the high one the right
 
 | Notice | What to do |
 |---|---|
-| No chosen worksheet has the assigned columns | Check the names, or choose the right worksheet in step 1 |
+| No chosen worksheet has the assigned columns | Check the names, or choose the right worksheet in step 2 |
 | The alternative picture for … was not found | The file was moved or deleted. Choose it again |
 | The template slide no longer has the shape … | It was renamed or removed in PowerPoint. Pick the new one in **Move to another shape…**, or click **Remove rule** |
 

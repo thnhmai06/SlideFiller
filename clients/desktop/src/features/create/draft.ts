@@ -5,16 +5,29 @@ import { fileName, stem } from "@/lib/paths";
 /** What the user prepares in New. Everything here is replaced, never changed, so a part that is the same object is the same. */
 export type Draft = {
   name: string;
-  /** Whether the user typed the name. Otherwise it follows the first workbook. */
+  /** Whether the user typed the name. Otherwise it follows the first template. */
   named: boolean;
   saveFolder: string;
   presentationType: "Pptx" | "Ppsx";
   allowLocalPaths: boolean;
-  books: Book[];
+  boxes: Box[];
 };
 
-export type Book = {
+/** One template slide and the data that fills it. */
+export type Box = {
   id: string;
+  template: Template;
+  /** A path is there at most once. */
+  books: Book[];
+  texts: TextRule[];
+  images: ImageRule[];
+  /** Rules that do not fit the chosen slide. They come back with theirs. */
+  spare: { texts: TextRule[]; images: ImageRule[] };
+  fillNotes: boolean;
+};
+
+/** A workbook in a box. What the file holds is the same in every box; the ticks and filters are the box's own. */
+export type Book = {
   path: string;
   /** What separates the columns of a text file. Empty: the daemon finds out. */
   separator: string;
@@ -24,12 +37,6 @@ export type Book = {
   problem: Problem | null;
   modified: number | null;
   sheets: Sheet[];
-  template: Template | null;
-  texts: TextRule[];
-  images: ImageRule[];
-  /** Rules that do not fit the chosen slide. They come back with theirs. */
-  spare: { texts: TextRule[]; images: ImageRule[] };
-  fillNotes: boolean;
 };
 
 export type Sheet = { name: string; rows: number; headers: string[]; included: boolean; filter: Filter };
@@ -44,6 +51,7 @@ export type Filter = {
 
 export type Template = {
   path: string;
+  /** 0: the first free one, once the file is read. */
   slide: number;
   /** `null` while it is read. */
   file: TemplateFile | null;
@@ -62,52 +70,64 @@ export const emptyDraft = (): Draft => ({
   saveFolder: "",
   presentationType: "Pptx",
   allowLocalPaths: false,
-  books: [],
+  boxes: [],
 });
 
-export const newBook = (id: string, path: string, above?: Book): Book => ({
-  id,
+export const newBox = (id: string, path: string, slide = 0, file: TemplateFile | null = null): Box => {
+  const box = {
+    id,
+    template: { path, slide, file },
+    books: [],
+    texts: [],
+    images: [],
+    spare: NO_RULES,
+    fillNotes: false,
+  };
+  return file ? fitRules(box, "pick") : box;
+};
+export const newBook = (path: string): Book => ({
   path,
   separator: "",
   reading: true,
   problem: null,
   modified: null,
   sheets: [],
-  // A new workbook starts from the one above it.
-  ...(above && usable(above)
-    ? {
-        template: above.template,
-        texts: above.texts,
-        images: above.images,
-        spare: above.spare,
-        fillNotes: above.fillNotes,
-      }
-    : { template: null, texts: [], images: [], spare: NO_RULES, fillNotes: false }),
 });
-const NO_RULES: Book["spare"] = { texts: [], images: [] };
+/** The workbook of another box, to join this one: read already, with every worksheet ticked and no filter. */
+export const joined = (book: Book): Book => ({
+  ...book,
+  sheets: book.sheets.map((sheet) => ({ ...sheet, included: true, filter: { kind: "all" } })),
+});
+const NO_RULES: Box["spare"] = { texts: [], images: [] };
 
-// #region State of a workbook
+/** The first slide of the file that no other box has, or 0 when there is none. */
+export const freeSlide = (file: TemplateFile, taken: ReadonlySet<number>) =>
+  file.slides.findIndex((_, index) => !taken.has(index + 1)) + 1;
+
+// #region State of a workbook and a box
 
 export const isLocked = (book: Book) =>
   book.problem?.type === "Workbook.PasswordRequired" || book.problem?.type === "Workbook.WrongPassword";
 /** The file gave nothing, and no password would help. */
 export const isUnread = (book: Book) => book.problem !== null && !isLocked(book);
 export const hasSeparator = (book: Book) => /\.(csv|tsv)$/i.test(book.path);
+/** Read, and its worksheets are there to be used. */
+export const isOpen = (book: Book) => !book.reading && !book.problem;
 
 /** Whether the template was read and has a slide. */
-export const usable = (book: Book) =>
-  !!book.template?.file && !book.template.file.problem && !isEmpty(book.template.file);
+export const usable = (box: Box) => !!box.template.file && !box.template.file.problem && !isEmpty(box.template.file);
 export const isEmpty = (file: TemplateFile) => !file.problem && file.slides.length === 0;
 /** The chosen slide, unless the template has it no longer. */
-export const slideOf = (book: Book): SlideSummary | undefined => book.template?.file?.slides[book.template.slide - 1];
-export const isReading = (book: Book) => book.reading || (book.template !== null && !book.template.file);
+export const slideOf = (box: Box): SlideSummary | undefined => box.template.file?.slides[box.template.slide - 1];
+export const isReading = (box: Box) => !box.template.file || box.books.some((book) => book.reading);
 
-/** Something was chosen for this workbook, so taking it out asks first. */
-export const hasChoices = (book: Book) =>
-  !!book.template || book.sheets.some((sheet) => !sheet.included || sheet.filter.kind !== "all");
+/** Some worksheet was left out or filtered, so taking the workbook out of its box asks first. */
+export const hasChoices = (book: Book) => book.sheets.some((sheet) => !sheet.included || sheet.filter.kind !== "all");
 /** Something was set in step 3 or 4, also for another slide of the template. */
-export const hasRules = (book: Book) =>
-  [book, book.spare].some(({ texts, images }) => texts.some(isSet) || images.some(isSet));
+export const hasRules = (box: Box) =>
+  [box, box.spare].some(({ texts, images }) => texts.some(isSet) || images.some(isSet));
+/** The box has something to lose: data or rules. */
+export const hasSettings = (box: Box) => box.books.length > 0 || hasRules(box);
 export const isSet = (rule: TextRule | ImageRule) => rule.columns.length > 0 || ("fallback" in rule && !!rule.fallback);
 
 // #endregion
@@ -143,10 +163,12 @@ export function countRows(sheet: Sheet): number {
 }
 
 /** The worksheets that become a presentation. */
-export const madeSheets = perBook((book: Book) =>
-  book.sheets.filter((sheet) => sheet.included && countRows(sheet) > 0),
+export const madeSheets = perBox((box: Box) =>
+  box.books.filter(isOpen).flatMap((book) => book.sheets.filter((sheet) => sheet.included && countRows(sheet) > 0)),
 );
-export const countSlides = (book: Book) => madeSheets(book).reduce((sum, sheet) => sum + countRows(sheet), 0);
+export const countSlides = (box: Box) => madeSheets(box).reduce((sum, sheet) => sum + countRows(sheet), 0);
+/** The worksheets of all workbooks of a box. */
+export const sheetsOf = (box: Box) => box.books.flatMap((book) => book.sheets);
 
 /** What was read, with the choices made for the worksheets it still has. New ones join only when all others were in. */
 export function withChoices(before: Sheet[], read: SheetSummary[]): Sheet[] {
@@ -166,7 +188,7 @@ export function withChoices(before: Sheet[], read: SheetSummary[]): Sheet[] {
 export const columnKey = (column: string) => column.trim().toLowerCase();
 
 /** An answer holds as long as its object, since no object changes. */
-function perBook<K extends object, V>(compute: (key: K) => V): (key: K) => V {
+function perBox<K extends object, V>(compute: (key: K) => V): (key: K) => V {
   const known = new WeakMap<K, V>();
   return (key) => {
     let value = known.get(key);
@@ -179,9 +201,9 @@ function perBook<K extends object, V>(compute: (key: K) => V): (key: K) => V {
 }
 
 /** The columns of the worksheets in use, each once, spelled as it was met first. */
-export const columnsOf = perBook((sheets: Sheet[]): string[] => {
+export const columnsOf = perBox((box: Box): string[] => {
   const seen = new Map<string, string>();
-  for (const { included, headers } of sheets) {
+  for (const { included, headers } of sheetsOf(box)) {
     if (!included) continue;
     for (const header of headers) {
       const key = columnKey(header);
@@ -202,39 +224,39 @@ export const isPictureColumn = (name: string) => PICTURE_WORD.test(name.normaliz
 export const spelled = (columns: string[], known: string[]) =>
   columns.map((column) => known.find((name) => columnKey(name) === columnKey(column)) ?? column);
 
-const keysOf = perBook((headers: string[]) => new Set(headers.map(columnKey)));
+const keysOf = perBox((headers: string[]) => new Set(headers.map(columnKey)));
 const hasAny = (sheet: Sheet, rule: { columns: string[] }) =>
   rule.columns.some((column) => keysOf(sheet.headers).has(columnKey(column)));
 
 /** The text rules that count: those of the notes only when notes are filled. */
-export const textsOf = perBook((book: Book) => (book.fillNotes ? book.texts : book.texts.filter((rule) => !rule.note)));
-export const usedColumns = perBook(
-  (book: Book) =>
+export const textsOf = perBox((box: Box) => (box.fillNotes ? box.texts : box.texts.filter((rule) => !rule.note)));
+export const usedColumns = perBox(
+  (box: Box) =>
     new Set(
-      [...textsOf(book), ...book.images].filter((rule) => !rule.gone).flatMap((rule) => rule.columns.map(columnKey)),
+      [...textsOf(box), ...box.images].filter((rule) => !rule.gone).flatMap((rule) => rule.columns.map(columnKey)),
     ),
 );
 
 /** No worksheet in use has a column of the rule. One of them is enough, because the columns are tried in turn. */
-export function lacksAll(book: Book, rule: TextRule | ImageRule): boolean {
+export function lacksAll(box: Box, rule: TextRule | ImageRule): boolean {
   if (rule.gone || !rule.columns.length) return false;
-  const chosen = book.sheets.filter((sheet) => sheet.included);
+  const chosen = sheetsOf(box).filter((sheet) => sheet.included);
   return chosen.length > 0 && !chosen.some((sheet) => hasAny(sheet, rule));
 }
 
 /** A worksheet in use without any column of some rule. When none has one, that is told at the rule. */
-export const lacksSome = (book: Book, sheet: Sheet) =>
+export const lacksSome = (box: Box, sheet: Sheet) =>
   sheet.included &&
-  [...textsOf(book), ...book.images].some(
-    (rule) => !rule.gone && rule.columns.length > 0 && !hasAny(sheet, rule) && !lacksAll(book, rule),
+  [...textsOf(box), ...box.images].some(
+    (rule) => !rule.gone && rule.columns.length > 0 && !hasAny(sheet, rule) && !lacksAll(box, rule),
   );
 
 export type HeaderIssue = { type: "oneColumn" } | { type: "nameless" } | { type: "twice"; columns: string[] };
 /** What is odd about the row the names come from. */
-export function headerIssues(book: Book, sheet: Sheet): HeaderIssue[] {
+export function headerIssues(box: Box, book: Book, sheet: Sheet): HeaderIssue[] {
   if (!sheet.included || !sheet.headers.length) return [];
   const keys = sheet.headers.map(columnKey);
-  const used = usedColumns(book);
+  const used = usedColumns(box);
   const issues: HeaderIssue[] = [];
   if (hasSeparator(book) && keys.length === 1 && /[,;\t|]/.test(keys[0])) issues.push({ type: "oneColumn" });
   // A spacer column without a name is common, so only a mostly nameless row is told.
@@ -270,12 +292,12 @@ export const shapeNames = (shapes: ShapeSummary[]) => [...new Set(shapes.map((sh
  * `file`: the template was saved again, so a rule in use that lost its place stays in sight. `pick`: the user chose
  * another slide or template, which lets those go.
  */
-export function fitRules(book: Book, why: "file" | "pick"): Book {
-  const slide = slideOf(book);
-  if (!slide) return book;
-  const { spare } = book;
-  const texts = [...book.texts, ...spare.texts.filter((o) => !book.texts.some((r) => r.placeholder === o.placeholder))];
-  const images = [...book.images, ...spare.images.filter((o) => !book.images.some((r) => r.shape === o.shape))];
+export function fitRules(box: Box, why: "file" | "pick"): Box {
+  const slide = slideOf(box);
+  if (!slide) return box;
+  const { spare } = box;
+  const texts = [...box.texts, ...spare.texts.filter((o) => !box.texts.some((r) => r.placeholder === o.placeholder))];
+  const images = [...box.images, ...spare.images.filter((o) => !box.images.some((r) => r.shape === o.shape))];
   const kept = <R extends TextRule | ImageRule>(rules: R[], inUse: R[], hasPlace: (rule: R) => boolean) =>
     why === "pick"
       ? []
@@ -289,14 +311,14 @@ export function fitRules(book: Book, why: "file" | "pick"): Book {
     const columns = texts.find((rule) => rule.placeholder === placeholder)?.columns ?? [];
     return onSlide.has(placeholder) ? { placeholder, columns } : { placeholder, columns, note: true };
   });
-  const lostTexts = kept(texts, book.texts, (rule) => placeholders.includes(rule.placeholder));
+  const lostTexts = kept(texts, box.texts, (rule) => placeholders.includes(rule.placeholder));
 
   const shapes = new Set(shapeNames(slide.shapes));
   const nextImages = images.filter((rule) => shapes.has(rule.shape)).map(({ gone: _, ...rule }) => rule);
-  const lostImages = kept(images, book.images, (rule) => shapes.has(rule.shape));
+  const lostImages = kept(images, box.images, (rule) => shapes.has(rule.shape));
   const gone = new Set<string>([...lostTexts.map((r) => r.placeholder), ...lostImages.map((r) => r.shape)]);
   return {
-    ...book,
+    ...box,
     texts: [...nextTexts, ...lostTexts],
     images: [...nextImages, ...lostImages],
     spare: {
@@ -306,47 +328,55 @@ export function fitRules(book: Book, why: "file" | "pick"): Book {
   };
 }
 
-/** `to` with the template and the rules of `from` in place of its own, less the columns it does not have. */
-export function copyRules(from: Book, to: Book): Book {
-  const known = columnsOf(to.sheets);
-  const had = (columns: string[]) => spelled(columns, known).filter((column) => known.includes(column));
+/**
+ * `to` with the data and the rules of `from` in place of its own. It keeps its slide, and a rule goes where the
+ * placeholder or shape of the same name is.
+ */
+export function copyBox(from: Box, to: Box): Box {
   return fitRules(
     {
       ...to,
-      template: from.template,
+      books: from.books,
       fillNotes: from.fillNotes,
-      texts: from.texts.filter((rule) => !rule.gone).map((rule) => ({ ...rule, columns: had(rule.columns) })),
-      images: from.images
-        .filter((rule) => !rule.gone)
-        .map((rule) => ({ ...rule, columns: had(rule.columns) }))
-        .filter(isSet),
+      texts: from.texts.filter((rule) => !rule.gone),
+      images: from.images.filter((rule) => !rule.gone && isSet(rule)),
       spare: NO_RULES,
     },
     "pick",
   );
 }
 
-/** `book` with another template. Rules are kept only when the one before could not be used, such as after a typo. */
-export function withTemplate(book: Book, path: string, file: TemplateFile | null): Book {
-  const next: Book = {
-    ...book,
-    template: { path, slide: 1, file },
-    ...(usable(book) ? { images: [], spare: NO_RULES } : {}),
+/**
+ * `box` with another template, at `slide`. Rules are kept only when the one before could not be used, such as after a
+ * typo.
+ */
+export function withTemplate(box: Box, path: string, file: TemplateFile | null, slide = 0): Box {
+  const next: Box = {
+    ...box,
+    template: { path, slide, file },
+    ...(usable(box) ? { images: [], spare: NO_RULES } : {}),
   };
   return file ? fitRules(next, "pick") : next;
 }
 
 // #endregion
 
-/** The name of the run: the typed one, or that of the first workbook, numbered when a run has it already. */
+/** The name of the run: the typed one, or that of the first template, numbered when a run has it already. */
 export function runName(draft: Draft, taken: ReadonlySet<string>): string {
-  if (draft.named || !draft.books.length) return draft.name;
-  const first = stem(draft.books[0].path);
+  if (draft.named || !draft.boxes.length) return draft.name;
+  const first = stem(draft.boxes[0].template.path);
   let name = first;
   for (let i = 2; taken.has(nameKey(name)); i++) name = `${first} (${i})`;
   return name;
 }
 
-/** Whether another workbook has the same file name, so the folder has to tell them apart. */
-export const hasTwin = (books: Book[], book: Book) =>
-  books.some((other) => other !== book && nameKey(fileName(other.path)) === nameKey(fileName(book.path)));
+/** The file names that more than one path has, so the folder has to tell them apart. */
+export function twinNames(paths: string[]): Set<string> {
+  const seen = new Set<string>();
+  const found = new Set<string>();
+  for (const path of new Set(paths)) {
+    const name = nameKey(fileName(path));
+    (seen.has(name) ? found : seen).add(name);
+  }
+  return found;
+}

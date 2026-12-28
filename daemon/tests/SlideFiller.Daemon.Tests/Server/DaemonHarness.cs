@@ -123,11 +123,11 @@ internal sealed class DaemonHarness : IAsyncDisposable
 		return _stop.CancelAsync();
 	}
 
-	// The test runs have one workbook each, named after the run.
+	// The test runs have one template and one workbook each, named after the run.
 	private static RunShape Shape(Workflow run)
 	{
 		return new RunShape("/out", $"/logs/{run.Name}.log", run.Jobs.ToDictionary(job => job.Name,
-			job => new WorksheetShape(run.Name, "S", "/in/a.xlsx", "S", $"/out/{run.Name}.pptx")));
+			job => new WorksheetShape(run.Name, "/in/t.pptx", 1, run.Name, "S", "/in/a.xlsx", "S", $"/out/{run.Name}.pptx")));
 	}
 
 	// Mediator creates every handler up front, so each port a handler asks for needs some registration.

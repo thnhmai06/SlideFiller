@@ -36,6 +36,7 @@
     "worksheets": [
       {
         "run": "Điểm HK2",
+        "template": "DiemHK2-mau",
         "workbook": "DiemHK2",
         "worksheet": "Lop10C"
       }
@@ -45,6 +46,7 @@
     "worksheets": [
       {
         "run": "Điểm HK2",
+        "template": "DiemHK2-mau",
         "workbook": "DiemHK2",
         "worksheet": "Lop10C"
       }
@@ -54,6 +56,7 @@
     "worksheets": [
       {
         "run": "Điểm HK2",
+        "template": "DiemHK2-mau",
         "workbook": "DiemHK2",
         "worksheet": "Lop10C"
       }
@@ -66,11 +69,13 @@
     "run": "Điểm HK2",
     "worksheets": [
       {
+        "template": "DiemHK2-mau",
         "workbook": "DiemHK2",
         "worksheet": "Lop11A"
       }
     ],
     "before": {
+      "template": "DiemHK2-mau",
       "workbook": "DiemHK2",
       "worksheet": "Lop10C"
     }
@@ -79,6 +84,7 @@
     "run": "Điểm HK2",
     "worksheets": [
       {
+        "template": "DiemHK2-mau",
         "workbook": "DiemHK2",
         "worksheet": "Lop11A"
       }

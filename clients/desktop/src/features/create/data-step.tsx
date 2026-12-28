@@ -1,130 +1,86 @@
-import { memo, useEffect, useRef, useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Dropdown } from "@/components/ui/dropdown";
-import { Field } from "@/components/ui/field";
-import { Fold, useRoll } from "@/components/ui/fold";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
+import { Button } from "@/components/ui/button";
 import { fuzzySearch } from "@/components/ui/fuzzy-search";
+import { Icon } from "@/components/ui/icon";
 import { Leaving } from "@/components/ui/leaving";
+import { isStill } from "@/components/ui/motion";
 import { Notice } from "@/components/ui/notice";
 import { SearchField } from "@/components/ui/search-field";
-import { Segmented } from "@/components/ui/segmented";
-import { useNear } from "@/components/ui/use-near";
-import { WHOLE_ONLY } from "@/components/ui/whole-only";
-import type { PreviewRow, Problem } from "@/daemon/contract";
-import type { Words } from "@/i18n/en";
-import { problemText } from "@/i18n/problem-text";
-import { formatNumber } from "@/lib/format";
+import { nameKey } from "@/lib/names";
+import { EXTENSIONS, fileName, folderOf } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
+import type { Ask } from "./box-card";
 import { hasNoData } from "./checks";
-import {
-  type Book,
-  columnKey,
-  countRows,
-  type Filter,
-  type HeaderIssue,
-  hasSeparator,
-  headerIssues,
-  isValid,
-  lacksSome,
-  rowRange,
-  type Sheet,
-  usedColumns,
-} from "./draft";
-import { useBook, useDraft } from "./draft-context";
-import { toFile, toFilter } from "./request";
+import { addBooks, findBooks, useView } from "./create-view";
+import type { Box } from "./draft";
+import { useDraft, useDraftState } from "./draft-context";
+import { bookTwins, WorkbookCard } from "./workbook-card";
 
-/** A list longer than this scrolls in its own area, so the steps below stay in reach. */
-const MANY = 10;
-const PREVIEW_ROWS = 20;
+const NOTICE_TIME = 5000;
+/** As long as a new row needs to roll open and fill. */
+const FOLLOW_TIME = 700;
 
-const issueText = (words: Words, issue: HeaderIssue) =>
-  issue.type === "twice" ? words.create.data.twice(issue.columns.join(", ")) : words.create.data[issue.type];
-
-/** Step 1: the worksheets and their rows. */
-export function DataStep({ book }: { book: Book }) {
+/** Step 2: the workbooks of the box, each with its worksheets. */
+export function DataStep({ box, onAsk }: { box: Box; onAsk: (ask: Ask) => void }) {
   const words = useWords();
   const text = words.create.data;
   const draft = useDraft();
-  const [query, setQuery] = useState("");
-  const [previewing, setPreviewing] = useState<string | null>(null);
-  const listed = fuzzySearch(book.sheets, query, (sheet) => sheet.name);
-  const names = new Set(listed.map((sheet) => sheet.name));
-  const all = listed.length > 0 && listed.every((sheet) => sheet.included);
-  const many = book.sheets.length > MANY;
-  const used = [...usedColumns(book)].join("\n");
+  const query = useView((view) => view.find[box.id] ?? "");
+  const count = box.books.length;
+  const found = fuzzySearch(box.books, query, (book) => fileName(book.path));
+  const many = count > 1;
+  const [note, setNote] = useState<{ text: string } | null>(null);
+  useEffect(() => {
+    if (!note) return;
+    const timer = setTimeout(() => setNote(null), NOTICE_TIME);
+    return () => clearTimeout(timer);
+  }, [note]);
+
+  /* A search never hides a workbook that was just added, and the list goes to it. */
   const list = useRef<HTMLDivElement>(null);
-  const { isNear, look } = useNear(list, many ? listed.length : 0);
-  // Those that do not match come last, so the places of the others are known.
-  const rows = [...listed, ...book.sheets.filter((sheet) => !names.has(sheet.name))];
+  const before = useRef(count);
+  useEffect(() => {
+    const added = count > before.current;
+    before.current = count;
+    if (added || !count) findBooks(draft, box.id, "");
+    if (added && list.current) return follow(list.current);
+  }, [count, draft, box.id]);
 
   return (
     <>
-      {hasSeparator(book) ? (
-        <Field label={text.separator}>
-          <Dropdown
-            label={text.separator}
-            placeholder={text.separators.auto}
-            value={book.separator}
-            onChange={(separator) => void draft.setSeparator(book.id, separator)}
-            options={[
-              { value: "", label: text.separators.auto },
-              { value: ",", label: text.separators.comma },
-              { value: ";", label: text.separators.semicolon },
-              { value: "\t", label: text.separators.tab },
-              { value: "|", label: text.separators.pipe },
-            ]}
+      <div className="kit-bookshead">
+        <AddWorkbook box={box} onSkip={(text) => setNote(text ? { text } : null)} />
+        {count ? (
+          <SearchField
+            label={text.searchBooks}
+            clearLabel={words.common.clearSearch}
+            value={query}
+            onChange={(typed) => findBooks(draft, box.id, typed)}
           />
-        </Field>
+        ) : null}
+      </div>
+      {note ? <Notice tone="info">{note.text}</Notice> : null}
+      {count && !found.length ? (
+        <p className="small muted" role="status">
+          {text.noBookMatch}
+        </p>
       ) : null}
-      {book.sheets.length ? (
-        <div className="kit-selectall">
-          <Checkbox
-            checked={all}
-            disabled={!listed.length}
-            mixed={!all && listed.some((sheet) => sheet.included)}
-            onChange={() =>
-              draft.changeBook(book.id, (now) => ({
-                ...now,
-                sheets: now.sheets.map((sheet) => (names.has(sheet.name) ? { ...sheet, included: !all } : sheet)),
-              }))
-            }
-          >
-            {query.trim() ? text.selectFound(listed.length) : text.selectAll}
-          </Checkbox>
-          <SearchField label={text.search} clearLabel={words.common.clearSearch} value={query} onChange={setQuery} />
-        </div>
-      ) : null}
-      {/* A long list scrolls, so the keyboard has to reach it. */}
+      {/* Several workbooks scroll in their own area, so the steps below stay in reach, also by keyboard. */}
       <div
         ref={list}
-        className={many ? "kit-sheets kit-many" : "kit-sheets"}
-        onScroll={many ? look : undefined}
-        {...(many ? { tabIndex: 0, role: "region", "aria-label": text.sheets } : null)}
+        className={many ? "kit-books kit-many" : "kit-books"}
+        {...(many ? { tabIndex: 0, role: "region", "aria-label": text.books } : null)}
       >
-        {listed.length || !book.sheets.length ? null : <p className="small muted">{text.noMatch}</p>}
-        <Leaving items={rows.map((sheet, index) => ({ id: sheet.name, sheet, index }))} shown={names}>
-          {({ sheet, index }) => {
-            // A worksheet that is rolling up still shows its notices.
-            const on = sheet.included ? sheet : { ...sheet, included: true };
-            return (
-              <SheetRow
-                bookId={book.id}
-                sheet={sheet}
-                near={!many || isNear(index)}
-                many={many}
-                used={used}
-                orphan={lacksSome(book, on)}
-                notes={headerIssues(book, on)
-                  .map((issue) => issueText(words, issue))
-                  .join("\n")}
-                previewing={previewing === sheet.name}
-                onPreview={setPreviewing}
-              />
-            );
-          }}
+        <Leaving
+          items={box.books.map((book) => ({ id: book.path, book }))}
+          shown={new Set(found.map((book) => book.path))}
+          filling={({ book }) => book.reading}
+        >
+          {({ book }) => <WorkbookCard box={box} book={book} onAsk={onAsk} />}
         </Leaving>
       </div>
-      {hasNoData(book) ? (
+      {hasNoData(box) ? (
         <Notice tone="danger" data-issue="block">
           {text.noData}
         </Notice>
@@ -133,253 +89,150 @@ export function DataStep({ book }: { book: Book }) {
   );
 }
 
-type RowProps = {
-  bookId: string;
-  sheet: Sheet;
-  /** Close to what the list shows. */
-  near: boolean;
-  many: boolean;
-  /** The columns some rule reads, one per line. */
-  used: string;
-  orphan: boolean;
-  /** What is odd about the column names, one per line. */
-  notes: string;
-  previewing: boolean;
-  onPreview: (name: string | null) => void;
-};
+/** Brings the last row of a list into view while the row rolls open. The user's own scrolling ends it. */
+function follow(list: HTMLElement) {
+  const row = list.lastElementChild as HTMLElement | null;
+  const until = performance.now() + FOLLOW_TIME;
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    list.removeEventListener("wheel", stop);
+    list.removeEventListener("pointerdown", stop);
+  };
+  const step = () => {
+    if (!row || performance.now() > until) return stop();
+    const left = Math.min(row.offsetTop, list.scrollHeight - list.clientHeight) - list.scrollTop;
+    // A part of the way in each frame, whole pixels at least, so it slows down as it arrives.
+    list.scrollTop += isStill() ? left : Math.sign(left) * Math.ceil(Math.abs(left) / 5);
+    frame = requestAnimationFrame(step);
+  };
+  list.addEventListener("wheel", stop, { passive: true });
+  list.addEventListener("pointerdown", stop);
+  frame = requestAnimationFrame(step);
+  return stop;
+}
 
-/*
- * Only strings, flags and the worksheet itself, so an edit of one row draws that row. A workbook can have thousands, so a
- * row is empty until it comes near, and stays drawn from then on. What the footer leads to is always drawn.
+/**
+ * Adds workbooks to the box. It offers those that other boxes have loaded, and a file dialog; with none loaded it opens
+ * the dialog at once.
  */
-const SheetRow = memo(function SheetRow(props: RowProps) {
-  const { near, sheet, orphan, notes } = props;
-  const [drawn, setDrawn] = useState(near);
-  if (near && !drawn) setDrawn(true);
-  if (near || drawn || (sheet.included && (orphan || notes || !isValid(sheet.filter)))) return <DrawnRow {...props} />;
-  return (
-    <div className="kit-sheet" data-sheet={sheet.name} style={{ contain: "size", containIntrinsicSize: "80px" }} />
-  );
-});
-
-function DrawnRow(props: RowProps) {
-  const { bookId, sheet, many, used, orphan, notes, previewing, onPreview } = props;
+function AddWorkbook({ box, onSkip }: { box: Box; onSkip: (text: string) => void }) {
   const words = useWords();
-  const text = words.create.data;
+  const text = words.create;
   const draft = useDraft();
-  const [shown, ref] = useRoll<HTMLDivElement>(sheet.included, ".kit-sheet", ".kit-sheet__more");
-  const edit = (change: Partial<Sheet>) =>
-    draft.changeBook(bookId, (book) => ({
-      ...book,
-      sheets: book.sheets.map((other) => (other.name === sheet.name ? { ...other, ...change } : other)),
-    }));
-  const count = countRows(sheet);
-  const bad = sheet.included && !isValid(sheet.filter);
-  const flag = sheet.included ? "warn" : undefined;
+  const { files } = useServices();
+  const loaded = useDraftState(
+    useShallow((state) => {
+      const paths: string[] = [];
+      const known = box.books.map((book) => book.path);
+      for (const { path } of state.draft.boxes.flatMap((other) => other.books)) {
+        if (known.some((other) => draft.samePath(other, path))) continue;
+        known.push(path);
+        paths.push(path);
+      }
+      return paths;
+    }),
+  );
+  const twins = useDraftState((state) => bookTwins(state.draft.boxes));
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = () => root.current?.querySelector<HTMLElement>(":scope > .sg-btn");
+  const items = () => [...(root.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+  const shown = open && loaded.length > 0;
+  useEffect(() => {
+    if (shown) root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [shown]);
+
+  const close = () => {
+    setOpen(false);
+    button()?.focus();
+  };
+  const add = (paths: string[]) => {
+    const known = addBooks(draft, box.id, paths);
+    onSkip(known ? text.skippedKnown(known) : "");
+  };
+  const pick = async () => {
+    const paths = await files.pick({
+      title: text.pickTitle,
+      kind: text.pickKind,
+      extensions: EXTENSIONS.workbook,
+      many: true,
+    });
+    if (paths.length) add(paths);
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!shown) {
+      if (event.key === "ArrowDown" && loaded.length) {
+        event.preventDefault();
+        setOpen(true);
+      }
+      return;
+    }
+    const all = items();
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1 + all.length, Home: 0, End: all.length - 1 }[event.key];
+    if (event.key === "Escape") close();
+    else if (to !== undefined) all[to % all.length]?.focus();
+    else return;
+    event.preventDefault();
+  };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the keys come from the button and the items inside.
     <div
-      className={sheet.included ? "kit-sheet" : "kit-sheet is-off"}
-      data-sheet={sheet.name}
-      // Rows out of view are not laid out; there can be hundreds.
-      style={many ? { contentVisibility: "auto", containIntrinsicSize: "auto 80px" } : undefined}
+      ref={root}
+      className="sg-dropdown kit-addbook"
+      onKeyDown={onKeyDown}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
     >
-      <div className="kit-sheet__head" ref={ref}>
-        <Checkbox checked={sheet.included} onChange={(included) => edit({ included })} label={text.include(sheet.name)}>
-          <span className="mono">
-            <strong>{sheet.name}</strong>
-          </span>
-        </Checkbox>
-        <span className="muted small">{text.rows(sheet.rows)}</span>
-        <FilterEditor sheet={sheet} onChange={(filter) => edit({ filter })} />
-        <span className={bad ? "kit-sheet__n is-bad" : "kit-sheet__n"} data-issue={bad ? "block" : undefined}>
-          {bad ? text.badFilter : sheet.included && count ? text.slides(count) : text.skipped}
-        </span>
-      </div>
+      <Button
+        variant="primary"
+        aria-haspopup={loaded.length ? "menu" : undefined}
+        aria-expanded={loaded.length ? shown : undefined}
+        onClick={() => (loaded.length ? setOpen(!open) : void pick())}
+      >
+        <Icon name="add" size={16} />
+        <span>{text.add}</span>
+        {loaded.length ? <Icon name="chevron-down" size={16} /> : null}
+      </Button>
       {shown ? (
-        <div className="kit-sheet__more">
-          {orphan ? (
-            <Notice tone="warn" data-issue={flag}>
-              {text.orphan}
-            </Notice>
-          ) : null}
-          {notes
-            ? notes.split("\n").map((note) => (
-                <Notice key={note} tone="warn" data-issue={flag}>
-                  {note}
-                </Notice>
-              ))
-            : null}
-          <SheetPreview
-            bookId={bookId}
-            sheet={sheet}
-            used={used}
-            open={previewing}
-            onToggle={() => onPreview(previewing ? null : sheet.name)}
-          />
+        <div className="sg-dropdown__menu" role="menu" aria-label={text.add}>
+          {loaded.map((path) => (
+            <button
+              key={path}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              className="sg-dropdown__opt"
+              title={path}
+              onClick={() => {
+                close();
+                add([path]);
+              }}
+            >
+              <span className="mono">{fileName(path)}</span>
+              {twins.has(nameKey(fileName(path))) ? (
+                <span className="kit-twin small muted">{folderOf(path)}</span>
+              ) : null}
+              <span className="kit-addbook__mark small muted">{text.loaded}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            className="sg-dropdown__opt"
+            onClick={() => {
+              close();
+              void pick();
+            }}
+          >
+            {text.otherFile}
+          </button>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function FilterEditor({ sheet, onChange }: { sheet: Sheet; onChange: (filter: Filter) => void }) {
-  const text = useWords().create.data;
-  const { filter } = sheet;
-  const field = (key: "from" | "to" | "part" | "parts", label: string, width = 64) => (
-    <input
-      {...WHOLE_ONLY}
-      className="kit-num"
-      type="number"
-      min="1"
-      aria-label={label}
-      value={filter[key] ?? ""}
-      style={{ width }}
-      onChange={({ target }) => {
-        // An emptied field stays empty, and is not valid, instead of turning into 0.
-        if (/^0\d/.test(target.value)) target.value = String(Number(target.value));
-        onChange({ ...filter, [key]: target.value === "" ? null : Number(target.value) });
-      }}
-    />
-  );
-  return (
-    <span className="kit-filter">
-      <Segmented
-        size="sm"
-        label={text.filter}
-        value={filter.kind}
-        onChange={(kind) => onChange({ from: 1, to: sheet.rows, part: 1, parts: 2, ...filter, kind })}
-        options={[
-          { value: "all", label: text.all },
-          { value: "range", label: text.range },
-          { value: "part", label: text.part },
-        ]}
-      />
-      {filter.kind === "range" ? (
-        <span className="kit-filter__in">
-          {field("from", text.from)}
-          <span>-</span>
-          {field("to", text.to)}
-        </span>
-      ) : null}
-      {filter.kind === "part" ? (
-        <span className="kit-filter__in">
-          {field("part", text.partNumber, 52)}
-          <span>/</span>
-          {field("parts", text.partCount, 52)}
-        </span>
-      ) : null}
-    </span>
-  );
-}
-
-/* Follows the filter once it is valid and the typing has paused, so the daemon is not asked on every key. */
-function useSettled(filter: Filter) {
-  const [settled, setSettled] = useState(() => (isValid(filter) ? filter : null));
-  useEffect(() => {
-    if (!isValid(filter)) return;
-    const timer = setTimeout(() => setSettled(filter), 500);
-    return () => clearTimeout(timer);
-  }, [filter]);
-  return settled;
-}
-
-type PreviewProps = { bookId: string; sheet: Sheet; used: string; open: boolean; onToggle: () => void };
-
-function SheetPreview({ bookId, sheet, used, open, onToggle }: PreviewProps) {
-  const text = useWords().create.data;
-  const filter = useSettled(sheet.filter);
-  const [first, last] = filter ? rowRange({ ...sheet, filter }) : [1, 0];
-  const total = Math.max(0, last - first + 1);
-  return (
-    <>
-      {filter ? (
-        <p className="small muted">
-          {total ? text.using(first, last, total) : sheet.rows ? text.noneInRange : text.emptySheet}
-        </p>
-      ) : null}
-      <Fold title={text.preview} open={open} onToggle={onToggle}>
-        {filter ? (
-          <>
-            {total ? <p className="small muted">{text.showing(Math.min(PREVIEW_ROWS, total))}</p> : null}
-            <PreviewTable bookId={bookId} sheet={sheet} filter={filter} used={used} />
-          </>
-        ) : null}
-      </Fold>
-    </>
-  );
-}
-
-function PreviewTable({ bookId, sheet, filter, used }: { bookId: string; sheet: Sheet; filter: Filter; used: string }) {
-  const words = useWords();
-  const text = words.create.data;
-  const { client } = useServices();
-  const book = useBook(bookId);
-  const [read, setRead] = useState<{ rows: PreviewRow[] } | { problem: Problem } | null>(null);
-  const request = book && JSON.stringify([toFile(book), sheet.name, toFilter(filter), book.modified]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `request` says all that is asked, and when the file changed
-  useEffect(() => {
-    if (!book) return;
-    let here = true;
-    client
-      .send("document.workbook.previewRows", {
-        workbook: toFile(book),
-        worksheet: sheet.name,
-        rowFilter: toFilter(filter),
-      })
-      .then(({ rows }) => here && setRead({ rows }))
-      .catch(
-        (error) => here && setRead({ problem: error.problem ?? { type: "Daemon.Failed", message: String(error) } }),
-      );
-    return () => {
-      here = false;
-    };
-  }, [request, client]);
-
-  if (read && "problem" in read) return <Notice tone="danger">{problemText(words, read.problem)}</Notice>;
-  const keys = sheet.headers.map(columnKey);
-  const inUse = new Set(used.split("\n"));
-  // Of two columns with one name only the first is read.
-  const mark = (i: number) => (keys[i] && inUse.has(keys[i]) && keys.indexOf(keys[i]) === i ? "is-used" : undefined);
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: a section would not say what it is without its own heading
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.
-    <div className="kit-table" tabIndex={0} role="region" aria-label={text.previewOf(sheet.name)} aria-busy={!read}>
-      <table>
-        <thead>
-          <tr>
-            <th className="kit-rowno" aria-label={text.rowNumber} />
-            {sheet.headers.map((header, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: two columns can have one name
-              <th key={i} className={mark(i)} title={header}>
-                {header.trim() ? header : <span className="muted">{text.nameLess}</span>}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {read?.rows.map(({ row, values }) => (
-            <tr key={row}>
-              <td className="kit-rowno">{formatNumber(row)}</td>
-              {values.map((value, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the cells follow the columns
-                <td key={i} className={mark(i)} title={value}>
-                  {value}
-                </td>
-              ))}
-            </tr>
-          ))}
-          {read && !read.rows.length ? (
-            <tr>
-              <td className="kit-rowno" />
-              <td className="kit-empty" colSpan={sheet.headers.length || 1}>
-                <span>{text.noContent}</span>
-              </td>
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
     </div>
   );
 }

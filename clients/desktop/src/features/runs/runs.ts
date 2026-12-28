@@ -1,24 +1,34 @@
 import { fuzzySearch } from "@/components/ui/fuzzy-search";
-import type { Name, Run, Status, Worksheet, WorksheetName, WorksheetRef } from "@/daemon/contract";
+import type { Name, Run, Status, Template, Worksheet, WorksheetName, WorksheetRef } from "@/daemon/contract";
 import { fileName } from "@/lib/paths";
 
 /** A worksheet with its place: what the commands and most rows work on. */
-export type Sheet = Worksheet & { run: Name; workbook: Name; path: string; key: string };
+export type Sheet = Worksheet & { run: Name; template: Name; workbook: Name; path: string; key: string };
 
 /** Names can hold any sign a file name can, so what joins them is one that cannot. */
-export const keyOf = ({ run, workbook, worksheet }: WorksheetRef) => `${run}\n${workbook}\n${worksheet}`;
-export const refOf = ({ run, workbook, name }: Sheet): WorksheetRef => ({ run, workbook, worksheet: name });
+export const keyOf = ({ run, template, workbook, worksheet }: WorksheetRef) =>
+  `${run}\n${template}\n${workbook}\n${worksheet}`;
+export const refOf = ({ run, template, workbook, name }: Sheet): WorksheetRef => ({
+  run,
+  template,
+  workbook,
+  worksheet: name,
+});
+
+export function sheetAt(run: Name, template: Name, workbook: Name, path: string, sheet: Worksheet): Sheet {
+  const key = keyOf({ run, template, workbook, worksheet: sheet.name });
+  return { ...sheet, run, template, workbook, path, key };
+}
 
 const sheets = new WeakMap<Run, Sheet[]>();
-/** The worksheets of a run in the order of its workbooks. The answer is the same array for the same run. */
+/** The worksheets of a run in the order of its templates and workbooks. The answer is the same array for the same run. */
 export function sheetsOf(run: Run): Sheet[] {
   let all = sheets.get(run);
   if (!all) {
-    all = run.workbooks.flatMap(({ name: workbook, path, worksheets }) =>
-      worksheets.map((sheet) => {
-        const key = keyOf({ run: run.name, workbook, worksheet: sheet.name });
-        return { ...sheet, run: run.name, workbook, path, key };
-      }),
+    all = run.templates.flatMap(({ name: template, workbooks }) =>
+      workbooks.flatMap(({ name: workbook, path, worksheets }) =>
+        worksheets.map((sheet) => sheetAt(run.name, template, workbook, path, sheet)),
+      ),
     );
     sheets.set(run, all);
   }
@@ -93,19 +103,33 @@ const firstOf = (items: Worksheet[]) =>
   items.reduce<number | null>((first, { order }) => (order === null ? first : Math.min(first ?? order, order)), null);
 
 export type Book = { name: Name; path: string; warnings: number; sheets: Sheet[] };
-const books = new WeakMap<Run, Book[]>();
-/** The workbooks of a run and their worksheets as they are shown. */
-export function booksOf(run: Run): Book[] {
-  let all = books.get(run);
-  if (!all) {
-    const of = new Map<Name, Sheet[]>(run.workbooks.map(({ name }) => [name, []]));
-    for (const sheet of sheetsOf(run)) of.get(sheet.workbook)?.push(sheet);
-    all = run.workbooks.map(({ name, path, warnings }) => {
-      const mine = (of.get(name) ?? []).sort((a, b) => byTurn([a], [b]));
-      return { name, path, warnings, sheets: mine };
+/** `sheets` are those of its workbooks, in the order they are shown. */
+export type Group = { template: Template; books: Book[]; sheets: Sheet[] };
+
+const groups = new WeakMap<Template, Group>();
+/** A template of a run, its workbooks and worksheets as they are shown. The same answer for the same template. */
+export function groupOf(run: Name, template: Template): Group {
+  let group = groups.get(template);
+  if (!group) {
+    const books = template.workbooks.map(({ name, path, warnings, worksheets }) => {
+      const sheets = worksheets.map((sheet) => sheetAt(run, template.name, name, path, sheet));
+      return { name, path, warnings, sheets: sheets.sort((a, b) => byTurn([a], [b])) };
     });
+    books.sort((a, b) => byTurn(a.sheets, b.sheets));
+    group = { template, books, sheets: books.flatMap((book) => book.sheets) };
+    groups.set(template, group);
+  }
+  return group;
+}
+
+const shown = new WeakMap<Run, Group[]>();
+/** The templates of a run as they are shown. */
+export function templatesOf(run: Run): Group[] {
+  let all = shown.get(run);
+  if (!all) {
+    all = run.templates.map((template) => groupOf(run.name, template));
     all.sort((a, b) => byTurn(a.sheets, b.sheets));
-    books.set(run, all);
+    shown.set(run, all);
   }
   return all;
 }
@@ -131,26 +155,55 @@ const queued = (run: Run) =>
   sheetsOf(run)
     .filter((sheet) => sheet.order !== null && !hasEnded(sheet))
     .sort((a, b) => inQueue(a.order, b.order));
-const place = ({ workbook, name }: Sheet): WorksheetName => ({ workbook, worksheet: name });
+const place = ({ template, workbook, name }: Sheet): WorksheetName => ({ template, workbook, worksheet: name });
 type Move = { worksheets: WorksheetName[]; before: WorksheetName | null };
+type Is = (sheet: Sheet) => boolean;
 
-/** What to ask for so that a workbook comes just before another one, or last. */
-export function bookMove(run: Run, book: Name, before: Name | null): Move {
+/**
+ * What to ask for so that `moved` come just before the first of `before`, or last among the `siblings`. Last among them
+ * is not last in the queue, where worksheets of others can stand between.
+ */
+function move(run: Run, moved: Is, siblings: Is, before: Is | null) {
   const queue = queued(run);
-  const next = before === null ? undefined : queue.find((sheet) => sheet.workbook === before);
-  return { worksheets: queue.filter((sheet) => sheet.workbook === book).map(place), before: next ? place(next) : null };
+  const others = queue.filter((sheet) => !moved(sheet));
+  const last = others.findLastIndex(siblings);
+  const next = before
+    ? others.find((sheet) => siblings(sheet) && before(sheet))
+    : others[last < 0 ? others.length : last + 1];
+  return { moved: queue.filter(moved).map(place), before: next ? place(next) : null };
+}
+
+/** What to ask for so that a template comes just before another one, or last. */
+export function templateMove(run: Run, template: Name, before: Name | null): Move {
+  const next: Is | null = before === null ? null : (sheet) => sheet.template === before;
+  const to = move(
+    run,
+    (sheet) => sheet.template === template,
+    () => true,
+    next,
+  );
+  return { worksheets: to.moved, before: to.before };
+}
+
+/** What to ask for so that a workbook comes just before another one of its template, or last among them. */
+export function bookMove(run: Run, template: Name, book: Name, before: Name | null): Move {
+  const next: Is | null = before === null ? null : (sheet) => sheet.workbook === before;
+  const to = move(
+    run,
+    (sheet) => sheet.template === template && sheet.workbook === book,
+    (sheet) => sheet.template === template,
+    next,
+  );
+  return { worksheets: to.moved, before: to.before };
 }
 
 /** What to ask for so that a worksheet comes just before another one of its workbook, or last among them. */
 export function sheetMove(run: Run, sheet: WorksheetName, before: Name | null): Move {
-  const { workbook, worksheet } = sheet;
-  const others = queued(run).filter((other) => other.workbook !== workbook || other.name !== worksheet);
-  const mine = (other: Sheet) => other.workbook === workbook;
-  // Last in its workbook is not last in the queue, where worksheets of others can stand between.
-  const last = others.findLastIndex(mine);
-  const next =
-    before === null ? others[last < 0 ? others.length : last + 1] : others.find((o) => mine(o) && o.name === before);
-  return { worksheets: [sheet], before: next ? place(next) : null };
+  const { template, workbook, worksheet } = sheet;
+  const mine: Is = (other) => other.template === template && other.workbook === workbook;
+  const next: Is | null = before === null ? null : (other) => other.name === before;
+  const to = move(run, (other) => mine(other) && other.name === worksheet, mine, next);
+  return { worksheets: [sheet], before: to.before };
 }
 
 // #endregion
@@ -186,7 +239,12 @@ export function findRuns(
   const inside = new Set<Sheet>();
   if (query) {
     const rest = runs.filter((run) => !isNamed.has(run)).flatMap(sheetsOf);
-    for (const text of [(s: Sheet) => s.workbook, (s: Sheet) => s.name, (s: Sheet) => fileName(s.presentation)]) {
+    for (const text of [
+      (s: Sheet) => s.template,
+      (s: Sheet) => s.workbook,
+      (s: Sheet) => s.name,
+      (s: Sheet) => fileName(s.presentation),
+    ]) {
       for (const sheet of fuzzySearch(rest, query, text)) inside.add(sheet);
     }
   }

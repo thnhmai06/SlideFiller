@@ -40,6 +40,7 @@ Build the daemon, then run this in `clients/desktop`:
 bun run shots
 ```
 
-It sets up and starts a real run in both languages and writes to `static/img/`. It needs the network, because the sample
+It sets up and starts a real run in both languages and writes to `static/img/` and, for the README of the repository, to
+`assets/readme/`. It needs the network, because the sample
 workbooks link to the published site. `GUIDE_SAMPLES` names another folder with the sample files. Without a Syncfusion key
 the previews of slides carry a watermark; see [CONTRIBUTING.md](../../CONTRIBUTING.md#syncfusion-optional).

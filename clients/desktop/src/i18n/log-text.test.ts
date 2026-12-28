@@ -52,18 +52,14 @@ test.each([
     "Đã xong hàng 12 (slide 10, 1/2 text, 1 cảnh báo, 1.8 giây)",
   ],
   [
-    { type: "Run.Finished", worksheets: 12500, warnings: 2, failed: 0, seconds: 252.4 },
-    "Đã xong lượt chạy (12500 worksheet, 2 cảnh báo, 4 phút 12 giây)",
+    { type: "Run.Finished", templates: 2, worksheets: 12500, warnings: 2, failed: 0, seconds: 252.4 },
+    "Đã xong lượt chạy (2 slide mẫu, 12500 worksheet, 2 cảnh báo, 4 phút 12 giây)",
   ],
   [
-    {
-      type: "Run.WorksheetFailed",
-      workbook: "B",
-      worksheet: "Lop10B",
-      cause: { type: "Presentation.Locked", path: "/d/Lop10B.pptx" },
-    },
-    "Đã dừng worksheet Lop10B (Lop10B.pptx đang được mở ở chương trình khác)",
+    { type: "Template.Done", template: "GiayKhen", worksheets: 3, warnings: 0, failed: 1 },
+    "Đã xong phần ứng với mẫu GiayKhen (3 worksheet, 1 lỗi)",
   ],
+  [{ type: "Template.Opened", path: "/d/GiayKhen.pptx", slide: 2 }, "Đã mở GiayKhen.pptx, dùng slide 2"],
 ])("logText_oneStep_isOneSentenceWithItsDetails (%#)", (content, expected) => {
   expect(logText(vi, line(content), { row: 12 })).toBe(expected);
 });

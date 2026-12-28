@@ -88,10 +88,21 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         await app.evaluate(
           ([from, to]) => {
             for (const input of document.querySelectorAll("input")) input.value = input.value.replace(from, to);
+            const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            for (let text = texts.nextNode(); text; text = texts.nextNode())
+              if (text.nodeValue?.includes(from)) text.nodeValue = text.nodeValue.replace(from, to);
           },
           [files.documents, "/home/laura/Documents"],
         );
-        await what.screenshot({ path: join(folder, `${name}.png`) });
+        await what.screenshot({ path: name.endsWith(".png") ? name : join(folder, `${name}.png`) });
+      };
+      /** A picture of the whole window for the README, which is in English. */
+      const readme = async (name: string, height: number) => {
+        if (language !== "en") return;
+        const before = app.viewportSize() ?? VIEWPORT;
+        await app.setViewportSize({ width: 1200, height });
+        await shot(join(README, `${name}.png`));
+        await app.setViewportSize(before);
       };
       const button = (name: string | RegExp) => app.getByRole("button", { name }).first();
       const { create, rules, shell } = words;
@@ -116,30 +127,34 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
 
       for (const name of [workbook, template]) await copyFile(join(SAMPLES, name), join(files.documents, name));
       const slides = join(files.documents, "Slides");
-      files.next([join(files.documents, workbook)]);
-      await button(create.add).click();
+      files.next([join(files.documents, template)]);
+      await button(create.addBox).click();
       await app.getByRole("textbox", { name: create.folder, exact: true }).fill(slides);
       await app.setViewportSize({ width: 1200, height: 1900 });
       const footer = app.locator(".sg-footbar");
       await shot("run-problem", footer);
 
-      await step(1, create.steps.data, () => button(create.data.preview).click());
-      await step(2, create.steps.template, async () => {
-        files.next([join(files.documents, template)]);
-        await button(rules.template.choose).click();
+      await step(1, create.steps.template, async () => {
         await expect(app.locator("img[src*=__preview]").first()).toBeVisible({ timeout: 20_000 });
         await button(rules.template.preview).click();
         await shot("preview", app.getByRole("dialog"));
         await app.keyboard.press("Escape");
+        await button(rules.template.preview).blur();
       });
-      await step(3, create.steps.texts, async () => {
+      await step(2, create.steps.data, async () => {
+        files.next([join(files.documents, workbook)]);
+        await button(create.add).click();
+        await button(create.data.preview).click();
+      });
+      const fillTexts = async () => {
         for (const name of texts) {
           const columns = app.getByRole("combobox", { name: rules.text.columnsFor(name) });
           await columns.fill(name);
           await columns.press("Enter");
           await columns.blur();
         }
-      });
+      };
+      await step(3, create.steps.texts, fillTexts);
       await step(4, create.steps.pictures, async () => {
         await button(rules.shapes.pick(picture)).click();
         const columns = app.getByRole("combobox", { name: rules.picture.columnsFor(picture) });
@@ -149,6 +164,7 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         const crop = app.locator("[data-crop]").first();
         await crop.locator("[aria-expanded]").first().click();
         await shot("crop", crop);
+        await readme("new", 2245);
         await crop.locator("[aria-expanded]").first().click();
       });
       await step(5, create.steps.output, async () => {});
@@ -159,23 +175,28 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
 
       // One worksheet after the other, and slow enough to be seen at work.
       await daemon.ask("settings.update", {
-        network: { maxBytesPerSecond: 12_000 },
+        network: { maxBytesPerSecond: 4_000 },
         performance: { maxConcurrentWorksheets: 1 },
       });
       await app.getByRole("button", { name: create.footer.run, exact: true }).click();
-      // The run, its workbook and its worksheet, each inside the one before.
-      const name = workbook.replace(".xlsx", "");
+      // The run, its template slide, its workbook and its worksheet, each inside the one before. A run is named after its template.
+      const name = template.replace(".pptx", "");
+      const book = workbook.replace(".xlsx", "");
       const row = (name: string) => app.getByRole("button", { name, exact: true });
       const open = async () => {
-        for (const item of [row(name).first(), row(name).last(), row(sheet)])
+        for (const item of [row(name).first(), row(name).last(), row(book), row(sheet)])
           if ((await item.getAttribute("aria-expanded")) !== "true") await item.click();
       };
       await open();
       await expect(app.getByText("04/04")).toBeVisible({ timeout: 40_000 });
       // The second worksheet is nearly at a standstill, so it is still at work in the pictures.
       await daemon.ask("settings.update", { network: { maxBytesPerSecond: 100 } });
-      await app.setViewportSize({ width: 1200, height: 1100 });
+      await app.setViewportSize({ width: 1200, height: 1260 });
       await shot("progress");
+      const firstRow = row(words.log.rows.name("1"));
+      await firstRow.click();
+      await readme("progress", 1410);
+      await firstRow.click();
       await app.setViewportSize(VIEWPORT);
       const { frame } = words.runs;
       await app.getByRole("button", { name: frame.choose, exact: true }).click();
@@ -198,13 +219,35 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       await button(new RegExp(`^${shell.about}`)).click();
       await shot("about");
 
+      if (language === "en") {
+        await app.keyboard.press("Escape");
+        for (const other of ["Office directory", "New hires"]) {
+          await app.getByRole("tab", { name: new RegExp(`^${shell.create}`) }).click();
+          await app.getByRole("textbox", { name: create.name, exact: true }).fill(other);
+          await app.getByRole("textbox", { name: create.folder, exact: true }).fill(join(slides, other));
+          files.next([join(files.documents, template)]);
+          await button(create.addBox).click();
+          files.next([join(files.documents, workbook)]);
+          await button(new RegExp(`^2 ${create.steps.data}`)).click();
+          await button(create.add).click();
+          await button(new RegExp(`^3 ${create.steps.texts}`)).click();
+          await fillTexts();
+          await app.getByRole("button", { name: create.footer.run, exact: true }).click();
+          await expect(app.getByRole("tab", { name: new RegExp(shell.progress), selected: true })).toBeVisible();
+          await app.getByRole("tab", { name: new RegExp(shell.results) }).click();
+          await expect(row(other)).toBeVisible({ timeout: 30_000 });
+        }
+        await row(name).first().click();
+        await readme("results", 620);
+      }
+
       const draw = async (path: string, slides: number[]) => {
         const { result } = await daemon.ask("document.template.previewSlides", { path, slides });
         return (result as { path: string }[]).map((slide) => slide.path);
       };
       const [drawn] = await draw(join(files.documents, template), [1]);
       await copyFile(drawn, join(folder, "template.png"));
-      const made = await draw(join(slides, name, `${sheet}.pptx`), [1, 2]);
+      const made = await draw(join(slides, name, book, `${sheet}.pptx`), [1, 2]);
       await app.keyboard.press("Escape");
       await drawOverview(app, { ...overview, template: drawn, slides: made }, join(folder, "overview.png"));
       if (language === "en") await drawOverview(app, README_OVERVIEW, join(README, "overview.png"));

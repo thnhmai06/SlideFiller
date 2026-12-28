@@ -13,6 +13,7 @@
  */
 
 using Microsoft.Extensions.Logging;
+using SlideFiller.Application.Generation.Logic;
 using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Workflows.Services;
 using SlideFiller.Domain.Generation.Jobs;
@@ -66,17 +67,19 @@ internal sealed class Generator(
 		IReadOnlyList<CompiledWorksheet> compiled)
 	{
 		var chosen = request.Recipe.Mappings
-			.SelectMany(mapping => mapping.Sources.Select(source => (Mapping: mapping, Source: source)));
+			.SelectMany(mapping => mapping.Sources.Select(source => (Mapping: mapping, Source: source)))
+			.ToList();
+		var templates = TemplateNames.Of([.. chosen.Select(item => item.Mapping.Template)]);
 
 		return
 		[
-			.. chosen.Zip(compiled).Where(pair => pair.Second.Rows != 0).Select(pair =>
+			.. chosen.Zip(compiled, templates).Where(item => item.Second.Rows != 0).Select(item =>
 			{
-				var ((mapping, source), sheet) = pair;
+				var ((mapping, source), sheet, template) = item;
 				return new PresentationPlan(source, mapping.Template, mapping.Texts, mapping.Images, sheet.Presentation,
 					request.AllowLocalPaths)
 				{
-					WorkbookName = sheet.WorkbookName, Name = sheet.Name, FillNotes = mapping.FillNotes,
+					TemplateName = template, WorkbookName = sheet.WorkbookName, Name = sheet.Name, FillNotes = mapping.FillNotes,
 					Rows = sheet.Rows
 				};
 			})

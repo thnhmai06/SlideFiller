@@ -71,8 +71,8 @@ public sealed class CompilerTests : IAsyncDisposable
 
 		sheets.Select(job => (job.Workbook, job.Worksheet, job.Rows))
 			.Should().Equal((book, "B", 2), (book, "A", 3));
-		sheets.Select(job => job.Presentation).Should().Equal(Path.Combine(_files.Output, "book", "B.pptx"),
-			Path.Combine(_files.Output, "book", "A.pptx"));
+		sheets.Select(job => job.Presentation).Should().Equal(Path.Combine(_files.Output, "Template", "book", "B.pptx"),
+			Path.Combine(_files.Output, "Template", "book", "A.pptx"));
 		sheets.SelectMany(job => job.Problems.Concat(job.Warnings)).Should().BeEmpty();
 		Directory.GetFileSystemEntries(_files.Root).Should().BeEquivalentTo(before);
 	}
@@ -139,8 +139,8 @@ public sealed class CompilerTests : IAsyncDisposable
 		sheets[0].Problems.Should().BeEmpty();
 		sheets[0].Warnings.Should().Equal(new WorksheetProblem.NoRows(book, "A"));
 		sheets[0].Rows.Should().Be(0);
-		sheets[0].Presentation.Should().Be(Path.Combine(_files.Output, "book", "A.pptx"));
-		sheets[2].Presentation.Should().Be(Path.Combine(_files.Output, "book (1)", "A.pptx"));
+		sheets[0].Presentation.Should().Be(Path.Combine(_files.Output, "Template", "book", "A.pptx"));
+		sheets[2].Presentation.Should().Be(Path.Combine(_files.Output, "Template", "book (1)", "A.pptx"));
 	}
 
 	/// <summary>A workbook none of whose chosen worksheets has a record blocks on each of them.</summary>
@@ -258,7 +258,7 @@ public sealed class CompilerTests : IAsyncDisposable
 	public async Task CompileAsync_ExistingOutputAndInput_ReportsBoth()
 	{
 		var book = _files.Workbook("book.xlsx", ("A", 1));
-		var output = Path.Combine(_files.Output, "book", "A.pptx");
+		var output = Path.Combine(_files.Output, "Template", "book", "A.pptx");
 		Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 		File.Copy(_files.Template, output);
 
@@ -302,8 +302,8 @@ public sealed class CompilerTests : IAsyncDisposable
 	public async Task CompileAsync_SharedNames_NumbersTheLaterOnes()
 	{
 		var book = _files.Workbook("book.xlsx", ("A", 1));
-		Directory.CreateDirectory(Path.Combine(_files.Output, "book"));
-		File.Copy(_files.Template, Path.Combine(_files.Output, "book", "A (1).pptx"));
+		Directory.CreateDirectory(Path.Combine(_files.Output, "Template", "book"));
+		File.Copy(_files.Template, Path.Combine(_files.Output, "Template", "book", "A (1).pptx"));
 
 		var sheets = await CompileAsync(_files.Map(CompileFiles.Source(book, "A"), CompileFiles.Source(book, "A")));
 
@@ -377,7 +377,63 @@ public sealed class CompilerTests : IAsyncDisposable
 
 		job.Problems.Should().Equal(new WorkbookProblem.NotFound(missingBook),
 			new TemplateProblem.NotFound(missingTemplate),
-			new PresentationProblem.FolderNotWritable(Path.Combine(taken, "none")));
+			new PresentationProblem.FolderNotWritable(Path.Combine(taken, "none", "none")));
+	}
+
+	/// <summary>Two slides of one file are two templates, each called with its number, with its own workbook names.</summary>
+	[Fact]
+	public async Task CompileAsync_TwoSlidesOfOneFile_NamesEachWithItsSlide()
+	{
+		var book = _files.Workbook("book.xlsx", ("A", 1));
+
+		var sheets = await CompileAsync(_files.Map(CompileFiles.Source(book, "A")),
+			CompileFiles.Map(_files.Template, 2, CompileFiles.Source(book, "A")));
+
+		sheets.Select(job => job.Presentation).Should().Equal(
+			Path.Combine(_files.Output, "Template - slide 1", "book", "A.pptx"),
+			Path.Combine(_files.Output, "Template - slide 2", "book", "A.pptx"));
+	}
+
+	/// <summary>Two template files with one name are told apart by a number.</summary>
+	[Fact]
+	public async Task CompileAsync_TwoTemplateFilesOfOneName_NumbersTheLaterOne()
+	{
+		Directory.CreateDirectory(Path.Combine(_files.Root, "sub"));
+		var twin = _files.Copy("Template.pptx", Path.Combine("sub", "Template.pptx"));
+		var book = _files.Workbook("book.xlsx", ("A", 1));
+
+		var sheets = await CompileAsync(_files.Map(CompileFiles.Source(book, "A")),
+			CompileFiles.Map(twin, 1, CompileFiles.Source(book, "A")));
+
+		sheets.Select(job => job.Presentation).Should().Equal(
+			Path.Combine(_files.Output, "Template", "book", "A.pptx"),
+			Path.Combine(_files.Output, "Template (1)", "book", "A.pptx"));
+	}
+
+	/// <summary>A slide in two mappings blocks the whole run.</summary>
+	[Fact]
+	public async Task CompileAsync_RepeatedSlide_BlocksTheRun()
+	{
+		var book = _files.Workbook("book.xlsx", ("A", 1), ("B", 1));
+
+		var compilation = await _harness.Service<ICompiler>().CompileAsync(_files.Request(
+			_files.Map(CompileFiles.Source(book, "A")), _files.Map(CompileFiles.Source(book, "B"))), Ct);
+
+		compilation.Problems.Should().Equal(new GenerationProblem.TemplateRepeated(_files.Template, 1));
+	}
+
+	/// <summary>Whether a workbook has no rows at all is judged under each template on its own.</summary>
+	[Fact]
+	public async Task CompileAsync_WorkbookEmptyUnderOneTemplate_BlocksThatOneOnly()
+	{
+		var other = _files.Copy("Template.pptx", "Other.pptx");
+		var book = _files.Workbook("book.xlsx", ("A", 0), ("B", 1));
+
+		var sheets = await CompileAsync(_files.Map(CompileFiles.Source(book, "A")),
+			CompileFiles.Map(other, 1, CompileFiles.Source(book, "B")));
+
+		sheets[0].Problems.Should().Equal(new WorkbookProblem.NoRows(book));
+		sheets[1].Problems.Should().BeEmpty();
 	}
 
 	/// <summary>A file named by several worksheets and mappings is opened once.</summary>

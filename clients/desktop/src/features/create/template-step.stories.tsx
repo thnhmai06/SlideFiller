@@ -17,13 +17,22 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const NoTemplate: Story = {
-  args: { template: null },
+/** Another box has slide 1 of the same file, so this one took the next and cannot go back to it. */
+export const TakenSlide: Story = {
+  args: { others: 1 },
   decorators: [some.decorator],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole("button", { name: "Choose template" }));
-    await expect(await canvas.findByRole("group", { name: "Choose a slide of the template" })).toBeVisible();
+    const first = await canvas.findByRole("button", { name: /Slide 1.*in use/ });
+    await expect(first).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(first);
+    await expect(first).toHaveAttribute("aria-pressed", "false");
+
+    const number = canvas.getByRole("spinbutton", { name: "Slide number" });
+    await userEvent.clear(number);
+    await userEvent.type(number, "1{Enter}");
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Slide 01 is in use.");
+    await expect(canvas.getByRole("button", { name: /Slide 2/ })).toHaveAttribute("aria-pressed", "true");
   },
 };
 

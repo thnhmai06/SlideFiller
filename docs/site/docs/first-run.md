@@ -13,23 +13,25 @@ Download both files into the same folder:
 
 Open them to see how they fit together, then close them again. The photos are links to this site, so you need to be online.
 
-## 2. Workbook
+## 2. Template
 
 Open SlideFiller. You are on the **New** tab.
 
 ![The New tab before anything is added](/img/en/new-empty.png)
 
-Click **Add workbook** and choose `Staff.xlsx`, or drag the file into the window. SlideFiller names the run after the workbook; you can type another name.
+Click **Add template file** and choose `TeamCard.pptx`, or drag the file into the window. SlideFiller names the run after the template; you can type another name.
 
 Next to **Save folder**, click **Choose…** and pick where the presentations should go.
 
-The workbook now shows five steps. Step 1, **Worksheets**, already has both worksheets selected, so there is nothing to do there.
+The template slide now shows five steps. Step 1, **Template**, already has the only slide of the file, so there is nothing to do there.
 
-## 3. Template
+![Step 1 with the template slide](/img/en/step-1.png)
 
-In step 2, **Template**, click **Choose template** and pick `TeamCard.pptx`. A preview of the slide appears.
+## 3. Workbook
 
-![Step 2 with the template slide](/img/en/step-2.png)
+Open step 2, **Data**, click **Add workbook** and pick `Staff.xlsx`. Both worksheets are already selected.
+
+![Step 2 with the workbook and its two worksheets](/img/en/step-2.png)
 
 ## 4. Columns for text and pictures
 
@@ -54,9 +56,10 @@ Click **Run**. The app switches to **Progress**, where you can watch the slides 
 When the run is over it moves to **Results**. Open the folder from there. You find:
 
 ```text
-Staff/
-├── Design.pptx
-└── Support.pptx
+TeamCard/
+└── Staff/
+    ├── Design.pptx
+    └── Support.pptx
 ```
 
 ## Next steps

@@ -16,7 +16,7 @@ Runs of tens of thousands of slides work. PowerPoint itself becomes slow with ve
 
 ## Can one row make several slides?
 
-No, a row makes one slide. For two different slides per row, add a second run with the other template slide.
+Not in one presentation, where a row makes one slide. For two different slides per row, add both template slides to the run and give them the same workbook. You get a presentation for each. **Copy to…** saves you setting it up twice.
 
 ## Can several worksheets go into one presentation?
 
@@ -36,7 +36,7 @@ Change the [crop methods](pictures.md#crops) of that picture. The log of the row
 
 ## Where does the app keep its data?
 
-In a folder of your user account. **Settings > Diagnostics** shows and opens it. See also [Removal](install.md#removal).
+In a folder beside the app. **Settings > Diagnostics** shows and opens it. See also [Data folder](install.md#data).
 
 ## Bug reports
 

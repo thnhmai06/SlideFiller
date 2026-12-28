@@ -247,6 +247,22 @@
   color: var(--text-muted);
 }
 
+/* In a centred text the whole path shows, and "copied" stands beside it without moving it. */
+.sg-empty .kit-pathrow__value {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  white-space: normal;
+}
+.sg-empty .kit-pathrow__copy {
+  overflow-wrap: anywhere;
+}
+.sg-empty .kit-pathrow__done {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--space-2));
+  white-space: nowrap;
+}
+
 @media (max-width: 980px) {
   .kit-hide-narrow {
     display: none;
@@ -843,7 +859,6 @@
   box-shadow: inset 0 0 0 1px var(--kit-box-ring);
   border-radius: var(--radius-panel);
   padding: var(--space-1);
-  scroll-margin-top: 0;
 }
 .kit-page .kit-inputs {
   --surface: var(--kit-box-bg);
@@ -871,7 +886,7 @@
 }
 .kit-steps > .sg-disc {
   border-top: 1px solid var(--border);
-  scroll-margin-top: calc(var(--pin) - 1px);
+  scroll-margin-top: -1px;
 }
 .kit-steps > .sg-disc:first-child {
   border-top: none;
@@ -1448,9 +1463,6 @@
   color: var(--danger);
   font-weight: var(--weight-semibold, 600);
 }
-.kit-bookpath {
-  padding-inline: 12px;
-} /* lines up with the step headers below */
 /* Quiet input: looks like the workbook path; shows itself on hover and focus. */
 .kit-pathbox {
   display: flex;
@@ -2475,12 +2487,12 @@
 }
 .kit-box.is-open > .sg-disc__head {
   position: sticky;
-  top: 0;
+  top: var(--bar, 0px);
   z-index: 12;
   border-radius: calc(var(--radius-panel) - 4px) calc(var(--radius-panel) - 4px) 0 0;
 }
 .kit-steps > .sg-disc.is-open > .sg-disc__head {
-  top: var(--pin);
+  top: calc(var(--bar, 0px) + var(--pin));
   z-index: 11;
   border-radius: var(--radius-input) var(--radius-input) 0 0;
   box-shadow: 0 1px 0 var(--border);
@@ -2952,6 +2964,28 @@
   gap: var(--space-1);
   padding-left: var(--run-step);
   min-width: 0;
+  position: relative;
+}
+/* A line down from the head of an open level, in the room its content is set in by. That of the
+   innermost open level stays; the pointer on the run shows those of all levels. */
+.kit-run__body::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto var(--space-2) calc(var(--run-step) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.kit-run:hover .kit-run__body::before,
+.kit-run__body:not(:has(.kit-run__body))::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-run__body::before {
+    transition: none;
+  }
 }
 .kit-run > .kit-run__body {
   padding-bottom: var(--space-2);
@@ -2963,7 +2997,7 @@
 }
 .kit-run__body .kit-run__item {
   border-top: 1px solid var(--border);
-  scroll-margin-top: 63px;
+  scroll-margin-top: -1px;
 }
 .kit-run__head {
   display: flex;
@@ -2986,8 +3020,12 @@
   --ind: 24px;
 }
 .kit-run__head[data-level="2"] {
-  height: 42px;
+  height: 46px;
   --ind: 48px;
+}
+.kit-run__head[data-level="3"] {
+  height: 42px;
+  --ind: 72px;
 }
 .kit-run > .kit-run__head {
   border-radius: calc(var(--radius-panel) - 4px);
@@ -3000,26 +3038,35 @@
   background: var(--surface);
 }
 .kit-run__body .kit-run__item.is-open > .kit-run__head {
-  top: var(--stick-book, calc(var(--pin-top, 0px) + 64px));
+  top: var(--stick-template, calc(var(--pin-top, 0px) + 64px));
   z-index: 11;
   box-shadow: 0 1px 0 var(--border);
   border-radius: var(--radius-input) var(--radius-input) 0 0;
 }
-.kit-run__body .kit-run__file.is-open > .kit-run__head {
-  top: var(--stick-file, calc(var(--pin-top, 0px) + 110px));
+.kit-run__body .kit-run__item.is-open > .kit-run__head[data-level="2"] {
+  top: var(--stick-book, calc(var(--pin-top, 0px) + 110px));
   z-index: 10;
+}
+.kit-run__body .kit-run__file.is-open > .kit-run__head {
+  top: var(--stick-file, calc(var(--pin-top, 0px) + 156px));
+  z-index: 9;
 }
 /* More than eight entries scroll in their own box, whose top is then where the open heads inside it stick. */
 .kit-run__many {
   overflow: hidden auto;
   overscroll-behavior: auto;
+}
+/* The levels below the one a box holds stick under it, one head apart. */
+.kit-run__many[data-holds="1"] {
+  --stick-template: 0px;
+  --stick-book: 46px;
+  --stick-file: 92px;
+}
+.kit-run__many[data-holds="2"] {
   --stick-book: 0px;
   --stick-file: 46px;
 }
-.kit-run__many .kit-run__many {
-  --stick-file: 0px;
-}
-.kit-run__item > .kit-run__body > .kit-run__many:has(> .kit-run__file) {
+.kit-run__many[data-holds="3"] {
   --stick-file: 0px;
 }
 .kit-run__many > * {
@@ -3047,8 +3094,8 @@
 .kit-run__item > .kit-run__head:has(.kit-run__name:focus-visible) {
   box-shadow: var(--focus-ring);
 }
-.kit-run__head[data-level="3"] {
-  --ind: 72px;
+.kit-run__head[data-level="4"] {
+  --ind: 96px;
   height: 37px;
 }
 .kit-run__lead {
@@ -3129,9 +3176,13 @@
   font-weight: var(--weight-semibold);
 }
 [data-level="2"] .kit-run__name {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
 }
 [data-level="3"] .kit-run__name {
+  font-size: 15px;
+}
+[data-level="4"] .kit-run__name {
   font-size: 13px;
 }
 .kit-run__head.is-idle .kit-run__name {
@@ -3278,6 +3329,9 @@
   }
   .kit-run__head[data-level="3"] {
     --ind: 48px;
+  }
+  .kit-run__head[data-level="4"] {
+    --ind: 64px;
   }
   .kit-run__lead {
     gap: var(--space-1);
@@ -3742,4 +3796,58 @@
 /* A day heading goes once nothing under it is left in sight. */
 .kit-day:not(:has(.kit-leaving:not([hidden]))) {
   display: none;
+}
+
+/* A workbook inside step 2 of a box. */
+.kit-book {
+  scroll-margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-panel);
+  box-shadow: inset 0 0 0 1px var(--kit-box-ring);
+}
+.kit-book > .sg-disc__head > .sg-disc__btn {
+  padding: var(--space-2);
+}
+.kit-book > .sg-disc__head .sg-disc__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-book > .sg-disc__head .sg-disc__sum {
+  flex: none;
+  font-size: var(--font-size-sm);
+}
+.kit-book > .sg-disc__body {
+  padding: var(--space-2) 0 var(--space-1);
+  gap: var(--space-3);
+}
+.kit-addbook {
+  align-self: flex-start;
+}
+.kit-addbook > .sg-dropdown__menu {
+  right: auto;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(520px, 80vw);
+}
+.kit-addbook .sg-dropdown__opt {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  white-space: nowrap;
+}
+.kit-addbook .sg-dropdown__opt:is(:hover, :focus-visible) {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+.kit-addbook__mark {
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-3);
+}
+.kit-preflight__book {
+  margin-top: var(--space-1);
 }

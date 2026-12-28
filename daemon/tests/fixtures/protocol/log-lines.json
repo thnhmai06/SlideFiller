@@ -5,6 +5,7 @@
     "level": "Information",
     "at": {
       "run": "Điểm HK2",
+      "template": null,
       "workbook": null,
       "worksheet": null,
       "row": null
@@ -12,6 +13,7 @@
     "attempt": 1,
     "content": {
       "type": "Run.Started",
+      "templates": 1,
       "worksheets": 2
     },
     "message": "Started with 2 files.",
@@ -23,6 +25,7 @@
     "level": "Warning",
     "at": {
       "run": "Điểm HK2",
+      "template": "DiemHK2-mau",
       "workbook": "DiemHK2",
       "worksheet": "Lop10C",
       "row": 3
@@ -42,6 +45,7 @@
     "level": "Trace",
     "at": {
       "run": "Điểm HK2",
+      "template": "DiemHK2-mau",
       "workbook": "DiemHK2",
       "worksheet": null,
       "row": null

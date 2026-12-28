@@ -71,7 +71,7 @@ public sealed class WorksheetJobIntegrationTests
 					new ImageEditInstruction([new AnchorOption { Type = AnchorType.Image }]),
 					FallbackImagePath)
 			],
-			outputPath) { WorkbookName = "book", Name = "Data" };
+			outputPath) { TemplateName = "template", WorkbookName = "book", Name = "Data" };
 
 		var workflow = await harness.StartAsync([spec]);
 		await harness.IdleAsync();
@@ -115,7 +115,7 @@ public sealed class WorksheetJobIntegrationTests
 			new PresentationSource(new PresentationIdentifier(TemplatePath), new SlideIdentifier(1)),
 			[new TextInstruction(new HashSet<string> { "Provider" }, [new ColumnIdentifier("Provider")])],
 			[],
-			Path.Combine(harness.TempRoot, "rows.pptx")) { WorkbookName = "book", Name = "Data" };
+			Path.Combine(harness.TempRoot, "rows.pptx")) { TemplateName = "template", WorkbookName = "book", Name = "Data" };
 
 		var workflow = await harness.StartAsync([spec]);
 		await harness.IdleAsync();

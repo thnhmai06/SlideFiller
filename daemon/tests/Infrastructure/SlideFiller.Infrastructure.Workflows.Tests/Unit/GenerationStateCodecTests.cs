@@ -13,6 +13,7 @@
  */
 
 using System.Numerics;
+using System.Text.Json;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using SlideFiller.Application.Generation.Models;
@@ -71,7 +72,7 @@ public sealed class GenerationStateCodecTests
 			Path.GetFullPath("out.pptx"),
 			true)
 		{
-			WorkbookName = "data", Name = "Sheet1"
+			TemplateName = "template", WorkbookName = "data", Name = "Sheet1"
 		};
 		var input = new GenerationInput(new GenerationRequest("run", Path.GetFullPath("out"), ResultType.Ppsx, true,
 				new Recipe([new Mapping([plan.Source], plan.Template, plan.TextInstructions, plan.ImageInstructions, true)])),
@@ -94,6 +95,29 @@ public sealed class GenerationStateCodecTests
 		output.ImageInstructions.Single().Edit.RoiOptions.Should().HaveCount(2);
 		output.ImageInstructions.Single().Edit.RoiOptions[0].Should().BeOfType<AnchorOption>();
 		output.ImageInstructions.Single().FallbackImagePath.Should().Be(FallbackPath);
+	}
+
+	/// <summary>A run stored before templates had names is refused as a whole: it is never made with a guess.</summary>
+	[Fact]
+	public void Read_PlanWithoutATemplateName_Throws()
+	{
+		var codec = CreateCodec();
+		var plan = new PresentationPlan(
+			new WorksheetSource(new WorkbookIdentifier(Path.GetFullPath("data.xlsx")),
+				new WorksheetIdentifier("Sheet1"), null, null),
+			new PresentationSource(new PresentationIdentifier(Path.GetFullPath("template.pptx")),
+				new SlideIdentifier(1)),
+			[], [], Path.GetFullPath("out.pptx"))
+		{
+			TemplateName = "template", WorkbookName = "data", Name = "Sheet1"
+		};
+		var stored = JsonNode.Parse(codec.Write(new GenerationInput(
+			new GenerationRequest("run", Path.GetFullPath("out"), ResultType.Pptx, false, new Recipe([])), [plan])))!;
+		stored["Presentations"]![0]!.AsObject().Remove("TemplateName").Should().BeTrue();
+
+		var act = () => codec.Read<GenerationInput>(stored.ToJsonString());
+
+		act.Should().Throw<JsonException>();
 	}
 
 	/// <summary>The <see langword="null" /> lists of a stored input are read as empty ones.</summary>

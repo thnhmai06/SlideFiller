@@ -17,7 +17,13 @@ export type SheetLog = {
   /** The slide of every row that is made. */
   slides: Map<number, number>;
 };
-export type RunLog = { own: Line[]; books: Record<Name, Line[]>; sheets: Record<string, SheetLog> };
+/** `books` are kept by `bookKey`, `sheets` by `keyOf`. */
+export type RunLog = {
+  own: Line[];
+  templates: Record<Name, Line[]>;
+  books: Record<string, Line[]>;
+  sheets: Record<string, SheetLog>;
+};
 /** The row a worksheet is making. */
 export type Live = { row: number; stage: Events["run.row.progressed"]["stage"] };
 
@@ -32,7 +38,9 @@ const LIVE_DELAY = 100;
 const SHOWN = new Set(["Information", "Warning", "Error", "Critical"]);
 /** What needs no sentence of the daemon. Every language has the same. */
 const WORDS = { ...en.log.lines, ...en.problems.short };
-const EMPTY: RunLog = { own: [], books: {}, sheets: {} };
+const EMPTY: RunLog = { own: [], templates: {}, books: {}, sheets: {} };
+
+export const bookKey = (template: Name, workbook: Name) => `${template}\n${workbook}`;
 
 export const isWarning = (line: Line) => line.level === "Warning";
 export const isError = (line: Line) => line.level === "Error" || line.level === "Critical";
@@ -146,7 +154,12 @@ export function createRunLogs(client: DaemonClient, mirror: StoreApi<Mirror>, fi
 
 /** `log` with the lines of `text`. What gets no line stays the same object. */
 export function withLines(log: RunLog, text: string): RunLog {
-  const next: RunLog = { ...log, books: { ...log.books }, sheets: { ...log.sheets } };
+  const next: RunLog = {
+    ...log,
+    templates: { ...log.templates },
+    books: { ...log.books },
+    sheets: { ...log.sheets },
+  };
   const fresh = new Set<unknown>();
   /** The list to add to: a copy, made once. */
   const open = <T extends object>(list: T, copy: (list: T) => T, keep: (list: T) => void): T => {
@@ -162,17 +175,23 @@ export function withLines(log: RunLog, text: string): RunLog {
     const parsed = raw && parse(raw);
     if (!parsed) continue;
     const { at, line } = parsed;
-    if (at.workbook === null)
+    if (at.template === null)
       lines(next.own, (list) => {
         next.own = list;
       }).push(line);
-    else if (at.worksheet === null) {
-      const book = at.workbook;
+    else if (at.workbook === null) {
+      const { template } = at;
+      lines(next.templates[template] ?? [], (list) => {
+        next.templates[template] = list;
+      }).push(line);
+    } else if (at.worksheet === null) {
+      const book = bookKey(at.template, at.workbook);
       lines(next.books[book] ?? [], (list) => {
         next.books[book] = list;
       }).push(line);
     } else {
-      const key = keyOf({ run: at.run, workbook: at.workbook, worksheet: at.worksheet });
+      const { run, template, workbook, worksheet } = at;
+      const key = keyOf({ run, template, workbook, worksheet });
       const old = next.sheets[key] ?? { own: [], rows: new Map(), slides: new Map() };
       const sheet = open(
         old,

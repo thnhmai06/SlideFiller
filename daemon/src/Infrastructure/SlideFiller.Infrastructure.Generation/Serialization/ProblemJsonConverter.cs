@@ -44,6 +44,7 @@ internal sealed class ProblemJsonConverter : JsonConverter<Problem>
 		["Template.PlaceholderNotFound"] = typeof(TemplateProblem.PlaceholderNotFound),
 		["Generation.NameMissing"] = typeof(GenerationProblem.NameMissing),
 		["Generation.NameTaken"] = typeof(GenerationProblem.NameTaken),
+		["Generation.TemplateRepeated"] = typeof(GenerationProblem.TemplateRepeated),
 		["Template.NotFound"] = typeof(TemplateProblem.NotFound),
 		["Template.Locked"] = typeof(TemplateProblem.Locked),
 		["Template.Corrupt"] = typeof(TemplateProblem.Corrupt),

@@ -9,9 +9,15 @@ export type Time = string;
 export type Status = "Pending" | "Running" | "Paused" | "Complete" | "Failed" | "Cancelled";
 export type Outcome = "Accepted" | "NotAllowed" | "NotFound";
 
-export type WorksheetName = { workbook: Name; worksheet: Name };
-export type WorksheetRef = { run: Name; workbook: Name; worksheet: Name };
-export type At = { run: Name; workbook: Name | null; worksheet: Name | null; row: number | null };
+export type WorksheetName = { template: Name; workbook: Name; worksheet: Name };
+export type WorksheetRef = { run: Name; template: Name; workbook: Name; worksheet: Name };
+export type At = {
+  run: Name;
+  template: Name | null;
+  workbook: Name | null;
+  worksheet: Name | null;
+  row: number | null;
+};
 
 export type Worksheet = {
   name: Name;
@@ -29,6 +35,16 @@ export type Worksheet = {
 };
 export type WorkbookHead = { name: Name; path: string; status: Status; warnings: number };
 export type Workbook = WorkbookHead & { worksheets: Worksheet[] };
+export type TemplateHead = {
+  name: Name;
+  /** The presentation the slide is in. */
+  path: string;
+  /** From 1. */
+  slide: number;
+  status: Status;
+  warnings: number;
+};
+export type Template = TemplateHead & { workbooks: Workbook[] };
 export type RunHead = {
   name: Name;
   status: Status;
@@ -39,7 +55,7 @@ export type RunHead = {
   logPath: string;
   warnings: number;
 };
-export type Run = RunHead & { workbooks: Workbook[] };
+export type Run = RunHead & { templates: Template[] };
 
 // #endregion
 
@@ -187,6 +203,7 @@ type ProblemData = {
   "Picture.FallbackNotFound": InFile;
   "Generation.NameMissing": object;
   "Generation.NameTaken": { name: string };
+  "Generation.TemplateRepeated": OnSlide;
   "Generation.CompileFailed": Compilation;
   "Settings.OutOfRange": { fields: string[] };
   "Update.CheckFailed": object;
@@ -217,16 +234,16 @@ type ItemColumn = OfItem & { column: string };
 type ItemCrop = OfItem & { crop: Crop };
 
 type ContentData = {
-  "Run.Started": { worksheets: number };
+  "Run.Started": { templates: number; worksheets: number };
   "Run.Paused": object;
   "Run.Resumed": object;
   "Run.Stopped": object;
-  "Run.Finished": { worksheets: number; warnings: number; failed: number; seconds: number };
+  "Run.Finished": { templates: number; worksheets: number; warnings: number; failed: number; seconds: number };
   "Run.NetworkLost": object;
   "Run.NetworkWaiting": object;
   "Run.NetworkBack": object;
-  "Run.WorksheetDone": { workbook: string; worksheet: string; slides: number; warnings: number };
-  "Run.WorksheetFailed": { workbook: string; worksheet: string; cause: Problem };
+  "Template.Opened": { path: string; slide: number };
+  "Template.Done": { template: string; worksheets: number; warnings: number; failed: number };
   "Workbook.Opened": object;
   "Worksheet.Waiting": object;
   "Worksheet.Started": object;
@@ -235,7 +252,6 @@ type ContentData = {
   "Worksheet.Stopped": object;
   "Worksheet.Read": { rows: number };
   "Worksheet.RowsChanged": { before: number; after: number };
-  "Worksheet.TemplateOpened": { path: string; slide: number };
   "Worksheet.ColumnSkipped": { column: string };
   "Worksheet.Replaced": { path: string };
   "Worksheet.SlidesFound": { slides: number };
@@ -336,9 +352,11 @@ export type Events = {
   "run.deleted": Changed<{ run: Name }>;
   "run.reordered": Changed<{ runs: Name[] }>;
   "run.logged": Told<{ run: Name; line: LogLine }>;
-  "run.workbook.changed": Changed<{ run: Name; workbook: WorkbookHead }>;
-  "run.workbook.deleted": Changed<{ run: Name; workbook: Name }>;
-  "run.worksheet.changed": Changed<{ run: Name; workbook: Name; worksheet: Worksheet }>;
+  "run.template.changed": Changed<{ run: Name; template: TemplateHead }>;
+  "run.template.deleted": Changed<{ run: Name; template: Name }>;
+  "run.workbook.changed": Changed<{ run: Name; template: Name; workbook: WorkbookHead }>;
+  "run.workbook.deleted": Changed<{ run: Name; template: Name; workbook: Name }>;
+  "run.worksheet.changed": Changed<{ run: Name; template: Name; workbook: Name; worksheet: Worksheet }>;
   "run.worksheet.deleted": Changed<WorksheetRef>;
   "run.worksheet.reordered": Changed<{ run: Name; worksheets: WorksheetName[] }>;
   "run.row.progressed": Told<

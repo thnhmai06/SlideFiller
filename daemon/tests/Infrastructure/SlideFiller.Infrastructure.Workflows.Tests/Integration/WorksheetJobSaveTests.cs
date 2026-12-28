@@ -112,7 +112,7 @@ public sealed class WorksheetJobSaveTests : IAsyncLifetime
 			if (@event is RowProgressed { Status: RowStatus.Done, Slide: Count })
 				lock (folders)
 				{
-					folders.UnionWith(Directory.GetDirectories(Path.Combine(RunFolder(harness), "book")));
+					folders.UnionWith(Directory.GetDirectories(Path.Combine(RunFolder(harness), "template", "book")));
 				}
 		};
 
@@ -309,7 +309,7 @@ public sealed class WorksheetJobSaveTests : IAsyncLifetime
 
 	private static string Folder(WorkflowTestHarness harness)
 	{
-		return Path.Combine(RunFolder(harness), "book", "result");
+		return Path.Combine(RunFolder(harness), "template", "book", "result");
 	}
 
 	// Slides made by this daemon, each counted as often as it was made.

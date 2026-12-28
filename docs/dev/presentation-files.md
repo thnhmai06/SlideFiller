@@ -54,6 +54,12 @@ The sheets are read into memory on open and the file is closed. `CellText` gives
 the number format stored in the cell, in the culture of the machine; add no formatting of our own. The separator of a CSV
 file is found among comma, semicolon, tab and `|`, unless the request names one.
 
+A file that is only read is read once, however many worksheets, templates or requests need it, at once or in turn
+(`SharedReads`). A workbook never changes after it was read, so all get the same instance. Of a presentation the bytes
+are shared and each user gets a document of its own over them: the SDK parses a part when it is first read, which two
+jobs cannot do at once on one document. A file with another time or size on the disk is read again, and one that nobody
+asked for in a minute is let go.
+
 `SummarizeWorkbookAsync` and `SummarizePresentationAsync` open a file, let the model describe itself and close it again.
 Previews are apart: `SfSlideRenderer`, the only code that uses Syncfusion, renders the requested slides into
 `Previews` and opens the file only when a PNG is missing. The fallback fonts of Syncfusion are used only when a font of

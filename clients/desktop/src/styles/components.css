@@ -1806,7 +1806,12 @@
     background-position: 0 0;
   }
 }
-/* One light goes clockwise along the edge. Three strokes with the same head make its tail fade. */
+/*
+ * One light goes clockwise along the edge. Three strokes with the same head make its tail fade. The bottom edge lies below
+ * the footer, where the SVG cuts it off: the light flows out there and is not seen on its way back.
+ * The outline of a rect starts at its top left corner. Turned upside down and followed backwards, it starts at the bottom
+ * left one and still goes clockwise.
+ */
 .sg-footbar__beam {
   position: absolute;
   inset: -1px;
@@ -1818,21 +1823,24 @@
   x: 1px;
   y: 1px;
   width: calc(100% - 2px);
-  height: calc(100% - 2px);
+  height: calc(100% + var(--radius-panel));
   rx: var(--radius-panel);
+  transform: scaleY(-1);
+  transform-box: fill-box;
+  transform-origin: center;
   fill: none;
   stroke: var(--accent);
   stroke-width: 2px;
   stroke-dasharray: calc(var(--tail) * 1px) 200px;
   opacity: 0.12;
-  animation: sg-beam var(--round) linear both;
+  animation: sg-beam var(--round) linear infinite both;
 }
 @keyframes sg-beam {
   from {
-    stroke-dashoffset: calc(var(--tail) * 1px);
+    stroke-dashoffset: -100px;
   }
   to {
-    stroke-dashoffset: calc(var(--tail) * 1px - 124px);
+    stroke-dashoffset: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1940,6 +1948,18 @@
 .sg-thumb__n {
   font-size: var(--font-size-xs);
   text-align: center;
+}
+.sg-thumb__note {
+  font-size: var(--font-size-xs, 12px);
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+.sg-thumb[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.sg-thumb[aria-disabled="true"] > :first-child {
+  opacity: 0.4;
+  filter: grayscale(1);
 }
 .sg-pivot {
   position: relative;

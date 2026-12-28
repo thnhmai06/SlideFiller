@@ -2,15 +2,15 @@
 title: Template
 ---
 
-In step 2, **Template**, you choose the PowerPoint file and the slide to copy. How to make such a file is described in [Template preparation](prepare-template.md).
+In step 1, **Template**, you see the PowerPoint file and choose the slide to copy. How to make such a file is described in [Template preparation](prepare-template.md).
 
-![Step 2 with the template slide](/img/en/step-2.png)
+![Step 1 with the template slide](/img/en/step-1.png)
 
 The line of the closed step shows the file name and the number of the slide.
 
 ## Template file
 
-Click **Choose template** and pick a `.pptx` or `.potx` file. Then you see:
+A template slide gets its file when you [add it to the run](run.md#list-of-template-slides). It can be `.pptx` or `.potx`.
 
 | Part | What it does |
 |---|---|
@@ -20,17 +20,19 @@ Click **Choose template** and pick a `.pptx` or `.potx` file. Then you see:
 | **Change** | Picks another template |
 | **Try again** | Appears when the file could not be read |
 
-With another template, placeholders of the same name keep their columns. Pictures have to be set up again.
+With another template, placeholders of the same name keep their columns. Pictures have to be set up again. The data stays.
 
 If you save the template in PowerPoint while the app is open, it is read again by itself.
 
 ## Template slide {#slide-selection}
 
-Only one slide is copied; the others in the file are ignored. There are three ways to choose it:
+One slide is copied here. To use another slide of the file as well, [add the file again](run.md#list-of-template-slides). There are three ways to choose the slide:
 
 - Click it in the strip. Turn the mouse wheel to scroll the strip sideways.
 - Type its number under **Choose the template slide** and press <kbd>Enter</kbd>.
 - Click **Use as template** in the preview.
+
+A slide that another template slide of the run has is marked **in use** and cannot be chosen.
 
 The frames on the small pictures show where the slide has pictures. A slide shimmers until its picture is ready, and stays blank if the app cannot draw it.
 
@@ -48,7 +50,7 @@ Click **Preview**, or click the chosen slide once more.
 | **Zoom out**, **Zoom in** | From 50% to 300% | <kbd>-</kbd>, <kbd>+</kbd> |
 | Percentage | Fits the slide to the frame again | <kbd>0</kbd> |
 | **Save** | Saves the picture of the slide as a PNG file | |
-| **Use as template** | Makes this the slide to copy. It reads **In use** when it already is | |
+| **Use as template** | Makes this the slide to copy. It reads **In use** when it already is, or when another template slide of the run has it | |
 | **Previous slide**, **Next slide**, number | Goes to another slide without choosing it | <kbd>←</kbd>, <kbd>→</kbd> |
 | **Text placeholders** | The placeholders found on this slide | |
 | **Picture shapes** | The pictures found on it. Point at a name to see where it is | |

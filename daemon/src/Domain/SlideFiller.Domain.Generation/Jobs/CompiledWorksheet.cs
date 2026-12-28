@@ -31,7 +31,7 @@ public sealed record CompiledWorksheet(
 	IReadOnlyList<Problem> Problems,
 	IReadOnlyList<Problem> Warnings)
 {
-	/// <summary>Gets what the workbook is called in the run.</summary>
+	/// <summary>Gets what the workbook is called under its template.</summary>
 	public string WorkbookName { get; init; } = "";
 
 	/// <summary>Gets what the worksheet is called in its workbook.</summary>

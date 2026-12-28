@@ -24,14 +24,18 @@ client that asked.
 state. You use them at the first connection and after losing it, so there is one way to get the state and it is used every
 day. The daemon sends no snapshot event at connection, which would be a second way to do the same thing.
 
-**Who it is, where it stands and how urgent it is are three things.** A run, a workbook and a worksheet are known by
-their names, which never change. An address reads from the oldest ancestor down: `{run, workbook, worksheet, row}`.
+**Who it is, where it stands and how urgent it is are three things.** A run, a template, a workbook and a worksheet are known by
+their names, which never change. An address reads from the oldest ancestor down:
+`{run, template, workbook, worksheet, row}`.
 `order` says how urgent it is, and the user changes it at any time. An index that also meant priority would change its
 meaning when the user drags, and a command on its way would hit another worksheet.
 
-A name is unique inside its parent only. The user names a run. A workbook is named after its file without the extension,
-and a worksheet after its sheet; when one run holds two workbooks of one name, or one sheet twice, the later ones are
-`DiemHK2 (1)` or `Lop10A (1)`. Names are told apart composed the same way (NFC) and ignoring case, in events as in
+A name is unique inside its parent only. The user names a run. A template is one slide that the run fills: it is named
+after its file without the extension, or `{file} - slide {n}` when the run fills several slides of that file. A workbook
+is named after its file without the extension, and a worksheet after its sheet. When one run holds two templates of one
+name, one template two workbooks of one name, or one sheet twice, the later ones are `Bang diem (1)`, `DiemHK2 (1)` or
+`Lop10A (1)`. The same worksheet may be under several templates of a run: each is a result of its own, with its own
+file, status, progress and warnings. A slide can be in one mapping only. Names are told apart composed the same way (NFC) and ignoring case, in events as in
 requests. The name of a run is also taken by any name that would give the same folder (`a?b` and `a*b`), and it is free
 again only when a deleted run has stopped and its log and cache are gone.
 
@@ -113,9 +117,9 @@ The shapes below use TypeScript notation because it is short.
 type Name = string
 type Time = string
 
-type WorksheetName = { workbook: Name, worksheet: Name }   // inside one run
-type WorksheetRef = { run: Name, workbook: Name, worksheet: Name }
-type At = { run: Name, workbook: Name | null, worksheet: Name | null, row: number | null }
+type WorksheetName = { template: Name, workbook: Name, worksheet: Name }   // inside one run
+type WorksheetRef = { run: Name, template: Name, workbook: Name, worksheet: Name }
+type At = { run: Name, template: Name | null, workbook: Name | null, worksheet: Name | null, row: number | null }
 
 type Status = "Pending" | "Running" | "Paused" | "Complete" | "Failed" | "Cancelled"
 type Outcome = "Accepted" | "NotAllowed" | "NotFound"
@@ -125,6 +129,13 @@ type Run = {
   order: number | null,                     // null: it is not in the queue
   created: Time, finished: Time | null,
   saveFolder: string, logPath: string,
+  warnings: number,                         // the sum of its worksheets
+  templates: Template[]
+}
+type Template = {
+  name: Name, path: string,                 // the presentation the slide is in
+  slide: number,                            // from 1
+  status: Status,
   warnings: number,                         // the sum of its worksheets
   workbooks: Workbook[]
 }
@@ -146,8 +157,7 @@ type Worksheet = {
 
 `total` is known from the start: it is the number of rows counted when the run was made, also for a worksheet that
 is waiting or was paused before its first start. Once the worksheet has read the rows itself, the number it read
-counts, and it differs when the workbook changed in between. It is `null` only for a worksheet of a run stored by
-an earlier build, until it reads its rows.
+counts, and it differs when the workbook changed in between.
 
 `order` is for comparing: a smaller number comes first. Numbers may have gaps, so do not count with them.
 
@@ -166,7 +176,7 @@ an earlier build, until it reads its rows.
 
 `Pending` goes on by itself. `Paused` waits for the user. Never show one as the other.
 
-The status of a workbook and of a run follows from their worksheets. The first line that fits counts: some worksheet is `Running`,
+The status of a workbook, of a template and of a run follows from their worksheets. The first line that fits counts: some worksheet is `Running`,
 then `Pending`, then `Paused`, then `Failed`, then `Cancelled`. It is `Complete` only when every worksheet is.
 
 ## Reading runs
@@ -179,7 +189,8 @@ Every run with its whole tree. There is no filter. Rows are not in the tree: the
 
 ```mermaid
 flowchart LR
-    R["run: Bảng điểm HK2"] --> W["workbook: DiemHK2.xlsx"]
+    R["run: Bảng điểm HK2"] --> T["template: Phieu diem, slide 1"]
+    T --> W["workbook: DiemHK2.xlsx"]
     W --> A["worksheet: Lop10A, Complete"]
     W --> B["worksheet: Lop10B, Running"]
     W --> C["worksheet: Lop10C, Pending, 9 of 32"]
@@ -193,7 +204,7 @@ run.pause | resume | stop | delete
   { runs: Name[] }  ->  { run: Name, outcome: Outcome }[]
 
 run.worksheet.pause | resume | stop | delete
-  { worksheets: WorksheetRef[] }  ->  { run: Name, workbook: Name, worksheet: Name, outcome: Outcome }[]
+  { worksheets: WorksheetRef[] }  ->  { run: Name, template: Name, workbook: Name, worksheet: Name, outcome: Outcome }[]
 
 run.reorder            { runs: Name[], before: Name | null }              ->  Outcome
 run.worksheet.reorder  { run: Name, worksheets: WorksheetName[], before: WorksheetName | null }  ->  Outcome
@@ -209,14 +220,15 @@ others. There is no command for a workbook: send all its worksheets.
 | stop | `Pending`, `Running`, `Paused`, `Failed` | such a worksheet |
 | delete | `Complete`, `Failed`, `Cancelled` | any status: a run that is not over is stopped first |
 
-- `NotFound`: the name is unknown, or the address does not fit together (the worksheet is not in that workbook or that run).
+- `NotFound`: the name is unknown, or the address does not fit together (the worksheet is not in that workbook, template or run).
 - `Accepted` means that the daemon took the command, not that the work already stopped. Events tell the rest. Only
   `run.delete` answers after the runs have stopped and their names are free, which can take as long as the slide under way.
 - Stopping saves the finished slides first. Stopping and deleting never delete a presentation, whether it is complete or not.
 - Deleting removes the item from the lists. A deleted run takes its log file and its picture cache with it, and stays
   deleted after a restart.
-- Deleting the last worksheet of a workbook deletes the workbook, and deleting the last worksheet of a run deletes the run. The
-  events follow from the inside out: `run.worksheet.deleted`, `run.workbook.deleted`, `run.deleted`.
+- Deleting the last worksheet of a workbook deletes the workbook, the last one of a template the template, and the last
+  one of a run the run. The events follow from the inside out: `run.worksheet.deleted`, `run.workbook.deleted`,
+  `run.template.deleted`, `run.deleted`.
 - A worksheet makes its presentation under the final name from the first save on, which comes about half a minute after
   it starts, or when it pauses, stops or ends before that. An older file of that name stays until then. While the
   worksheet is `Running` the daemon holds the file: on Windows no other program can open it, elsewhere none should. In any
@@ -264,6 +276,8 @@ type Crop =
 // or PNG goes into the presentation whole, with a crop as PowerPoint makes it. Any other picture goes in as a PNG of the
 // part that is shown. Neither has metadata.
 
+// One for each mapping and worksheet, in the order of the recipe.
+// The presentation is {saveFolder}/{template}/{workbook}/{worksheet}{ext}, with the names of the run tree.
 type CompiledWorksheet = {
   workbook: string, worksheet: string, presentation: string,
   rows: number | null,                                       // after the filter; null when unreadable
@@ -271,7 +285,7 @@ type CompiledWorksheet = {
   warnings: Problem[]                                        // do not
 }
 type Compilation = {
-  problems: Problem[],                   // of the whole run: Generation.NameMissing, Generation.NameTaken
+  problems: Problem[],                   // of the whole run: Generation.NameMissing, NameTaken, TemplateRepeated
   worksheets: CompiledWorksheet[]
 }
 
@@ -404,19 +418,22 @@ resumes by itself.
 
 ```ts
 "run.added"             { revision, run: Run }                      // the whole tree
-"run.changed"           { revision, run: Run without workbooks }
+"run.changed"           { revision, run: Run without templates }
 "run.deleted"           { revision, run: Name }
 "run.reordered"         { revision, runs: Name[] }                            // the whole queue
 "run.logged"            { run: Name, line: LogLine }
 
-"run.workbook.changed"  { revision, run: Name, workbook: Workbook without worksheets }
-"run.workbook.deleted"  { revision, run: Name, workbook: Name }
+"run.template.changed"  { revision, run: Name, template: Template without workbooks }
+"run.template.deleted"  { revision, run: Name, template: Name }
 
-"run.worksheet.changed"    { revision, run: Name, workbook: Name, worksheet: Worksheet }
-"run.worksheet.deleted"    { revision, run: Name, workbook: Name, worksheet: Name }
+"run.workbook.changed"  { revision, run: Name, template: Name, workbook: Workbook without worksheets }
+"run.workbook.deleted"  { revision, run: Name, template: Name, workbook: Name }
+
+"run.worksheet.changed"    { revision, run: Name, template: Name, workbook: Name, worksheet: Worksheet }
+"run.worksheet.deleted"    { revision, run: Name, template: Name, workbook: Name, worksheet: Name }
 "run.worksheet.reordered"  { revision, run: Name, worksheets: WorksheetName[] } // the whole queue of the run
 
-"run.row.progressed"  { run: Name, workbook: Name, worksheet: Name, row: number, slide: number | null,
+"run.row.progressed"  { run: Name, template: Name, workbook: Name, worksheet: Name, row: number, slide: number | null,
                                status: "Processing" | "Done",
                                stage: "None" | "Downloading" | "WaitingForNetwork" | "CroppingImage" | "SavingSlide" }
 
@@ -429,7 +446,7 @@ resumes by itself.
 - On `run.reordered` and `run.worksheet.reordered`, give each listed item its position in the list, from 1, as its
   `order`.
 - Progress may skip numbers: `current` may go from 14 to 17. A change of status is never skipped.
-- One change of a worksheet is told for the worksheet, then its workbook, then its run.
+- One change of a worksheet is told for the worksheet, then its workbook, then its template, then its run.
 - `run.row.progressed` is about the row being made right now. It is not stored, so it has no `revision`. When a
   worksheet stops being `Running`, forget its unfinished row.
 - `row` is the row of the worksheet, and `slide` the slide it became, known once the row is `Done`.
@@ -487,10 +504,10 @@ has its `type` and `message`.
 | `Workbook.Corrupt` | `path` | It cannot be read as a workbook |
 | `Workbook.PasswordRequired` | `path` | It needs a password and none was given |
 | `Workbook.WrongPassword` | `path` | The password does not open it |
-| `Workbook.NoRows` | `path` | None of its chosen worksheets has a row |
+| `Workbook.NoRows` | `path` | None of its worksheets chosen for this template has a row |
 | `Worksheet.NotFound` | `path`, `worksheet` | The workbook has no such worksheet |
 | `Worksheet.InvalidRowFilter` | `path`, `worksheet` | The filter makes no sense, such as an end before its start |
-| `Worksheet.NoRows` | `path`, `worksheet` | This worksheet has no row, and others of its workbook do |
+| `Worksheet.NoRows` | `path`, `worksheet` | This worksheet has no row, and others of its workbook under this template do |
 | `Worksheet.ColumnNotFound` | `path`, `worksheet`, `column` | The worksheet has none of the columns of a text or image instruction; one finding for each |
 | `Worksheet.DuplicateColumn` | `path`, `worksheet`, `column` | Two columns have this header; the first is used |
 | `Template.NotFound` | `path` | It does not exist or cannot be reached |
@@ -516,6 +533,7 @@ has its `type` and `message`.
 | `Picture.FallbackNotFound` | `path` | The fallback picture does not exist |
 | `Generation.NameMissing` | | The run has no name |
 | `Generation.NameTaken` | `name` | A run of this name, or with the same folder, is there, or a deleted one has not stopped yet |
+| `Generation.TemplateRepeated` | `path`, `slide` | One template slide is in two mappings |
 | `Generation.CompileFailed` | `problems: Problem[]`, `worksheets: CompiledWorksheet[]` | The run was not started |
 | `Settings.OutOfRange` | `fields: string[]` | Values that are not allowed |
 | `Update.CheckFailed`, `Update.DownloadFailed` | | |
@@ -547,8 +565,9 @@ type SystemLine = {                 // of the daemon: daemon.getInfo().logPath
 `content` is a `Problem` or `{ type, ...data }` with one of the types below. `error` is technical detail, such as a stack
 trace.
 
-- `at` is the level the line belongs to. "Cannot open DiemHK2.xlsx" belongs to the workbook and is written once, not on
-  each of its worksheets. The worksheets themselves fail with that problem in `Worksheet.error`.
+- `at` is the level the line belongs to. "Cannot open DiemHK2.xlsx" belongs to the workbook and is written once under each
+  of its templates, not on each of its worksheets. A problem of a template is written once on the template in the same way.
+  The worksheets themselves fail with that problem in `Worksheet.error`.
 - `attempt` counts how often the item in `at` was set going (for a row: its worksheet): 1 at first, and one more each time it
   goes on after a pause, a failure or a crash. Draw "resumed at …" where it changes and dim older errors. Giving a place to
   another worksheet and getting it back is the same attempt.
@@ -565,19 +584,18 @@ Content of the log of a run (▲: counted as a warning):
 
 | Level | Type | Data | When |
 |---|---|---|---|
-| run | `Run.Started` | `worksheets` | |
+| run | `Run.Started` | `templates`, `worksheets` | |
 | run | `Run.Paused`, `Run.Resumed`, `Run.Stopped` | | |
-| run | `Run.WorksheetDone` | `workbook`, `worksheet`, `slides`, `warnings` | a worksheet is complete |
-| run | `Run.WorksheetFailed` | `workbook`, `worksheet`, `cause: Problem` | a worksheet stopped, at level `Error` |
-| run | `Run.Finished` | `worksheets`, `warnings`, `failed`, `seconds` | the last line, a summary; `seconds` is the time at work since the daemon started, without pauses |
+| run | `Run.Finished` | `templates`, `worksheets`, `warnings`, `failed`, `seconds` | the last line, a summary; `seconds` is the time at work since the daemon started, without pauses |
 | run | `Run.NetworkLost`, `Run.NetworkWaiting`, `Run.NetworkBack` | | no server answers, so the pictures that are needed wait; the rows show `WaitingForNetwork` |
+| template | `Template.Opened` | `path`, `slide` | the file was read; once for each attempt |
+| template | `Template.Done` | `template`, `worksheets`, `warnings`, `failed` | all worksheets of the template have ended |
 | workbook | `Workbook.Opened` | | |
 | worksheet | `Worksheet.Waiting` | | it wants to run and has no place |
 | worksheet | `Worksheet.Started`, `Worksheet.Resumed` | | |
 | worksheet | `Worksheet.Paused`, `Worksheet.Stopped` | | the user did it to this worksheet alone |
 | worksheet | `Worksheet.Read` | `rows` | |
 | worksheet | `Worksheet.RowsChanged` | `before`, `after` | the total differs from the last attempt |
-| worksheet | `Worksheet.TemplateOpened` | `path`, `slide` | |
 | worksheet | `Worksheet.ColumnSkipped` | `column` | the worksheet does not have it, and another column of the same instruction stands in; once per worksheet |
 | worksheet | `Worksheet.Replaced` | `path` | an older file gives way to the result |
 | worksheet | `Worksheet.SlidesFound` | `slides` | slides of an earlier attempt are in the file |
@@ -614,8 +632,10 @@ its start, the texts, the pictures, its end.
 A warning means that the result is not what was set up. A step on the way, such as a blank column before one with a text,
 is `Information`. The text of an error typed by someone, or in a `.csv` or `.tsv` file, is a text like any other.
 
-An error is written once, on its own level, as a line whose content is the `Problem`. The log of the run repeats it as
-`Run.WorksheetFailed` for each worksheet it stopped. To build the list of rows of a worksheet, read this log: for a row that appears more than once the last `Row.Done`
+An error is written once, on its own level, as a line whose content is the `Problem`. The levels above do not
+repeat it.
+
+To build the list of rows of a worksheet, read this log: for a row that appears more than once the last `Row.Done`
 counts, and `Worksheet.StartedOver` clears the rows before it. A `Row.Done` whose `slide` is after
 `Worksheet.current` is not done, whatever older lines say.
 

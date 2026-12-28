@@ -11,7 +11,7 @@ import { lostFallbacks } from "./checks";
 import { CropList } from "./crop-editor";
 import { isDefault } from "./crops";
 import {
-  type Book,
+  type Box,
   columnsOf,
   DEFAULT_CROPS,
   type ImageRule,
@@ -30,8 +30,8 @@ import { useSlidePreview } from "./slide-previews";
 import { ShapeList, SlideStage } from "./slide-stage";
 
 /** What the head of the step says while it is closed. */
-export const pictureSummary = (book: Book, words: Words): string =>
-  words.rules.picture.summary(usable(book) ? book.images.filter((rule) => !rule.gone && isSet(rule)).length : 0);
+export const pictureSummary = (box: Box, words: Words): string =>
+  words.rules.picture.summary(usable(box) ? box.images.filter((rule) => !rule.gone && isSet(rule)).length : 0);
 
 type EditImages = (edit: (images: ImageRule[]) => ImageRule[]) => void;
 
@@ -148,33 +148,33 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
   );
 });
 
-function PictureRules({ book, slide }: { book: Book; slide: SlideSummary }) {
+function PictureRules({ box, slide }: { box: Box; slide: SlideSummary }) {
   const all = useWords();
   const words = all.rules.picture;
   const draft = useDraft();
-  const entries = useEntries(book.id);
-  const template = book.template as NonNullable<Book["template"]>;
+  const entries = useEntries(box.id);
+  const template = box.template as NonNullable<Box["template"]>;
   const deck = { path: template.path, modified: template.file?.modified ?? null };
   const [picture, file] = useSlidePreview(deck, template.slide);
   const [picked, setPicked] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const latest = useRef(book.id);
-  latest.current = book.id;
+  const latest = useRef(box.id);
+  latest.current = box.id;
   const [edit] = useState<EditImages>(
     () => (change: (images: ImageRule[]) => ImageRule[]) =>
-      draft.changeBook(latest.current, (now) => ({ ...now, images: change(now.images) })),
+      draft.changeBox(latest.current, (now) => ({ ...now, images: change(now.images) })),
   );
   const root = useRef<HTMLDivElement>(null);
 
   const names = shapeNames(slide.shapes);
   const shape = slide.shapes.find((other) => other.name === picked);
-  const live = book.images.filter((rule) => !rule.gone);
-  const gone = book.images.filter((rule) => rule.gone);
-  const short = live.filter((rule) => lacksAll(book, rule));
+  const live = box.images.filter((rule) => !rule.gone);
+  const gone = box.images.filter((rule) => rule.gone);
+  const short = live.filter((rule) => lacksAll(box, rule));
   const bad = new Set(short.map((rule) => rule.shape));
   const ruled = new Set(live.filter(isSet).map((rule) => rule.shape));
   const free = names.filter((name) => !ruled.has(name));
-  const lost = lostFallbacks(book, entries);
+  const lost = lostFallbacks(box, entries);
 
   const goneList = gone.length ? (
     <div className="kit-imgstep__lost" data-issue="warn">
@@ -270,7 +270,7 @@ function PictureRules({ book, slide }: { book: Book; slide: SlideSummary }) {
             shape={shape.name}
             rule={live.find((rule) => rule.shape === shape.name)}
             ratio={shape.width / shape.height}
-            suggestions={columnsOf(book.sheets)}
+            suggestions={columnsOf(box)}
             edit={edit}
           />
         ) : (
@@ -284,10 +284,10 @@ function PictureRules({ book, slide }: { book: Book; slide: SlideSummary }) {
   );
 }
 
-export function PictureStep({ book }: { book: Book }) {
+export function PictureStep({ box }: { box: Box }) {
   const words = useWords().rules.picture;
-  const slide = usable(book) ? slideOf(book) : undefined;
-  if (slide) return <PictureRules book={book} slide={slide} />;
+  const slide = usable(box) ? slideOf(box) : undefined;
+  if (slide) return <PictureRules box={box} slide={slide} />;
   return (
     <p className="small muted">
       {words.chooseTemplate.before}

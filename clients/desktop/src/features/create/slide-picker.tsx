@@ -26,10 +26,12 @@ type ThumbProps = {
   slide: SlideSummary;
   index: number;
   selected: boolean;
+  /** Another box has it. */
+  taken: boolean;
   onSelect: (slide: number) => void;
 };
 /** Draws, and asks for, its slide only while it is in view. */
-const Thumb = memo(function Thumb({ path, modified, slide, index, selected, onSelect }: ThumbProps) {
+const Thumb = memo(function Thumb({ path, modified, slide, index, selected, taken, onSelect }: ThumbProps) {
   const words = useWords().rules.template;
   const ref = useRef<HTMLButtonElement>(null);
   const seen = useInView(ref);
@@ -46,6 +48,7 @@ const Thumb = memo(function Thumb({ path, modified, slide, index, selected, onSe
       style={{ "--slide-ratio": slideRatio(slide) } as React.CSSProperties}
       selected={selected}
       title={selected ? words.previewThis : undefined}
+      note={taken && !selected ? words.taken : undefined}
       onSelect={() => onSelect(index)}
     />
   );
@@ -55,7 +58,10 @@ type PickerProps = {
   path: string;
   modified: number | null;
   slides: SlideSummary[];
+  /** 0: none yet. */
   chosen: number;
+  /** The slides of this file that other boxes have. */
+  taken: ReadonlySet<number>;
   onSelect: (slide: number) => void;
 };
 
@@ -63,20 +69,21 @@ type PickerProps = {
  * Picks the slide by thumbnail or by number. The number applies on Enter or when the box is left, so typing 12 never
  * picks 1 first.
  */
-export function SlidePicker({ path, modified, slides, chosen, onSelect }: PickerProps) {
+export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }: PickerProps) {
   const words = useWords().rules.template;
   const total = slides.length;
-  const [text, setText] = useState(String(chosen));
+  const [text, setText] = useState(String(chosen || ""));
   const [of, setOf] = useState(chosen);
   const [peek, setPeek] = useState(false);
   if (of !== chosen) {
     setOf(chosen);
-    setText(String(chosen));
+    setText(String(chosen || ""));
   }
   const typed = inRange(text, total);
+  const used = typed !== null && typed !== chosen && taken.has(typed);
   const commit = () => {
-    if (typed && typed !== chosen) onSelect(typed);
-    else if (!text) setText(String(chosen));
+    if (typed && typed !== chosen && !used) onSelect(typed);
+    else if (!text) setText(String(chosen || ""));
   };
 
   const strip = useRef<HTMLDivElement>(null);
@@ -104,10 +111,11 @@ export function SlidePicker({ path, modified, slides, chosen, onSelect }: Picker
     return () => element.removeEventListener("wheel", sideways);
   }, []);
 
-  const latest = useRef({ chosen, onSelect });
-  latest.current = { chosen, onSelect };
+  const latest = useRef({ chosen, taken, onSelect });
+  latest.current = { chosen, taken, onSelect };
   const press = useCallback((slide: number) => {
     if (slide === latest.current.chosen) return setPeek(true);
+    if (latest.current.taken.has(slide)) return;
     clicked.current = true;
     latest.current.onSelect(slide);
   }, []);
@@ -123,7 +131,7 @@ export function SlidePicker({ path, modified, slides, chosen, onSelect }: Picker
           min={1}
           max={total}
           aria-label={words.number}
-          aria-invalid={!typed}
+          aria-invalid={text ? !typed || used : !!chosen}
           value={text}
           onFocus={(event) => event.target.select()}
           onChange={(event) => setText(event.target.value)}
@@ -131,9 +139,9 @@ export function SlidePicker({ path, modified, slides, chosen, onSelect }: Picker
           onKeyDown={(event) => event.key === "Enter" && commit()}
         />
         <span className="muted">/ {formatNumber(total)}</span>
-        {text && !typed ? (
+        {text && (!typed || used) ? (
           <span className="small kit-issues" role="alert">
-            {words.outOfRange(total)}
+            {used ? words.takenSlide(typed) : words.outOfRange(total)}
           </span>
         ) : null}
         <Button className="sg-btn--sm kit-slidepick__peek" onClick={() => setPeek(true)}>
@@ -152,6 +160,7 @@ export function SlidePicker({ path, modified, slides, chosen, onSelect }: Picker
             slide={slide}
             index={index + 1}
             selected={chosen === index + 1}
+            taken={taken.has(index + 1)}
             onSelect={press}
           />
         ))}
@@ -163,6 +172,7 @@ export function SlidePicker({ path, modified, slides, chosen, onSelect }: Picker
             modified={modified}
             slides={slides}
             chosen={chosen}
+            taken={taken}
             onSelect={onSelect}
             onClose={() => setPeek(false)}
           />
@@ -194,11 +204,19 @@ function follow(move: (event: PointerEvent) => void, done: () => void) {
   window.addEventListener("pointercancel", end);
 }
 
-function SlidePeek({ path, modified, slides, chosen, onSelect, onClose }: PickerProps & { onClose: () => void }) {
+function SlidePeek({
+  path,
+  modified,
+  slides,
+  chosen,
+  taken,
+  onSelect,
+  onClose,
+}: PickerProps & { onClose: () => void }) {
   const words = useWords();
   const { files } = useServices();
   const total = slides.length;
-  const [at, setAt] = useState(Math.min(chosen, total));
+  const [at, setAt] = useState(Math.max(1, Math.min(chosen, total)));
   const [hot, setHot] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -429,8 +447,8 @@ function SlidePeek({ path, modified, slides, chosen, onSelect, onClose }: Picker
                 <span>{texts.save}</span>
               </Button>
             </span>
-            <Button variant="primary" disabled={at === chosen} onClick={() => onSelect(at)}>
-              {at === chosen ? texts.used : texts.use}
+            <Button variant="primary" disabled={at === chosen || taken.has(at)} onClick={() => onSelect(at)}>
+              {at === chosen ? texts.used : taken.has(at) ? words.rules.template.taken : texts.use}
             </Button>
             <span className="kit-peek__pages">
               <Button

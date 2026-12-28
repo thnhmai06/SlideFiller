@@ -40,7 +40,7 @@ internal sealed class EventRelay
 		On<Told.WorkflowLogWritten>(e => sessions.Send("run.logged",
 			new RunLogged(e.Workflow, WireModels.Line(e.Line, e.Workflow), e.Timestamp)));
 		On<Application.Generation.Messages.RowProgressed>(e => sessions.Send("run.row.progressed",
-			new Protocol.Contract.RowProgressed(e.Run, e.Workbook, e.Worksheet, e.Row, e.Slide, e.Status, e.Stage,
+			new Protocol.Contract.RowProgressed(e.Run, e.Template, e.Workbook, e.Worksheet, e.Row, e.Slide, e.Status, e.Stage,
 				e.Timestamp)));
 		On<Application.Settings.Messages.SettingsChanged>(e =>
 		{

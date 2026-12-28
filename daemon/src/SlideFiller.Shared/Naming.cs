@@ -23,7 +23,8 @@ public static class Naming
 		[.. Path.GetInvalidFileNameChars().Union(['"', '<', '>', '|', ':', '*', '?', '\\', '/'])];
 
 	/// <summary>
-	///     Normalizes a file name by replacing invalid characters with underscores.
+	///     Normalizes a file name: invalid characters become underscores, and it never ends with a dot or a space, leads
+	///     to another folder or is a reserved device name.
 	/// </summary>
 	/// <param name="value">The original string to normalize.</param>
 	/// <param name="default">The default value to return if the input is null, empty, or whitespace.</param>
@@ -35,9 +36,10 @@ public static class Naming
 
 		var normalized = value.Trim();
 		normalized = string.Join("_",
-			normalized.Split(InvalidFileNameChars, StringSplitOptions.RemoveEmptyEntries));
+			normalized.Split(InvalidFileNameChars, StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.', ' ');
 
-		return string.IsNullOrWhiteSpace(normalized) ? @default : normalized;
+		if (normalized.Length == 0) return @default;
+		return IsDevice(normalized) ? "_" + normalized : normalized;
 	}
 
 	private const int FolderLength = 60;
@@ -76,7 +78,12 @@ public static class Naming
 		text = text.TrimEnd('.', ' ');
 		if (text.Length == 0) return "_";
 
-		return DeviceNames.Contains(text.Split('.')[0].TrimEnd(' ')) ? "_" + text[..Math.Min(text.Length, 59)] : text;
+		return IsDevice(text) ? "_" + text[..Math.Min(text.Length, 59)] : text;
+	}
+
+	private static bool IsDevice(string name)
+	{
+		return DeviceNames.Contains(name.Split('.')[0].TrimEnd(' '));
 	}
 
 	/// <summary>

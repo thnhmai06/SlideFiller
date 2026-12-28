@@ -46,7 +46,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 	private string _writing;
 
 	internal WorksheetJob(PresentationPlan output, string folder, WorksheetServices services)
-		: base($"{output.WorkbookName}/{output.Name}", "generation.slides",
+		: base($"{output.TemplateName}/{output.WorkbookName}/{output.Name}", "generation.slides",
 			state => new JobProgress(state.Saved, state.Total ?? output.Rows))
 	{
 		Plan = output;
@@ -137,7 +137,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		using var templateHandle = template;
 		var index = Plan.Template.Slide.Index;
 		if (index > template.SlideCount) return new TemplateProblem.InvalidSlide(templateId.Path, index);
-		Log.Write(LogLevel.Information, new WorksheetTemplateOpened(templateId.Path, index));
+		((GenerationRun)Workflow).TellTemplateOpened(this);
 		return await GoOnAsync(file, sheet, template.Slides.ElementAt(index - 1), ct).ConfigureAwait(false);
 	}
 
@@ -268,7 +268,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 
 		using (workbook)
 		{
-			((GenerationRun)Workflow).TellOpened(this);
+			((GenerationRun)Workflow).TellWorkbookOpened(this);
 			if (workbook.GetWorksheet(sheet) is not { } worksheet)
 				return new WorksheetProblem.NotFound(book.Path, sheet.Name);
 			if (filter is { IsValid: false }) return new WorksheetProblem.InvalidRowFilter(book.Path, sheet.Name);
@@ -526,7 +526,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 
 	private void Report(int row, RowStatus status, RowStage stage = RowStage.None, int? slide = null)
 	{
-		Announce(new RowProgressed(Workflow.Name, Plan.WorkbookName, Plan.Name, row, slide, status, stage));
+		Announce(new RowProgressed(Workflow.Name, Plan.TemplateName, Plan.WorkbookName, Plan.Name, row, slide, status, stage));
 	}
 
 	internal static IReadOnlyDictionary<string, RowText> BuildRowTexts(

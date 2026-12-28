@@ -18,7 +18,7 @@ The template is an ordinary PowerPoint file. SlideFiller copies one slide of it 
 
 ![A template slide with four placeholders and a round picture](/img/en/template.png)
 
-The file can have several slides. You choose the one to copy in the app, and the others are ignored.
+The file can have several slides. You choose the one to copy in the app. A run can also use several of them, each with its own data.
 
 ## Text placeholders
 

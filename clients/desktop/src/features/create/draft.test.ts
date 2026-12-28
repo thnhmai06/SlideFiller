@@ -2,19 +2,25 @@ import { describe, expect, test } from "vitest";
 import type { SlideSummary } from "@/daemon/contract";
 import {
   type Book,
+  type Box,
   columnsOf,
-  copyRules,
+  copyBox,
   countRows,
   DEFAULT_CROPS,
+  emptyDraft,
   type Filter,
   fitRules,
+  freeSlide,
   headerIssues,
   isPictureColumn,
   isValid,
+  joined,
   lacksAll,
   lacksSome,
   newBook,
+  newBox,
   rowRange,
+  runName,
   type Sheet,
   type TemplateFile,
   withChoices,
@@ -38,7 +44,13 @@ const slide = (placeholders: string[], shapes: string[] = [], notePlaceholders: 
   shapes: shapes.map((name) => ({ name, x: 0, y: 0, width: 10, height: 10 })),
 });
 const file = (...slides: SlideSummary[]): TemplateFile => ({ slides, problem: null, modified: 1 });
-const book = (more: Partial<Book> = {}): Book => ({ ...newBook("a", "/d/DiemHK2.xlsx"), reading: false, ...more });
+const book = (sheets: Sheet[], path = "/d/DiemHK2.xlsx"): Book => ({ ...newBook(path), reading: false, sheets });
+/** A box with one workbook of those worksheets. */
+const box = ({ sheets = [], ...more }: Partial<Box> & { sheets?: Sheet[] } = {}): Box => ({
+  ...newBox("a", "/t.pptx", 1),
+  books: [book(sheets)],
+  ...more,
+});
 const picture = (shape: string, columns: string[] = ["Ảnh"]) => ({
   shape,
   columns,
@@ -96,7 +108,9 @@ describe("columns", () => {
       sheet("B", ["HỌ TÊN", "Lớp"]),
       sheet("C", ["X"], { included: false }),
     ];
-    expect(columnsOf(sheets)).toEqual(["Họ tên", "Ảnh", "Lớp"]);
+    expect(columnsOf(box({ sheets }))).toEqual(["Họ tên", "Ảnh", "Lớp"]);
+    const two = box({ books: [book([sheets[0]]), book([sheets[1], sheets[2]], "/d/B.xlsx")] });
+    expect(columnsOf(two), "of all workbooks").toEqual(["Họ tên", "Ảnh", "Lớp"]);
   });
 
   test("isPictureColumn_aWholeWordForAPicture_inBothLanguages", () => {
@@ -122,29 +136,30 @@ describe("columns", () => {
 
   test("lacksSome_aRuleFedByAnotherWorksheet_isToldAtTheWorksheetOnly", () => {
     const rule = { placeholder: "v", columns: ["Lớp"] };
-    const with2 = book({ sheets: [sheet("A", ["Họ tên"]), sheet("B", ["lớp"])], texts: [rule] });
-    expect(with2.sheets.map((s) => lacksSome(with2, s))).toEqual([true, false]);
+    const with2 = box({ sheets: [sheet("A", ["Họ tên"]), sheet("B", ["lớp"])], texts: [rule] });
+    expect(with2.books[0].sheets.map((s) => lacksSome(with2, s))).toEqual([true, false]);
     expect(lacksAll(with2, rule)).toBe(false);
 
-    const with1 = book({ sheets: [sheet("A", ["Họ tên"])], texts: [rule] });
-    expect(lacksSome(with1, with1.sheets[0])).toBe(false);
+    const with1 = box({ sheets: [sheet("A", ["Họ tên"])], texts: [rule] });
+    expect(lacksSome(with1, with1.books[0].sheets[0])).toBe(false);
     expect(lacksAll(with1, rule)).toBe(true);
   });
 
   test("headerIssues_onlyWhatMattersToTheRun", () => {
-    const issues = (headers: string[], more: Partial<Book> = {}) => {
-      const only = book({ sheets: [sheet("A", headers)], texts: [{ placeholder: "v", columns: ["Tên"] }], ...more });
-      return headerIssues(only, only.sheets[0]).map((issue) => issue.type);
+    const issues = (headers: string[], path?: string) => {
+      const [only] = [book([sheet("A", headers)], path)];
+      const texts = [{ placeholder: "v", columns: ["Tên"] }];
+      return headerIssues(box({ books: [only], texts }), only, only.sheets[0]).map((issue) => issue.type);
     };
     expect(issues(["Tên", "Lớp", "Lớp"])).toEqual([]);
     expect(issues(["Tên", "tên "])).toEqual(["twice"]);
     expect(issues(["Tên", "", ""])).toEqual(["nameless"]);
-    expect(issues(["Tên;Lớp"], { path: "/d/a.csv" })).toEqual(["oneColumn"]);
+    expect(issues(["Tên;Lớp"], "/d/a.csv")).toEqual(["oneColumn"]);
   });
 });
 
 describe("rules", () => {
-  const start = book({
+  const start = box({
     sheets: [sheet("A", ["Tên", "Ảnh"])],
     template: {
       path: "/t.pptx",
@@ -152,8 +167,8 @@ describe("rules", () => {
       file: file(slide(["HoTen"], ["Chân dung"], ["GhiChu"]), slide(["Lop"], ["Logo"])),
     },
   });
-  const onSlide = (from: Book, number: number) =>
-    fitRules({ ...from, template: from.template && { ...from.template, slide: number } }, "pick");
+  const onSlide = (from: Box, number: number) =>
+    fitRules({ ...from, template: { ...from.template, slide: number } }, "pick");
 
   test("fitRules_anotherSlideAndBack_bringsTheRulesBack", () => {
     const set = {
@@ -205,19 +220,52 @@ describe("rules", () => {
     expect(typo.images).toEqual([picture("Chân dung")]);
   });
 
-  test("copyRules_leavesOutTheColumnsTheOtherDoesNotHave", () => {
+  test("copyBox_keepsTheSlide_takesTheData_andTheRulesOfTheSameName", () => {
     const from = {
       ...start,
       fillNotes: true,
-      texts: [{ placeholder: "HoTen", columns: ["Tên", "Biệt danh"] }],
+      texts: [
+        { placeholder: "HoTen", columns: ["Tên"] },
+        { placeholder: "Lop", columns: ["Tên"] },
+      ],
       images: [picture("Chân dung", ["Ảnh"])],
     };
-    const to = book({ sheets: [sheet("Z", ["TÊN"])], images: [picture("Khác", ["TÊN"])] });
+    const to = box({
+      sheets: [sheet("Z", ["X"])],
+      template: { ...start.template, slide: 2 },
+      images: [picture("Logo", ["X"])],
+    });
 
-    const copied = copyRules(from, to);
+    const copied = copyBox(from, to);
 
-    expect(copied.texts[0]).toEqual({ placeholder: "HoTen", columns: ["TÊN"] });
-    expect(copied.images, "nothing is left to fill it").toEqual([]);
-    expect([copied.fillNotes, copied.sheets]).toEqual([true, to.sheets]);
+    expect([copied.id, copied.template.slide, copied.books, copied.fillNotes]).toEqual(["a", 2, from.books, true]);
+    expect(copied.texts).toEqual([{ placeholder: "Lop", columns: ["Tên"] }]);
+    expect(copied.images, "its own rules are replaced").toEqual([]);
+    expect(copied.spare.images, "no place on that slide").toEqual([picture("Chân dung", ["Ảnh"])]);
+  });
+});
+
+describe("boxes", () => {
+  const two = file(slide(["A"]), slide(["B"]));
+
+  test("freeSlide_theFirstNoOtherBoxHas_or0", () => {
+    expect(freeSlide(two, new Set())).toBe(1);
+    expect(freeSlide(two, new Set([1]))).toBe(2);
+    expect(freeSlide(two, new Set([1, 2]))).toBe(0);
+  });
+
+  test("newBox_startsEmpty", () => {
+    expect(newBox("b", "/t.pptx", 2, two)).toMatchObject({ books: [], images: [], texts: [{ placeholder: "B" }] });
+  });
+
+  test("joined_copiesWhatWasRead_withEveryWorksheetAndNoFilter", () => {
+    const chosen = book([sheet("A", ["x"], { included: false, filter: { kind: "range", from: 1, to: 2 } })]);
+    expect(joined(chosen).sheets).toEqual([sheet("A", ["x"])]);
+  });
+
+  test("runName_isThatOfTheFirstTemplate_madeFree", () => {
+    const draft = { ...emptyDraft(), boxes: [newBox("a", "/m/GiayKhen.pptx"), newBox("b", "/m/TheTen.pptx")] };
+    expect(runName(draft, new Set())).toBe("GiayKhen");
+    expect(runName(draft, new Set(["giaykhen"]))).toBe("GiayKhen (2)");
   });
 });

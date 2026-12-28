@@ -15,14 +15,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePinned } from "@/components/ui/use-pinned";
 import type { Problem } from "@/daemon/contract";
 import { problemText } from "@/i18n/problem-text";
-import { EXTENSIONS, fileName } from "@/lib/paths";
+import { EXTENSIONS, fileName, isKind } from "@/lib/paths";
 import { useMirror, useServices, useWords } from "@/services/services";
-import { type Ask, BookCard } from "./book-card";
+import { type Ask, BoxCard } from "./box-card";
 import { CopyDialog } from "./copy-dialog";
-import { openBooks } from "./create-view";
+import { addBooks, openBoxes, viewOf } from "./create-view";
 import { useDraft, useDraftState } from "./draft-context";
 import { RunFooter } from "./run-footer";
 import { RunOptions } from "./run-options";
+import { boxName } from "./template-step";
 
 const NOTICE_TIME = 5000;
 
@@ -52,12 +53,12 @@ function Screen() {
   const [failed, setFailed] = useState<Problem | null>(null);
   const [copyFrom, setCopyFrom] = useState<string | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
-  /* Whether only the workbooks go; `null` while it is not asked. */
+  /* Whether only the boxes go; `null` while it is not asked. */
   const [clearing, setClearing] = useState<boolean | null>(null);
   const [over, setOver] = useState(false);
-  const ids = useDraftState(useShallow((state) => state.draft.books.map((book) => book.id)));
+  const ids = useDraftState(useShallow((state) => state.draft.boxes.map((box) => box.id)));
   const found = useDraftState(
-    useShallow((state) => fuzzySearch(state.draft.books, query, (book) => fileName(book.path)).map((book) => book.id)),
+    useShallow((state) => fuzzySearch(state.draft.boxes, query, (box) => boxName(box, words)).map((box) => box.id)),
   );
   const count = ids.length;
 
@@ -69,31 +70,52 @@ function Screen() {
     return () => clearTimeout(timer);
   }, [note]);
 
-  /* A search never hides a workbook that was just added. */
+  /* A search never hides a box that was just added. */
   const before = useRef(count);
   useEffect(() => {
     if (count > before.current || !count) setQuery("");
     before.current = count;
   }, [count]);
 
+  /* A template makes a box of its own; workbooks go into the box that is open. */
   const add = (paths: string[]) => {
-    const had = new Set(draft.store.getState().draft.books.map((book) => book.id));
-    const { known, wrong } = draft.addBooks(paths);
-    openBooks(
-      draft,
-      draft.store.getState().draft.books.filter((book) => !had.has(book.id)),
-    );
+    const books = paths.filter((path) => isKind(path, "workbook"));
+    const wrong = paths.filter((path) => !isKind(path, "workbook") && !isKind(path, "template"));
+    const added: string[] = [];
+    const full: string[] = [];
+    for (const path of paths.filter((path) => isKind(path, "template"))) {
+      const id = draft.addBox(path);
+      if (id) added.push(id);
+      else full.push(fileName(path));
+    }
+    openBoxes(draft, added);
+    let known = 0;
+    let homeless = false;
+    if (books.length) {
+      const view = viewOf(draft);
+      const { open } = view.getState();
+      const box = draft.store.getState().draft.boxes.find((other) => other.id === open);
+      if (box) {
+        known = addBooks(draft, box.id, books);
+        view.setState(({ steps }) => ({ steps: { ...steps, [box.id]: 2 } }));
+      } else homeless = true;
+    }
     flash(
-      [wrong.length ? text.skippedKind(wrong.length, wrong.map(fileName)) : "", known ? text.skippedKnown(known) : ""]
+      [
+        ...full.map(words.rules.template.full),
+        homeless ? text.needBox : "",
+        wrong.length ? text.skippedKind(wrong.length, wrong.map(fileName)) : "",
+        known ? text.skippedKnown(known) : "",
+      ]
         .filter(Boolean)
         .join(" "),
     );
   };
   const pick = async () => {
     const paths = await files.pick({
-      title: text.pickTitle,
-      kind: text.pickKind,
-      extensions: EXTENSIONS.workbook,
+      title: text.pickTemplate,
+      kind: words.rules.template.kind,
+      extensions: EXTENSIONS.template,
       many: true,
     });
     if (paths.length) add(paths);
@@ -162,9 +184,9 @@ function Screen() {
         <div className="kit-books">
           {count ? (
             <div ref={head} className="kit-bookshead kit-run__pin">
-              <strong className="kit-sec">{text.books(count)}</strong>
+              <strong className="kit-sec">{text.boxes(count)}</strong>
               <SearchField
-                label={text.searchBooks}
+                label={text.searchBoxes}
                 clearLabel={words.common.clearSearch}
                 value={query}
                 onChange={setQuery}
@@ -173,13 +195,13 @@ function Screen() {
           ) : null}
           {count && !found.length ? (
             <p className="small muted" role="status">
-              {text.noBookMatch}
+              {text.noBoxMatch}
             </p>
           ) : null}
           <Leaving items={ids.map((id) => ({ id }))} shown={new Set(found)}>
             {({ id }) => (
-              <div data-book={id}>
-                <BookCard id={id} onAsk={setAsk} onCopy={onCopy} />
+              <div data-box={id}>
+                <BoxCard id={id} onAsk={setAsk} onCopy={onCopy} />
               </div>
             )}
           </Leaving>
@@ -190,7 +212,7 @@ function Screen() {
             action={
               <>
                 <Icon name="add" size={16} />
-                <span>{text.add}</span>
+                <span>{text.addBox}</span>
               </>
             }
             onPick={() => void pick()}
@@ -225,11 +247,11 @@ function Screen() {
       {clearing !== null ? (
         <AtRoot>
           <ConfirmDialog
-            title={clearing ? text.clear.titleBooks : text.clear.title}
+            title={clearing ? text.clear.titleBoxes : text.clear.title}
             icon={<Icon name="delete" size={20} />}
             closeLabel={words.common.close}
             cancelLabel={words.common.cancel}
-            confirmLabel={clearing ? text.clear.confirmBooks : text.clear.confirm}
+            confirmLabel={clearing ? text.clear.confirmBoxes : text.clear.confirm}
             onConfirm={() => {
               draft.clear(clearing);
               setNote(null);
@@ -238,11 +260,11 @@ function Screen() {
             }}
             onCancel={() => setClearing(null)}
           >
-            <p>{clearing ? text.clear.textBooks : text.clear.text}</p>
+            <p>{clearing ? text.clear.textBoxes : text.clear.text}</p>
             <p>{text.clear.undone}</p>
             {count ? (
               <Checkbox checked={clearing} onChange={setClearing}>
-                {text.clear.onlyBooks}
+                {text.clear.onlyBoxes}
               </Checkbox>
             ) : null}
           </ConfirmDialog>

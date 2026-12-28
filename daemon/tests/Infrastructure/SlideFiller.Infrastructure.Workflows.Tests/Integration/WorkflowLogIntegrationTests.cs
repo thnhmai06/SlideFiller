@@ -14,6 +14,9 @@
 
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
+using SlideFiller.Application.Generation.Models;
+using SlideFiller.Application.Logging.Models;
+using SlideFiller.Application.Workflows.Models;
 using SlideFiller.Domain.Documents.Workbooks;
 using Xunit;
 using SlideFiller.Shared;
@@ -63,13 +66,81 @@ public sealed class WorkflowLogIntegrationTests
 			[harness.BuildSpec(rowRange: new IndexRangeFilter(1, 2)), harness.BuildSpec("NonExistent")], "fails");
 		await harness.IdleAsync();
 
-		var failures = harness.Announced(workflow.Name).Where(e => e.Level == LogLevel.Error).ToList();
-		failures.Should().HaveCount(2, "the log of the run sums up what the one of the job tells");
-		failures.Should().ContainSingle(e => e.At.All(at => at.Key != "worksheet")).Which.Message.Should().Contain("NonExistent");
-		var failure = failures.Single(e => e.At.Any(at => at.Key == "worksheet"));
+		var failure = harness.Announced(workflow.Name).Should().ContainSingle(e => e.Level == LogLevel.Error).Which;
 		failure.At.Should().ContainSingle(at => at.Key == "worksheet")
 			.Which.Value.ToString().Should().Be(workflow.Worksheets[1].Plan.Name);
 		failure.Message.Should().Contain("NonExistent");
+	}
+
+	/// <summary>Each template of a run is summed up once, after the last of its worksheets, whether they failed or not.</summary>
+	[Fact(DisplayName = "INTEGRATION: a run with two templates tells when each of them is done")]
+	public async Task Log_TwoTemplates_SumsUpEachOnceAfterItsWorksheets()
+	{
+		await using var harness = new WorkflowTestHarness();
+		var rows = new IndexRangeFilter(1, 1);
+		var workflow = await harness.StartAsync(
+		[
+			harness.BuildSpec(rowRange: rows) with { TemplateName = "A" },
+			harness.BuildSpec("NonExistent") with { TemplateName = "A" },
+			harness.BuildSpec(rowRange: rows) with { TemplateName = "B" }
+		], "templates");
+		await harness.IdleAsync();
+
+		var lines = harness.Announced(workflow.Name);
+		var contents = lines.Select(line => line.Content).ToList();
+		contents.OfType<WorkflowStarted>().Should().Equal(new WorkflowStarted(2, 3));
+		contents.OfType<WorkflowFinished>().Should().ContainSingle().Which.Groups.Should().Be(2);
+		contents.OfType<TemplateDone>().Select(done => (done.Template, done.Worksheets, done.Failed)).Should()
+			.BeEquivalentTo([("A", 2, 1), ("B", 1, 0)]);
+		foreach (var template in new[] { "A", "B" })
+		{
+			var own = lines.Where(line => line.At.Any(at => at.Key == "template" && Equals(at.Value, template))).ToList();
+			own[^1].Content.Should().BeOfType<TemplateDone>("nothing of a template comes after its end");
+			own.Where(line => line.At[^1].Key == "template").Select(line => line.Content!.GetType()).Should()
+				.Equal(typeof(TemplateOpened), typeof(TemplateDone));
+		}
+	}
+
+	/// <summary>A template that cannot be read is told of once, on its own level, however many worksheets fail with it.</summary>
+	[Fact(DisplayName = "INTEGRATION: a template problem is one line of the template, and one more after a retry")]
+	public async Task Log_TemplateIsGone_TellsItOnceForEachAttempt()
+	{
+		await using var harness = new WorkflowTestHarness();
+		var spec = harness.BuildSpec();
+		var gone = spec with
+		{
+			Template = spec.Template with { Presentation = spec.Template.Presentation with { Path = Path.Combine(harness.TempRoot, "Gone.pptx") } }
+		};
+		var workflow = await harness.StartAsync(
+			[gone, gone with { Name = "Other", PresentationPath = gone.PresentationPath + "2.pptx" }], "gone");
+		await harness.IdleAsync();
+
+		Errors().Should().ContainSingle().Which.At[^1].Key.Should().Be("template");
+
+		harness.Runtime.Resume([workflow.Name]);
+		await harness.IdleAsync();
+
+		Errors().Select(line => line.Attempt).Should().Equal(1, 2);
+		return;
+
+		List<LogLine> Errors()
+		{
+			return [.. harness.Announced(workflow.Name).Where(line => line.Level == LogLevel.Error)];
+		}
+	}
+
+	/// <summary>With one template the log of the run holds only what the run does.</summary>
+	[Fact(DisplayName = "INTEGRATION: the log of a run has no line of a template")]
+	public async Task Log_OneTemplate_IsSummedUpOnItsOwnLevel()
+	{
+		await using var harness = new WorkflowTestHarness();
+		var workflow = await harness.StartAsync([harness.BuildSpec(rowRange: new IndexRangeFilter(1, 1))], "single");
+		await harness.IdleAsync();
+
+		var lines = harness.Announced(workflow.Name);
+		lines.Where(line => line.At[^1].Key == "run").Select(line => line.Content!.GetType()).Should()
+			.Equal(typeof(WorkflowStarted), typeof(WorkflowFinished));
+		lines.Should().ContainSingle(line => line.Content is TemplateDone);
 	}
 
 	/// <summary>Deleting a workflow leaves no log file behind, and nothing writes it again.</summary>

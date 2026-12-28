@@ -15,7 +15,9 @@
 using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Logging.Ports;
+using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Domain.Documents.Workbooks;
+using SlideFiller.Domain.Workflows.Control;
 using SlideFiller.Domain.Workflows.Workflows;
 using SlideFiller.Shared;
 using Job = SlideFiller.Application.Workflows.Services.Job;
@@ -33,7 +35,7 @@ public sealed class GenerationRun : Workflow
 	private readonly Lock _lock = new();
 	private readonly WorksheetServices _services;
 	private readonly string _working;
-	private readonly HashSet<(string, int, object)> _told = [];
+	private readonly HashSet<(string, string?, int, object)> _told = [];
 	private ImageCache? _images;
 
 	internal GenerationRun(GenerationInput input, WorksheetServices services, ImageCacheFactory caches)
@@ -46,7 +48,8 @@ public sealed class GenerationRun : Workflow
 		// The folder forms of two names can be the same, so the later one is numbered: from the input alone, so a
 		// restored run finds its folders again.
 		var folders = Naming.Unique([.. input.Presentations.Select(output =>
-			Path.Combine(Naming.FolderName(output.WorkbookName), Naming.FolderName(output.Name)))]);
+			Path.Combine(Naming.FolderName(output.TemplateName), Naming.FolderName(output.WorkbookName),
+				Naming.FolderName(output.Name)))]);
 		foreach (var (output, folder) in input.Presentations.Zip(folders))
 			Add(new WorksheetJob(output, Path.Combine(_working, folder), services));
 	}
@@ -56,6 +59,9 @@ public sealed class GenerationRun : Workflow
 
 	/// <summary>The worksheets, one per output, in queue order.</summary>
 	public IReadOnlyList<WorksheetJob> Worksheets => [.. Jobs.Cast<WorksheetJob>()];
+
+	/// <inheritdoc />
+	public override int Groups => Worksheets.Select(worksheet => worksheet.Plan.TemplateName).Distinct().Count();
 
 	/// <summary>The downloads shared by the worksheets that are at work.</summary>
 	internal ImageCache Images
@@ -102,53 +108,91 @@ public sealed class GenerationRun : Workflow
 	}
 
 	/// <inheritdoc />
-	public override void LogComplete(Job job)
+	public override void LogFailure(Job job, Problem problem, Exception? error)
 	{
 		var worksheet = (WorksheetJob)job;
-		Log.Write(LogLevel.Information,
-			new WorksheetDone(worksheet.Plan.WorkbookName, worksheet.Plan.Name, worksheet.State.Saved, job.Warnings));
+		// What several worksheets share is told of once, on its own level.
+		switch (problem)
+		{
+			case TemplateProblem:
+				if (UntoldOfTemplate(worksheet, problem)) TemplateLog(worksheet).Write(LogLevel.Error, problem, error);
+				break;
+			case WorkbookProblem:
+				if (UntoldOfWorkbook(worksheet, problem)) WorkbookLog(worksheet).Write(LogLevel.Error, problem, error);
+				break;
+			default:
+				base.LogFailure(job, problem, error);
+				break;
+		}
 	}
 
 	/// <inheritdoc />
-	public override void LogFailure(Job job, Problem problem, Exception? error)
+	public override void LogEnded(Job job)
 	{
-		var plan = ((WorksheetJob)job).Plan;
-		Log.Write(LogLevel.Error, new WorksheetFailed(plan.WorkbookName, plan.Name, problem));
-		if (problem is not WorkbookProblem)
-			base.LogFailure(job, problem, error);
-		// A workbook several files share is told of once, on its own level.
-		else if (Untold((WorksheetJob)job, problem))
-			WorkbookLog((WorksheetJob)job).Write(LogLevel.Error, problem, error);
+		var template = ((WorksheetJob)job).Plan.TemplateName;
+		WorksheetJob[] worksheets = [.. OfTemplate((WorksheetJob)job)];
+		if (worksheets.All(worksheet => worksheet.Status.IsOver))
+			TemplateLog((WorksheetJob)job).Write(LogLevel.Information,
+				new TemplateDone(template, worksheets.Length, worksheets.Sum(worksheet => worksheet.Warnings),
+					worksheets.Count(worksheet => worksheet.Status == Domain.Workflows.Control.Status.Failed)));
+	}
+
+	// Tells that the template of a worksheet was read, once for each attempt at it.
+	internal void TellTemplateOpened(WorksheetJob job)
+	{
+		var opened = new TemplateOpened(job.Plan.Template.Presentation.Path, job.Plan.Template.Slide.Index);
+		if (UntoldOfTemplate(job, opened)) TemplateLog(job).Write(LogLevel.Information, opened);
 	}
 
 	// Tells that the workbook of a worksheet was read, once for each attempt at it.
-	internal void TellOpened(WorksheetJob job)
+	internal void TellWorkbookOpened(WorksheetJob job)
 	{
 		var opened = new WorkbookOpened();
-		if (Untold(job, opened)) WorkbookLog(job).Write(LogLevel.Information, opened);
+		if (UntoldOfWorkbook(job, opened)) WorkbookLog(job).Write(LogLevel.Information, opened);
 	}
 
-	private bool Untold(WorksheetJob job, object what)
+	private bool UntoldOfTemplate(WorksheetJob job, object what)
 	{
-		var key = (job.Plan.WorkbookName, AttemptAt(job), what);
+		return Untold(job.Plan.TemplateName, null, AttemptAt(job, OfTemplate(job)), what);
+	}
+
+	private bool UntoldOfWorkbook(WorksheetJob job, object what)
+	{
+		return Untold(job.Plan.TemplateName, job.Plan.WorkbookName, AttemptAt(job, OfWorkbook(job)), what);
+	}
+
+	private bool Untold(string template, string? workbook, int attempt, object what)
+	{
 		lock (_lock)
 		{
-			return _told.Add(key);
+			return _told.Add((template, workbook, attempt, what));
 		}
+	}
+
+	private ILog TemplateLog(WorksheetJob job)
+	{
+		return Log.At("template", job.Plan.TemplateName, AttemptAt(job, OfTemplate(job)));
 	}
 
 	private ILog WorkbookLog(WorksheetJob job)
 	{
-		return Log.At("workbook", job.Plan.WorkbookName, AttemptAt(job));
+		return Log.At("template", job.Plan.TemplateName)
+			.At("workbook", job.Plan.WorkbookName, AttemptAt(job, OfWorkbook(job)));
 	}
 
-	// The attempt at a workbook is the highest one of its files.
-	private int AttemptAt(WorksheetJob job)
+	private IEnumerable<WorksheetJob> OfTemplate(WorksheetJob job)
 	{
-		return Jobs.Cast<WorksheetJob>()
-			.Where(other => other.Plan.WorkbookName == job.Plan.WorkbookName)
-			.Select(other => other.Attempt)
-			.Append(job.Attempt)
-			.Max();
+		return Jobs.Cast<WorksheetJob>().Where(other => other.Plan.TemplateName == job.Plan.TemplateName);
+	}
+
+	private IEnumerable<WorksheetJob> OfWorkbook(WorksheetJob job)
+	{
+		return OfTemplate(job).Where(other => other.Plan.WorkbookName == job.Plan.WorkbookName);
+	}
+
+	// The attempt at a template or a workbook is the highest one of its worksheets.
+	private static int AttemptAt(WorksheetJob job, IEnumerable<WorksheetJob> worksheets)
+	{
+		return worksheets.Select(other => other.Attempt).Append(job.Attempt).Max();
 	}
 }

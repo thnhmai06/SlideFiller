@@ -60,4 +60,4 @@ A path such as `photos\laura.jpg` is not complete and does not work.
 
 ## Passwords
 
-A workbook may have a password. SlideFiller [asks for it](run.md#workbook-with-a-password) when you add the file.
+A workbook may have a password. SlideFiller [asks for it](data.md#workbook-with-a-password) when you add the file.

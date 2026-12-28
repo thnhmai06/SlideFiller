@@ -16,7 +16,7 @@ Một lượt chạy vài chục nghìn slide vẫn chạy được. Bản thân
 
 ## Một hàng có tạo được nhiều slide không? {#can-one-row-make-several-slides}
 
-Không, mỗi hàng tạo một slide. Nếu cần hai slide khác nhau cho mỗi hàng, hãy tạo thêm lượt chạy thứ hai với slide mẫu còn lại.
+Trong cùng một presentation thì không, vì mỗi hàng tạo một slide. Nếu cần hai slide khác nhau cho mỗi hàng, hãy thêm cả hai slide mẫu vào lượt chạy và chọn cùng một workbook. Mỗi slide mẫu cho ra một presentation. Dùng **Chép sang…** để khỏi thiết lập hai lần.
 
 ## Có gộp nhiều worksheet vào một presentation được không? {#can-several-worksheets-go-into-one-presentation}
 
@@ -36,7 +36,7 @@ Hình xem trước được vẽ mà không cần PowerPoint. Font máy bạn kh
 
 ## Ứng dụng lưu dữ liệu ở đâu? {#where-does-the-app-keep-its-data}
 
-Trong một thư mục của tài khoản người dùng. **Cài đặt > Chẩn đoán** hiện và mở được thư mục này. Xem thêm [Cách gỡ ứng dụng](install.md#removal).
+Trong một thư mục bên cạnh ứng dụng. **Cài đặt > Chẩn đoán** hiện và mở được thư mục này. Xem thêm [phần nói về thư mục dữ liệu](install.md#data).
 
 ## Cách báo lỗi {#bug-reports}
 

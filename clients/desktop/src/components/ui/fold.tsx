@@ -1,6 +1,7 @@
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Disclosure, type DisclosureProps } from "./disclosure";
 import { EASING, isStill } from "./motion";
+import { scrollToOpened } from "./scroll-to-opened";
 
 /**
  * Keeps a body mounted until it has rolled up. The ref goes anywhere inside `host`, whose direct child `body` rolls.
@@ -19,12 +20,12 @@ export function useRoll<E extends Element>(
   useLayoutEffect(() => {
     if (was.current === open) return;
     was.current = open;
-    const box = ref.current?.closest(host);
+    const box = ref.current?.closest<HTMLElement>(host);
     const rolling = box?.querySelector<HTMLElement>(`:scope > ${body}`);
     const still = isStill();
     const end = () => {
       if (!open) setShown(false);
-      else if (reveal) box?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+      else if (reveal && box) scrollToOpened(box);
     };
     if (!rolling || still) {
       if (!open) {

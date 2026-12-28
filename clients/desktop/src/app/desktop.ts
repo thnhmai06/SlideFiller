@@ -127,7 +127,8 @@ export function connectDesktop({ mirror, preferences, navigation, shell, leaving
       if (run.status === "Complete" || run.status === "Failed") notify(endOf(run));
       else if (isActive(run) && failed && isNew) {
         const { title, body } = words().desktop.failed;
-        const target: Target = { run: run.name, workbook: failed.workbook, worksheet: failed.name };
+        const { template, workbook, name: worksheet } = failed;
+        const target: Target = { run: run.name, template, workbook, worksheet };
         const reason = failed.error ? problemText(words(), failed.error) : words().runs.row.failed;
         notify({ id: JSON.stringify(target), title: title(failed.name), body: body(run.name, reason) });
       }

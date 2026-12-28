@@ -31,7 +31,8 @@ public sealed record RunGeneration(GenerationRequest Request) : IRequest<string>
 
 /// <summary>Live progress of the row being worked on: not persisted, only published.</summary>
 /// <param name="Run">The name of the run.</param>
-/// <param name="Workbook">The name of the workbook in the run.</param>
+/// <param name="Template">The name of the template in the run.</param>
+/// <param name="Workbook">The name of the workbook under its template.</param>
 /// <param name="Worksheet">The name of the worksheet in the workbook.</param>
 /// <param name="Row">The number of the row in the worksheet, from 1, before the filter.</param>
 /// <param name="Slide">The slide of the row, once it is made.</param>
@@ -39,6 +40,7 @@ public sealed record RunGeneration(GenerationRequest Request) : IRequest<string>
 /// <param name="Stage">The step under way, if any.</param>
 public sealed record RowProgressed(
 	string Run,
+	string Template,
 	string Workbook,
 	string Worksheet,
 	int Row,

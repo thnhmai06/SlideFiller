@@ -30,7 +30,7 @@ Mật khẩu bị đổi sau khi lượt chạy bắt đầu. Đặt lại mật
 
 ### NhanSu.xlsx không có hàng nào để dùng {#workbook-norows}
 
-Không worksheet nào có dữ liệu, hoặc lựa chọn ở bước 1 không còn hàng nào. Kiểm tra dấu chọn và **Nội dung cần lấy**. Hàng tên cột không được tính.
+Không worksheet nào có dữ liệu, hoặc lựa chọn ở bước 2 không còn hàng nào. Kiểm tra dấu chọn và **Nội dung cần lấy**. Hàng tên cột không được tính.
 
 ## Worksheet
 
@@ -74,7 +74,7 @@ SlideFiller không mở được bài thuyết trình có mật khẩu. Gỡ m�
 
 ### File mẫu TheNhanSu.pptx không còn slide 3 {#template-invalidslide}
 
-Slide bạn chọn đã bị xóa. Khôi phục slide đó, hoặc chọn slide khác ở bước 2.
+Slide bạn chọn đã bị xóa. Khôi phục slide đó, hoặc chọn slide khác ở bước 1.
 
 ### Không có gì trên slide mẫu được thay {#template-nothingtoreplace}
 
@@ -178,6 +178,10 @@ Nhập **Tên lượt chạy** ở đầu trang.
 
 Chọn tên khác, hoặc xóa lượt chạy cũ ở Tiến độ hay Kết quả. Chữ hoa và chữ thường được coi như nhau.
 
+### Slide 1 của file TheNhanSu.pptx được dùng hai lần {#generation-templaterepeated}
+
+Hai slide mẫu của lượt chạy có cùng file và cùng slide. Chọn slide khác ở bước 1, hoặc bỏ một trong hai. Muốn điền một slide từ nhiều workbook, hãy thêm tất cả vào bước 2 của nó.
+
 ### Có worksheet chưa tạo được {#generation-compilefailed}
 
 Có gì đó đã thay đổi từ lần kiểm tra trước nên lượt chạy không bắt đầu. Bước 5 cho biết worksheet nào bị và vì sao.
@@ -190,7 +194,7 @@ Không còn chỗ cho presentation, hoặc cho ảnh đang chờ đưa vào. Ứ
 
 ### Ứng dụng không ghi được vào thư mục của nó {#daemon-notwritable}
 
-SlideFiller lưu dữ liệu trong một [thư mục của tài khoản người dùng](install.md#removal) và không được phép ghi vào đó. Kiểm tra quyền của thư mục, và xem có chương trình bảo mật nào chặn ứng dụng không.
+SlideFiller lưu dữ liệu trong một [thư mục bên cạnh ứng dụng](install.md#data) và không được phép ghi vào đó. Kiểm tra quyền của thư mục, và xem có chương trình bảo mật nào chặn ứng dụng không.
 
 ### Đã xảy ra lỗi ngoài dự kiến {#daemon-failed}
 

@@ -31,18 +31,18 @@ type Texts = { [T in keyof Contents]: (content: Contents[T], context: LineContex
 
 /** The lines of the log of a run. Each says one thing; a figure or a reason is in brackets. Numbers follow no region. */
 const lines: Texts = {
-  "Run.Started": (c) => `Started the run (${many(c.worksheets, "worksheet")})`,
+  "Run.Started": (c) => `Started the run (${many(c.templates, "template slide")}, ${many(c.worksheets, "worksheet")})`,
   "Run.Paused": () => "Paused the run",
   "Run.Resumed": () => "Resumed the run",
   "Run.Stopped": () => "Stopped the run",
   "Run.Finished": (c) =>
-    `Finished the run${details(many(c.worksheets, "worksheet"), some(c.warnings, "warning"), some(c.failed, "error"), duration(c.seconds))}`,
+    `Finished the run${details(many(c.templates, "template slide"), many(c.worksheets, "worksheet"), some(c.warnings, "warning"), some(c.failed, "error"), duration(c.seconds))}`,
   "Run.NetworkLost": () => "Lost the network",
   "Run.NetworkWaiting": () => "Waiting for the network",
   "Run.NetworkBack": () => "The network is back",
-  "Run.WorksheetDone": (c) =>
-    `Finished worksheet ${c.worksheet}${details(many(c.slides, "slide"), some(c.warnings, "warning"))}`,
-  "Run.WorksheetFailed": (c, { reason }) => `Stopped worksheet ${c.worksheet} (${reason(c.cause)})`,
+  "Template.Opened": (c) => `Opened ${fileName(c.path)}, using slide ${c.slide}`,
+  "Template.Done": (c) =>
+    `Finished the part for template ${c.template}${details(many(c.worksheets, "worksheet"), some(c.warnings, "warning"), some(c.failed, "error"))}`,
   "Workbook.Opened": (_, { workbook }) => `Opened ${workbook}`,
   "Worksheet.Waiting": () => "Waiting for its turn",
   "Worksheet.Started": () => "Started the worksheet",
@@ -51,7 +51,6 @@ const lines: Texts = {
   "Worksheet.Stopped": () => "Stopped the worksheet",
   "Worksheet.Read": (c) => `Read ${many(c.rows, "row")}`,
   "Worksheet.RowsChanged": (c) => `The number of rows changed from ${c.before} to ${c.after}`,
-  "Worksheet.TemplateOpened": (c) => `Using slide ${c.slide} of ${fileName(c.path)}`,
   "Worksheet.ColumnSkipped": (c) => `Skipped column "${c.column}" (the worksheet does not have it)`,
   "Worksheet.Replaced": (c) => `Replaced the old file ${fileName(c.path)}`,
   "Worksheet.SlidesFound": (c) => `Found ${many(c.slides, "finished slide")}`,

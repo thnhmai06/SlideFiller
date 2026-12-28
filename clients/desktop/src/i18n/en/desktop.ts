@@ -33,11 +33,7 @@ export const desktop = {
   refused: {
     title: "SlideFiller cannot save here",
     why: "Your settings and runs are kept beside the app, but this folder cannot be used:",
-    remedy: {
-      windows: "Move the whole SlideFiller folder to one of your own folders, then open the app from there.",
-      macos: "In the Finder, move SlideFiller to another folder, such as Applications, then open it from there.",
-      linux: "Move the .AppImage file to one of your own folders, then open it from there.",
-    },
+    remedy: "Move SlideFiller to another folder that you can write to, then open it again from there.",
     quit: "Quit",
   },
 };

@@ -94,12 +94,12 @@ public sealed class DaemonCompositionTests : IDisposable
 		var path = Path.Combine(_userPath, $"{run}.log");
 		using (var log = provider.GetRequiredService<IRunLogFactory>().Open(path, run, _ => { }))
 		{
-			log.At("worksheet", "j").Write(LogLevel.Information, new WorkflowStarted(3));
+			log.At("worksheet", "j").Write(LogLevel.Information, new WorkflowStarted(1, 3));
 		}
 
 		(await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken)).Should()
 			.Contain($"\"run\":\"{run}\"").And.Contain("""
-				"worksheet":"j","workbook":null,"row":null},"attempt":1,"content":{"type":"Run.Started","worksheets":3}
+				"worksheet":"j","template":null,"workbook":null,"row":null},"attempt":1,"content":{"type":"Run.Started","templates":1,"worksheets":3}
 				""");
 	}
 

@@ -64,35 +64,37 @@ internal sealed class Compiler(
 		foreach (var (_, source) in chosen)
 			sheets.Add(await ReadSheetAsync(source, books[source.Workbook]).ConfigureAwait(false));
 
-		var emptyBooks = chosen.Zip(sheets)
-			.GroupBy(pair => pair.First.Source.Workbook.Path, pair => pair.Second.Records,
-				StringComparer.OrdinalIgnoreCase)
+		var templateNames = TemplateNames.Of([.. chosen.Select(item => item.Mapping.Template)]);
+		// A workbook is judged under each of its templates on its own.
+		var emptyBooks = chosen.Zip(sheets).Zip(templateNames)
+			.GroupBy(pair => (pair.Second, Book: pair.First.First.Source.Workbook.Path.ToUpperInvariant()),
+				pair => pair.First.Second.Records)
 			.Where(group => group.All(records => records == 0))
 			.Select(group => group.Key)
-			.ToHashSet(StringComparer.OrdinalIgnoreCase);
+			.ToHashSet();
 
-		var names = NameParts(chosen.Select(item => item.Source).ToList());
+		var names = NameParts(templateNames, chosen.Select(item => item.Source).ToList());
 		var outputs = NamePresentations(request, names, sheets.Select(sheet => sheet.Records != 0).ToList());
 		var inputs = InputPaths(request.Recipe).ToHashSet(StringComparer.OrdinalIgnoreCase);
 		var taken = ActivePresentationPaths();
 		var writable = new Dictionary<string, bool>();
 
 		var jobs = new List<CompiledWorksheet>(chosen.Count);
-		foreach (var ((((mapping, source), (records, read, problems)), output), (book, sheetName)) in chosen.Zip(sheets)
-			         .Zip(outputs).Zip(names))
+		foreach (var ((((mapping, source), (records, read, problems)), output), (template, book, sheetName)) in chosen
+			         .Zip(sheets).Zip(outputs).Zip(names))
 		{
 			var path = source.Workbook.Path;
 			var name = source.Worksheet.Name;
 			var warnings = new List<Problem>();
 			if (records == 0)
 			{
-				if (emptyBooks.Contains(path)) problems.Add(new WorkbookProblem.NoRows(path));
+				if (emptyBooks.Contains((template, path.ToUpperInvariant()))) problems.Add(new WorkbookProblem.NoRows(path));
 				else warnings.Add(new WorksheetProblem.NoRows(path, name));
 			}
 
-			var template = await templates[mapping.Template.Presentation].ConfigureAwait(false);
-			if (CheckTemplate(mapping, template) is { } unusable) problems.Add(unusable);
-			if (read is not null) warnings.AddRange(Missing(mapping, source, read, template));
+			var summary = await templates[mapping.Template.Presentation].ConfigureAwait(false);
+			if (CheckTemplate(mapping, summary) is { } unusable) problems.Add(unusable);
+			if (read is not null) warnings.AddRange(Missing(mapping, source, read, summary));
 
 			// A worksheet without rows makes no file, so nothing can be in the way of one.
 			if (records != 0)
@@ -115,6 +117,11 @@ internal sealed class Compiler(
 		}
 
 		var whole = new List<Problem>();
+		whole.AddRange(request.Recipe.Mappings.GroupBy(mapping => TemplateNames.Key(mapping.Template))
+			.Where(group => group.Count() > 1)
+			.Select(group => group.First().Template)
+			.Select(repeated => new GenerationProblem.TemplateRepeated(repeated.Presentation.Path,
+				repeated.Slide.Index)));
 		if (string.IsNullOrWhiteSpace(request.Name)) whole.Add(new GenerationProblem.NameMissing());
 		else if (runtime.IsTaken(request.Name)) whole.Add(new GenerationProblem.NameTaken(request.Name));
 		return new Compilation(whole, jobs);
@@ -201,22 +208,26 @@ internal sealed class Compiler(
 	#region Outputs
 
 	/// <summary>
-	///     What the workbook and the worksheet of every source are called in the run: a workbook by its file name, and
-	///     equal names told apart by a number, in the order of the recipe.
+	///     What the template, the workbook and the worksheet of every source are called in the run. Under its template a
+	///     workbook is called by its file name, and equal names are told apart by a number, in the order of the recipe.
 	/// </summary>
-	private static List<(string Workbook, string Worksheet)> NameParts(IReadOnlyList<WorksheetSource> sources)
+	private static List<(string Template, string Workbook, string Worksheet)> NameParts(
+		IReadOnlyList<string> templates, IReadOnlyList<WorksheetSource> sources)
 	{
-		var paths = sources.Select(source => source.Workbook.Path).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-		var books = paths.Zip(Naming.Unique(
-				[.. paths.Select(path => Path.GetFileNameWithoutExtension(path).Normalize())]))
-			.ToDictionary(pair => pair.First, pair => pair.Second, StringComparer.OrdinalIgnoreCase);
-
-		var names = sources.Select(source => (Workbook: books[source.Workbook.Path], Worksheet: "")).ToList();
-		foreach (var book in names.Index().GroupBy(item => item.Item.Workbook))
+		var names = templates.Select(template => (Template: template, Workbook: "", Worksheet: "")).ToList();
+		foreach (var template in templates.Index().GroupBy(item => item.Item, item => item.Index))
 		{
-			var at = book.Select(item => item.Index).ToList();
-			var sheets = Naming.Unique([.. at.Select(i => sources[i].Worksheet.Name.Normalize())]);
-			for (var i = 0; i < at.Count; i++) names[at[i]] = (book.Key, sheets[i]);
+			var paths = template.Select(i => sources[i].Workbook.Path).Distinct(StringComparer.OrdinalIgnoreCase)
+				.ToList();
+			var books = paths.Zip(Naming.Unique(
+					[.. paths.Select(path => Path.GetFileNameWithoutExtension(path).Normalize())]))
+				.ToDictionary(pair => pair.First, pair => pair.Second, StringComparer.OrdinalIgnoreCase);
+			foreach (var book in template.GroupBy(i => books[sources[i].Workbook.Path]))
+			{
+				var at = book.ToList();
+				var sheets = Naming.Unique([.. at.Select(i => sources[i].Worksheet.Name.Normalize())]);
+				for (var i = 0; i < at.Count; i++) names[at[i]] = (template.Key, book.Key, sheets[i]);
+			}
 		}
 
 		return names;
@@ -227,11 +238,11 @@ internal sealed class Compiler(
 	///     as names with forbidden characters may, the later one gets a number.
 	/// </summary>
 	private static List<string> NamePresentations(GenerationRequest request,
-		IReadOnlyList<(string Workbook, string Worksheet)> names, IReadOnlyList<bool> makesFile)
+		IReadOnlyList<(string Template, string Workbook, string Worksheet)> names, IReadOnlyList<bool> makesFile)
 	{
 		var extension = $".{request.PresentationType.ToString().ToLowerInvariant()}";
-		var outputs = names.Select(name => Path.Combine(request.SaveFolder, Naming.SanitizeFileName(name.Workbook),
-				Naming.SanitizeFileName(name.Worksheet) + extension))
+		var outputs = names.Select(name => Path.Combine(request.SaveFolder, Naming.SanitizeFileName(name.Template, "_"),
+				Naming.SanitizeFileName(name.Workbook, "_"), Naming.SanitizeFileName(name.Worksheet, "_") + extension))
 			.ToList();
 		var making = outputs.Index().Where(item => makesFile[item.Index]).ToList();
 		var unique = Naming.Unique([.. making.Select(item => item.Item)],

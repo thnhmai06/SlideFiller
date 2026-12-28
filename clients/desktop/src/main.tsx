@@ -11,13 +11,9 @@ import "@/styles/index.css";
 async function open() {
   const folder = await tauriPlatform.refusedFolder();
   if (folder !== null) {
-    const [preferences, { os }] = await Promise.all([
-      createPreferences(tauriPlatform.preferences),
-      tauriPlatform.machine(),
-    ]);
-    const { language, theme } = preferences.getState();
+    const { language, theme } = (await createPreferences(tauriPlatform.preferences)).getState();
     const quit = () => void tauriPlatform.shell.quit(false);
-    return <RefusedScreen folder={folder} os={os} language={language} theme={theme} onQuit={quit} />;
+    return <RefusedScreen folder={folder} language={language} theme={theme} onQuit={quit} />;
   }
   const services = await createServices(tauriPlatform);
   connectDesktop(services);

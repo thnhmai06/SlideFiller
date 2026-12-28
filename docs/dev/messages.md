@@ -15,7 +15,7 @@ On the wire there are other types, defined in `SlideFiller.Protocol/Contract`. [
   the work starts, and an `ArgumentException` in it (a path that is not absolute, an extension that is not accepted) is
   `Protocol.InvalidBody`. Paths go through `Routes/Paths`.
 - **`EventRelay`** turns internal events into wire events. An internal event it does not know stays inside.
-- **`RunBoard`** keeps the tree run → workbook → worksheet that a client draws, built from the events. It gives every change its
+- **`RunBoard`** keeps the tree run → template → workbook → worksheet that a client draws, built from the events. It gives every change its
   revision and sends it under one lock, so `run.list` holds exactly the changes up to the revision it names. A client
   that connects while worksheets run ends with the same tree as one that was there all the time. `Latest<T>` does the same for
   the settings and the update.

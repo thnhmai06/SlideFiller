@@ -151,7 +151,7 @@ public sealed class DaemonTests
 		var seen = (RunLogged)await b.WaitForAsync(e =>
 			e is RunLogged written && written.Run == workflow.Name);
 		seen.Line.Should().Be(new LogLine(2, line.Timestamp, LineLevel.Error,
-			new At(workflow.Name, null, null, null), 1, null, "failed", "System.IOException: x"));
+			new At(workflow.Name, null, null, null, null), 1, null, "failed", "System.IOException: x"));
 	}
 
 	/// <summary>A relative path is an invalid body, not a failure of the daemon.</summary>
@@ -313,9 +313,9 @@ public sealed class DaemonTests
 			() => client.ListRunsAsync(), () => client.PauseRunsAsync(["a"]),
 			() => client.ResumeRunsAsync(["a"]), () => client.StopRunsAsync(["a"]),
 			() => client.DeleteRunsAsync(["a"]), () => client.ReorderRunsAsync(["a"], null),
-			() => client.PauseWorksheetsAsync([new WorksheetRef("a", "b", "c")]), () => client.ResumeWorksheetsAsync([]),
+			() => client.PauseWorksheetsAsync([new WorksheetRef("a", "t", "b", "c")]), () => client.ResumeWorksheetsAsync([]),
 			() => client.StopWorksheetsAsync([]), () => client.DeleteWorksheetsAsync([]),
-			() => client.ReorderWorksheetsAsync("a", [new WorksheetName("b", "c")], null), () => client.CompileAsync(Request(mapping)),
+			() => client.ReorderWorksheetsAsync("a", [new WorksheetName("t", "b", "c")], null), () => client.CompileAsync(Request(mapping)),
 			() => client.RunAsync(Request(mapping)), () => client.SummarizeWorkbookAsync(file),
 			() => client.PreviewRowsAsync(new RowsQuery(file, "S", filter)),
 			() => client.SummarizeTemplateAsync(template), () => client.PreviewSlidesAsync(template, [1]),

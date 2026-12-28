@@ -6,13 +6,13 @@ import { problemText } from "@/i18n/problem-text";
 import { formatDateTime } from "@/lib/format";
 import { fileName } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
-import { BookItem } from "./book-item";
 import { OpenMessage, type Reorder, RunFold, splitKeys, useOpen, useRowParts } from "./row-parts";
 import { useFrame } from "./run-dialogs";
 import { RowLog } from "./run-logs";
 import { FileButton, Info, RunRow } from "./run-row";
-import { bookMove, booksOf, hasEnded, isFinding, isOver, sharedError, sheetsOf } from "./runs";
+import { hasEnded, isFinding, isOver, sharedError, sheetsOf, templateMove, templatesOf } from "./runs";
 import { useRuns, useRunsView } from "./runs-view";
+import { TemplateItem } from "./template-item";
 import { useGlide } from "./use-glide";
 import { useMany } from "./use-many";
 import { useReorder } from "./use-reorder";
@@ -49,15 +49,17 @@ export const RunItem = memo(function RunItem(props: RunItemProps) {
   const parts = useRowParts({ run: run.name, over, sheets, visible, what: words.runs.item.run });
   const files = useOpen();
   const reason = sharedError(sheets);
-  const books = booksOf(run);
-  const shown = books.filter((book) => book.sheets.some(({ key }) => !out.has(key)));
-  const names = run.workbooks.map(({ path }) => fileName(path).toLowerCase());
+  const groups = templatesOf(run);
+  const shown = groups.filter((group) => group.sheets.some(({ key }) => !out.has(key)));
+  const paths = run.templates.map(({ path }) => ({ path, file: fileName(path).toLowerCase() }));
 
   const canDrag = tab === "progress" && !finding && !choosing;
-  const movable = canDrag ? shown.filter((book) => !book.sheets.every(hasEnded)).map((book) => book.name) : [];
+  const movable = canDrag
+    ? shown.filter((group) => !group.sheets.every(hasEnded)).map((group) => group.template.name)
+    : [];
   const handles = useReorder(movable, (moved, before) => {
     const now = mirror.getState().runs?.find((item) => item.name === run.name);
-    if (now) view.moveSheets(run.name, bookMove(now, moved, before));
+    if (now) view.moveSheets(run.name, templateMove(now, moved, before));
   });
   const list = useGlide<HTMLDivElement>(!finding);
   const many = useMany(list, open ? shown.length : 0);
@@ -179,7 +181,7 @@ export const RunItem = memo(function RunItem(props: RunItemProps) {
                     jump(
                       run.name,
                       run.name,
-                      books.flatMap((book) => book.sheets),
+                      groups.flatMap((group) => group.sheets),
                       level,
                       back,
                     )
@@ -209,24 +211,23 @@ export const RunItem = memo(function RunItem(props: RunItemProps) {
           rows={10}
           compact
         />
-        <div ref={list} data-draglist="" {...many}>
-          {shown.map((book) => {
-            const workbook = run.workbooks.find(({ name }) => name === book.name);
-            const file = fileName(book.path).toLowerCase();
-            return workbook ? (
-              <BookItem
-                key={book.name}
+        <div ref={list} data-draglist="" data-holds={1} {...many}>
+          {shown.map(({ template }) => {
+            const own = fileName(template.path).toLowerCase();
+            return (
+              <TemplateItem
+                key={template.name}
                 run={run.name}
                 over={over}
-                workbook={workbook}
-                order={book.sheets.map((sheet) => sheet.name).join("\t")}
+                template={template}
                 hidden={hidden}
-                twin={names.filter((other) => other === file).length > 1}
-                draggable={movable.includes(book.name)}
-                dragging={handles.dragged === book.name}
+                // Two slides of one file are told apart by their numbers, two files of one name by their folders.
+                twin={paths.some(({ path, file }) => file === own && path !== template.path)}
+                draggable={movable.includes(template.name)}
+                dragging={handles.dragged === template.name}
                 reorder={handles.reorder}
               />
-            ) : null;
+            );
           })}
         </div>
         {visible.length < sheets.length ? (

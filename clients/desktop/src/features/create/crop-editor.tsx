@@ -553,7 +553,7 @@ function CropRow({
   onRemove: () => void;
 }) {
   const words = useWords().rules.crop;
-  const [shown, ref] = useRoll<HTMLDivElement>(open, ".kit-roi", ".kit-roi__body");
+  const [shown, ref] = useRoll<HTMLDivElement>(open, ".kit-roi", ".kit-roi__body", true);
   return (
     <div ref={ref} className={classNames("kit-roi", dragged && "is-dragging")} data-crop="">
       <div className="kit-roi__top" data-rankrow="" onPointerDown={onGrab}>

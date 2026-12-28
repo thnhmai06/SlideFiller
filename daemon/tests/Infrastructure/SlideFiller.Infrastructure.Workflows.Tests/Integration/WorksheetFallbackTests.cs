@@ -134,8 +134,8 @@ public sealed class WorksheetFallbackTests : IDisposable
 			.Equal(typeof(RowStarted), typeof(RowDone), typeof(RowStarted), typeof(RowDone));
 		rows[1].Should().BeEquivalentTo(new { Slide = 1, Texts = new FilledShare(1, 1), Warnings = 0 });
 		rows[3].Should().BeEquivalentTo(new { Slide = 2, Texts = new FilledShare(0, 1), Warnings = 1 });
-		Contents(harness, LogLevel.Information).OfType<WorksheetDone>().Should().ContainSingle()
-			.Which.Should().Match<WorksheetDone>(done => done.Slides == 2 && done.Warnings == JobFiles.Unbound + 1);
+		Contents(harness, LogLevel.Information).OfType<TemplateDone>().Should().ContainSingle()
+			.Which.Warnings.Should().Be(JobFiles.Unbound + 1);
 	}
 
 	/// <summary>A column that another one stands in for is told once for the worksheet, and is no warning.</summary>

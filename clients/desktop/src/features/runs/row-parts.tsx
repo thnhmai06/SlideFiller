@@ -22,7 +22,7 @@ export type Reorder = {
 export const splitKeys = (keys: string): ReadonlySet<string> => new Set(keys ? keys.split("\t") : []);
 
 /**
- * What the row of a run, a workbook or a worksheet shows of the worksheets under it and offers for them. It follows from
+ * What the row of a run, a template, a workbook or a worksheet shows of the worksheets under it and offers for them. It follows from
  * their state, not from the tab: a run that has ended is a result wherever it stands.
  */
 export function useRowParts({
@@ -236,7 +236,7 @@ export function RunFold({
   /** The key of the worksheet of this row. */
   sheet?: string;
 }) {
-  const [shown, ref] = useRoll<HTMLDivElement>(open, ".kit-run__item", ".kit-run__body");
+  const [shown, ref] = useRoll<HTMLDivElement>(open, ".kit-run__item", ".kit-run__body", true);
   useEffect(() => {
     const row = ref.current?.closest<HTMLElement>(".kit-run__item");
     if (gone && row) passFocus(row);

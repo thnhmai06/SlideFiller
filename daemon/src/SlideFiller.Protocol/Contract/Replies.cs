@@ -26,7 +26,7 @@ public sealed record RunList(long Revision, IReadOnlyList<Run> Runs);
 public sealed record RunOutcome(string Run, Outcome Outcome);
 
 /// <summary>What became of a command for one worksheet.</summary>
-public sealed record WorksheetOutcome(string Run, string Workbook, string Worksheet, Outcome Outcome);
+public sealed record WorksheetOutcome(string Run, string Template, string Workbook, string Worksheet, Outcome Outcome);
 
 /// <summary>The run that was started.</summary>
 public sealed record RunStarted(string Run);

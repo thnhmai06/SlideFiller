@@ -2,7 +2,7 @@
 title: Run controls
 ---
 
-You can pause, resume, stop and reorder runs in [Progress](progress.md), at every level: a whole run, one workbook or one worksheet.
+You can pause, resume, stop and reorder runs in [Progress](progress.md), at every level: a whole run, one template slide, one workbook or one worksheet.
 
 ## Pause, resume and stop
 
@@ -12,7 +12,7 @@ You can pause, resume, stop and reorder runs in [Progress](progress.md), at ever
 | **Resume** | The work goes on after the last saved slide. This also works for a worksheet that failed |
 | **Stop** | The finished slides are saved and the work ends for good. You are asked first, because it cannot be resumed |
 
-A button on a run or a workbook acts on everything in it that can still go on. The slide that is being made when you pause or stop is dropped and made again later.
+A button on a run, a template slide or a workbook acts on everything in it that can still go on. The slide that is being made when you pause or stop is dropped and made again later.
 
 **Pause all**, **Resume all** and **Stop all** in the upper bar act on all runs. Stopping always includes worksheets that a search or filter hides, and the question says how many those are.
 
@@ -22,11 +22,11 @@ The list is a queue: what is higher goes first. By default five worksheets are m
 
 | To do this | Do that |
 |---|---|
-| Move a run, workbook or worksheet | Drag it by its handle ⠿, or click its name and press <kbd>Alt</kbd>+<kbd>↑</kbd> or <kbd>↓</kbd> |
+| Move a run, template slide, workbook or worksheet | Drag it by its handle ⠿, or click its name and press <kbd>Alt</kbd>+<kbd>↑</kbd> or <kbd>↓</kbd> |
 | Bring a run to the front | Point at the left part of its line and click **Move to top** |
 | Send a run to the end | Point at the right part of its line and click **Move to bottom** |
 
-Workbooks move within their run, and worksheets within their workbook. You can do this while they are running: a worksheet that has to give way saves its finished slides and goes on when it is its turn again.
+Template slides move within their run, workbooks within their template slide, and worksheets within their workbook. You can do this while they are running: a worksheet that has to give way saves its finished slides and goes on when it is its turn again.
 
 What is over goes to the end of the list and has no place in the queue.
 

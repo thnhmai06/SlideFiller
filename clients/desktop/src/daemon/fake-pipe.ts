@@ -5,7 +5,7 @@ type Call = { id: number; method: string; params: [string, unknown] };
 /** A pipe whose other end is the test or the story. */
 export class FakePipe implements Pipe {
   readonly sent: Call[] = [];
-  /** Answers a request by itself; `undefined` leaves it open. */
+  /** Answers a request by itself, a promise once it is kept; `undefined` leaves it open. */
   reply: (message: string, body: unknown) => unknown = () => undefined;
   private listener: PipeListener | null = null;
 
@@ -17,7 +17,8 @@ export class FakePipe implements Pipe {
     const call = JSON.parse(message) as Call;
     const index = this.sent.push(call) - 1;
     const result = this.reply(...call.params);
-    if (result !== undefined) this.answer(index, result);
+    if (result instanceof Promise) void result.then((late) => this.answer(index, late));
+    else if (result !== undefined) this.answer(index, result);
   }
 
   async release(): Promise<void> {}
