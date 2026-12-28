@@ -18,7 +18,7 @@ export class TestFiles {
     mkdirSync(this.documents);
   }
 
-  /** Answers the next dialog: paths for `pick`, a path for `pickFolder` and `savePreview`. Without one it is closed. */
+  /** Answers the next dialog: paths for `pick`, a path for `pickFolder`, `savePreview` and `exportLogs`. Without one it is closed. */
   next(answer: string | string[]): void {
     this.answers.push(answer);
   }
@@ -53,6 +53,8 @@ export class TestFiles {
       if (target) copyFileSync(preview, target);
       return !!target;
     },
+    // Packing is tested in Rust.
+    exportLogs: () => this.answers.shift() ?? null,
     modified: (paths: string[]) =>
       paths.map((path) => {
         const file = statSync(path, { throwIfNoEntry: false });

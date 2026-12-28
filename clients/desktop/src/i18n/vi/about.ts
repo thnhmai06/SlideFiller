@@ -1,5 +1,5 @@
 import { formatNumber } from "@/lib/format";
-import { type about as en, about as english } from "../en/about";
+import type { about as en } from "../en/about";
 
 export const about: typeof en = {
   tagline: "Công cụ tự động tạo hàng loạt bài thuyết trình từ các mẫu.",
@@ -8,7 +8,6 @@ export const about: typeof en = {
   licence: "Giấy phép",
   bug: "Báo lỗi",
   support: "Ủng hộ",
-  bugReport: english.bugReport,
   version: "Phiên bản",
   current: "Phiên bản hiện tại",
   notes: "Có gì mới",

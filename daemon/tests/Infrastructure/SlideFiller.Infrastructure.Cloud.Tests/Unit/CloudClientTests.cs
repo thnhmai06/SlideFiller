@@ -19,6 +19,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using SlideFiller.Application.Cloud.Services;
 using SlideFiller.Infrastructure.Cloud.Services;
@@ -697,6 +698,62 @@ public sealed class CloudClientTests : IDisposable
 
 		(await download.Should().ThrowAsync<ProblemException>()).Which.Problem.Should()
 			.Be(new DiskFullProblem(Path.GetFullPath("picture")));
+	}
+
+	#endregion
+
+	#region InspectAsync — log
+
+	/// <summary>
+	///     Verifies that no line of any level holds the link of a cell: whoever reads the log could open the picture.
+	/// </summary>
+	/// <param name="fails">Whether the provider cannot turn the link into a download.</param>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task InspectAsync_CloudLink_IsNotLogged(bool fails)
+	{
+		using var client = new HttpClient(new FakeHttpHandler(request =>
+			fails && request.RequestUri!.AbsolutePath.Contains("embeddedfolderview")
+				? throw new InvalidOperationException("no view")
+				: new HttpResponseMessage(HttpStatusCode.OK)
+				{
+					Content = new StringContent("<a href=\"https://drive.google.com/file/d/SecretFile/view\">")
+				}));
+		var log = new Lines();
+		var sut = new CloudClient([new GoogleDriveResolver()], new DiskFileStore(),
+			new BandwidthLimiter(TimeProvider.System), log);
+
+		await sut.InspectAsync(new Uri("https://drive.google.com/drive/folders/SecretFolder"), client,
+			TestContext.Current.CancellationToken);
+
+		log.Written.Should().Contain(line => line.Contains("Host: drive.google.com"))
+			.And.NotContain(line => line.Contains("Secret"));
+		log.Warnings.Should().Be(fails ? 1 : 0);
+	}
+
+	/// <summary>Keeps every line that is logged.</summary>
+	private sealed class Lines : ILogger<CloudClient>
+	{
+		public List<string> Written { get; } = [];
+		public int Warnings { get; private set; }
+
+		public IDisposable? BeginScope<TState>(TState state) where TState : notnull
+		{
+			return null;
+		}
+
+		public bool IsEnabled(LogLevel logLevel)
+		{
+			return true;
+		}
+
+		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+			Func<TState, Exception?, string> formatter)
+		{
+			Written.Add($"{formatter(state, exception)} {exception}");
+			if (logLevel == LogLevel.Warning) Warnings++;
+		}
 	}
 
 	#endregion

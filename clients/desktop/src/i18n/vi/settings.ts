@@ -58,6 +58,10 @@ export const settings: typeof en = {
   copied: "Đã sao chép",
   openFolder: "Mở thư mục",
   logName: "ứng dụng",
+  exportNote:
+    "Lưu log của ứng dụng và của mọi lượt chạy vào một file để gửi kèm khi báo lỗi. Log chứa tên và đường dẫn các file của bạn.",
+  exportLogs: "Xuất log",
+  exportFailed: "Không xuất được log. Hãy thử thư mục khác.",
 
   atLeast: (min) => `Nhập tối thiểu ${formatNumber(min)}`,
   tooLarge: "Giá trị này quá lớn",

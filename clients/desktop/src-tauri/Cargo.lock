@@ -3134,6 +3134,7 @@ dependencies = [
  "windows-registry",
  "windows-sys 0.61.2",
  "zbus 5.19.0",
+ "zip",
 ]
 
 [[package]]

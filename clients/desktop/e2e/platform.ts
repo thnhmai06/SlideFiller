@@ -49,6 +49,7 @@ export const tauriPlatform: Platform = {
     pick: (ask) => window.bridgeFiles("pick", ask),
     pickFolder: (ask) => window.bridgeFiles("pickFolder", ask),
     savePreview: (preview, name) => window.bridgeFiles("savePreview", preview, name),
+    exportLogs: (name) => window.bridgeFiles("exportLogs", name),
     modified: (paths) => window.bridgeFiles("modified", paths),
     open: (path) => window.bridgeFiles("open", path),
     reveal: (path) => window.bridgeFiles("reveal", path),

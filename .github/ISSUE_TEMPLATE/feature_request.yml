@@ -1,0 +1,21 @@
+name: Feature request / Đề xuất tính năng
+description: Suggest an idea or a change. / Đề xuất ý tưởng hoặc thay đổi.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do? / Bạn muốn làm gì?
+      description: Describe the need, not only the solution. / Hãy nêu nhu cầu, đừng chỉ nêu giải pháp.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should SlideFiller do? / SlideFiller nên làm gì?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do now instead? / Hiện bạn đang làm thế nào?

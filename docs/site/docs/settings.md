@@ -72,7 +72,9 @@ If you lower it during a run, the worksheets that have to give way save their sl
 
 **Folders** shows where SlideFiller keeps its settings, runs, previews and logs. Click the path to copy it, or **Open folder** to go there.
 
-**Log** is the log of the app itself, and is added to while you look. Click the number of warnings or errors to go through them, and **Copy the log** to take it with you. You need it when you [report a bug](faq.md#bug-reports).
+**Log** is the log of the app itself, and is added to while you look. Click the number of warnings or errors to go through them, and **Copy the log** to take it with you.
+
+**Export logs** saves the logs of the app and of every run in one `.zip` file and opens its folder. Attach it when you [report a bug](faq.md#bug-reports). It contains the names and paths of your files, so look through it first.
 
 ## Keyboard shortcuts
 

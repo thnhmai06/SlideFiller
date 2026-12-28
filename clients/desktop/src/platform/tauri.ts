@@ -46,6 +46,7 @@ export const tauriPlatform: Platform = {
     pick: ({ many = false, ...ask }) => invoke("pick_files", { ...ask, many }),
     pickFolder: (ask) => invoke("pick_folder", ask),
     savePreview: (preview, name) => invoke("save_preview", { preview, name }),
+    exportLogs: (name) => invoke("export_logs", { name }),
     modified: (paths) => invoke("files_modified", { paths }),
     open: (path) => invoke("open_file", { path }),
     reveal: (path) => invoke("reveal", { path }),

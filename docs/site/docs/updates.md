@@ -33,7 +33,7 @@ The updates come from GitHub Releases. If the app cannot reach them, check your 
 
 - **Current version** is what to name when you ask for help.
 - **Folder** and **Log file** show where the app keeps its data. Click a path to copy it, or **Show** to go there.
-- **Report a bug** opens a new report on GitHub with your version filled in. See [Bug reports](faq.md#bug-reports).
+- **Report a bug** opens a new report on GitHub with your version and system filled in. See [Bug reports](faq.md#bug-reports).
 - **Source code**, **Licence** and **Support** open their pages in your browser.
 
 ## SlideGenerator users

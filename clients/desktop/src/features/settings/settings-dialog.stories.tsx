@@ -90,6 +90,16 @@ export const Diagnostics: Story = {
   },
 };
 
+export const ExportFails: Story = {
+  decorators: [withServices({ replies, files: { exportLogs: () => Promise.reject(new Error("disk full")) } })],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Diagnostics" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Export logs" }));
+    await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("Couldn't export the logs"));
+  },
+};
+
 export const NotConnectedYet: Story = {
   decorators: [withServices()],
   play: async ({ canvasElement }) => {

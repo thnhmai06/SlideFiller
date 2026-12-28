@@ -125,3 +125,51 @@ fn browsable_judges_the_real_folder() {
     assert!(files::browsable(&hidden, false).is_some());
     assert_eq!(files::browsable(&program.join("none"), false), None);
 }
+
+#[test]
+fn packed_logs_are_those_of_the_daemon_and_the_runs() {
+    let (folder, _) = log(b"of a run\n");
+    let logs = folder.path().join("Logs");
+    fs::write(logs.join("Runs/Lương.log"), b"of another\n").unwrap();
+    fs::write(logs.join("Runs/other.txt"), b"no log").unwrap();
+    fs::create_dir(logs.join("System")).unwrap();
+    fs::write(logs.join("System/now.log"), b"of the daemon\n").unwrap();
+    let target = folder.path().join("logs.zip");
+
+    files::pack_logs(folder.path(), &target).unwrap();
+
+    let mut zip = zip::ZipArchive::new(fs::File::open(target).unwrap()).unwrap();
+    let mut names: Vec<_> = zip.file_names().map(str::to_owned).collect();
+    names.sort();
+    assert_eq!(names, ["Runs/Lương.log", "Runs/run.log", "System/now.log"]);
+    let text = std::io::read_to_string(zip.by_name("System/now.log").unwrap()).unwrap();
+    assert_eq!(text, "of the daemon\n");
+}
+
+#[test]
+fn packing_works_without_any_log() {
+    let folder = tempfile::tempdir().unwrap();
+    let target = folder.path().join("logs.zip");
+
+    files::pack_logs(folder.path(), &target).unwrap();
+
+    assert!(
+        zip::ZipArchive::new(fs::File::open(target).unwrap())
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn a_failed_export_leaves_the_earlier_one() {
+    let folder = tempfile::tempdir().unwrap();
+    // A folder in place of a log cannot be read.
+    fs::create_dir_all(folder.path().join("Logs/Runs/run.log")).unwrap();
+    let target = folder.path().join("logs.zip");
+    fs::write(&target, b"earlier").unwrap();
+
+    assert!(files::pack_logs(folder.path(), &target).is_err());
+
+    assert_eq!(fs::read(&target).unwrap(), b"earlier");
+    assert!(!folder.path().join("logs.zip.part").exists());
+}

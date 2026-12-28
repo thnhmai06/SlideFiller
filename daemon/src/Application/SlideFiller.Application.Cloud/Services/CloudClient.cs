@@ -52,7 +52,7 @@ internal sealed class CloudClient(
 		httpClient ??= DefaultClient();
 		try
 		{
-			logger?.LogDebug("HTTP inspect start | Uri: {Uri}", uri);
+			logger?.LogDebug("HTTP inspect start | Host: {Host}", uri.Host);
 
 			if (await ResolveAsync(uri, httpClient, cancellationToken).ConfigureAwait(false) is { } direct)
 				return await CollectContentInformation(direct, httpClient, cancellationToken).ConfigureAwait(false);
@@ -278,13 +278,13 @@ internal sealed class CloudClient(
 		try
 		{
 			var resolved = await provider.ResolveAsync(uri, httpClient, cancellationToken).ConfigureAwait(false);
-			logger?.LogDebug("Cloud link resolved | Uri: {Uri} | ResolvedUri: {ResolvedUri}", uri, resolved);
+			logger?.LogDebug("Cloud link resolved | Host: {Host} | Found: {Found}", uri.Host, resolved is not null);
 			return resolved;
 		}
 		// A failure of the network is the caller's to try again.
 		catch (Exception ex) when (ex is not (HttpRequestException or OperationCanceledException or IOException))
 		{
-			logger?.LogWarning(ex, "Cloud link could not be resolved | Uri: {Uri}", uri);
+			logger?.LogWarning(ex, "Cloud link could not be resolved | Host: {Host}", uri.Host);
 			return null;
 		}
 	}
