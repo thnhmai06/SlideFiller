@@ -18,7 +18,6 @@ using NSubstitute;
 using SlideFiller.Domain.Images;
 using SlideFiller.Infrastructure.Images.Adapters;
 using SlideFiller.Infrastructure.Images.Tests.Integration.Fixtures;
-using SlideFiller.Infrastructure.Images.Adapters;
 using Xunit;
 
 namespace SlideFiller.Infrastructure.Images.Tests.Integration;

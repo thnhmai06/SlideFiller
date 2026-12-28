@@ -134,7 +134,7 @@ export function useDragOrder({ item, onMove }: { item: string; onMove: (from: nu
         ghost = entry.cloneNode(true) as HTMLElement;
         ghost.setAttribute("aria-hidden", "true");
         ghost.inert = true;
-        for (const { name } of [...ghost.attributes]) {
+        for (const name of ghost.getAttributeNames()) {
           if (name.startsWith("data-")) ghost.removeAttribute(name);
         }
         ghost.classList.add("kit-ghost");

@@ -152,7 +152,6 @@ internal static class SyncfusionLicense
                     "</Obfuscator>",
                     InPath, OutPath, assemblyPath, searchPaths);
                 File.WriteAllText(OutputFile, xml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-                return true;
             ]]></Code>
 		</Task>
 	</UsingTask>

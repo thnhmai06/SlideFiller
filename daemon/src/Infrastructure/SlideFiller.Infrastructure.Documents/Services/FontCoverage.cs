@@ -50,7 +50,8 @@ internal static class FontCoverage
 		{
 			// For a missing font this is the one the system puts in its place.
 			using var typeface = SKTypeface.FromFamilyName(font, style);
-			if (!typeface.ContainsGlyphs(text)) return false;
+			using var glyphs = new SKFont(typeface);
+			if (!glyphs.ContainsGlyphs(text)) return false;
 		}
 
 		return true;
