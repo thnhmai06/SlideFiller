@@ -44,13 +44,13 @@ export const openedBook = ({ books }: View, box: Box) => {
 export const openBook = (draft: DraftStore, box: string, path: string | null) =>
   viewOf(draft).setState(({ books }) => ({ books: { ...books, [box]: path } }));
 
-/** Adds workbooks to a box and opens the last of them. Returns how many it had, and the files that are none. */
-export function addBooks(draft: DraftStore, box: string, paths: string[]) {
-  const { known, wrong } = draft.addBooks(box, paths);
+/** Adds workbooks to a box and opens the last of them. Returns how many it had. */
+export function addBooks(draft: DraftStore, box: string, paths: string[]): number {
+  const { known } = draft.addBooks(box, paths);
   const books = draft.store.getState().draft.boxes.find(({ id }) => id === box)?.books ?? [];
   const last = books.findLast((book) => paths.some((path) => draft.samePath(book.path, path)));
   if (last) openBook(draft, box, last.path);
-  return { known, wrong };
+  return known;
 }
 
 /** The step a box starts at: its slide until it has data. */

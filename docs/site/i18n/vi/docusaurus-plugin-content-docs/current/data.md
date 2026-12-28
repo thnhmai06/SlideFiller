@@ -10,7 +10,7 @@ Khi đóng bước này, dòng của nó cho biết đã chọn bao nhiêu works
 
 ## Các workbook {#workbooks}
 
-Bấm **Thêm workbook** rồi chọn một hoặc nhiều file, hoặc kéo file vào cửa sổ. Nếu các slide mẫu khác của lượt chạy đã có workbook, nút này mở ra danh sách các workbook đó, kèm chữ **đã nạp**. Mục **Chọn file khác…** ở cuối danh sách mở hộp thoại chọn file. File không phải workbook sẽ bị bỏ qua, và ứng dụng báo cho bạn.
+Bấm **Thêm workbook** rồi chọn một hoặc nhiều file, hoặc kéo file vào cửa sổ. Nếu các slide mẫu khác của lượt chạy đã có workbook, nút này mở ra danh sách các workbook đó, kèm chữ **đã nạp**. Mục **Chọn file khác…** ở cuối danh sách mở hộp thoại chọn file.
 
 Một workbook dùng được cho nhiều slide mẫu. Ứng dụng chỉ đọc nó một lần, và bạn cũng chỉ nhập mật khẩu một lần. Worksheet và hàng thì chọn riêng ở từng slide mẫu.
 

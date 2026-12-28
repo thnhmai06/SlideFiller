@@ -53,8 +53,6 @@ export const create = {
   pickFolderTitle: "Choose the save folder",
   skippedKind: (count: number, names: string[]) =>
     `Skipped ${some(count, "file")} that ${count === 1 ? "is not a template or a workbook" : "are not templates or workbooks"}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}.`,
-  skippedNoBook: (count: number, names: string[]) =>
-    `Skipped ${some(count, "file")} that ${count === 1 ? "is not a workbook" : "are not workbooks"}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}.`,
   skippedKnown: (count: number) => `Skipped ${some(count, "workbook")} already in the list.`,
   reread: (books: number, templates: number) =>
     `Reloaded ${[books ? some(books, "workbook") : "", templates ? some(templates, "template") : ""].filter(Boolean).join(" and ")} after recent changes.`,

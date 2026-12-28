@@ -144,7 +144,7 @@ const openStep = async (canvas: Canvas, name: RegExp) => {
 
 const picked = [
   ["/data/A.pptx", "/data/B.pptx"],
-  ["/data/A.xlsx", "/data/B.xlsx", "/data/plan.docx"],
+  ["/data/A.xlsx", "/data/B.xlsx"],
 ];
 const reveal = fn(async () => {});
 let dropped: DropListener;
@@ -202,8 +202,6 @@ export const AddAndSetUp: Story = {
     await openStep(canvas, /^2\s*Data/);
     await userEvent.click(canvas.getByRole("button", { name: "Add workbook" }));
     await canvas.findByRole("region", { name: "A.xlsx" });
-    // The file dialog lets another kind through when all files are shown.
-    await expect(await canvas.findByText("Skipped 1 file that is not a workbook: plan.docx.")).toBeVisible();
 
     dropped.dropped(["/data/A.xlsx", "/data/notes.txt"]);
     await waitFor(() =>

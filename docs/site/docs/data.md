@@ -10,7 +10,7 @@ The line of the closed step shows how many worksheets are chosen and how many ro
 
 ## Workbooks
 
-Click **Add workbook** and choose one or more files, or drag them into the window. If other template slides of the run already have workbooks, the button opens a list of those, marked **loaded**. **Choose another file…** at its end opens the file dialog. Files that are not workbooks are skipped, and a notice tells you so.
+Click **Add workbook** and choose one or more files, or drag them into the window. If other template slides of the run already have workbooks, the button opens a list of those, marked **loaded**. **Choose another file…** at its end opens the file dialog.
 
 The same workbook can be used for several template slides. It is read only once, and you type its password only once. The worksheets and rows are chosen separately for each template slide.
 
