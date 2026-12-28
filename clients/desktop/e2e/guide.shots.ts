@@ -94,7 +94,15 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
           },
           [files.documents, "/home/laura/Documents"],
         );
-        await what.screenshot({ path: join(folder, `${name}.png`) });
+        await what.screenshot({ path: name.endsWith(".png") ? name : join(folder, `${name}.png`) });
+      };
+      /** A picture of the whole window for the README, which is in English. */
+      const readme = async (name: string, height: number) => {
+        if (language !== "en") return;
+        const before = app.viewportSize() ?? VIEWPORT;
+        await app.setViewportSize({ width: 1200, height });
+        await shot(join(README, `${name}.png`));
+        await app.setViewportSize(before);
       };
       const button = (name: string | RegExp) => app.getByRole("button", { name }).first();
       const { create, rules, shell } = words;
@@ -138,14 +146,15 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         await button(create.add).click();
         await button(create.data.preview).click();
       });
-      await step(3, create.steps.texts, async () => {
+      const fillTexts = async () => {
         for (const name of texts) {
           const columns = app.getByRole("combobox", { name: rules.text.columnsFor(name) });
           await columns.fill(name);
           await columns.press("Enter");
           await columns.blur();
         }
-      });
+      };
+      await step(3, create.steps.texts, fillTexts);
       await step(4, create.steps.pictures, async () => {
         await button(rules.shapes.pick(picture)).click();
         const columns = app.getByRole("combobox", { name: rules.picture.columnsFor(picture) });
@@ -155,6 +164,7 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         const crop = app.locator("[data-crop]").first();
         await crop.locator("[aria-expanded]").first().click();
         await shot("crop", crop);
+        await readme("new", 2245);
         await crop.locator("[aria-expanded]").first().click();
       });
       await step(5, create.steps.output, async () => {});
@@ -165,7 +175,7 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
 
       // One worksheet after the other, and slow enough to be seen at work.
       await daemon.ask("settings.update", {
-        network: { maxBytesPerSecond: 12_000 },
+        network: { maxBytesPerSecond: 4_000 },
         performance: { maxConcurrentWorksheets: 1 },
       });
       await app.getByRole("button", { name: create.footer.run, exact: true }).click();
@@ -183,6 +193,10 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       await daemon.ask("settings.update", { network: { maxBytesPerSecond: 100 } });
       await app.setViewportSize({ width: 1200, height: 1100 });
       await shot("progress");
+      const firstRow = row(words.log.rows.name("1"));
+      await firstRow.click();
+      await readme("progress", 1330);
+      await firstRow.click();
       await app.setViewportSize(VIEWPORT);
       const { frame } = words.runs;
       await app.getByRole("button", { name: frame.choose, exact: true }).click();
@@ -204,6 +218,28 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       await app.keyboard.press("Escape");
       await button(new RegExp(`^${shell.about}`)).click();
       await shot("about");
+
+      if (language === "en") {
+        await app.keyboard.press("Escape");
+        for (const other of ["Office directory", "New hires"]) {
+          await app.getByRole("tab", { name: new RegExp(`^${shell.create}`) }).click();
+          await app.getByRole("textbox", { name: create.name, exact: true }).fill(other);
+          await app.getByRole("textbox", { name: create.folder, exact: true }).fill(join(slides, other));
+          files.next([join(files.documents, template)]);
+          await button(create.addBox).click();
+          files.next([join(files.documents, workbook)]);
+          await button(new RegExp(`^2 ${create.steps.data}`)).click();
+          await button(create.add).click();
+          await button(new RegExp(`^3 ${create.steps.texts}`)).click();
+          await fillTexts();
+          await app.getByRole("button", { name: create.footer.run, exact: true }).click();
+          await expect(app.getByRole("tab", { name: new RegExp(shell.progress), selected: true })).toBeVisible();
+          await app.getByRole("tab", { name: new RegExp(shell.results) }).click();
+          await expect(row(other)).toBeVisible({ timeout: 30_000 });
+        }
+        await row(name).first().click();
+        await readme("results", 620);
+      }
 
       const draw = async (path: string, slides: number[]) => {
         const { result } = await daemon.ask("document.template.previewSlides", { path, slides });
