@@ -137,7 +137,7 @@ Bug reports and pull requests are welcome too. Start with [CONTRIBUTING.md](CONT
 
 ## 📄 License
 
-Copyright © 2027 Mai Thành. Licensed under the [Apache License 2.0](LICENSE).
+Copyright © 2027 Mai Thành. Licensed under the [Apache License 2.0](LICENSE). Each package lists the libraries it contains in `THIRD-PARTY-NOTICES.txt`.
 
 ## ⭐ Star history
 

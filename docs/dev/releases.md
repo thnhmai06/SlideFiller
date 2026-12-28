@@ -30,6 +30,11 @@ that say they allow it are cut (`TrimMode` is `partial`), and what only reflecti
 when it is called and not when it is built. So `pack` runs `e2e/package.spec.ts` against the daemon it is about to pack. Work
 with a new library or a new file format belongs in that test. `SLIDEFILLER_DAEMON` runs any e2e test against such a daemon.
 
+The package holds `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`. `scripts/notices.ts` gathers the second from the libraries of
+that system: the NuGet packages, the crates and the npm packages. `clients/desktop/licenses` has the texts of what brings none:
+the fonts, the face model, OpenCV, and a few libraries under the name of their package. `pack` stops at a library whose license
+it does not know; put its text there.
+
 To release a version: raise it in `tauri.conf.json`, `Cargo.toml`, `package.json` and `SlideFiller.Daemon.csproj` (`pack.ts`
 refuses when the first and the last differ), give its section in `CHANGELOG.md` its number, start `release.yml`, and publish
 the draft.
