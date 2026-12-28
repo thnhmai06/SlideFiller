@@ -1,5 +1,6 @@
 import { formatNumber } from "@/lib/format";
 import type { settings as en } from "../en/settings";
+import { own } from "../own-name";
 
 export const settings: typeof en = {
   categories: "Nhóm cài đặt",
@@ -22,9 +23,9 @@ export const settings: typeof en = {
   still: "Tắt chuyển động",
   stillNote: "Mọi thứ thay đổi tức thì. Chỉ màn hình mở đầu và logo còn chuyển động.",
   closeToTray: "Đóng xuống khay",
-  closeToTrayNote: "Nút Đóng sẽ thu nhỏ cửa sổ xuống khay hệ thống.",
+  closeToTrayNote: `Nút ${own("Đóng")} sẽ thu nhỏ cửa sổ xuống khay hệ thống.`,
   closeToDock: "Đóng xuống Dock",
-  closeToDockNote: "Nút Đóng sẽ thu nhỏ cửa sổ xuống Dock.",
+  closeToDockNote: `Nút ${own("Đóng")} sẽ thu nhỏ cửa sổ xuống Dock.`,
   noTray: "Hệ thống này không có khay, nên đóng cửa sổ là thoát ứng dụng.",
 
   retries: "Số lần thử lại",

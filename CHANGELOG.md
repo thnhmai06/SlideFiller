@@ -4,6 +4,12 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Changed
+
+- **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
+- The lists of **Add workbook** and **Add template file** show the folder of each file.
+- Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
+
 ## [2.0.0-beta.2]
 
 ### Added

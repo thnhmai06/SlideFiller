@@ -1,4 +1,5 @@
 import { formatCount, formatNumber } from "@/lib/format";
+import { own } from "../own-name";
 
 /** For heads and totals. */
 const many = (count: number, one: string, more = `${one}s`) => `${formatCount(count)} ${count === 1 ? one : more}`;
@@ -27,7 +28,7 @@ export const create = {
   nameTip: "A name to tell this run apart from the others.",
   noName: "The run has no name. Enter one.",
   nameTaken: (where: "progress" | "results") =>
-    `There is already a run with this name. Rename it, or delete the old run in ${where === "progress" ? "Progress" : "Results"}.`,
+    `There is already a run with this name. Rename it, or delete the old run in ${own(where === "progress" ? "Progress" : "Results")}.`,
   folder: "Save folder",
   folderTip: "Where the presentations are saved.",
   folderRefused: "Cannot write to this folder. Choose another one.",
@@ -46,13 +47,15 @@ export const create = {
   pickTemplate: "Choose template files",
   needBox: "Open or add a template slide first.",
   add: "Add workbook",
-  loaded: "loaded",
   otherFile: "Choose another file…",
   pickTitle: "Choose workbooks",
   pickKind: "Workbooks",
   pickFolderTitle: "Choose the save folder",
   skippedKind: (count: number, names: string[]) =>
-    `Skipped ${some(count, "file")} that ${count === 1 ? "is not a template or a workbook" : "are not templates or workbooks"}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}.`,
+    `Skipped ${some(count, "file")} that ${count === 1 ? "is not a template or a workbook" : "are not templates or workbooks"}: ${names
+      .slice(0, 3)
+      .map((name) => `“${name}”`)
+      .join(", ")}${names.length > 3 ? "…" : ""}.`,
   skippedKnown: (count: number) => `Skipped ${some(count, "workbook")} already in the list.`,
   reread: (books: number, templates: number) =>
     `Reloaded ${[books ? some(books, "workbook") : "", templates ? some(templates, "template") : ""].filter(Boolean).join(" and ")} after recent changes.`,
@@ -62,7 +65,7 @@ export const create = {
     openFile: "Open file",
     openFolder: "Open folder",
     remove: (name: string) => `Remove workbook ${name}`,
-    taken: (name: string) => `Workbook ${name} is already in this template slide.`,
+    taken: (name: string) => `Workbook “${name}” is already in this template slide.`,
     reading: "Reading the file…",
     readingLong: "Reading the file. You can set up other workbooks in the meantime.",
     notFound: "File not found",
@@ -83,7 +86,7 @@ export const create = {
     remove: (name: string) => `Remove template slide ${name}`,
     removeTitle: "Remove template slide?",
     removeConfirm: "Remove template slide",
-    removeText: (name: string) => `Remove ${name} from this run.`,
+    removeText: (name: string) => `Remove “${name}” from this run.`,
     loses: "Its data and replacement rules will be lost. The files stay on your computer.",
   },
 
@@ -188,13 +191,13 @@ export const create = {
   remove: {
     title: "Remove workbook?",
     confirm: "Remove workbook",
-    text: (name: string) => `Remove ${name} from this template slide.`,
+    text: (name: string) => `Remove “${name}” from this template slide.`,
     loses: "Its chosen worksheets and filters will be lost. The file stays on your computer.",
   },
   replace: {
     title: "Change workbook?",
     confirm: "Change",
-    text: (from: string, to: string) => `Change ${from} to ${to}.`,
+    text: (from: string, to: string) => `Change “${from}” to “${to}”.`,
     loses: "The chosen worksheets and filters of this workbook will be lost.",
   },
   clear: {
@@ -216,7 +219,8 @@ export const create = {
   copy: {
     title: "Copy settings",
     confirm: "Copy settings",
-    intro: (name: string) => `Copy Data, Replace Text and Replace Pictures of ${name} to:`,
+    intro: (name: string) =>
+      `Copy ${own("Data")}, ${own("Replace Text")} and ${own("Replace Pictures")} of “${name}” to:`,
     search: "Search by template file name",
     selectAll: (count: number) => `Select all (${formatNumber(count)})`,
     reading: "reading the template",

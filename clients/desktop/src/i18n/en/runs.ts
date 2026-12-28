@@ -1,6 +1,7 @@
 import type { Status } from "@/daemon/contract";
 import type { Age } from "@/features/runs/runs";
 import { formatCount } from "@/lib/format";
+import { own } from "../own-name";
 
 const many = (count: number, one: string, more = `${one}s`) => `${formatCount(count)} ${count === 1 ? one : more}`;
 const runs_ = (count: number) => many(count, "run");
@@ -13,7 +14,7 @@ export const runs = {
     title: "Progress",
     subtitle: "Follow the runs in progress.",
     empty: "No runs in progress",
-    emptyText: "A new run appears here as soon as you click Run.",
+    emptyText: `A new run appears here as soon as you click ${own("Run")}.`,
     create: "New run",
   },
   results: {
@@ -70,9 +71,9 @@ export const runs = {
     openFolderOf: (path: string) => `Open folder ${path}`,
     openFile: (name: string) => `Open presentation ${name}`,
     noFolder: (path: string, opened: string) =>
-      `The folder ${path} was not found. Opened the nearest folder instead: ${opened}.`,
+      `The folder “${path}” was not found. Opened the nearest folder instead: “${opened}”.`,
     noFile: (name: string, folder: string) =>
-      `The presentation ${name} was not found in ${folder}. It may have been moved or deleted.`,
+      `The presentation “${name}” was not found in “${folder}”. It may have been moved or deleted.`,
     started: "Started at",
     failedAt: "Failed at",
     finishedAt: "Finished at",

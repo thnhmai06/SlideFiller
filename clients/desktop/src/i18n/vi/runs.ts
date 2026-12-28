@@ -1,12 +1,13 @@
 import { formatCount } from "@/lib/format";
 import type { Words } from "../en";
+import { own } from "../own-name";
 
 export const runs: Words["runs"] = {
   progress: {
     title: "Tiến độ",
     subtitle: "Theo dõi các lượt chạy đang được xử lý.",
     empty: "Không có lượt chạy nào đang chạy",
-    emptyText: "Lượt chạy mới xuất hiện ở đây ngay khi bạn bấm Chạy.",
+    emptyText: `Lượt chạy mới xuất hiện ở đây ngay khi bạn bấm ${own("Chạy")}.`,
     create: "Tạo mới",
   },
   results: {
@@ -62,8 +63,9 @@ export const runs: Words["runs"] = {
     openFolder: "Mở thư mục",
     openFolderOf: (path) => `Mở thư mục ${path}`,
     openFile: (name) => `Mở presentation ${name}`,
-    noFolder: (path, opened) => `Không thấy thư mục ${path}. Đã mở thư mục gần nhất: ${opened}.`,
-    noFile: (name, folder) => `Không thấy presentation ${name} trong ${folder}. Có thể file đã bị di chuyển hoặc xóa.`,
+    noFolder: (path, opened) => `Không thấy thư mục “${path}”. Đã mở thư mục gần nhất: “${opened}”.`,
+    noFile: (name, folder) =>
+      `Không thấy presentation “${name}” trong “${folder}”. Có thể file đã bị di chuyển hoặc xóa.`,
     started: "Giờ bắt đầu chạy",
     failedAt: "Giờ bị lỗi",
     finishedAt: "Giờ chạy xong",

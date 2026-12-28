@@ -38,7 +38,9 @@ const MANY = 10;
 const PREVIEW_ROWS = 20;
 
 const issueText = (words: Words, issue: HeaderIssue) =>
-  issue.type === "twice" ? words.create.data.twice(issue.columns.join(", ")) : words.create.data[issue.type];
+  issue.type === "twice"
+    ? words.create.data.twice(issue.columns.map((name) => `“${name}”`).join(", "))
+    : words.create.data[issue.type];
 
 /** The worksheets of a workbook in a box, and their rows. */
 export function SheetList({ box, book }: { box: Box; book: Book }) {

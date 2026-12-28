@@ -20,7 +20,9 @@ import { useMirror, useServices, useWords } from "@/services/services";
 import { type Ask, BoxCard } from "./box-card";
 import { CopyDialog } from "./copy-dialog";
 import { addBooks, openBoxes, viewOf } from "./create-view";
+import { freeSlide } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
+import { FileMenu } from "./file-menu";
 import { RunFooter } from "./run-footer";
 import { RunOptions } from "./run-options";
 import { boxName } from "./template-step";
@@ -209,13 +211,7 @@ function Screen() {
             className={over ? "is-over" : undefined}
             label={text.drop}
             hint={text.dropHint}
-            action={
-              <>
-                <Icon name="add" size={16} />
-                <span>{text.addBox}</span>
-              </>
-            }
-            onPick={() => void pick()}
+            action={<AddTemplate onChoose={(path) => add([path])} onBrowse={() => void pick()} />}
           />
           {note ? <Notice tone="info">{note.text}</Notice> : null}
           {failed ? <Notice tone="danger">{problemText(words, failed)}</Notice> : null}
@@ -271,5 +267,21 @@ function Screen() {
         </AtRoot>
       ) : null}
     </div>
+  );
+}
+
+/** Adds a template slide: from a file of the run that has a free slide, or from another file. */
+function AddTemplate({ onChoose, onBrowse }: { onChoose: (path: string) => void; onBrowse: () => void }) {
+  const text = useWords().create;
+  const draft = useDraft();
+  const boxes = useDraftState((state) => state.draft.boxes);
+  const loaded: string[] = [];
+  for (const { id, template } of boxes) {
+    const { path, slide, file } = template;
+    if (!file || loaded.some((other) => draft.samePath(other, path))) continue;
+    if (freeSlide(file, new Set([...draft.takenSlides(id), slide]))) loaded.push(path);
+  }
+  return (
+    <FileMenu className="kit-addfile--up" label={text.addBox} loaded={loaded} onChoose={onChoose} onBrowse={onBrowse} />
   );
 }
