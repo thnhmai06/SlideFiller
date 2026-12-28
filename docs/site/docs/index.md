@@ -9,6 +9,8 @@ SlideFiller makes PowerPoint presentations from Excel workbooks. You design one 
 
 ![A workbook and a template go into SlideFiller, and each row comes out as a slide](/img/en/overview.png)
 
+Photos: [WOCinTech Chat](https://www.flickr.com/photos/wocintechchat/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped.
+
 It suits anything you would otherwise make by copying a slide and typing over it: staff cards, certificates, name badges, product sheets, class lists.
 
 SlideFiller runs on Windows, macOS and Linux. It does not need Microsoft Office, and your files stay on your computer. It goes online for two things only: pictures your workbook links to, and updates of the app.

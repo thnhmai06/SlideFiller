@@ -20,7 +20,7 @@ The first row that has content holds the names of the columns. Every row below i
 | Name | Role | City | Photo |
 |---|---|---|---|
 | Laura Bennett | Product Designer | Lisbon | `https://example.com/laura.jpg` |
-| Daniel Hughes | Illustrator | Dublin | `https://example.com/daniel.jpg` |
+| Marcus Reed | Illustrator | Dublin | `https://example.com/marcus.jpg` |
 
 - **No title above the names.** A title such as "Staff list 2026" would be taken for the column names.
 - **A different name for each column.** If two columns have the same name, only the first is used. Upper and lower case count as the same.

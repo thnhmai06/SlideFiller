@@ -20,7 +20,9 @@
 
 **SlideFiller** *(formerly SlideGenerator)* turns each workbook row into a slide. Design one with [Mustache](https://mustache.github.io/mustache.5.html) placeholders like `{{{Name}}}`; each worksheet becomes a presentation.
 
-<img src="assets/readme/overview.png" alt="A workbook with two rows and a template slide go into SlideFiller. Row 1 becomes the slide of Laura Bennett, row 2 the slide of Daniel Hughes.">
+<img src="assets/readme/overview.png" alt="A workbook with two rows and a template slide go into SlideFiller. Row 1 becomes the slide of Laura Bennett, row 2 the slide of Marcus Reed.">
+
+<sub>Photos: <a href="https://www.flickr.com/photos/wocintechchat/">WOCinTech Chat</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped.</sub>
 
 💻 **Cross-platform:** Windows, macOS and Linux.
 
@@ -76,7 +78,7 @@ Files with macros are not accepted.
 | System | Intel / AMD (x64) | ARM64 |
 |---|---|---|
 | 🪟 Windows | [![x64 .zip](https://img.shields.io/badge/Download-x64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-x64-Portable.zip) | [![arm64 .zip](https://img.shields.io/badge/Download-arm64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-arm64-Portable.zip) |
-| 🍎 macOS | [![Intel .zip](https://img.shields.io/badge/Download-Intel%20.zip-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) | [![Apple silicon .zip](https://img.shields.io/badge/Download-Apple%20silicon%20.zip-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
+| 🍎 macOS | [![Intel .zip](https://img.shields.io/badge/Download-Intel%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) | [![Apple silicon .zip](https://img.shields.io/badge/Download-Apple%20silicon%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
 | 🐧 Linux | [![x64 .AppImage](https://img.shields.io/badge/Download-x64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-x64.AppImage) | [![arm64 .AppImage](https://img.shields.io/badge/Download-arm64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-arm64.AppImage) |
 
 On a Mac, choose *Apple silicon* for an M-series chip.
