@@ -14,6 +14,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - New has a search for template slides and one for workbooks.
 - Each template slide of a run has a log of its own: its file, and a summary once its worksheets are finished. The log of the run
   no longer lists every worksheet.
+- Each package has the licenses of the libraries it contains, in `THIRD-PARTY-NOTICES.txt`.
 
 ### Changed
 

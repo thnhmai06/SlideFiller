@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { releaseNotes } from "./notes";
+import { noticesOf } from "./notices";
 
 const desktop = resolve(import.meta.dirname, "..");
 const root = resolve(desktop, "../..");
@@ -47,6 +48,8 @@ run("bun", "run", "tauri", "build", "--no-bundle");
 copyFileSync(join(desktop, "src-tauri/target/release", `SlideFiller${exe}`), join(content, `SlideFiller${exe}`));
 // The daemon has a folder of its own, apart from the app.
 run("dotnet", "publish", project, "-c", "Release", "-r", target, "--self-contained", "-o", join(content, "daemon"));
+copyFileSync(join(root, "LICENSE"), join(content, "LICENSE.txt"));
+writeFileSync(join(content, "THIRD-PARTY-NOTICES.txt"), noticesOf(join(content, "daemon")));
 // Publishing cuts out the code that is not used. What was cut by mistake shows here, and not at a user's.
 process.env.SLIDEFILLER_DAEMON = join(content, "daemon", `SlideFiller.Daemon${exe}`);
 run("bun", "run", "test:e2e", "package.spec.ts");
