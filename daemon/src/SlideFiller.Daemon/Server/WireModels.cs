@@ -41,12 +41,9 @@ internal static class WireModels
 		Add<NetworkLost>(_ => new PlainContent("Run.NetworkLost"));
 		Add<NetworkWaiting>(_ => new PlainContent("Run.NetworkWaiting"));
 		Add<NetworkBack>(_ => new PlainContent("Run.NetworkBack"));
-		Add<WorksheetDone>(c =>
-			new WorksheetDoneContent("Run.WorksheetDone", c.Template, c.Workbook, c.Worksheet, c.Slides, c.Warnings));
-		Add<WorksheetFailed>(c =>
-			new WorksheetFailedContent("Run.WorksheetFailed", c.Template, c.Workbook, c.Worksheet, ProblemNames.ToWire(c.Cause)));
+		Add<TemplateOpened>(c => new TemplateContent("Template.Opened", c.Path, c.Slide));
 		Add<TemplateDone>(c =>
-			new TemplateDoneContent("Run.TemplateDone", c.Template, c.Worksheets, c.Warnings, c.Failed));
+			new TemplateDoneContent("Template.Done", c.Template, c.Worksheets, c.Warnings, c.Failed));
 		Add<JobWaiting>(_ => new PlainContent("Worksheet.Waiting"));
 		Add<JobStarted>(_ => new PlainContent("Worksheet.Started"));
 		Add<JobResumed>(_ => new PlainContent("Worksheet.Resumed"));
@@ -55,7 +52,6 @@ internal static class WireModels
 		Add<WorkbookOpened>(_ => new PlainContent("Workbook.Opened"));
 		Add<WorksheetRead>(c => new RowsContent("Worksheet.Read", c.Rows));
 		Add<WorksheetRowsChanged>(c => new ChangeContent("Worksheet.RowsChanged", c.Before, c.After));
-		Add<WorksheetTemplateOpened>(c => new TemplateContent("Worksheet.TemplateOpened", c.Path, c.Slide));
 		Add<WorksheetColumnSkipped>(c => new ColumnContent("Worksheet.ColumnSkipped", c.Column));
 		Add<WorksheetReplaced>(c => new PathContent("Worksheet.Replaced", c.Path));
 		Add<WorksheetSlidesFound>(c => new SlidesContent("Worksheet.SlidesFound", c.Slides));

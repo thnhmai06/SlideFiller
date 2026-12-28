@@ -2,16 +2,19 @@
 title: Log
 ---
 
-Log cho biết điều gì đã xảy ra và vào lúc nào. Đây là nơi cần xem khi một slide không như ý. Lượt chạy, workbook, worksheet và hàng đều có log riêng, ở cả **Tiến độ** lẫn **Kết quả**.
+Log cho biết điều gì đã xảy ra và vào lúc nào. Đây là nơi cần xem khi một slide không như ý. Lượt chạy, slide mẫu, workbook, worksheet và hàng đều có log riêng, ở cả **Tiến độ** lẫn **Kết quả**.
 
 ## Các cấp của log {#levels-of-the-log}
 
 | Log của | Chứa gì |
 |---|---|
-| Lượt chạy | Lúc bắt đầu, tạm dừng, từng worksheet đã xong kèm mẫu của nó, lúc mất mạng, và tổng kết ở cuối. Khi có nhiều slide mẫu, log có thêm một dòng mỗi khi xong một mẫu |
+| Lượt chạy | Lúc bắt đầu, tạm dừng, mất mạng, và tổng kết ở cuối |
+| Slide mẫu | File mẫu có mở được không, dùng slide nào của file, và tổng kết khi mọi worksheet của mẫu đã xong |
 | Workbook | File có mở được hay không |
 | Worksheet | Đọc được bao nhiêu hàng, cột và placeholder nào không khớp, presentation được lưu lúc nào, vì sao bị lỗi |
 | Hàng | Từng bước: đã thử cột nào, tải và thử lại ra sao, cắt theo cách nào, và tổng kết ở cuối |
+
+File mẫu hoặc workbook không mở được sẽ làm dừng mọi worksheet cần đến nó. Lý do chỉ được ghi một lần, trong log của slide mẫu hoặc workbook đó.
 
 ## Khung log {#log-box}
 

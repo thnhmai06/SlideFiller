@@ -33,10 +33,8 @@ const lines: typeof en.lines = {
   "Run.NetworkLost": () => "Mất mạng",
   "Run.NetworkWaiting": () => "Đang chờ có mạng",
   "Run.NetworkBack": () => "Đã có mạng lại",
-  "Run.WorksheetDone": (c) =>
-    `Mẫu ${c.template}: đã xong worksheet ${c.worksheet}${details(`${c.slides} slide`, some(c.warnings, "cảnh báo"))}`,
-  "Run.WorksheetFailed": (c, { reason }) => `Mẫu ${c.template}: đã dừng worksheet ${c.worksheet} (${reason(c.cause)})`,
-  "Run.TemplateDone": (c) =>
+  "Template.Opened": (c) => `Đã mở ${fileName(c.path)}, dùng slide ${c.slide}`,
+  "Template.Done": (c) =>
     `Đã xong phần ứng với mẫu ${c.template}${details(`${c.worksheets} worksheet`, some(c.warnings, "cảnh báo"), some(c.failed, "lỗi"))}`,
   "Workbook.Opened": (_, { workbook }) => `Đã mở ${workbook}`,
   "Worksheet.Waiting": () => "Đang chờ tới lượt",
@@ -46,7 +44,6 @@ const lines: typeof en.lines = {
   "Worksheet.Stopped": () => "Dừng worksheet",
   "Worksheet.Read": (c) => `Đã đọc ${c.rows} hàng`,
   "Worksheet.RowsChanged": (c) => `Số hàng đổi từ ${c.before} thành ${c.after}`,
-  "Worksheet.TemplateOpened": (c) => `Dùng slide ${c.slide} của ${fileName(c.path)}`,
   "Worksheet.ColumnSkipped": (c) => `Bỏ qua cột "${c.column}" (worksheet không có cột này)`,
   "Worksheet.Replaced": (c) => `Thay file cũ ${fileName(c.path)}`,
   "Worksheet.SlidesFound": (c) => `Đã có ${c.slides} slide`,

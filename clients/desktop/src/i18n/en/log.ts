@@ -40,11 +40,8 @@ const lines: Texts = {
   "Run.NetworkLost": () => "Lost the network",
   "Run.NetworkWaiting": () => "Waiting for the network",
   "Run.NetworkBack": () => "The network is back",
-  "Run.WorksheetDone": (c) =>
-    `Template ${c.template}: finished worksheet ${c.worksheet}${details(many(c.slides, "slide"), some(c.warnings, "warning"))}`,
-  "Run.WorksheetFailed": (c, { reason }) =>
-    `Template ${c.template}: stopped worksheet ${c.worksheet} (${reason(c.cause)})`,
-  "Run.TemplateDone": (c) =>
+  "Template.Opened": (c) => `Opened ${fileName(c.path)}, using slide ${c.slide}`,
+  "Template.Done": (c) =>
     `Finished the part for template ${c.template}${details(many(c.worksheets, "worksheet"), some(c.warnings, "warning"), some(c.failed, "error"))}`,
   "Workbook.Opened": (_, { workbook }) => `Opened ${workbook}`,
   "Worksheet.Waiting": () => "Waiting for its turn",
@@ -54,7 +51,6 @@ const lines: Texts = {
   "Worksheet.Stopped": () => "Stopped the worksheet",
   "Worksheet.Read": (c) => `Read ${many(c.rows, "row")}`,
   "Worksheet.RowsChanged": (c) => `The number of rows changed from ${c.before} to ${c.after}`,
-  "Worksheet.TemplateOpened": (c) => `Using slide ${c.slide} of ${fileName(c.path)}`,
   "Worksheet.ColumnSkipped": (c) => `Skipped column "${c.column}" (the worksheet does not have it)`,
   "Worksheet.Replaced": (c) => `Replaced the old file ${fileName(c.path)}`,
   "Worksheet.SlidesFound": (c) => `Found ${many(c.slides, "finished slide")}`,

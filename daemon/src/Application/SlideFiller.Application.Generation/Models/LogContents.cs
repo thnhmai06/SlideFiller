@@ -46,27 +46,13 @@ public sealed record WorkbookOpened : LogContent
 	public override string Message => "Workbook opened.";
 }
 
-/// <summary>A worksheet of the run has all its slides.</summary>
-/// <param name="Template">What the template is called in the run.</param>
-/// <param name="Workbook">What the workbook is called under its template.</param>
-/// <param name="Worksheet">What the worksheet is called in its workbook.</param>
-/// <param name="Slides">How many slides it has.</param>
-/// <param name="Warnings">How many warnings it has.</param>
-public sealed record WorksheetDone(string Template, string Workbook, string Worksheet, int Slides, int Warnings) : LogContent
+/// <summary>A template was read.</summary>
+/// <param name="Path">The template.</param>
+/// <param name="Slide">The slide that is copied, from 1.</param>
+public sealed record TemplateOpened(string Path, int Slide) : LogContent
 {
 	/// <inheritdoc />
-	public override string Message => $"Worksheet '{Worksheet}' is done: {Slides} slides, {Warnings} warnings.";
-}
-
-/// <summary>A worksheet of the run failed.</summary>
-/// <param name="Template">What the template is called in the run.</param>
-/// <param name="Workbook">What the workbook is called under its template.</param>
-/// <param name="Worksheet">What the worksheet is called in its workbook.</param>
-/// <param name="Cause">What went wrong.</param>
-public sealed record WorksheetFailed(string Template, string Workbook, string Worksheet, Problem Cause) : LogContent
-{
-	/// <inheritdoc />
-	public override string Message => $"Worksheet '{Worksheet}' stopped: {Cause.Message}";
+	public override string Message => $"Opened '{Path}', uses slide {Slide}.";
 }
 
 /// <summary>All worksheets of a template of the run have ended.</summary>
@@ -96,15 +82,6 @@ public sealed record WorksheetRowsChanged(int Before, int After) : LogContent
 {
 	/// <inheritdoc />
 	public override string Message => $"The rows changed: {Before} rows before, {After} now.";
-}
-
-/// <summary>The template slide every slide is a copy of.</summary>
-/// <param name="Path">The template.</param>
-/// <param name="Slide">The slide, from 1.</param>
-public sealed record WorksheetTemplateOpened(string Path, int Slide) : LogContent
-{
-	/// <inheritdoc />
-	public override string Message => $"Uses slide {Slide} of '{Path}'.";
 }
 
 /// <summary>The worksheet lacks a column, which other columns stand in for.</summary>

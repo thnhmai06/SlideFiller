@@ -2,16 +2,19 @@
 title: Log
 ---
 
-The log says what happened and when. It is the place to look when a slide is not as you expected. Runs, workbooks, worksheets and rows each have one, in **Progress** and in **Results**.
+The log says what happened and when. It is the place to look when a slide is not as you expected. Runs, template slides, workbooks, worksheets and rows each have one, in **Progress** and in **Results**.
 
 ## Levels of the log
 
 | Log of | What it holds |
 |---|---|
-| A run | Start, pauses, each finished worksheet with its template, a lost network, and a summary at the end. With several template slides, there is also a line when one of them is finished |
+| A run | Start, pauses, a lost network, and a summary at the end |
+| A template slide | Whether the template could be opened and which slide of it is used, and a summary once all its worksheets are finished |
 | A workbook | Whether the file could be opened |
 | A worksheet | How many rows were read, columns and placeholders that do not fit, when the presentation was saved, and why it failed |
 | A row | Every step: the columns that were tried, downloads and new tries, crop methods, and a summary at the end |
+
+A template or workbook that cannot be opened stops every worksheet that needs it. The reason is told once, in the log of that template slide or workbook.
 
 ## Log box
 

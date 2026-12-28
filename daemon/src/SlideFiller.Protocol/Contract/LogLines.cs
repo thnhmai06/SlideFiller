@@ -27,14 +27,6 @@ public sealed record RunStartedContent(string Type, int Templates, int Worksheet
 public sealed record SummaryContent(string Type, int Templates, int Worksheets, int Warnings, int Failed, double Seconds)
 	: LogContent(Type);
 
-/// <summary>A worksheet of the run is done.</summary>
-public sealed record WorksheetDoneContent(string Type, string Template, string Workbook, string Worksheet, int Slides, int Warnings)
-	: LogContent(Type);
-
-/// <summary>A worksheet of the run failed.</summary>
-public sealed record WorksheetFailedContent(string Type, string Template, string Workbook, string Worksheet, Problem Cause)
-	: LogContent(Type);
-
 /// <summary>All worksheets of a template of the run have ended.</summary>
 public sealed record TemplateDoneContent(string Type, string Template, int Worksheets, int Warnings, int Failed)
 	: LogContent(Type);

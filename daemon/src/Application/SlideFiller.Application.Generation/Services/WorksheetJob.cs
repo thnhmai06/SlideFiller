@@ -137,7 +137,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		using var templateHandle = template;
 		var index = Plan.Template.Slide.Index;
 		if (index > template.SlideCount) return new TemplateProblem.InvalidSlide(templateId.Path, index);
-		Log.Write(LogLevel.Information, new WorksheetTemplateOpened(templateId.Path, index));
+		((GenerationRun)Workflow).TellTemplateOpened(this);
 		return await GoOnAsync(file, sheet, template.Slides.ElementAt(index - 1), ct).ConfigureAwait(false);
 	}
 
@@ -268,7 +268,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 
 		using (workbook)
 		{
-			((GenerationRun)Workflow).TellOpened(this);
+			((GenerationRun)Workflow).TellWorkbookOpened(this);
 			if (workbook.GetWorksheet(sheet) is not { } worksheet)
 				return new WorksheetProblem.NotFound(book.Path, sheet.Name);
 			if (filter is { IsValid: false }) return new WorksheetProblem.InvalidRowFilter(book.Path, sheet.Name);

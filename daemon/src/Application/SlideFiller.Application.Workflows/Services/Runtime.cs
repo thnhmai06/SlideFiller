@@ -842,8 +842,6 @@ public sealed class Runtime(
 			job.Reset();
 			if (status == Status.Failed)
 				run.Workflow.LogFailure(job, problem!, error);
-			else if (status == Status.Complete)
-				run.Workflow.LogComplete(job);
 			else if (execution.Alone && status == Status.Paused)
 				job.Log.Write(LogLevel.Information, new JobPaused());
 			else if (execution.Alone && status == Status.Cancelled)

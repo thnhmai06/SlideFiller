@@ -13,7 +13,7 @@ Có năm cấp. Bấm vào một dòng để mở nó và thấy cấp tiếp th
 | Cấp | Biểu tượng | Bên trong |
 |---|---|---|
 | Lượt chạy | Hai chấm nối nhau | Log và các slide mẫu |
-| Slide mẫu | Slide | Các workbook |
+| Slide mẫu | Slide | Log và các workbook |
 | Workbook | Tờ giấy | Log và các worksheet |
 | Worksheet | Lưới ô | Log và các hàng. Mỗi worksheet tạo một presentation |
 | Hàng | Slide | Log của hàng đó. Mỗi hàng tạo một slide |

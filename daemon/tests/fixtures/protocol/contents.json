@@ -85,34 +85,15 @@
   "Run.NetworkWaiting": {
     "type": "Run.NetworkWaiting"
   },
-  "Run.WorksheetDone": {
-    "type": "Run.WorksheetDone",
-    "template": "DiemHK2-mau",
-    "workbook": "Grades.xlsx",
-    "worksheet": "Class A",
-    "slides": 32,
-    "warnings": 2
-  },
-  "Run.TemplateDone": {
-    "type": "Run.TemplateDone",
+  "Template.Done": {
+    "type": "Template.Done",
     "template": "DiemHK2-mau",
     "worksheets": 3,
     "warnings": 2,
     "failed": 1
   },
-  "Run.WorksheetFailed": {
-    "type": "Run.WorksheetFailed",
-    "template": "DiemHK2-mau",
-    "workbook": "Grades.xlsx",
-    "worksheet": "Class B",
-    "cause": {
-      "type": "Presentation.Locked",
-      "message": "m",
-      "path": "/out/b.pptx"
-    }
-  },
-  "Worksheet.TemplateOpened": {
-    "type": "Worksheet.TemplateOpened",
+  "Template.Opened": {
+    "type": "Template.Opened",
     "path": "/in/t.pptx",
     "slide": 2
   },

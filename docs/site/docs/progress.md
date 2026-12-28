@@ -13,7 +13,7 @@ There are five levels. Click a line to open it and see the next one. In each lis
 | Level | Icon | Inside it |
 |---|---|---|
 | Run | Two linked dots | Its log and its template slides |
-| Template slide | Slide | Its workbooks |
+| Template slide | Slide | Its log and its workbooks |
 | Workbook | Sheet of paper | Its log and its worksheets |
 | Worksheet | Grid | Its log and its rows. A worksheet makes one presentation |
 | Row | Slide | The log of this row. A row makes one slide |

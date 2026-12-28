@@ -595,10 +595,8 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		]);
 		await harness.IdleAsync();
 
-		var errors = harness.Announced(failing.Name).Where(line => line.Level == LogLevel.Error).Select(line => line.Content)
-			.ToList();
-		errors.OfType<WorksheetFailed>().Should().HaveCount(2);
-		errors.Where(content => content is not WorksheetFailed).Should().ContainSingle();
+		harness.Announced(failing.Name).Should().ContainSingle(line => line.Level == LogLevel.Error)
+			.Which.At[^1].Key.Should().Be("workbook");
 	}
 
 	#endregion

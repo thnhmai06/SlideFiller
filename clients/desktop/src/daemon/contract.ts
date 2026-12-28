@@ -242,9 +242,8 @@ type ContentData = {
   "Run.NetworkLost": object;
   "Run.NetworkWaiting": object;
   "Run.NetworkBack": object;
-  "Run.WorksheetDone": { template: string; workbook: string; worksheet: string; slides: number; warnings: number };
-  "Run.TemplateDone": { template: string; worksheets: number; warnings: number; failed: number };
-  "Run.WorksheetFailed": { template: string; workbook: string; worksheet: string; cause: Problem };
+  "Template.Opened": { path: string; slide: number };
+  "Template.Done": { template: string; worksheets: number; warnings: number; failed: number };
   "Workbook.Opened": object;
   "Worksheet.Waiting": object;
   "Worksheet.Started": object;
@@ -253,7 +252,6 @@ type ContentData = {
   "Worksheet.Stopped": object;
   "Worksheet.Read": { rows: number };
   "Worksheet.RowsChanged": { before: number; after: number };
-  "Worksheet.TemplateOpened": { path: string; slide: number };
   "Worksheet.ColumnSkipped": { column: string };
   "Worksheet.Replaced": { path: string };
   "Worksheet.SlidesFound": { slides: number };

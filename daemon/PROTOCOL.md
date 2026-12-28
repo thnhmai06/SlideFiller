@@ -566,7 +566,8 @@ type SystemLine = {                 // of the daemon: daemon.getInfo().logPath
 trace.
 
 - `at` is the level the line belongs to. "Cannot open DiemHK2.xlsx" belongs to the workbook and is written once under each
-  of its templates, not on each of its worksheets. The worksheets themselves fail with that problem in `Worksheet.error`.
+  of its templates, not on each of its worksheets. A problem of a template is written once on the template in the same way.
+  The worksheets themselves fail with that problem in `Worksheet.error`.
 - `attempt` counts how often the item in `at` was set going (for a row: its worksheet): 1 at first, and one more each time it
   goes on after a pause, a failure or a crash. Draw "resumed at …" where it changes and dim older errors. Giving a place to
   another worksheet and getting it back is the same attempt.
@@ -585,18 +586,16 @@ Content of the log of a run (▲: counted as a warning):
 |---|---|---|---|
 | run | `Run.Started` | `templates`, `worksheets` | |
 | run | `Run.Paused`, `Run.Resumed`, `Run.Stopped` | | |
-| run | `Run.WorksheetDone` | `template`, `workbook`, `worksheet`, `slides`, `warnings` | a worksheet is complete |
-| run | `Run.WorksheetFailed` | `template`, `workbook`, `worksheet`, `cause: Problem` | a worksheet stopped, at level `Error` |
-| run | `Run.TemplateDone` | `template`, `worksheets`, `warnings`, `failed` | all worksheets of a template have ended; only in a run with two templates or more |
 | run | `Run.Finished` | `templates`, `worksheets`, `warnings`, `failed`, `seconds` | the last line, a summary; `seconds` is the time at work since the daemon started, without pauses |
 | run | `Run.NetworkLost`, `Run.NetworkWaiting`, `Run.NetworkBack` | | no server answers, so the pictures that are needed wait; the rows show `WaitingForNetwork` |
+| template | `Template.Opened` | `path`, `slide` | the file was read; once for each attempt |
+| template | `Template.Done` | `template`, `worksheets`, `warnings`, `failed` | all worksheets of the template have ended |
 | workbook | `Workbook.Opened` | | |
 | worksheet | `Worksheet.Waiting` | | it wants to run and has no place |
 | worksheet | `Worksheet.Started`, `Worksheet.Resumed` | | |
 | worksheet | `Worksheet.Paused`, `Worksheet.Stopped` | | the user did it to this worksheet alone |
 | worksheet | `Worksheet.Read` | `rows` | |
 | worksheet | `Worksheet.RowsChanged` | `before`, `after` | the total differs from the last attempt |
-| worksheet | `Worksheet.TemplateOpened` | `path`, `slide` | |
 | worksheet | `Worksheet.ColumnSkipped` | `column` | the worksheet does not have it, and another column of the same instruction stands in; once per worksheet |
 | worksheet | `Worksheet.Replaced` | `path` | an older file gives way to the result |
 | worksheet | `Worksheet.SlidesFound` | `slides` | slides of an earlier attempt are in the file |
@@ -633,8 +632,10 @@ its start, the texts, the pictures, its end.
 A warning means that the result is not what was set up. A step on the way, such as a blank column before one with a text,
 is `Information`. The text of an error typed by someone, or in a `.csv` or `.tsv` file, is a text like any other.
 
-An error is written once, on its own level, as a line whose content is the `Problem`. The log of the run repeats it as
-`Run.WorksheetFailed` for each worksheet it stopped. To build the list of rows of a worksheet, read this log: for a row that appears more than once the last `Row.Done`
+An error is written once, on its own level, as a line whose content is the `Problem`. The levels above do not
+repeat it.
+
+To build the list of rows of a worksheet, read this log: for a row that appears more than once the last `Row.Done`
 counts, and `Worksheet.StartedOver` clears the rows before it. A `Row.Done` whose `slide` is after
 `Worksheet.current` is not done, whatever older lines say.
 
