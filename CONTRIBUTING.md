@@ -6,7 +6,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Open an [issue](https://github.com/thnhmai06/SlideFiller/issues). For a bug, write down the steps that lead to it, what you expected and what happened instead. If you can, attach a small template and workbook that show it.
 
-The logs are in the `Logs` folder of SlideFiller's data folder: `Data` in the folder you unpacked on Windows, and `SlideFiller-Data` beside the app on Linux and macOS. The log of a run contains file paths, worksheet names and picture links. Read it before you post it.
+**Settings > Diagnostics > Export logs** packs the logs into one file. If the app does not open, they are in the `Logs` folder of SlideFiller's data folder: `Data` in the folder you unpacked on Windows, and `SlideFiller-Data` beside the app on Linux and macOS. The log of a run contains the names and paths of runs, files, worksheets and columns. Read it before you post it.
 
 For a larger change, open an issue before you write code, so we can agree on the approach.
 

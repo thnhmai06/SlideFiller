@@ -7,8 +7,6 @@ export const about = {
   licence: "Licence",
   bug: "Report a bug",
   support: "Support",
-  // The text a new issue starts with. Issues are written in English.
-  bugReport: (version: string, system: string) => `App version: ${version}\nOS: ${system}\n\n**What happened?**\n`,
   version: "Version",
   current: "Current version",
   notes: "What's new",

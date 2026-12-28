@@ -32,7 +32,12 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
   const text = words.about;
   const { shell, machine } = useServices();
   const info = useMirror((mirror) => mirror.info);
-  const report = new URLSearchParams({ body: text.bugReport(info?.version ?? "", machine.os) });
+  // The names are those of the template and of the ids in it.
+  const report = new URLSearchParams({
+    template: "bug_report.yml",
+    version: info?.version ?? "",
+    system: machine.os,
+  });
   return (
     <Dialog
       title={words.shell.about}

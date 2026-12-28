@@ -1,0 +1,74 @@
+# The app opens this file by its name and fills in "version" and "system" by their ids: renaming one breaks "Report a bug"
+# in every version that is out.
+name: Bug report / Báo lỗi
+description: Something in SlideFiller does not work. / SlideFiller hoạt động không đúng.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Vietnamese. Please [search the existing issues](https://github.com/thnhmai06/SlideFiller/issues?q=is%3Aissue) first.
+
+        Bạn có thể viết bằng tiếng Anh hoặc tiếng Việt. Hãy [tìm trong các issue đã có](https://github.com/thnhmai06/SlideFiller/issues?q=is%3Aissue) trước.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / Chuyện gì đã xảy ra?
+      description: Also say what you expected. / Nêu cả điều bạn mong đợi.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Các bước để gặp lại lỗi
+      description: If you can, attach a small template and workbook without personal data. / Nếu được, hãy đính kèm một file mẫu và workbook nhỏ, không có dữ liệu cá nhân.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version / Phiên bản app
+      description: Shown in About. / Xem trong Giới thiệu.
+      placeholder: 2.0.0-beta.2
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system / Hệ điều hành
+      placeholder: Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video (optional) / Ảnh chụp hoặc video (không bắt buộc)
+      description: |
+        For a problem with how the app looks or behaves, please add one: logs do not show it. Hide personal data first.
+
+        Nếu lỗi về giao diện hoặc thao tác, hãy thêm ảnh hoặc video, vì log không ghi lại loại lỗi này. Nhớ che dữ liệu cá nhân trước.
+      placeholder: Drag and drop here. / Kéo thả vào đây.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional) / Log (không bắt buộc)
+      description: |
+        Logs help a lot when a run fails or a result is wrong.
+        1. In the app, open **Settings > Diagnostics** and click **Export logs**.
+        2. Choose where to save the `.zip` file. Its folder opens by itself.
+        3. Drag the file into this box.
+
+        ⚠️ **Issues are public.** Logs contain the names and paths of your runs, files, worksheets and columns. Look through the file first, and delete the logs of runs that do not matter here.
+
+        ---
+
+        Log giúp ích nhiều khi lượt chạy bị lỗi hoặc kết quả sai.
+        1. Trong app, mở **Cài đặt > Chẩn đoán** và bấm **Xuất log**.
+        2. Chọn nơi lưu file `.zip`. Thư mục chứa file sẽ tự mở.
+        3. Kéo file vào ô này.
+
+        ⚠️ **Issue là công khai.** Log chứa tên và đường dẫn của lượt chạy, file, worksheet và cột. Hãy xem lại file trước, và xóa log của những lượt chạy không liên quan.

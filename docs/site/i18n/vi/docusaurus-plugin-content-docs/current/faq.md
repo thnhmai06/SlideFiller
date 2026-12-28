@@ -40,4 +40,4 @@ Trong một thư mục bên cạnh ứng dụng. **Cài đặt > Chẩn đoán**
 
 ## Cách báo lỗi {#bug-reports}
 
-Mở **Giới thiệu** và bấm **Báo lỗi**. Viết bạn đã làm gì, mong đợi điều gì và điều gì đã xảy ra. Log của lượt chạy sẽ giúp nhiều, và một mẫu cùng workbook nhỏ tái hiện được lỗi cũng vậy. Báo lỗi được công khai, nên hãy bỏ dữ liệu cá nhân trước.
+Mở **Giới thiệu** và bấm **Báo lỗi**. Viết bạn đã làm gì, mong đợi điều gì và điều gì đã xảy ra. [Log đã xuất](settings.md#diagnostics) sẽ giúp nhiều, và một mẫu cùng workbook nhỏ tái hiện được lỗi cũng vậy. Nếu lỗi về giao diện, hãy thêm ảnh chụp màn hình. Báo lỗi được công khai, nên hãy bỏ dữ liệu cá nhân trước.

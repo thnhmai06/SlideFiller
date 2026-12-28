@@ -57,6 +57,10 @@ export const settings = {
   copied: "Copied",
   openFolder: "Open folder",
   logName: "the app",
+  exportNote:
+    "Saves the logs of the app and of every run in one file, for a bug report. They contain names and paths of your files.",
+  exportLogs: "Export logs",
+  exportFailed: "Couldn't export the logs. Try another name or folder.",
 
   atLeast: (min: number) => `Enter at least ${formatNumber(min)}`,
   tooLarge: "This value is too large",

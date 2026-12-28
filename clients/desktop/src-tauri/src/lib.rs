@@ -105,6 +105,7 @@ pub fn run() {
             files::pick_files,
             files::pick_folder,
             files::save_preview,
+            files::export_logs,
             files::files_modified,
             files::open_file,
             files::reveal,

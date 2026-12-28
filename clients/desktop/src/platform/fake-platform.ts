@@ -19,6 +19,7 @@ export function fakePlatform(
       pick: async () => [],
       pickFolder: async () => null,
       savePreview: async () => false,
+      exportLogs: async () => null,
       modified: async (paths) => paths.map(() => null),
       open: async () => {},
       reveal: async () => {},

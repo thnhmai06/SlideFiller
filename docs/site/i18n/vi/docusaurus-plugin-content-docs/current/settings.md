@@ -72,7 +72,9 @@ Nếu bạn giảm khi đang chạy, những worksheet phải nhường chỗ s�
 
 **Thư mục** cho biết SlideFiller lưu cài đặt, lượt chạy, ảnh xem trước và nhật ký ở đâu. Bấm vào đường dẫn để sao chép, hoặc **Mở thư mục** để tới đó.
 
-**Nhật ký** là log của chính ứng dụng, và tự thêm dòng mới khi bạn đang xem. Bấm vào số cảnh báo hoặc số lỗi để lần lượt tới từng chỗ, và bấm **Sao chép log** để lấy nội dung. Bạn cần nhật ký này khi [báo lỗi](faq.md#bug-reports).
+**Nhật ký** là log của chính ứng dụng, và tự thêm dòng mới khi bạn đang xem. Bấm vào số cảnh báo hoặc số lỗi để lần lượt tới từng chỗ, và bấm **Sao chép log** để lấy nội dung.
+
+**Xuất log** lưu log của ứng dụng và của mọi lượt chạy vào một file `.zip` rồi mở thư mục chứa nó. Hãy đính kèm file này khi [báo lỗi](faq.md#bug-reports). File chứa tên và đường dẫn các file của bạn, nên hãy xem lại trước.
 
 ## Phím tắt {#keyboard-shortcuts}
 

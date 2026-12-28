@@ -12,6 +12,7 @@ use serde::Serialize;
 use tauri::{AppHandle, WebviewWindow, async_runtime::spawn_blocking};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tauri_plugin_opener::OpenerExt;
+use zip::{ZipWriter, write::SimpleFileOptions};
 
 use crate::folder;
 
@@ -97,6 +98,59 @@ pub fn read_log(user: &Path, path: &Path, from: u64) -> io::Result<LogPart> {
         end: from + bytes.len() as u64,
         text: String::from_utf8_lossy(&bytes).into_owned(),
     })
+}
+
+/// The chosen path with `.zip` at its end: the dialogs of Linux do not add it. The user was not asked about replacing a
+/// file with the longer name, so one that is there is refused.
+pub fn zip_path(target: PathBuf) -> io::Result<PathBuf> {
+    if target
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("zip"))
+    {
+        return Ok(target);
+    }
+    let target = target.with_added_extension("zip");
+    if target.exists() {
+        return Err(io::ErrorKind::AlreadyExists.into());
+    }
+    Ok(target)
+}
+
+/// Packs the logs of the daemon and of every run into a ZIP file. When it fails, a file that was there stays as it was.
+pub fn pack_logs(user: &Path, target: &Path) -> io::Result<()> {
+    let part = target.with_extension("zip.part");
+    let packed =
+        write_logs(user, fs::File::create(&part)?).and_then(|()| fs::rename(&part, target));
+    if packed.is_err() {
+        let _ = fs::remove_file(&part);
+    }
+    packed
+}
+
+fn write_logs(user: &Path, target: fs::File) -> io::Result<()> {
+    let mut zip = ZipWriter::new(target);
+    for kind in ["System", "Runs"] {
+        let entries = match fs::read_dir(user.join("Logs").join(kind)) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            entries => entries?,
+        };
+        for entry in entries {
+            let path = entry?.path();
+            if path.extension().is_none_or(|extension| extension != "log") {
+                continue;
+            }
+            let mut log = match fs::File::open(&path) {
+                // Its run was deleted meanwhile.
+                Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+                log => log?,
+            };
+            let name = path.file_name().unwrap_or_default().to_string_lossy();
+            zip.start_file(format!("{kind}/{name}"), SimpleFileOptions::default())?;
+            io::copy(&mut log, &mut zip)?;
+        }
+    }
+    zip.finish()?;
+    Ok(())
 }
 
 /// Runs what may hang, such as a file on a network drive, off the main thread and the async workers.
@@ -186,6 +240,22 @@ pub async fn save_preview(
         };
         let target = target.into_path().map_err(io::Error::other)?;
         fs::copy(source, target).map(|_| true)
+    })
+    .await?
+    .map_err(|error: io::Error| error.to_string())
+}
+
+/// Asks where to put the packed logs and makes the file. Nothing: the user chose no place.
+#[tauri::command]
+pub async fn export_logs(window: WebviewWindow, name: String) -> Result<Option<PathBuf>, String> {
+    blocking(move || {
+        let dialog = window.dialog().file().set_parent(&window);
+        let dialog = dialog.set_file_name(name).add_filter("ZIP", &["zip"]);
+        let Some(target) = dialog.blocking_save_file() else {
+            return Ok(None);
+        };
+        let target = zip_path(target.into_path().map_err(io::Error::other)?)?;
+        pack_logs(folder::current(), &target).map(|()| Some(target))
     })
     .await?
     .map_err(|error: io::Error| error.to_string())

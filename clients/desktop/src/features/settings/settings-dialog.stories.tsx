@@ -90,6 +90,42 @@ export const Diagnostics: Story = {
   },
 };
 
+export const ExportFails: Story = {
+  decorators: [withServices({ replies, files: { exportLogs: () => Promise.reject(new Error("disk full")) } })],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Diagnostics" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Export logs" }));
+    await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("Couldn't export the logs"));
+    await expect(canvas.getByRole("button", { name: "Export logs" })).toBeEnabled();
+  },
+};
+
+let finishExport: (path: string | null) => void;
+
+export const Exporting: Story = {
+  decorators: [
+    withServices({
+      replies,
+      files: {
+        exportLogs: () =>
+          new Promise((resolve) => {
+            finishExport = resolve;
+          }),
+      },
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Diagnostics" }));
+    const button = await canvas.findByRole("button", { name: "Export logs" });
+    await userEvent.click(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    finishExport(null);
+    await waitFor(() => expect(button).toBeEnabled());
+  },
+};
+
 export const NotConnectedYet: Story = {
   decorators: [withServices()],
   play: async ({ canvasElement }) => {

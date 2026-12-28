@@ -1,0 +1,17 @@
+name: Documentation / Tài liệu
+description: The guide is wrong, unclear or incomplete. / Hướng dẫn sai, khó hiểu hoặc còn thiếu.
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page? / Trang nào?
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing? / Sai hoặc thiếu điều gì?
+    validations:
+      required: true

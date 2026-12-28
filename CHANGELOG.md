@@ -4,8 +4,13 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Added
+
+- **Settings > Diagnostics > Export logs** saves the logs of the app and of every run in one file, to attach to a bug report.
+
 ### Changed
 
+- **Report a bug** opens a form with your version and system filled in.
 - **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays
   on if you changed a setting under **Appearance** in an earlier version.
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
@@ -16,6 +21,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
   from Homebrew was installed.
+- The log of the app no longer has the link of a Google Drive picture that could not be opened.
 
 ## [2.0.0-beta.2]
 

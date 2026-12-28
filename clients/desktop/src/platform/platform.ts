@@ -48,6 +48,8 @@ export interface Files {
   pickFolder(ask: { title: string; from?: string }): Promise<string | null>;
   /** Asks where to put a copy of a slide preview and makes it. `false`: the user chose no place. */
   savePreview(preview: string, name: string): Promise<boolean>;
+  /** Asks where to put a ZIP file with the logs of the daemon and of every run, and makes it. `null`: no place was chosen. */
+  exportLogs(name: string): Promise<string | null>;
   /** When each file was last written, in milliseconds, or `null` when it cannot be reached. */
   modified(paths: string[]): Promise<(number | null)[]>;
   /** Opens a workbook or a presentation in its program. */

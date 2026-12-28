@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { Notice } from "@/components/ui/notice";
 import { PathRow } from "@/components/ui/path-row";
 import { SettingRow } from "@/components/ui/setting-row";
 import { Switch } from "@/components/ui/switch";
@@ -115,9 +119,45 @@ export function Diagnostics() {
       </div>
       <SubHead id="logbox" title={text.logs} />
       <div style={{ marginTop: "var(--space-4)" }}>
+        <ExportLogs />
         <DaemonLog />
       </div>
     </>
+  );
+}
+
+/** Packs every log into one file, for a bug report, and shows it in its folder. */
+function ExportLogs() {
+  const text = useWords().settings;
+  const { files } = useServices();
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setFailed(false);
+    setBusy(true);
+    // Swedish writes a day as 2026-12-28.
+    const day = new Date().toLocaleDateString("sv");
+    try {
+      const path = await files.exportLogs(`SlideFiller-logs-${day}.zip`);
+      if (path) await files.reveal(path).catch(() => {});
+    } catch {
+      setFailed(true);
+    }
+    setBusy(false);
+  };
+  return (
+    <div style={{ marginBottom: "var(--space-4)" }}>
+      <p className="kit-set__note">{text.exportNote}</p>
+      <Button
+        className="sg-btn--sm"
+        style={{ marginTop: "var(--space-2)" }}
+        disabled={busy}
+        onClick={() => void save()}
+      >
+        <Icon name="download" size={14} /> <span>{text.exportLogs}</span>
+      </Button>
+      {failed ? <Notice tone="danger">{text.exportFailed}</Notice> : null}
+    </div>
   );
 }
 

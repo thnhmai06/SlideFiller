@@ -83,6 +83,14 @@ test("shows the log of the daemon", async ({ app }) => {
   await expect(app.getByRole("log")).toContainText("Ready on pipe");
 });
 
+test("exports the logs and shows the file in its folder", async ({ app, files }) => {
+  await app.keyboard.press("Control+,");
+  await app.getByRole("button", { name: "Diagnostics" }).click();
+  files.next("/somewhere/logs.zip");
+  await app.getByRole("button", { name: "Export logs" }).click();
+  await expect.poll(() => files.opened).toEqual([{ how: "reveal", path: "/somewhere/logs.zip" }]);
+});
+
 test("About tells of the daemon and opens pages outside", async ({ app }) => {
   await app.getByRole("button", { name: "About" }).click();
   const about = app.getByRole("dialog", { name: "About" });
@@ -90,5 +98,7 @@ test("About tells of the daemon and opens pages outside", async ({ app }) => {
   await expect(about.getByText("Updates not checked")).toBeVisible();
   await about.getByRole("link", { name: "Report a bug" }).click();
   const calls = await app.evaluate(() => window.shellCalls);
-  expect(calls.find(([call]) => call === "openPage")?.[1]).toContain("/issues/new?body=App+version");
+  expect(calls.find(([call]) => call === "openPage")?.[1]).toMatch(
+    /\/issues\/new\?template=bug_report\.yml&version=\d[^&]*&system=linux$/,
+  );
 });
