@@ -4,6 +4,7 @@ name: "CI"
 on:
   workflow_dispatch:
   push:
+    branches: [ "**" ] # not the tag of a release: main tested that commit
     paths: &paths
       - "daemon/**"
       - "clients/desktop/**"
@@ -14,8 +15,6 @@ on:
   pull_request:
     types: [ ready_for_review ]
     paths: *paths
-  release:
-    types: [ published ]
 
 permissions:
   contents: read
@@ -50,7 +49,7 @@ jobs:
 
           base=
           case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
-            release:* | workflow_dispatch:*) ;;
+            workflow_dispatch:*) ;;
             push:refs/heads/main)
               base=$(git rev-parse --verify --quiet "$BEFORE^{commit}" || true) ;;
             *)

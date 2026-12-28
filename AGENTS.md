@@ -92,7 +92,8 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
   the same time, each when its code changed, and `integration.yml` runs both together once neither failed. `docs.yml` tests and builds the user guide, and publishes it from `main`. A change of
   `assets/` starts nothing. Every branch is tested on all 6 systems: Windows, Linux and macOS, each on x64 and
   arm64. `daemon.yml` builds the solution in Release and runs `dotnet test` **per test
-  project** (`--report-trx`).
+  project** (`--report-trx`). The tag of a release starts no CI. Only `main` saves the caches of cargo: the caches of a
+  repository share 10 GB. NuGet has none, because loading it took longer than the restore.
 - **Syncfusion license**: only the slide previews use Syncfusion. The `GenerateLicenseKey` target in
   `SlideFiller.Infrastructure.Documents.csproj` reads `SYNCFUSION_LICENSE_KEY` from `.env` at the repository root (copy
   `.env.example`; takes precedence) or from the environment and bakes it (XOR-obfuscated) into a generated

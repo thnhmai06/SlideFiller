@@ -43,12 +43,11 @@ jobs:
         working-directory: clients/desktop/src-tauri
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v6
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          path: |
-            ~/.cargo/registry
-            clients/desktop/src-tauri/target
-          key: cargo-${{ matrix.name }}-${{ hashFiles('clients/desktop/src-tauri/Cargo.lock') }}
+          workspaces: clients/desktop/src-tauri
+          shared-key: test-${{ matrix.name }}
+          save-if: ${{ github.ref == 'refs/heads/main' }} # a branch reads the cache of main; all branches together do not fit in 10 GB
       - name: Install the libraries of the web view
         if: runner.os == 'Linux'
         run: |
