@@ -5,7 +5,8 @@
  *
  * `RELEASE_DATE` (yyyy-MM-dd) is the day of the release, today when it is not set.
  */
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -33,34 +34,38 @@ if (!readFileSync(project, "utf8").includes(`<Version>${version}</Version>`)) {
   throw new Error(`The daemon does not have the version of the app, ${version}.`);
 }
 
-function run(program: string, ...rest: string[]): void {
+async function run(program: string, ...rest: string[]): Promise<void> {
   console.log(`> ${[program, ...rest].join(" ")}`);
   const env = { ...process.env, RELEASE_DATE: date };
-  const { status, error } = spawnSync(program, rest, { cwd: desktop, env, stdio: ["ignore", "inherit", "inherit"] });
-  if (status !== 0) throw error ?? new Error(`${program} ended with ${status}.`);
+  const child = spawn(program, rest, { cwd: desktop, env, stdio: ["ignore", "inherit", "inherit"] });
+  const [status] = await once(child, "exit");
+  if (status !== 0) throw new Error(`${program} ended with ${status}.`);
 }
 
 const work = mkdtempSync(join(tmpdir(), "slidefiller-pack-"));
 const content = join(work, "app");
 mkdirSync(content);
 
-run("bun", "run", "tauri", "build", "--no-bundle");
+// Both at once, as neither needs the other: linking the app leaves most of the processor free.
+await Promise.all([
+  run("bun", "run", "tauri", "build", "--no-bundle"),
+  // The daemon has a folder of its own, apart from the app.
+  run("dotnet", "publish", project, "-c", "Release", "-r", target, "--self-contained", "-o", join(content, "daemon")),
+]);
 copyFileSync(join(desktop, "src-tauri/target/release", `SlideFiller${exe}`), join(content, `SlideFiller${exe}`));
-// The daemon has a folder of its own, apart from the app.
-run("dotnet", "publish", project, "-c", "Release", "-r", target, "--self-contained", "-o", join(content, "daemon"));
 copyFileSync(join(root, "LICENSE"), join(content, "LICENSE.txt"));
 writeFileSync(join(content, "THIRD-PARTY-NOTICES.txt"), noticesOf(join(content, "daemon")));
 // Publishing cuts out the code that is not used. What was cut by mistake shows here, and not at a user's.
 process.env.SLIDEFILLER_DAEMON = join(content, "daemon", `SlideFiller.Daemon${exe}`);
-run("bun", "run", "test:e2e", "package.spec.ts");
+await run("bun", "run", "test:e2e", "package.spec.ts");
 
 const folder = resolve(output);
 mkdirSync(folder, { recursive: true });
 const notes = join(folder, "notes.md");
 writeFileSync(notes, releaseNotes(readFileSync(join(root, "CHANGELOG.md"), "utf8"), version, date));
 
-run("dotnet", "tool", "restore");
-run(
+await run("dotnet", "tool", "restore");
+await run(
   "dotnet",
   ...["vpk", "--yes", "pack", "--packId", "SlideFiller", "--packTitle", "SlideFiller"],
   ...["--packVersion", version, "--packAuthors", "thnhmai06", "--packDir", content, "--mainExe", `SlideFiller${exe}`],
