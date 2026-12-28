@@ -121,7 +121,12 @@ async fn daemon_is_started_answers_and_is_started_again_after_it_dies() {
     let first = started.running().unwrap();
     kill(first);
 
-    assert_eq!(next(&mut events).await, PipeMessage::Closed);
+    // What the daemon logged before it died still arrives first.
+    let mut ended = next(&mut events).await;
+    while matches!(ended, PipeMessage::Received { .. }) {
+        ended = next(&mut events).await;
+    }
+    assert_eq!(ended, PipeMessage::Closed);
     assert_eq!(next(&mut events).await, PipeMessage::Opened);
     assert_ne!(started.running().unwrap(), first);
     let listed = call(&pipe, &mut events, 2, "run.list").await;

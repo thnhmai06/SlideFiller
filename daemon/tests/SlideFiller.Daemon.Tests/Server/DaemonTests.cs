@@ -545,14 +545,17 @@ public sealed class DaemonTests
 		(await client.Client.ListRunsAsync()).Runs.Should().BeEmpty();
 	}
 
-	// Every failure of a connection in this process that nobody looked at, also of a test that runs beside this one.
+	// Every failure of a connection in this process that nobody looked at, also of a test that ran before or runs beside
+	// this one. A lost request is left out: StreamJsonRpc drops the task of one that is sent while the connection closes,
+	// as a second shutdown is, and the work measured here sends none. Only a failed connection has a cause inside.
 	private static async Task<List<Exception>> UnobservedAsync(Func<Task> work)
 	{
 		var unobserved = new List<Exception>();
 
 		void Record(object? sender, UnobservedTaskExceptionEventArgs e)
 		{
-			if (e.Exception.ToString().Contains("StreamJsonRpc", StringComparison.Ordinal))
+			if (e.Exception.GetBaseException() is not ConnectionLostException { InnerException: null } &&
+			    e.Exception.ToString().Contains("StreamJsonRpc", StringComparison.Ordinal))
 				lock (unobserved)
 				{
 					unobserved.Add(e.Exception);
