@@ -61,13 +61,11 @@ SlideFiller goes on by position: after 9 slides it takes row 10. If you insert a
 
 ## Closed window and exit
 
-Closing the window does not end the app. It stays in the system tray, or in the Dock on macOS, and the runs go on. The tray menu has **Show window** and **Quit**.
+Closing the window quits the app. Finished slides are saved and the runs are paused. Resume them the next time.
 
 While you work in another window, a notification tells you when a run is finished and when something in it fails for the first time.
 
-To end the app, choose **Quit** in the tray menu, or press <kbd>Cmd</kbd>+<kbd>Q</kbd> on macOS. Finished slides are saved and the runs are paused. Resume them the next time.
-
-If your system has no tray, or **Close to tray** is off in the [settings](settings.md#appearance), closing the window quits the app.
+To let the runs go on with the window closed, turn on **Close to tray**, on macOS **Close to Dock**, in the [settings](settings.md#appearance). The app then stays in the system tray, or in the Dock. To quit it, choose **Quit** in the tray menu, or press <kbd>Cmd</kbd>+<kbd>Q</kbd> on macOS. **Show window** in the tray menu brings the window back. If your system has no tray, closing the window always quits the app.
 
 ## Crashes and power cuts
 

@@ -16,7 +16,7 @@ export async function createPreferences(file: PreferenceFile): Promise<StoreApi<
     language: known(LANGUAGES, stored.language) ?? "en",
     theme: known(THEMES, stored.theme) ?? "system",
     still: stored.still === true,
-    closeToTray: typeof stored.closeToTray === "boolean" ? stored.closeToTray : true,
+    closeToTray: stored.closeToTray === true,
   }));
   store.subscribe((preferences) => void file.save(preferences));
   return store;
