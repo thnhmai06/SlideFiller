@@ -1,8 +1,9 @@
 /**
  * Makes the package of this system: the app with the daemon beside it, as Velopack updates them.
  *
- *   bun scripts/pack.ts [--output <folder>]
+ *   bun scripts/pack.ts [--output <folder>] [--arch x64]
  *
+ * `--arch x64` makes the package of an Intel Mac on an Apple silicon one, which runs its daemon with Rosetta.
  * `RELEASE_DATE` (yyyy-MM-dd) is the day of the release, today when it is not set.
  */
 import { spawn } from "node:child_process";
@@ -16,14 +17,21 @@ import { noticesOf } from "./notices";
 
 const desktop = resolve(import.meta.dirname, "..");
 const root = resolve(desktop, "../..");
-const { output } = parseArgs({ options: { output: { type: "string", default: join(desktop, "release") } } }).values;
+const { output, arch } = parseArgs({
+  options: {
+    output: { type: "string", default: join(desktop, "release") },
+    arch: { type: "string", default: process.arch },
+  },
+}).values;
 
 const [system, icon] = {
   win32: ["win", "icon.ico"] as const,
   linux: ["linux", "icon.png"] as const,
   darwin: ["osx", "icon.icns"] as const,
 }[process.platform as "win32" | "linux" | "darwin"];
-const target = `${system}-${process.arch}`; // both the runtime of .NET and the channel of the updates
+const target = `${system}-${arch}`; // both the runtime of .NET and the channel of the updates
+const triple = arch === process.arch ? "" : "x86_64-apple-darwin";
+if (triple && target !== "osx-x64") throw new Error(`The package of ${target} is made on such a machine only.`);
 const exe = process.platform === "win32" ? ".exe" : "";
 const date = process.env.RELEASE_DATE || new Date().toISOString().slice(0, 10);
 
@@ -48,11 +56,14 @@ mkdirSync(content);
 
 // Both at once, as neither needs the other: linking the app leaves most of the processor free.
 await Promise.all([
-  run("bun", "run", "tauri", "build", "--no-bundle"),
+  run("bun", "run", "tauri", "build", "--no-bundle", ...(triple ? ["--target", triple] : [])),
   // The daemon has a folder of its own, apart from the app.
   run("dotnet", "publish", project, "-c", "Release", "-r", target, "--self-contained", "-o", join(content, "daemon")),
 ]);
-copyFileSync(join(desktop, "src-tauri/target/release", `SlideFiller${exe}`), join(content, `SlideFiller${exe}`));
+copyFileSync(
+  join(desktop, "src-tauri/target", triple, "release", `SlideFiller${exe}`),
+  join(content, `SlideFiller${exe}`),
+);
 copyFileSync(join(root, "LICENSE"), join(content, "LICENSE.txt"));
 writeFileSync(join(content, "THIRD-PARTY-NOTICES.txt"), noticesOf(join(content, "daemon")));
 // Publishing cuts out the code that is not used. What was cut by mistake shows here, and not at a user's.
