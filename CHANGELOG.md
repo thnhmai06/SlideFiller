@@ -4,6 +4,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+## [2.0.0-beta.2]
+
 ### Added
 
 - A user guide in English and Vietnamese, with a first run to follow, every setting, and the cause and remedy of every error
