@@ -28,7 +28,9 @@ test("adds workbooks to a template slide, reads their worksheets and says what a
       .nth(1),
   ).toBeVisible();
 
+  // One workbook is open at a time.
   const data = app.getByRole("region", { name: "Data.xlsx" });
+  await data.getByRole("button", { name: /^Data\.xlsx/ }).click();
   const path = data.getByRole("textbox", { name: "Workbook file path" });
   await path.fill("People.xlsx");
   await path.press("Enter");

@@ -36,7 +36,7 @@ internal static class WireModels
 		Add<WorkflowPaused>(_ => new PlainContent("Run.Paused"));
 		Add<WorkflowResumed>(_ => new PlainContent("Run.Resumed"));
 		Add<WorkflowStopped>(_ => new PlainContent("Run.Stopped"));
-		Add<WorkflowFinished>(c => 
+		Add<WorkflowFinished>(c =>
 			new SummaryContent("Run.Finished", c.Groups, c.Jobs, c.Warnings, c.Failed, Seconds(c.Time)));
 		Add<NetworkLost>(_ => new PlainContent("Run.NetworkLost"));
 		Add<NetworkWaiting>(_ => new PlainContent("Run.NetworkWaiting"));

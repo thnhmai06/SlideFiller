@@ -54,7 +54,6 @@ export const create = {
   skippedKind: (count: number, names: string[]) =>
     `Skipped ${some(count, "file")} that ${count === 1 ? "is not a template or a workbook" : "are not templates or workbooks"}: ${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}.`,
   skippedKnown: (count: number) => `Skipped ${some(count, "workbook")} already in the list.`,
-  onlyOnce: "A workbook can only be added once per template slide.",
   reread: (books: number, templates: number) =>
     `Reloaded ${[books ? some(books, "workbook") : "", templates ? some(templates, "template") : ""].filter(Boolean).join(" and ")} after recent changes.`,
 

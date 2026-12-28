@@ -49,7 +49,6 @@ export const create: typeof en = {
   skippedKind: (count, names) =>
     `Bỏ qua ${formatCount(count)} file không phải mẫu hay workbook: ${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}.`,
   skippedKnown: (count) => `Bỏ qua ${formatCount(count)} workbook đã có trong danh sách.`,
-  onlyOnce: "Mỗi workbook chỉ được thêm một lần trong mỗi slide mẫu.",
   reread: (books, templates) =>
     `Đã đọc lại ${[books ? `${formatCount(books)} workbook` : "", templates ? `${formatCount(templates)} file mẫu` : ""].filter(Boolean).join(" và ")} vừa được sửa.`,
 
