@@ -246,7 +246,7 @@ public sealed class OwnDecoderTests : IDisposable
 		png.GetFields().Should().NotContain(["exif-data", "icc-profile-data", "orientation"]);
 		for (var i = 0; i < Quadrants.Length; i++)
 		{
-			var pixel = png.Getpoint(width / 4 + i % 2 * width / 2, height / 4 + i / 2 * height / 2);
+			var pixel = png.Getpoint((width / 4) + ((i % 2) * width / 2), (height / 4) + (i / 2 * height / 2));
 			for (var band = 0; band < 3; band++)
 				pixel[band].Should().BeApproximately(Quadrants[i][band], 12, "quadrant {0}, band {1}", i, band);
 		}
@@ -272,9 +272,9 @@ public sealed class OwnDecoderTests : IDisposable
 		// 32 bits with alpha need the version 4 header, which says where the alpha is.
 		var header = bits == 32 ? 108 : 40;
 		var colours = bits switch { 8 => 4, 1 => 2, _ => 0 };
-		var row = (Width * bits + 31) / 32 * 4;
-		var start = 14 + header + colours * 4;
-		var file = new byte[start + row * Height];
+		var row = ((Width * bits) + 31) / 32 * 4;
+		var start = 14 + header + (colours * 4);
+		var file = new byte[start + (row * Height)];
 		var span = file.AsSpan();
 
 		"BM"u8.CopyTo(span);
@@ -298,12 +298,12 @@ public sealed class OwnDecoderTests : IDisposable
 		for (var i = 0; i < colours; i++)
 		{
 			var colour = bits == 1 ? (i == 0 ? [0, 0, 0] : Quadrants[3]) : Quadrants[i];
-			new byte[] { colour[2], colour[1], colour[0], 0 }.CopyTo(span[(14 + header + i * 4)..]);
+			new byte[] { colour[2], colour[1], colour[0], 0 }.CopyTo(span[(14 + header + (i * 4))..]);
 		}
 
 		for (var y = 0; y < Height; y++)
 		{
-			var line = span.Slice(start + (topDown ? y : Height - 1 - y) * row, row);
+			var line = span.Slice(start + ((topDown ? y : Height - 1 - y) * row), row);
 			for (var x = 0; x < Width; x++)
 			{
 				var quadrant = (y < Height / 2 ? 0 : 2) + (x < Width / 2 ? 0 : 1);

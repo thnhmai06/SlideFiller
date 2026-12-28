@@ -114,7 +114,7 @@ public sealed class WorksheetJobImageIntegrationTests
 				.BeApproximately(frame.Width / frame.Height, 0.02);
 
 			double Left(string from, string to) =>
-				1 - (((double?)crop.Attribute(from) ?? 0) + ((double?)crop.Attribute(to) ?? 0)) / 100_000;
+				1 - ((((double?)crop.Attribute(from) ?? 0) + ((double?)crop.Attribute(to) ?? 0)) / 100_000);
 		}
 	}
 

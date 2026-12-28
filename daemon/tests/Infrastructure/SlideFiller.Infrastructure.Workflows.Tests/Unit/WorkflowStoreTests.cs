@@ -96,12 +96,14 @@ public sealed class WorkflowStoreTests : IAsyncLifetime
 		await _store.AddAsync(Run(), [Job("name", 1)]);
 		await using (var db = WorkflowsDbContext.CreateFactory(_builder).CreateDbContext())
 		{
-			var run = await db.Workflows.SingleAsync(row => row.Key == "NAME" || row.Key == "name");
-			var job = await db.Jobs.SingleAsync(row => row.Workflow == run.Key);
+			var run = await db.Workflows.SingleAsync(row => row.Key == "NAME" || row.Key == "name",
+				TestContext.Current.CancellationToken);
+			var job = await db.Jobs.SingleAsync(row => row.Workflow == run.Key,
+				TestContext.Current.CancellationToken);
 			if (column == "Status") job.Status = "nonsense";
 			if (column == "Updated") job.Updated = "yesterday";
 			if (column == "Created") run.Created = "";
-			await db.SaveChangesAsync();
+			await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 		}
 
 		var skipped = new List<string>();
@@ -163,7 +165,7 @@ public sealed class WorkflowStoreTests : IAsyncLifetime
 
 		await _store.DeleteAsync(run.Name);
 		await _store.AddAsync(run, [job with { State = "new" }]);
-		await _store.FlushAsync();
+		await _store.FlushAsync(TestContext.Current.CancellationToken);
 
 		var (stored, jobs) = (await _store.LoadAllAsync()).Should().ContainSingle().Subject;
 		stored.Attempt.Should().Be(1);

@@ -78,8 +78,9 @@ public sealed class CloudResolverIntegrationTests
 	}
 
 	/// <summary>Parses a test URL, assuming <c>https</c> when it has no scheme.</summary>
-	private static Uri? ParseUri(string url)
+	private static Uri? ParseUri(string? url)
 	{
+		if (url is null) return null;
 		url = url.Trim();
 		if (!url.Contains("://")) url = "https://" + url;
 		return Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri : null;

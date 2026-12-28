@@ -9,7 +9,6 @@
 		<PackageReference Include="Mediator.Abstractions" Version="3.0.2"/>
 		<PackageReference Include="Polly.Core" Version="8.9.1"/>
 		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1"/>
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1"/>
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\SlideFiller.Application.Cloud\SlideFiller.Application.Cloud.csproj"/>
