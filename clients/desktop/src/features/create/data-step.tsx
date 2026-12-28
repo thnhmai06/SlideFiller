@@ -148,8 +148,12 @@ function AddWorkbook({ box, onSkip }: { box: Box; onSkip: (text: string) => void
     button()?.focus();
   };
   const add = (paths: string[]) => {
-    const known = addBooks(draft, box.id, paths);
-    onSkip(known ? text.skippedKnown(known) : "");
+    const { known, wrong } = addBooks(draft, box.id, paths);
+    onSkip(
+      [wrong.length ? text.skippedNoBook(wrong.length, wrong.map(fileName)) : "", known ? text.skippedKnown(known) : ""]
+        .filter(Boolean)
+        .join(" "),
+    );
   };
   const pick = async () => {
     const paths = await files.pick({

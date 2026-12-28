@@ -96,7 +96,7 @@ function Screen() {
       const { open } = view.getState();
       const box = draft.store.getState().draft.boxes.find((other) => other.id === open);
       if (box) {
-        known = addBooks(draft, box.id, books);
+        known = addBooks(draft, box.id, books).known;
         view.setState(({ steps }) => ({ steps: { ...steps, [box.id]: 2 } }));
       } else homeless = true;
     }

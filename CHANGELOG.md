@@ -22,6 +22,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - Presentations are saved in a folder for each template: `TeamCard/Staff/Design.pptx` instead of `Staff/Design.pptx`.
 - Progress and Results show the template slides of a run, with the workbooks under them.
 - A new run is named after its first template instead of its first workbook.
+- Choosing a file that is not a workbook under **Add workbook** shows a notice instead of nothing.
 - What you open in New, Progress and Results is scrolled into view, and lines at the side show how far each open level reaches.
 - The app is fully portable: settings, runs, logs and the draft in New are in a folder beside it, and stay there when it updates.
   To move SlideFiller to another place or computer, move both. Where it cannot write beside itself, it says so and does not
