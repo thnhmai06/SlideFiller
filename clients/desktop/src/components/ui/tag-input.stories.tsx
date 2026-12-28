@@ -95,6 +95,80 @@ export const Keyboard: Story = {
   },
 };
 
+/** The keys that move among the tags, select them and remove them. */
+export const Moving: Story = {
+  args: { value: ["Họ và tên", "Ảnh", "Lớp"] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chosen = () => canvas.queryByText(/^Đang chọn cột/)?.textContent;
+    canvas.getByRole("combobox").focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(chosen()).toBe("Đang chọn cột Lớp");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(chosen()).toBeUndefined();
+    await userEvent.keyboard("{Shift>}{ArrowLeft}{ArrowLeft}{/Shift}");
+    await expect(chosen()).toBe("Đang chọn cột Họ và tên, Ảnh");
+    await userEvent.keyboard("{Escape}{Delete}");
+    await expect(chosen()).toBe("Đang chọn cột Lớp");
+    await userEvent.keyboard("{Delete}");
+    await expect(tagNames(canvasElement)).toEqual(["Họ và tên", "Ảnh"]);
+    await userEvent.keyboard("{Home}{Backspace}{Alt>}{ArrowRight}{/Alt}");
+    await expect(chosen()).toBeUndefined();
+    await userEvent.keyboard("{Shift>}{End}{/Shift}");
+    await expect(chosen()).toBe("Đang chọn cột Họ và tên, Ảnh");
+    await userEvent.keyboard("{End}{Control>}a{/Control}");
+    await expect(chosen()).toBe("Đang chọn cột Họ và tên, Ảnh");
+    await userEvent.keyboard("{Home}{Control>}{ArrowRight}{Backspace}{/Control}");
+    await expect(tagNames(canvasElement)).toEqual(["Ảnh"]);
+  },
+};
+
+/** The keys that open a tag, leave it and remove it once it is empty. */
+export const Editing: Story = {
+  args: { value: ["Họ và tên", "Ảnh", "Lớp"] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox");
+    input.focus();
+    await userEvent.keyboard("{ArrowLeft}{Enter}");
+    await expect(input).toHaveValue("Lớp");
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByText("Đang chọn cột Lớp")).toBeInTheDocument();
+    await userEvent.keyboard("[Space]");
+    await expect(input).toHaveValue("Lớp");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(input).toHaveValue("");
+    await userEvent.keyboard("{ArrowLeft}{Enter}{Control>}a{/Control}{Backspace}");
+    await expect(input).toHaveValue("");
+    await userEvent.keyboard("{Backspace}");
+    await expect(tagNames(canvasElement)).toEqual(["Họ và tên", "Ảnh"]);
+    // Out of the tag on its left side, so Delete takes the tag that was open.
+    await userEvent.keyboard("{ArrowLeft}{Enter}{Home}{ArrowLeft}{Delete}{Delete}");
+    await expect(tagNames(canvasElement)).toEqual(["Họ và tên"]);
+  },
+};
+
+/** The keys that open the suggestions, walk them and take one. */
+export const Choosing: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox");
+    input.focus();
+    await userEvent.keyboard("{Control>}[Space]{/Control}");
+    await expect(input).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{Escape}");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
+    await expect(tagNames(canvasElement)).toEqual(["Điểm trung bình"]);
+    await userEvent.keyboard("lop{Tab}anh cu,");
+    await expect(input).toHaveFocus();
+    await expect(tagNames(canvasElement)).toEqual(["Điểm trung bình", "Lớp", "Ảnh cũ"]);
+    // A column that already is a tag is not swapped for a similar one.
+    await userEvent.keyboard("lop{Enter}");
+    await expect(tagNames(canvasElement)).toEqual(["Điểm trung bình", "Lớp", "Ảnh cũ"]);
+  },
+};
+
 export const Dark: Story = {
   args: { value: ["Họ và tên", "Ngày sinh"] },
   globals: dark.globals,

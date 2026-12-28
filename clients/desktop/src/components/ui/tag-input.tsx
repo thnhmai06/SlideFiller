@@ -68,6 +68,12 @@ function track(move: (event: PointerEvent) => void, done?: () => void) {
 
 const low = (text: string) => text.trim().toLowerCase();
 
+type InputKeyEvent = ReactKeyboardEvent<HTMLInputElement>;
+
+const hasMod = (event: InputKeyEvent) => event.ctrlKey || event.metaKey;
+/** -1 for the left arrow, 1 for the right one, 0 for any other key. */
+const sideOf = ({ key }: InputKeyEvent) => (key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0);
+
 /**
  * An ordered list of names picked from `suggestions`, edited like text where each tag is one word.
  *
@@ -286,116 +292,110 @@ export function TagInput({
     else startEdit(index, 1);
   };
 
-  const inputKey = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    const { key } = event;
-    const side = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0;
-    const mod = event.ctrlKey || event.metaKey;
-    const stop = () => event.preventDefault();
+  // Each of these handles the keys of one state; those that return a boolean tell whether the key was theirs.
+  const editKey = (event: InputKeyEvent, run: { at: number; count: number }) => {
     const element = event.currentTarget;
-    if (mod && event.code === "Space" && !selected) {
-      stop();
+    const side = sideOf(event);
+    const edge = side < 0 ? 0 : element.value.length;
+    const atEdge =
+      !event.shiftKey && element.selectionStart === element.selectionEnd && element.selectionStart === edge;
+    if (side && atEdge) {
+      const held = finish();
+      goTo(side < 0 ? run.at : run.at + held);
+    } else if (event.key === "Escape") {
+      event.stopPropagation();
+      select(run.at, run.at + run.count);
+    } else if (event.key === "Backspace" && !text) remove(run.at, run.count);
+    else return false;
+    event.preventDefault();
+    return true;
+  };
+  const reorder = (side: number) => {
+    if (!selected || lo + side < 0 || hi + side > count) return;
+    const next = value.slice();
+    next.splice(lo + side, 0, ...next.splice(lo, hi - lo));
+    set(next);
+    select(from + side, slot + side);
+  };
+  const arrowKey = (event: InputKeyEvent, side: number) => {
+    const next = clamp(slot + side);
+    if (event.altKey) reorder(side);
+    else if (event.shiftKey) select(from, next);
+    else if (selected) goTo(side < 0 ? lo : hi);
+    else if (hasMod(event)) goTo(next);
+    else if (next !== slot) select(slot, next);
+  };
+  const selectionKey = (event: InputKeyEvent) => {
+    const { key } = event;
+    if (key === "Backspace" || key === "Delete") remove(lo, hi - lo);
+    else if ((key === "Enter" || key === " ") && !hasMod(event)) {
+      if (hi - lo === 1) startEdit(lo, 1);
+    } else if (key === "Escape") {
+      event.stopPropagation();
+      goTo(hi);
+    } else return;
+    event.preventDefault();
+  };
+  // The first press selects the tag beside the caret, the second removes it; with Ctrl one press is enough.
+  const eraseBeside = (index: number, atOnce: boolean) => {
+    if (index < 0 || index >= count) return;
+    if (atOnce) remove(index);
+    else select(slot, index < slot ? index : index + 1);
+  };
+  const tagKey = (event: InputKeyEvent) => {
+    const { key } = event;
+    const side = sideOf(event);
+    if (side) arrowKey(event, side);
+    else if (key === "Home" || key === "End") {
+      const to = key === "Home" ? 0 : count;
+      if (event.shiftKey) select(from, to);
+      else goTo(to);
+    } else if (hasMod(event) && key.toLowerCase() === "a") select(0, count);
+    else if (selected) {
+      selectionKey(event);
+      return true;
+    } else if (key === "Backspace") eraseBeside(slot - 1, hasMod(event));
+    else if (key === "Delete") eraseBeside(slot, hasMod(event));
+    else return false;
+    event.preventDefault();
+    return true;
+  };
+  const walk = (step: number) => {
+    setOpen(true);
+    steered.current = true;
+    if (shown) setActive((at + step + matches.length) % matches.length);
+  };
+  const confirm = (match: string | undefined) => {
+    if (match !== undefined && (!taken || steered.current)) choose(match);
+    else {
+      if (exact) choose(exact);
+      setOpen(false);
+    }
+  };
+  const listKey = (event: InputKeyEvent) => {
+    const { key } = event;
+    const match = shown ? matches[at] : undefined;
+    if (key === "ArrowDown") walk(1);
+    else if (key === "ArrowUp") walk(-1);
+    else if (key === "Enter" || key === ",") confirm(match);
+    else if (key === "Tab" && !event.shiftKey && match !== undefined && (query || steered.current)) choose(match);
+    else if (key === "Escape" && shown) {
+      event.stopPropagation();
+      setOpen(false);
+    } else return;
+    event.preventDefault();
+  };
+  const inputKey = (event: InputKeyEvent) => {
+    if (event.nativeEvent.isComposing) return;
+    if (hasMod(event) && event.code === "Space" && !selected) {
+      event.preventDefault();
       steered.current = true;
       setOpen(true);
       return;
     }
-    if (edit) {
-      const edge = side < 0 ? 0 : element.value.length;
-      const atEdge =
-        !event.shiftKey && element.selectionStart === element.selectionEnd && element.selectionStart === edge;
-      if (side && atEdge) {
-        stop();
-        const held = finish();
-        goTo(side < 0 ? edit.at : edit.at + held);
-        return;
-      }
-      if (key === "Escape") {
-        stop();
-        event.stopPropagation();
-        select(edit.at, edit.at + edit.count);
-        return;
-      }
-      if (key === "Backspace" && !text) {
-        stop();
-        remove(edit.at, edit.count);
-        return;
-      }
-    } else if (!text) {
-      if (side && event.altKey) {
-        stop();
-        if (selected && lo + side >= 0 && hi + side <= count) {
-          const next = value.slice();
-          next.splice(lo + side, 0, ...next.splice(lo, hi - lo));
-          set(next);
-          select(from + side, slot + side);
-        }
-        return;
-      }
-      if (side) {
-        stop();
-        if (event.shiftKey) select(from, clamp(slot + side));
-        else if (selected) goTo(side < 0 ? lo : hi);
-        else if (mod) goTo(clamp(slot + side));
-        else if (clamp(slot + side) !== slot) select(slot, slot + side);
-        return;
-      }
-      if (key === "Home" || key === "End") {
-        stop();
-        const to = key === "Home" ? 0 : count;
-        if (event.shiftKey) select(from, to);
-        else goTo(to);
-        return;
-      }
-      if (mod && key.toLowerCase() === "a") {
-        stop();
-        select(0, count);
-        return;
-      }
-      if (selected) {
-        if (key === "Backspace" || key === "Delete") {
-          stop();
-          remove(lo, hi - lo);
-        } else if ((key === "Enter" || key === " ") && !mod) {
-          stop();
-          if (hi - lo === 1) startEdit(lo, 1);
-        } else if (key === "Escape") {
-          stop();
-          event.stopPropagation();
-          goTo(hi);
-        }
-        return;
-      }
-      if (key === "Backspace" || key === "Delete") {
-        stop();
-        const index = key === "Backspace" ? slot - 1 : slot;
-        if (index < 0 || index >= count) return;
-        if (mod) remove(index);
-        else select(slot, key === "Backspace" ? index : index + 1);
-        return;
-      }
-    }
-    if (mod) return;
-    const match = matches[at];
-    if (key === "ArrowDown" || key === "ArrowUp") {
-      stop();
-      setOpen(true);
-      steered.current = true;
-      if (shown) setActive((at + (key === "ArrowDown" ? 1 : matches.length - 1)) % matches.length);
-    } else if (key === "Enter" || key === ",") {
-      stop();
-      if (shown && match !== undefined && (!taken || steered.current)) choose(match);
-      else {
-        if (exact) choose(exact);
-        setOpen(false);
-      }
-    } else if (key === "Tab" && !event.shiftKey && shown && match !== undefined && (query || steered.current)) {
-      stop();
-      choose(match);
-    } else if (key === "Escape" && shown) {
-      stop();
-      event.stopPropagation();
-      setOpen(false);
-    }
+    if (edit && editKey(event, edit)) return;
+    if (!edit && !text && tagKey(event)) return;
+    if (!hasMod(event)) listKey(event);
   };
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     const next = event.target.value;
