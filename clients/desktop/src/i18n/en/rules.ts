@@ -16,7 +16,7 @@ export const rules = {
     pick: "Choose the template slide",
     taken: "in use",
     takenSlide: (slide: number) => `Slide ${formatCount(slide)} is in use.`,
-    full: (name: string) => `Every slide of ${name} is in use.`,
+    full: (name: string) => `Every slide of “${name}” is in use.`,
     number: "Slide number",
     outOfRange: (total: number) => `Enter a number from 1 to ${formatNumber(total)}.`,
     preview: "Preview",
@@ -156,12 +156,12 @@ export const rules = {
     chooseTemplate: { before: "Choose a template in ", step: "step 1", after: " to choose picture shapes." },
     summary: (count: number) => `${formatCount(count)} picture ${count === 1 ? "shape" : "shapes"}`,
     lost: {
-      before: "The alternative picture for ",
-      after: " was not found. Rows without a usable picture keep the template picture.",
+      before: "The alternative picture for “",
+      after: "” was not found. Rows without a usable picture keep the template picture.",
     },
     gone: {
-      before: "The template slide no longer has the shape ",
-      after: ". Shapes in the template keep their own pictures.",
+      before: "The template slide no longer has the shape “",
+      after: "”. Shapes in the template keep their own pictures.",
     },
     lacking: (none: string, fallback: boolean) =>
       `: ${none}, so ${fallback ? "the alternative picture is used." : "the shape keeps the template picture."}`,

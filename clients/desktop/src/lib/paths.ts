@@ -13,6 +13,18 @@ const lastSeparator = (path: string) => Math.max(path.lastIndexOf("/"), path.las
 
 export const fileName = (path: string) => path.slice(lastSeparator(path) + 1);
 export const folderOf = (path: string) => path.slice(0, lastSeparator(path));
+/** A folder in few letters: its root and as many of its last folders as fit, `D:\\…\\2026\\Templates`. */
+export function shortFolder(folder: string, length = 40): string {
+  const separator = folder.includes("\\") ? "\\" : "/";
+  const [root, ...parts] = folder.split(separator);
+  if (folder.length <= length || parts.length < 2) return folder;
+  let end = "";
+  for (const part of parts.reverse()) {
+    if (end && root.length + end.length + part.length + 3 > length) break;
+    end = separator + part + end;
+  }
+  return `${root}${separator}…${end}`;
+}
 /** The name of a file without its extension. */
 export const stem = (path: string) => fileName(path).replace(/\.[^.]+$/, "");
 

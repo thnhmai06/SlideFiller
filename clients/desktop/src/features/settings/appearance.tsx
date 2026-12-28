@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { Field } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
+import { Sentence } from "@/components/ui/sentence";
 import { SettingRow } from "@/components/ui/setting-row";
 import { Switch } from "@/components/ui/switch";
 import { ThemeOption } from "@/components/ui/theme-option";
@@ -59,7 +60,7 @@ export function Appearance({ theme }: { theme: ThemeChoice }) {
       <div className="kit-span2">
         <SettingRow
           title={closing}
-          description={machine.tray ? note : text.noTray}
+          description={<Sentence text={machine.tray ? note : text.noTray} />}
           onToggle={machine.tray ? () => tray(!closeToTray) : undefined}
           control={
             <Switch

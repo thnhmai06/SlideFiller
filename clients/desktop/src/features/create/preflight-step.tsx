@@ -2,6 +2,7 @@ import { Fragment, type ReactNode, useLayoutEffect, useRef } from "react";
 import { Notice } from "@/components/ui/notice";
 import { pointAtRow } from "@/components/ui/point-at";
 import { PreflightItem } from "@/components/ui/preflight-item";
+import { Sentence } from "@/components/ui/sentence";
 import type { Problem } from "@/daemon/contract";
 import { problemText } from "@/i18n/problem-text";
 import { fileName } from "@/lib/paths";
@@ -56,7 +57,7 @@ export function PreflightStep({ box }: { box: Box }) {
   if (hasNoRule(box))
     return (
       <Notice tone="danger" data-issue="block">
-        {text.noRule}
+        <Sentence text={text.noRule} />
       </Notice>
     );
   if (!entries.length) return <p className="small muted">{text.none}</p>;

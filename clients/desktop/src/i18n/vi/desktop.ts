@@ -10,7 +10,7 @@ export const desktop: Words["desktop"] = {
   },
   failed: {
     title: (worksheet) => `${worksheet} đã dừng`,
-    body: (run, reason) => `${reason} Các worksheet khác của ${run} vẫn chạy tiếp.`,
+    body: (run, reason) => `${reason} Các worksheet khác của “${run}” vẫn chạy tiếp.`,
   },
   ended: {
     done: (run) => `${run} đã hoàn thành`,

@@ -1,21 +1,18 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { useShallow } from "zustand/react/shallow";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
 import { fuzzySearch } from "@/components/ui/fuzzy-search";
-import { Icon } from "@/components/ui/icon";
 import { Leaving } from "@/components/ui/leaving";
 import { isStill } from "@/components/ui/motion";
 import { Notice } from "@/components/ui/notice";
 import { SearchField } from "@/components/ui/search-field";
-import { nameKey } from "@/lib/names";
-import { EXTENSIONS, fileName, folderOf } from "@/lib/paths";
+import { EXTENSIONS, fileName } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import type { Ask } from "./box-card";
 import { hasNoData } from "./checks";
 import { addBooks, findBooks, useView } from "./create-view";
 import type { Box } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
-import { bookTwins, WorkbookCard } from "./workbook-card";
+import { FileMenu } from "./file-menu";
+import { WorkbookCard } from "./workbook-card";
 
 const NOTICE_TIME = 5000;
 /** As long as a new row needs to roll open and fill. */
@@ -112,127 +109,30 @@ function follow(list: HTMLElement) {
   return stop;
 }
 
-/**
- * Adds workbooks to the box. It offers those that other boxes have loaded, and a file dialog; with none loaded it opens
- * the dialog at once.
- */
+/** Adds workbooks to the box. It offers those that only other boxes have. */
 function AddWorkbook({ box, onSkip }: { box: Box; onSkip: (text: string) => void }) {
-  const words = useWords();
-  const text = words.create;
+  const text = useWords().create;
   const draft = useDraft();
   const { files } = useServices();
-  const loaded = useDraftState(
-    useShallow((state) => {
-      const paths: string[] = [];
-      const known = box.books.map((book) => book.path);
-      for (const { path } of state.draft.boxes.flatMap((other) => other.books)) {
-        if (known.some((other) => draft.samePath(other, path))) continue;
-        known.push(path);
-        paths.push(path);
-      }
-      return paths;
-    }),
-  );
-  const twins = useDraftState((state) => bookTwins(state.draft.boxes));
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = () => root.current?.querySelector<HTMLElement>(":scope > .sg-btn");
-  const items = () => [...(root.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-  const shown = open && loaded.length > 0;
-  useEffect(() => {
-    if (shown) root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-  }, [shown]);
+  const boxes = useDraftState((state) => state.draft.boxes);
+  const known = box.books.map((book) => book.path);
+  const loaded: string[] = [];
+  for (const { path } of boxes.flatMap((other) => other.books))
+    if (![...known, ...loaded].some((other) => draft.samePath(other, path))) loaded.push(path);
 
-  const close = () => {
-    setOpen(false);
-    button()?.focus();
+  const add = (added: string[]) => {
+    const skipped = addBooks(draft, box.id, added);
+    onSkip(skipped ? text.skippedKnown(skipped) : "");
   };
-  const add = (paths: string[]) => {
-    const known = addBooks(draft, box.id, paths);
-    onSkip(known ? text.skippedKnown(known) : "");
-  };
-  const pick = async () => {
-    const paths = await files.pick({
+  const browse = async () => {
+    const picked = await files.pick({
       title: text.pickTitle,
       kind: text.pickKind,
       extensions: EXTENSIONS.workbook,
       many: true,
     });
-    if (paths.length) add(paths);
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (!shown) {
-      if (event.key === "ArrowDown" && loaded.length) {
-        event.preventDefault();
-        setOpen(true);
-      }
-      return;
-    }
-    const all = items();
-    const at = all.indexOf(document.activeElement as HTMLElement);
-    const to = { ArrowDown: at + 1, ArrowUp: at - 1 + all.length, Home: 0, End: all.length - 1 }[event.key];
-    if (event.key === "Escape") close();
-    else if (to !== undefined) all[to % all.length]?.focus();
-    else return;
-    event.preventDefault();
+    if (picked.length) add(picked);
   };
 
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the keys come from the button and the items inside.
-    <div
-      ref={root}
-      className="sg-dropdown kit-addbook"
-      onKeyDown={onKeyDown}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <Button
-        variant="primary"
-        aria-haspopup={loaded.length ? "menu" : undefined}
-        aria-expanded={loaded.length ? shown : undefined}
-        onClick={() => (loaded.length ? setOpen(!open) : void pick())}
-      >
-        <Icon name="add" size={16} />
-        <span>{text.add}</span>
-        {loaded.length ? <Icon name="chevron-down" size={16} /> : null}
-      </Button>
-      {shown ? (
-        <div className="sg-dropdown__menu" role="menu" aria-label={text.add}>
-          {loaded.map((path) => (
-            <button
-              key={path}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              className="sg-dropdown__opt"
-              title={path}
-              onClick={() => {
-                close();
-                add([path]);
-              }}
-            >
-              <span className="mono">{fileName(path)}</span>
-              {twins.has(nameKey(fileName(path))) ? (
-                <span className="kit-twin small muted">{folderOf(path)}</span>
-              ) : null}
-              <span className="kit-addbook__mark small muted">{text.loaded}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            className="sg-dropdown__opt"
-            onClick={() => {
-              close();
-              void pick();
-            }}
-          >
-            {text.otherFile}
-          </button>
-        </div>
-      ) : null}
-    </div>
-  );
+  return <FileMenu label={text.add} loaded={loaded} onChoose={(path) => add([path])} onBrowse={() => void browse()} />;
 }

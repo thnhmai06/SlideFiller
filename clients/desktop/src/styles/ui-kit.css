@@ -3823,16 +3823,16 @@
   padding: var(--space-2) 0 var(--space-1);
   gap: var(--space-3);
 }
-.kit-addbook {
+.kit-addfile {
   align-self: flex-start;
 }
-.kit-addbook > .sg-dropdown__menu {
+.kit-addfile > .sg-dropdown__menu {
   right: auto;
   width: max-content;
   min-width: 100%;
   max-width: min(520px, 80vw);
 }
-.kit-addbook .sg-dropdown__opt {
+.kit-addfile .sg-dropdown__opt {
   width: 100%;
   border: 0;
   background: none;
@@ -3840,13 +3840,44 @@
   text-align: start;
   white-space: nowrap;
 }
-.kit-addbook .sg-dropdown__opt:is(:hover, :focus-visible) {
+.kit-addfile .sg-dropdown__opt:is(:hover, :focus-visible) {
   background: var(--surface-muted);
   color: var(--text-primary);
 }
-.kit-addbook__mark {
+/* A long name wraps, so two that differ only at the end can be told apart. */
+.kit-addfile .sg-dropdown__opt .mono {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.kit-addfile__folder {
+  flex: none;
+  overflow: hidden;
+  max-width: 60%;
   margin-inline-start: auto;
   padding-inline-start: var(--space-3);
+  text-overflow: ellipsis;
+}
+.kit-addfile .kit-addfile__other {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 calc(var(--radius-input) - 4px) calc(var(--radius-input) - 4px);
+  color: var(--accent);
+  font-weight: var(--weight-medium);
+}
+.kit-addfile .kit-addfile__other:is(:hover, :focus-visible) {
+  background: var(--accent-muted);
+  color: var(--accent-muted-foreground);
+}
+/* The last thing on the page: its menu would open under the footer. */
+.kit-addfile--up {
+  align-self: center;
+}
+.kit-addfile--up > .sg-dropdown__menu {
+  top: auto;
+  left: 50%;
+  translate: -50%;
+  bottom: calc(100% + 4px);
 }
 .kit-preflight__book {
   margin-top: var(--space-1);

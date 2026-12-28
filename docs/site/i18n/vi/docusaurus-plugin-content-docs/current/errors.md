@@ -8,33 +8,33 @@ Trang này giải thích mọi thông báo của ứng dụng về file và lư�
 
 ## Workbook
 
-### Không tìm thấy NhanSu.xlsx {#workbook-notfound}
+### Không tìm thấy "NhanSu.xlsx" {#workbook-notfound}
 
 Workbook đã bị di chuyển, đổi tên hoặc xóa, hoặc nằm trên ổ chưa kết nối. Đưa file về chỗ cũ. Nếu còn đang thiết lập, bạn cũng có thể bỏ nó ra rồi thêm lại từ chỗ mới.
 
-### NhanSu.xlsx đang được mở ở chương trình khác {#workbook-locked}
+### "NhanSu.xlsx" đang được mở ở chương trình khác {#workbook-locked}
 
 Thường là Excel đang mở file. Đóng file ở đó. Nếu bạn không thấy file mở ở đâu, có thể chương trình đồng bộ hoặc sao lưu đang dùng nó; hãy chờ một chút.
 
-### Không đọc được NhanSu.xlsx {#workbook-corrupt}
+### Không đọc được "NhanSu.xlsx" {#workbook-corrupt}
 
 File bị hỏng, hoặc phần mở rộng không đúng với nội dung. Mở bằng Excel và lưu lại thành `.xlsx`.
 
-### NhanSu.xlsx cần mật khẩu {#workbook-passwordrequired}
+### "NhanSu.xlsx" cần mật khẩu {#workbook-passwordrequired}
 
 Trong **Tạo mới**, nhập mật khẩu khi ứng dụng hỏi. Nếu đang chạy, nghĩa là file được đặt mật khẩu sau khi bạn thiết lập: gỡ mật khẩu rồi tiếp tục.
 
-### Mật khẩu của NhanSu.xlsx không còn đúng {#workbook-wrongpassword}
+### Mật khẩu của "NhanSu.xlsx" không còn đúng {#workbook-wrongpassword}
 
 Mật khẩu bị đổi sau khi lượt chạy bắt đầu. Đặt lại mật khẩu cũ rồi tiếp tục, hoặc tạo lượt chạy mới.
 
-### NhanSu.xlsx không có hàng nào để dùng {#workbook-norows}
+### "NhanSu.xlsx" không có hàng nào để dùng {#workbook-norows}
 
 Không worksheet nào có dữ liệu, hoặc lựa chọn ở bước 2 không còn hàng nào. Kiểm tra dấu chọn và **Nội dung cần lấy**. Hàng tên cột không được tính.
 
 ## Worksheet
 
-### Không tìm thấy worksheet "Thiết kế" trong NhanSu.xlsx {#worksheet-notfound}
+### Không tìm thấy worksheet "Thiết kế" trong "NhanSu.xlsx" {#worksheet-notfound}
 
 Worksheet đã bị đổi tên hoặc xóa sau khi bạn thiết lập. Đặt lại tên cũ cho nó.
 
@@ -56,23 +56,23 @@ Cảnh báo. Nếu bạn muốn dùng cột thứ hai, hãy đổi tên một tr
 
 ## Mẫu {#template}
 
-### Không tìm thấy file mẫu TheNhanSu.pptx {#template-notfound}
+### Không tìm thấy file mẫu "TheNhanSu.pptx" {#template-notfound}
 
 File mẫu đã bị di chuyển, đổi tên hoặc xóa. Đưa file về chỗ cũ. Lượt chạy cần file này cho tới slide cuối cùng.
 
-### File mẫu TheNhanSu.pptx đang được mở ở chương trình khác {#template-locked}
+### File mẫu "TheNhanSu.pptx" đang được mở ở chương trình khác {#template-locked}
 
 Đóng file trong PowerPoint.
 
-### Không đọc được file mẫu TheNhanSu.pptx {#template-corrupt}
+### Không đọc được file mẫu "TheNhanSu.pptx" {#template-corrupt}
 
 File bị hỏng hoặc không phải bài thuyết trình. Mở bằng PowerPoint và lưu lại.
 
-### File mẫu TheNhanSu.pptx có mật khẩu {#template-passwordprotected}
+### File mẫu "TheNhanSu.pptx" có mật khẩu {#template-passwordprotected}
 
 SlideFiller không mở được bài thuyết trình có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
 
-### File mẫu TheNhanSu.pptx không còn slide 3 {#template-invalidslide}
+### File mẫu "TheNhanSu.pptx" không còn slide 3 {#template-invalidslide}
 
 Slide bạn chọn đã bị xóa. Khôi phục slide đó, hoặc chọn slide khác ở bước 1.
 
@@ -88,13 +88,13 @@ Cảnh báo. Ảnh đã bị đổi tên hoặc xóa trong file mẫu. Chọn l�
 
 Cảnh báo. Placeholder đã bị đổi tên hoặc xóa trong file mẫu. Nội dung của cột sẽ không hiện ở đâu.
 
-### File mẫu TheNhanSu.pptx đã bị sửa {#template-changed}
+### File mẫu "TheNhanSu.pptx" đã bị sửa {#template-changed}
 
 Presentation đang làm dở được bắt đầu với phiên bản khác của mẫu, và slide mới không còn khớp vào đó. Khôi phục file mẫu cũ rồi tiếp tục, hoặc dừng lượt chạy này và tạo lượt mới.
 
 ## Presentation
 
-### Thiết kế.pptx đang được mở ở chương trình khác {#presentation-locked}
+### "Thiết kế.pptx" đang được mở ở chương trình khác {#presentation-locked}
 
 File đang được tạo, hoặc file cũ sắp bị thay, đang mở trong PowerPoint. Đóng file lại.
 
@@ -102,15 +102,15 @@ File đang được tạo, hoặc file cũ sắp bị thay, đang mở trong Pow
 
 Thư mục nằm trên ổ chưa kết nối, hoặc bạn không có quyền ghi. Kết nối lại ổ, hoặc chọn một thư mục trong thư mục người dùng của bạn.
 
-### Thiết kế.pptx cũng là file mẫu của lượt chạy này {#presentation-overwritesinput}
+### "Thiết kế.pptx" cũng là file mẫu của lượt chạy này {#presentation-overwritesinput}
 
 Lượt chạy sẽ ghi đè lên chính file đầu vào của nó. Chọn vị trí lưu khác.
 
-### Lượt chạy khác đang tạo Thiết kế.pptx {#presentation-usedbyanotherrun}
+### Lượt chạy khác đang tạo "Thiết kế.pptx" {#presentation-usedbyanotherrun}
 
 Một lượt chạy chưa kết thúc, có thể đang tạm dừng hoặc bị lỗi, cũng ghi vào file này. Chờ nó xong, dừng nó, hoặc chọn vị trí lưu khác.
 
-### Ghi đè Thiết kế.pptx {#presentation-willoverwrite}
+### Ghi đè "Thiết kế.pptx" {#presentation-willoverwrite}
 
 Cảnh báo. Đã có file cùng tên ở vị trí lưu. File đó sẽ mất ngay khi những slide đầu tiên được lưu. Muốn giữ, hãy chọn thư mục khác.
 
@@ -178,7 +178,7 @@ Nhập **Tên lượt chạy** ở đầu trang.
 
 Chọn tên khác, hoặc xóa lượt chạy cũ ở Tiến độ hay Kết quả. Chữ hoa và chữ thường được coi như nhau.
 
-### Slide 1 của file TheNhanSu.pptx được dùng hai lần {#generation-templaterepeated}
+### Slide 1 của file "TheNhanSu.pptx" được dùng hai lần {#generation-templaterepeated}
 
 Hai slide mẫu của lượt chạy có cùng file và cùng slide. Chọn slide khác ở bước 1, hoặc bỏ một trong hai. Muốn điền một slide từ nhiều workbook, hãy thêm tất cả vào bước 2 của nó.
 

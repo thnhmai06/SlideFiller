@@ -58,7 +58,7 @@ Mục này tắt sẵn để workbook của người khác không thể âm th�
 
 Bên dưới thông tin lượt chạy là các slide mẫu được dùng, kèm số lượng. Mỗi slide mẫu có dữ liệu và thiết lập thay thế riêng, nên cùng một lượt chạy có thể vừa làm thẻ từ slide này, vừa làm giấy khen từ slide kia.
 
-**Thêm slide mẫu.** Kéo file mẫu vào cửa sổ, hoặc bấm **Thêm file mẫu**. Bạn thêm được nhiều file cùng lúc. Muốn dùng thêm một slide của cùng file, hãy thêm file đó lần nữa: ứng dụng chọn sẵn slide đầu tiên chưa được dùng. Trong một lượt chạy, mỗi slide chỉ dùng được một lần.
+**Thêm slide mẫu.** Kéo file mẫu vào cửa sổ, hoặc bấm **Thêm file mẫu**. Bạn thêm được nhiều file cùng lúc. Muốn dùng thêm một slide của cùng file, bấm **Thêm file mẫu** rồi chọn file đó trong danh sách: ứng dụng chọn sẵn slide đầu tiên chưa được dùng. File đã dùng hết slide thì không có trong danh sách. Mục **Chọn file khác…** ở cuối danh sách mở hộp thoại chọn file. Trong một lượt chạy, mỗi slide chỉ dùng được một lần.
 
 Workbook kéo vào cửa sổ sẽ vào slide mẫu đang mở. File không đúng loại và workbook mà slide mẫu đó đã có sẽ bị bỏ qua, và ứng dụng báo cho bạn.
 

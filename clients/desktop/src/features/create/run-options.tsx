@@ -3,6 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
+import { Sentence } from "@/components/ui/sentence";
 import { Tip } from "@/components/ui/tip";
 import { nameKey } from "@/lib/names";
 import { unfinished } from "@/services/navigation";
@@ -56,7 +57,7 @@ export function RunOptions() {
         description={
           wrong ? (
             <strong className="kit-issues" role="alert">
-              {wrong}
+              <Sentence text={wrong} />
             </strong>
           ) : null
         }

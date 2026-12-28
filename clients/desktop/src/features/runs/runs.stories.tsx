@@ -198,11 +198,11 @@ export const DeletesAResult: Story = {
   render: () => <ResultsScreen />,
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("heading", { name: "Today" })).toBeVisible();
-    await expect(canvas.getByText("Grades.xlsx is open in another program")).toBeVisible();
+    await expect(canvas.getByText("“Grades.xlsx” is open in another program")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Resume the run" })).toBeVisible();
 
     await userEvent.click(canvas.getAllByRole("button", { name: "Open folder /out" })[0]);
-    await expect(await canvas.findByText(/The folder \/out was not found/)).toBeVisible();
+    await expect(await canvas.findByText(/The folder “\/out” was not found/)).toBeVisible();
 
     const [remove] = canvas.getAllByRole("button", { name: "Delete the run from Results" });
     await userEvent.click(remove);

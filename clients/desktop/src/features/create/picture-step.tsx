@@ -257,7 +257,7 @@ function PictureRules({ box, slide }: { box: Box; slide: SlideSummary }) {
         <div className="kit-imgstep__lost" data-issue="warn">
           {short.map((rule) => (
             <Notice key={rule.shape} tone="warn">
-              <span className="mono">{rule.shape}</span>
+              “<span className="mono">{rule.shape}</span>”
               {words.lacking(all.rules.columns.noneHasColumn, !!rule.fallback)}
             </Notice>
           ))}

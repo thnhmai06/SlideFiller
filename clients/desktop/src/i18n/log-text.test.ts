@@ -57,9 +57,9 @@ test.each([
   ],
   [
     { type: "Template.Done", template: "GiayKhen", worksheets: 3, warnings: 0, failed: 1 },
-    "Đã xong phần ứng với mẫu GiayKhen (3 worksheet, 1 lỗi)",
+    'Đã xong phần ứng với mẫu "GiayKhen" (3 worksheet, 1 lỗi)',
   ],
-  [{ type: "Template.Opened", path: "/d/GiayKhen.pptx", slide: 2 }, "Đã mở GiayKhen.pptx, dùng slide 2"],
+  [{ type: "Template.Opened", path: "/d/GiayKhen.pptx", slide: 2 }, 'Đã mở "GiayKhen.pptx", dùng slide 2'],
 ])("logText_oneStep_isOneSentenceWithItsDetails (%#)", (content, expected) => {
   expect(logText(vi, line(content), { row: 12 })).toBe(expected);
 });
@@ -83,7 +83,7 @@ test("logText_ofAnOlderVersion_keepsItsSentence", () => {
 
 test("logText_aProblem_isAnError_unlessItIsAWarning", () => {
   const locked = { type: "Workbook.Locked", message: "m", path: "/d/A.xlsx" };
-  expect(logText(en, line(locked, "Error"))).toBe("Error: A.xlsx is open in another program");
+  expect(logText(en, line(locked, "Error"))).toBe('Error: "A.xlsx" is open in another program');
   const column = { type: "Worksheet.ColumnNotFound", message: "m", path: "/d", worksheet: "A", column: "Photo" };
   expect(logText(en, line(column, "Warning"))).toBe('The worksheet has no column "Photo"');
 });
