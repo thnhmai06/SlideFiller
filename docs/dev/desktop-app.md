@@ -63,8 +63,8 @@ src/i18n/        en and vi, one file for each feature
 - **Quitting goes through `services/leaving.ts`**, from the tray, the window and an update. It asks nothing: it stops
   the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the
   page, so there the Rust side tells the daemon (`Pipe::stop_daemon`).
-- **A closed window hides** in the tray, and on macOS in the Dock, where the app has no tray icon. Without a tray, or with
-  the setting off, closing is quitting.
+- **Closing the window is quitting**, unless the setting is on (it is off by default) and there is a tray. Then the window
+  hides in the tray, and on macOS in the Dock, where the app has no tray icon.
 - The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon, and the draft of New
   is in `Settings/Draft.json`, without passwords. Nothing a user would miss belongs in the storage of the web view: it does
   not go with a portable copy. [Releases](releases.md) says where the folder is.

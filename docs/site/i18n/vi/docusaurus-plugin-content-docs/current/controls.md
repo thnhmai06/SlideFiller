@@ -61,13 +61,11 @@ SlideFiller làm tiếp theo vị trí: xong 9 slide thì lấy hàng 10. Nếu 
 
 ## Cửa sổ đã đóng và việc thoát ứng dụng {#closed-window-and-exit}
 
-Đóng cửa sổ không kết thúc ứng dụng. Ứng dụng vẫn nằm ở khay hệ thống (trên macOS là Dock) và các lượt chạy vẫn tiếp tục. Menu ở khay có **Hiện cửa sổ** và **Thoát**.
+Đóng cửa sổ là thoát ứng dụng. Các slide đã xong được lưu và lượt chạy được tạm dừng. Lần sau mở lại, bạn bấm tiếp tục.
 
 Khi bạn đang làm việc ở cửa sổ khác, ứng dụng gửi thông báo lúc lượt chạy xong và lúc có worksheet đầu tiên bị lỗi.
 
-Để kết thúc hẳn, chọn **Thoát** trong menu ở khay, hoặc nhấn <kbd>Cmd</kbd>+<kbd>Q</kbd> trên macOS. Các slide đã xong được lưu và lượt chạy được tạm dừng. Lần sau mở lại, bạn bấm tiếp tục.
-
-Nếu hệ thống không có khay, hoặc bạn đã tắt **Đóng xuống khay** trong [cài đặt](settings.md#appearance), đóng cửa sổ là thoát ứng dụng.
+Để các lượt chạy vẫn tiếp tục khi đã đóng cửa sổ, bật **Đóng xuống khay** (trên macOS là **Đóng xuống Dock**) trong [cài đặt](settings.md#appearance). Khi đó ứng dụng vẫn nằm ở khay hệ thống hoặc Dock. Để thoát, chọn **Thoát** trong menu ở khay, hoặc nhấn <kbd>Cmd</kbd>+<kbd>Q</kbd> trên macOS. Mục **Hiện cửa sổ** trong menu ở khay mở lại cửa sổ. Nếu hệ thống không có khay, đóng cửa sổ luôn là thoát ứng dụng.
 
 ## Sự cố sập ứng dụng và mất điện {#crashes-and-power-cuts}
 

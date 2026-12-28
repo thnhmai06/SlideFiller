@@ -6,6 +6,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays
+  on if you changed a setting under **Appearance** in an earlier version.
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
 - The lists of **Add workbook** and **Add template file** show the folder of each file.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
