@@ -1,6 +1,6 @@
 name: "Integration"
 
-# The app and a real daemon together. `ci.yml` starts it once both passed on their own.
+# The app and a real daemon together. `ci.yml` decides when and on which systems.
 on:
   workflow_call:
     inputs:

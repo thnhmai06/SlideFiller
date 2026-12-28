@@ -47,7 +47,8 @@ jobs:
         with:
           workspaces: clients/desktop/src-tauri
           shared-key: test-${{ matrix.name }}
-          save-if: ${{ github.ref == 'refs/heads/main' }} # a branch reads the cache of main; all branches together do not fit in 10 GB
+          # All branches together do not fit in 10 GB, so they read the cache of main. The systems of a pull request have none there.
+          save-if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'pull_request' }}
       - name: Install the libraries of the web view
         if: runner.os == 'Linux'
         run: |
