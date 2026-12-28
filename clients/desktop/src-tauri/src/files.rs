@@ -100,6 +100,22 @@ pub fn read_log(user: &Path, path: &Path, from: u64) -> io::Result<LogPart> {
     })
 }
 
+/// The chosen path with `.zip` at its end: the dialogs of Linux do not add it. The user was not asked about replacing a
+/// file with the longer name, so one that is there is refused.
+pub fn zip_path(target: PathBuf) -> io::Result<PathBuf> {
+    if target
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("zip"))
+    {
+        return Ok(target);
+    }
+    let target = target.with_added_extension("zip");
+    if target.exists() {
+        return Err(io::ErrorKind::AlreadyExists.into());
+    }
+    Ok(target)
+}
+
 /// Packs the logs of the daemon and of every run into a ZIP file. When it fails, a file that was there stays as it was.
 pub fn pack_logs(user: &Path, target: &Path) -> io::Result<()> {
     let part = target.with_extension("zip.part");
@@ -238,7 +254,7 @@ pub async fn export_logs(window: WebviewWindow, name: String) -> Result<Option<P
         let Some(target) = dialog.blocking_save_file() else {
             return Ok(None);
         };
-        let target = target.into_path().map_err(io::Error::other)?;
+        let target = zip_path(target.into_path().map_err(io::Error::other)?)?;
         pack_logs(folder::current(), &target).map(|()| Some(target))
     })
     .await?

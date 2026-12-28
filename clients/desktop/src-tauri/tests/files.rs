@@ -173,3 +173,15 @@ fn a_failed_export_leaves_the_earlier_one() {
     assert_eq!(fs::read(&target).unwrap(), b"earlier");
     assert!(!folder.path().join("logs.zip.part").exists());
 }
+
+#[test]
+fn a_chosen_name_ends_in_zip_and_replaces_nothing_unasked() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = |name: &str| folder.path().join(name);
+    fs::write(path("logs.zip"), b"earlier").unwrap();
+
+    assert_eq!(files::zip_path(path("logs.zip")).unwrap(), path("logs.zip"));
+    assert_eq!(files::zip_path(path("LOGS.ZIP")).unwrap(), path("LOGS.ZIP"));
+    assert_eq!(files::zip_path(path("v2.0")).unwrap(), path("v2.0.zip"));
+    assert!(files::zip_path(path("logs")).is_err());
+}

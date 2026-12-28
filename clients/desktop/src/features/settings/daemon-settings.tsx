@@ -131,8 +131,10 @@ function ExportLogs() {
   const text = useWords().settings;
   const { files } = useServices();
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
   const save = async () => {
     setFailed(false);
+    setBusy(true);
     // Swedish writes a day as 2026-12-28.
     const day = new Date().toLocaleDateString("sv");
     try {
@@ -141,11 +143,17 @@ function ExportLogs() {
     } catch {
       setFailed(true);
     }
+    setBusy(false);
   };
   return (
     <div style={{ marginBottom: "var(--space-4)" }}>
       <p className="kit-set__note">{text.exportNote}</p>
-      <Button className="sg-btn--sm" style={{ marginTop: "var(--space-2)" }} onClick={() => void save()}>
+      <Button
+        className="sg-btn--sm"
+        style={{ marginTop: "var(--space-2)" }}
+        disabled={busy}
+        onClick={() => void save()}
+      >
         <Icon name="download" size={14} /> <span>{text.exportLogs}</span>
       </Button>
       {failed ? <Notice tone="danger">{text.exportFailed}</Notice> : null}
