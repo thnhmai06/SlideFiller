@@ -5,9 +5,9 @@ import { classNames } from "@/components/ui/class-names";
 export type DropZoneProps = ComponentProps<"div"> & {
   label: string;
   hint?: string;
-  /** What the button that picks files says. */
+  /** What the button that picks files says, or a control of its own when there is no `onPick`. */
   action: ReactNode;
-  onPick: () => void;
+  onPick?: () => void;
   /** Gets file names only: files never travel through the app, the daemon reads them by path. */
   onFiles?: (names: string[]) => void;
 };
@@ -35,9 +35,13 @@ export function DropZone({ label, hint, action, onPick, onFiles, className, ...r
         <strong>{label}</strong>
         {hint ? <span className="small muted">{hint}</span> : null}
       </div>
-      <Button variant="primary" onClick={onPick}>
-        {action}
-      </Button>
+      {onPick ? (
+        <Button variant="primary" onClick={onPick}>
+          {action}
+        </Button>
+      ) : (
+        action
+      )}
     </div>
   );
 }

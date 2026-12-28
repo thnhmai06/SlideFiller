@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
+import { Sentence } from "@/components/ui/sentence";
 import { useServices, useWords } from "@/services/services";
 import { RunFrame } from "./run-frame";
 
@@ -22,7 +23,7 @@ export function ProgressScreen() {
             </Button>
           }
         >
-          {words.emptyText}
+          <Sentence text={words.emptyText} />
         </EmptyState>
       }
     />

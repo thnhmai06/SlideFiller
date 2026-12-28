@@ -58,7 +58,7 @@ It is off at first, so that a workbook from someone else cannot put files of you
 
 Under the run information are the template slides of the run, with their number. Each one has its own data and its own replacements, so a single run can make cards from one slide and certificates from another.
 
-**Adding.** Drag templates into the window, or click **Add template file**. You can add several at once. To use a second slide of the same file, add the file again: it comes in with the first slide that is still free. A slide can be used only once in a run.
+**Adding.** Drag templates into the window, or click **Add template file**. You can add several at once. To use a second slide of the same file, click **Add template file** and choose it from the list: it comes in with the first slide that is still free. A file with no free slide is not listed. **Choose another file…** at the end of the list opens the file dialog. A slide can be used only once in a run.
 
 Workbooks you drag into the window go to the template slide that is open. Files of another kind, and workbooks that slide already has, are skipped, and a notice tells you so.
 

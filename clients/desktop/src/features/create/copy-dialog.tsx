@@ -7,6 +7,7 @@ import { fuzzySearch } from "@/components/ui/fuzzy-search";
 import { Icon } from "@/components/ui/icon";
 import { Leaving } from "@/components/ui/leaving";
 import { SearchField } from "@/components/ui/search-field";
+import { Sentence } from "@/components/ui/sentence";
 import { nameKey } from "@/lib/names";
 import { fileName, folderOf } from "@/lib/paths";
 import { useWords } from "@/services/services";
@@ -83,7 +84,9 @@ export function CopyDialog({ from, asking, onAsk, onClose }: Props) {
         }
       >
         <div className="sg-confirm">
-          <p>{text.intro(name(source))}</p>
+          <p>
+            <Sentence text={text.intro(name(source))} />
+          </p>
           <SearchField label={text.search} clearLabel={words.common.clearSearch} value={query} onChange={setQuery} />
           {targets.length > 1 ? (
             <Checkbox

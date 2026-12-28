@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import { Notice } from "@/components/ui/notice";
+import { Sentence } from "@/components/ui/sentence";
 import type { Name, Worksheet } from "@/daemon/contract";
 import { problemHelp, problemText } from "@/i18n/problem-text";
 import { fileName, folderOf } from "@/lib/paths";
@@ -108,7 +109,7 @@ export const SheetItem = memo(function SheetItem(props: SheetItemProps) {
             {help ? (
               <>
                 <br />
-                {help}
+                <Sentence text={help} />
               </>
             ) : null}
           </Notice>

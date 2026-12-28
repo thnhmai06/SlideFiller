@@ -133,7 +133,7 @@ export const LogOpensAndSteps: Story = {
     await userEvent.click(open);
     const box = await canvas.findByRole("log", { name: "Log of Class A" });
     await expect(canvas.getByRole("button", { name: "Collapse the log of Class A" })).toHaveFocus();
-    await expect(within(box).getByText("Error: Grades.xlsx is open in another program").parentElement).toHaveClass(
+    await expect(within(box).getByText('Error: "Grades.xlsx" is open in another program').parentElement).toHaveClass(
       "is-old",
     );
     await expect(canvas.queryByRole("button", { name: /01 error/ }), "it was given up").toBeNull();

@@ -205,7 +205,7 @@ export const AddAndSetUp: Story = {
 
     dropped.dropped(["/data/A.xlsx", "/data/notes.txt"]);
     await waitFor(() =>
-      expect(canvas.getByText(/Skipped 1 file that is not a template or a workbook: notes.txt/)).toBeVisible(),
+      expect(canvas.getByText(/Skipped 1 file that is not a template or a workbook: “notes.txt”/)).toBeVisible(),
     );
     // A dropped template makes a box of its own.
     dropped.dropped(["/data/C.potx"]);
@@ -233,7 +233,7 @@ export const AddAndSetUp: Story = {
     const path = again.getByRole("textbox", { name: "Workbook file path" });
     await userEvent.clear(path);
     await userEvent.type(path, "/data/A.xlsx{Enter}");
-    await expect(await canvas.findByText("Workbook A.xlsx is already in this template slide.")).toBeInTheDocument();
+    await expect(await canvas.findByText("Workbook “A.xlsx” is already in this template slide.")).toBeInTheDocument();
     await userEvent.click(again.getByRole("button", { name: "Open folder" }));
     await expect(reveal).toHaveBeenCalledWith("/data/B.xlsx");
 
@@ -562,6 +562,74 @@ export const AddWorkbookMenuDark: Story = {
   ...dark,
   decorators: [vietnamese(menu()), ...dark.decorators],
   play: menuPlay,
+};
+
+/** Folders and names as long as people make them: a deep folder, one with a long name, and a file with a long name. */
+const DEEP = "/home/user/Tài liệu nhà trường/Năm học 2026-2027/Học kỳ 2/Khen thưởng/Danh sách theo khối";
+const LONG = "/home/user/Danh sách học sinh đạt thành tích cao trong kỳ thi học sinh giỏi cấp thành phố năm 2026";
+const LONG_BOOK = "Danh sách học sinh giỏi cấp thành phố năm học 2026-2027 đã duyệt lần cuối.xlsx";
+const LONG_TEMPLATE = "Giấy khen học sinh giỏi cấp thành phố năm học 2026-2027 bản in màu.pptx";
+const lengthy = {
+  ...school,
+  "document.workbook.summarize": () => ({ sheets: [{ name: "10A1", rows: 42, headers: COLUMNS }] }),
+  "document.template.summarize": () => ({ slides: [schoolSlide(1), schoolSlide(2), schoolSlide(3)] }),
+  "document.template.previewSlides": ({ slides }: { slides: number[] }) =>
+    slides.map((index) => ({ slide: index, path: picture("GIẤY KHEN"), error: null })),
+};
+const longPaths = () => [
+  box("a", `${DEEP}/GiayKhen.pptx`, 1, `${DEEP}/KhoiLop10.xlsx`, `${LONG}/KhoiLop10.xlsx`, `${DEEP}/${LONG_BOOK}`),
+  box("b", `${LONG}/${LONG_TEMPLATE}`, 1),
+];
+/** Nothing is wider than the menu, and the menu stays in the window. */
+const fits = async (menu: HTMLElement) => {
+  await expect(menu.scrollWidth).toBeLessThanOrEqual(menu.clientWidth);
+  const { left, right } = menu.getBoundingClientRect();
+  await expect(left).toBeGreaterThanOrEqual(0);
+  await expect(right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+};
+
+/** The menus with long folders and names. */
+export const LongPathsInWorkbookMenu: Story = {
+  decorators: [vietnamese(longPaths(), lengthy)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await openBox(canvas, /bản in màu\.pptx · Slide 01.*presentation/);
+    await openStep(canvas, /^2\s*Dữ liệu/);
+    await userEvent.click(await canvas.findByRole("button", { name: "Thêm workbook" }));
+    await expect(await canvas.findAllByRole("menuitem")).toHaveLength(4);
+    await fits(canvas.getByRole("menu"));
+  },
+};
+export const LongPathsInTemplateMenu: Story = {
+  decorators: [vietnamese(longPaths(), lengthy)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("button", { name: /bản in màu\.pptx · Slide 01.*presentation/ }, { timeout: 3000 });
+    await userEvent.click(canvas.getByRole("button", { name: "Thêm file mẫu" }));
+    await expect(await canvas.findAllByRole("menuitem")).toHaveLength(3);
+    await fits(canvas.getByRole("menu"));
+  },
+};
+
+const templateMenuPlay: Story["play"] = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const boxes = () => canvasElement.querySelectorAll("[data-box]");
+  const add = await canvas.findByRole("button", { name: "Thêm file mẫu" });
+  await userEvent.click(add);
+  // The only slide of the card is in use, so its file is not offered.
+  await expect(await canvas.findAllByRole("menuitem")).toHaveLength(2);
+  await userEvent.click(canvas.getByRole("menuitem", { name: /GiayKhen/ }));
+  await waitFor(() => expect(boxes()).toHaveLength(3));
+  await userEvent.click(add);
+  await waitFor(() => expect(canvas.getByRole("menu")).toBeVisible());
+};
+
+/** "Thêm file mẫu" offers the template files that have a free slide, and takes the next free slide of the chosen one. */
+export const AddTemplateMenu: Story = { decorators: [vietnamese(shared())], play: templateMenuPlay };
+export const AddTemplateMenuDark: Story = {
+  ...dark,
+  decorators: [vietnamese(shared()), ...dark.decorators],
+  play: templateMenuPlay,
 };
 
 const locked = {

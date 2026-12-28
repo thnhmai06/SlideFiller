@@ -11,7 +11,7 @@ export const desktop = {
   },
   failed: {
     title: (worksheet: string) => `${worksheet} stopped`,
-    body: (run: string, reason: string) => `${reason} The other worksheets in ${run} continue.`,
+    body: (run: string, reason: string) => `${reason} The other worksheets in “${run}” continue.`,
   },
   ended: {
     done: (run: string) => `${run} is finished`,

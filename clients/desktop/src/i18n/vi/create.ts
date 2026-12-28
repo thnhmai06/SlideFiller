@@ -1,5 +1,6 @@
 import { formatCount, formatNumber } from "@/lib/format";
 import type { create as en } from "../en/create";
+import { own } from "../own-name";
 
 export const create: typeof en = {
   title: "Tạo mới",
@@ -22,7 +23,7 @@ export const create: typeof en = {
   nameTip: "Tên để phân biệt với các lượt chạy khác.",
   noName: "Chưa có tên. Nhập tên cho lượt chạy.",
   nameTaken: (where) =>
-    `Đã có lượt chạy tên này. Đổi tên, hoặc xóa lượt chạy cũ ở ${where === "progress" ? "Tiến độ" : "Kết quả"}.`,
+    `Đã có lượt chạy tên này. Đổi tên, hoặc xóa lượt chạy cũ ở ${own(where === "progress" ? "Tiến độ" : "Kết quả")}.`,
   folder: "Vị trí lưu",
   folderTip: "Vị trí lưu các presentation được tạo ra.",
   folderRefused: "Không ghi được vào thư mục này. Chọn vị trí khác.",
@@ -41,13 +42,15 @@ export const create: typeof en = {
   pickTemplate: "Chọn file mẫu",
   needBox: "Mở hoặc thêm một slide mẫu trước.",
   add: "Thêm workbook",
-  loaded: "đã nạp",
   otherFile: "Chọn file khác…",
   pickTitle: "Chọn workbook",
   pickKind: "Workbook",
   pickFolderTitle: "Chọn vị trí lưu",
   skippedKind: (count, names) =>
-    `Bỏ qua ${formatCount(count)} file không phải mẫu hay workbook: ${names.slice(0, 3).join(", ")}${names.length > 3 ? "…" : ""}.`,
+    `Bỏ qua ${formatCount(count)} file không phải mẫu hay workbook: ${names
+      .slice(0, 3)
+      .map((name) => `“${name}”`)
+      .join(", ")}${names.length > 3 ? "…" : ""}.`,
   skippedKnown: (count) => `Bỏ qua ${formatCount(count)} workbook đã có trong danh sách.`,
   reread: (books, templates) =>
     `Đã đọc lại ${[books ? `${formatCount(books)} workbook` : "", templates ? `${formatCount(templates)} file mẫu` : ""].filter(Boolean).join(" và ")} vừa được sửa.`,
@@ -57,7 +60,7 @@ export const create: typeof en = {
     openFile: "Mở file",
     openFolder: "Mở thư mục",
     remove: (name) => `Bỏ workbook ${name}`,
-    taken: (name) => `Workbook ${name} đã có trong slide mẫu này.`,
+    taken: (name) => `Workbook “${name}” đã có trong slide mẫu này.`,
     reading: "Đang đọc file…",
     readingLong: "Đang đọc file. Bạn vẫn có thể thiết lập workbook khác.",
     notFound: "Không tìm thấy file",
@@ -77,7 +80,7 @@ export const create: typeof en = {
     remove: (name) => `Bỏ slide mẫu ${name}`,
     removeTitle: "Bỏ slide mẫu?",
     removeConfirm: "Bỏ slide mẫu",
-    removeText: (name) => `Bỏ ${name} khỏi lượt chạy.`,
+    removeText: (name) => `Bỏ “${name}” khỏi lượt chạy.`,
     loses: "Dữ liệu và quy tắc thay thế đã đặt cho slide mẫu này sẽ bị xóa. File trên máy vẫn còn.",
   },
 
@@ -159,7 +162,7 @@ export const create: typeof en = {
   },
 
   output: {
-    noRule: "Cần ít nhất 1 thiết lập Thay thế để tiếp tục.",
+    noRule: `Cần ít nhất 1 thiết lập ${own("Thay thế")} để tiếp tục.`,
     none: "Không có presentation nào sẽ được tạo.",
     head: (count) => `${formatCount(count)} presentation sẽ tạo trong lượt chạy này:`,
     list: "Các presentation sẽ tạo",
@@ -181,13 +184,13 @@ export const create: typeof en = {
   remove: {
     title: "Bỏ workbook?",
     confirm: "Bỏ workbook",
-    text: (name) => `Bỏ ${name} khỏi slide mẫu này.`,
+    text: (name) => `Bỏ “${name}” khỏi slide mẫu này.`,
     loses: "Worksheet đã chọn và bộ lọc của workbook này sẽ bị xóa. File trên máy vẫn còn.",
   },
   replace: {
     title: "Thay đổi workbook?",
     confirm: "Thay đổi",
-    text: (from, to) => `Đổi ${from} thành ${to}.`,
+    text: (from, to) => `Đổi “${from}” thành “${to}”.`,
     loses: "Worksheet đã chọn và bộ lọc của workbook này sẽ bị xóa.",
   },
   clear: {
@@ -209,7 +212,8 @@ export const create: typeof en = {
   copy: {
     title: "Chép thiết lập",
     confirm: "Chép thiết lập",
-    intro: (name) => `Chép Dữ liệu, Thay thế Văn bản, Thay thế Hình ảnh của ${name} sang:`,
+    intro: (name) =>
+      `Chép ${own("Dữ liệu")}, ${own("Thay thế Văn bản")}, ${own("Thay thế Hình ảnh")} của “${name}” sang:`,
     search: "Tìm theo tên file mẫu",
     selectAll: (count) => `Chọn tất cả (${formatNumber(count)})`,
     reading: "đang đọc mẫu",
