@@ -17,6 +17,7 @@ permissions:
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages # on Windows, the disk of the workspace is the faster one
 
 jobs:
   package:
@@ -38,6 +39,11 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: daemon/global.json
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: clients/desktop/src-tauri
+          shared-key: release-${{ matrix.name }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install the libraries of the web view and of the package
         if: runner.os == 'Linux'
         run: |

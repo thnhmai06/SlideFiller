@@ -21,7 +21,7 @@ env:
   SYNCFUSION_LICENSE_KEY: ${{ secrets.SYNCFUSION_LICENSE_KEY || 'empty' }}
   GITHUB_USERNAME: ${{ github.actor }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages # not cached: loading 1.5 GB takes longer than the restore
 
 jobs:
   daemon:
@@ -45,13 +45,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: daemon/global.json
-
-      - name: Cache NuGet packages
-        uses: actions/cache@v6
-        with:
-          path: ${{ github.workspace }}/.nuget/packages
-          key: nuget-${{ matrix.name }}-${{ hashFiles('**/*.csproj', 'daemon/global.json', 'daemon/nuget.config') }}
-          restore-keys: nuget-${{ matrix.name }}-
 
       - name: Restore
         run: dotnet restore SlideFiller.slnx
@@ -80,16 +73,7 @@ jobs:
         run: dotnet build SlideFiller.slnx -c Release --no-restore
 
       - name: Run tests
-        run: |
-          $rc = 0
-          Get-ChildItem -Path tests -Filter *.csproj -Recurse | Sort-Object Name | ForEach-Object {
-            $name = $_.BaseName
-            Write-Host "::group::$name"
-            dotnet test $_.FullName -c Release --no-build --report-trx --report-trx-filename "$name.trx" --results-directory "TestResults/$name"
-            if ($LASTEXITCODE -ne 0) { $rc = $LASTEXITCODE }
-            Write-Host "::endgroup::"
-          }
-          exit $rc
+        run: dotnet test --solution SlideFiller.slnx -c Release --no-build --report-trx --results-directory TestResults
 
       - name: Collect test outputs
         if: always()

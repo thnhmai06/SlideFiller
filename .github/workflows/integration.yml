@@ -1,6 +1,6 @@
 name: "Integration"
 
-# The app and a real daemon together. `ci.yml` starts it once both passed on their own.
+# The app and a real daemon together. `ci.yml` decides when and on which systems.
 on:
   workflow_call:
     inputs:
@@ -34,12 +34,11 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: daemon/global.json
-      - uses: actions/cache@v6
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          path: |
-            ~/.cargo/registry
-            clients/desktop/src-tauri/target
-          key: cargo-${{ matrix.name }}-${{ hashFiles('clients/desktop/src-tauri/Cargo.lock') }}
+          workspaces: clients/desktop/src-tauri
+          shared-key: test-${{ matrix.name }}
+          save-if: false # desktop.yml saves it
       - name: Build the daemon
         run: dotnet build src/SlideFiller.Daemon/SlideFiller.Daemon.csproj
         working-directory: daemon

@@ -88,11 +88,14 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
 
 - SDK: .NET 11.0 (`daemon/global.json` pins `11.0.100`, `rollForward: latestMajor`, prerelease allowed) and the
   `Microsoft.Testing.Platform` test runner. The solution uses the XML-based `SlideFiller.slnx` (no `.sln`).
-- `.github/workflows/ci.yml` orders the tests: `daemon.yml` (C# only) and `desktop.yml` (Rust and TypeScript only) run at
-  the same time, each when its code changed, and `integration.yml` runs both together once neither failed. `docs.yml` tests and builds the user guide, and publishes it from `main`. A change of
-  `assets/` starts nothing. Every branch is tested on all 6 systems: Windows, Linux and macOS, each on x64 and
-  arm64. `daemon.yml` builds the solution in Release and runs `dotnet test` **per test
-  project** (`--report-trx`).
+- `.github/workflows/ci.yml` starts the tests, all at the same time: `daemon.yml` (C# only) and `desktop.yml` (Rust and
+  TypeScript only), each when its code changed, and `integration.yml` with both together. A push is tested on Windows x64,
+  Linux x64 and macOS arm64. A pull request that is ready for review, not a draft, is also tested on Windows arm64, Linux
+  arm64 and macOS x64. A release starts no tests, only the packaging. `docs.yml` tests and builds the user guide, and
+  publishes it from `main`. A change of `assets/` starts nothing. `daemon.yml` builds the solution in Release and runs its
+  test projects in parallel (`--report-trx`).
+- Only `main` and pull requests save the caches of cargo: the caches of a repository share 10 GB. NuGet has none, because
+  loading it took longer than the restore.
 - **Syncfusion license**: only the slide previews use Syncfusion. The `GenerateLicenseKey` target in
   `SlideFiller.Infrastructure.Documents.csproj` reads `SYNCFUSION_LICENSE_KEY` from `.env` at the repository root (copy
   `.env.example`; takes precedence) or from the environment and bakes it (XOR-obfuscated) into a generated
