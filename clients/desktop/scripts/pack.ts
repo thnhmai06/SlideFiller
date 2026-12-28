@@ -78,10 +78,10 @@ writeFileSync(notes, releaseNotes(readFileSync(join(root, "CHANGELOG.md"), "utf8
 await run("dotnet", "tool", "restore");
 await run(
   "dotnet",
-  ...["vpk", "--yes", "pack", "--packId", "SlideFiller", "--packTitle", "SlideFiller"],
-  ...["--packVersion", version, "--packAuthors", "thnhmai06", "--packDir", content, "--mainExe", `SlideFiller${exe}`],
-  ...["--channel", target, "--runtime", target, "--releaseNotes", notes, "--delta", "None"],
-  ...["--icon", join(desktop, "src-tauri/icons", icon), "--outputDir", folder],
+  "vpk", "--yes", "pack", "--packId", "SlideFiller", "--packTitle", "SlideFiller",
+  "--packVersion", version, "--packAuthors", "thnhmai06", "--packDir", content, "--mainExe", `SlideFiller${exe}`,
+  "--channel", target, "--runtime", target, "--releaseNotes", notes, "--delta", "None",
+  "--icon", join(desktop, "src-tauri/icons", icon), "--outputDir", folder,
   // The app is one portable package: there is no installer.
   ...(system === "linux" ? ["--categories", "Office"] : ["--noInst"]),
   ...(system === "osx" ? ["--bundleId", app.identifier] : []),
