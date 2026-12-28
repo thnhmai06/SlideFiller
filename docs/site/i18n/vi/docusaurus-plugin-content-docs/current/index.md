@@ -22,7 +22,8 @@ SlideFiller hợp với những việc mà bình thường bạn phải chép sl
 | Mẫu | File PowerPoint có slide sẽ được chép |
 | Placeholder | Tên đặt trong ba cặp ngoặc nhọn trên slide đó, ví dụ `{{{Họ tên}}}` |
 | Presentation | File thuyết trình được tạo ra |
-| Lượt chạy | Một lần giao việc cho SlideFiller. Một lượt chạy có thể dùng nhiều workbook |
+| Slide mẫu | Slide trong mẫu được chép ra cho từng hàng |
+| Lượt chạy | Một lần giao việc cho SlideFiller. Một lượt chạy có thể dùng nhiều slide mẫu, mỗi slide mẫu có thể dùng nhiều workbook |
 
 ## Những bước đầu tiên {#first-steps}
 

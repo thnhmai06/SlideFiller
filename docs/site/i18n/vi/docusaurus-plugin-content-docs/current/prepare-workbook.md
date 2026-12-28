@@ -60,4 +60,4 @@ Ghi vào ô nơi có ảnh. Ảnh chèn thẳng vào ô trong Excel không đọ
 
 ## Mật khẩu {#passwords}
 
-Workbook có mật khẩu vẫn dùng được. SlideFiller [hỏi mật khẩu](run.md#workbook-with-a-password) khi bạn thêm file.
+Workbook có mật khẩu vẫn dùng được. SlideFiller [hỏi mật khẩu](data.md#workbook-with-a-password) khi bạn thêm file.

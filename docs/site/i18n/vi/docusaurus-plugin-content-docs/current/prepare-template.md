@@ -18,7 +18,7 @@ Mẫu là một file PowerPoint bình thường. Với mỗi hàng dữ liệu, 
 
 ![Slide mẫu với bốn placeholder và một ảnh tròn](/img/vi/template.png)
 
-File có thể có nhiều slide. Bạn chọn slide cần chép trong ứng dụng, các slide khác bị bỏ qua.
+File có thể có nhiều slide. Bạn chọn slide cần chép trong ứng dụng. Một lượt chạy cũng dùng được nhiều slide trong số đó, mỗi slide có dữ liệu riêng.
 
 ## Placeholder văn bản {#text-placeholders}
 

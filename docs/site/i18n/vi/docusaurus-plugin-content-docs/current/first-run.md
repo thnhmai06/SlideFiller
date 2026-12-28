@@ -13,23 +13,25 @@ Tải hai file sau về cùng một thư mục:
 
 Mở ra xem hai file khớp với nhau thế nào, rồi đóng lại. Ảnh chân dung là link tới trang này nên máy cần có mạng.
 
-## 2. Workbook {#2-workbook}
+## 2. Mẫu {#2-template}
 
 Mở SlideFiller. Bạn đang ở thẻ **Tạo mới**.
 
 ![Thẻ Tạo mới khi chưa thêm gì](/img/vi/new-empty.png)
 
-Bấm **Thêm workbook** và chọn `NhanSu.xlsx`, hoặc kéo file vào cửa sổ. SlideFiller lấy tên workbook làm tên lượt chạy; bạn có thể gõ tên khác.
+Bấm **Thêm file mẫu** và chọn `TheNhanSu.pptx`, hoặc kéo file vào cửa sổ. SlideFiller lấy tên mẫu làm tên lượt chạy; bạn có thể gõ tên khác.
 
 Ở **Vị trí lưu**, bấm **Chọn…** và chọn nơi lưu các presentation.
 
-Workbook giờ hiện năm bước. Bước 1, **Worksheets**, đã chọn sẵn cả hai worksheet nên bạn không cần làm gì ở đó.
+Slide mẫu giờ hiện năm bước. Bước 1, **Mẫu**, đã chọn sẵn slide duy nhất của file nên bạn không cần làm gì ở đó.
 
-## 3. Mẫu {#3-template}
+![Bước 1 với slide mẫu](/img/vi/step-1.png)
 
-Ở bước 2, **Mẫu**, bấm **Chọn mẫu** và chọn `TheNhanSu.pptx`. Hình xem trước của slide hiện ra.
+## 3. Workbook {#3-workbook}
 
-![Bước 2 với slide mẫu](/img/vi/step-2.png)
+Mở bước 2, **Dữ liệu**, bấm **Thêm workbook** và chọn `NhanSu.xlsx`. Cả hai worksheet đã được chọn sẵn.
+
+![Bước 2 với workbook và hai worksheet của nó](/img/vi/step-2.png)
 
 ## 4. Cột cho văn bản và hình ảnh {#4-columns-for-text-and-pictures}
 
@@ -54,9 +56,10 @@ Bấm **Chạy**. Ứng dụng chuyển sang **Tiến độ** để bạn theo d
 Khi xong, lượt chạy chuyển sang **Kết quả**. Mở thư mục từ đó, bạn sẽ thấy:
 
 ```text
-NhanSu/
-├── Thiết kế.pptx
-└── Hỗ trợ.pptx
+TheNhanSu/
+└── NhanSu/
+    ├── Thiết kế.pptx
+    └── Hỗ trợ.pptx
 ```
 
 ## Bước tiếp theo {#next-steps}

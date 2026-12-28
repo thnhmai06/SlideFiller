@@ -18,7 +18,8 @@ setters of the models are `internal`: only `Runtime` writes a status, an order o
   died left half done.
 - **`Workflow`** adds its jobs in its constructor from its stored input, so the same input gives the same jobs.
   `OnIdleAsync(over)` runs when none of its jobs is at work, `LogOf(job)` places a job in the log, and `LogFailure`
-  decides on which level a problem is written.
+  decides on which level a problem is written. `Groups` says how many groups its jobs form, for the first and the last line
+  of the log, and `LogEnded(job)` runs whenever a job is over, so that a run can tell of a group that is finished.
 
 ## Names
 

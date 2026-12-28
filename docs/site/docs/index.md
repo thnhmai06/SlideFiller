@@ -21,7 +21,8 @@ SlideFiller runs on Windows, macOS and Linux. It does not need Microsoft Office,
 | Worksheet | One sheet of a workbook |
 | Template | The PowerPoint file with the slide to copy |
 | Placeholder | A name in triple braces on that slide, such as `{{{Name}}}` |
-| Run | One job you give SlideFiller. It can use several workbooks |
+| Template slide | The slide of a template that is copied for each row |
+| Run | One job you give SlideFiller. It can use several template slides, each with several workbooks |
 
 ## First steps
 

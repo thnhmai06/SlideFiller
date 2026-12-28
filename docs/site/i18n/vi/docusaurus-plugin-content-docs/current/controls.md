@@ -2,7 +2,7 @@
 title: Điều khiển lượt chạy
 ---
 
-Trong [Tiến độ](progress.md), bạn có thể tạm dừng, tiếp tục, dừng và đổi thứ tự ở mọi cấp: cả lượt chạy, một workbook hoặc một worksheet.
+Trong [Tiến độ](progress.md), bạn có thể tạm dừng, tiếp tục, dừng và đổi thứ tự ở mọi cấp: cả lượt chạy, một slide mẫu, một workbook hoặc một worksheet.
 
 ## Tạm dừng, tiếp tục và dừng {#pause-resume-and-stop}
 
@@ -12,7 +12,7 @@ Trong [Tiến độ](progress.md), bạn có thể tạm dừng, tiếp tục, d
 | **Tiếp tục** | Làm tiếp sau slide đã lưu cuối cùng. Dùng được cả với worksheet bị lỗi |
 | **Dừng** | Lưu các slide đã xong rồi kết thúc hẳn. Ứng dụng hỏi trước, vì không tiếp tục được nữa |
 
-Nút trên lượt chạy hoặc workbook áp dụng cho mọi phần bên trong còn làm tiếp được. Slide đang làm dở lúc bạn tạm dừng hoặc dừng sẽ bị bỏ; khi tiếp tục, slide đó được làm lại.
+Nút trên lượt chạy, slide mẫu hoặc workbook áp dụng cho mọi phần bên trong còn làm tiếp được. Slide đang làm dở lúc bạn tạm dừng hoặc dừng sẽ bị bỏ; khi tiếp tục, slide đó được làm lại.
 
 **Tạm dừng tất cả**, **Tiếp tục tất cả** và **Dừng tất cả** ở thanh phía trên áp dụng cho mọi lượt chạy. Lệnh dừng luôn tính cả những worksheet đang bị ẩn vì tìm hoặc lọc, và câu hỏi xác nhận cho biết có bao nhiêu.
 
@@ -22,11 +22,11 @@ Danh sách này là hàng đợi: ở trên thì làm trước. Mặc định c�
 
 | Muốn | Làm |
 |---|---|
-| Dời lượt chạy, workbook hoặc worksheet | Kéo tay nắm ⠿, hoặc bấm vào tên rồi nhấn <kbd>Alt</kbd>+<kbd>↑</kbd> hoặc <kbd>↓</kbd> |
+| Dời lượt chạy, slide mẫu, workbook hoặc worksheet | Kéo tay nắm ⠿, hoặc bấm vào tên rồi nhấn <kbd>Alt</kbd>+<kbd>↑</kbd> hoặc <kbd>↓</kbd> |
 | Đưa lượt chạy lên đầu | Rê chuột vào phần bên trái của dòng rồi bấm **Lên trên cùng** |
 | Đưa lượt chạy xuống cuối | Rê chuột vào phần bên phải của dòng rồi bấm **Xuống dưới cùng** |
 
-Workbook chỉ dời trong lượt chạy của nó, worksheet chỉ dời trong workbook của nó. Bạn làm được việc này cả khi đang chạy: worksheet phải nhường chỗ sẽ lưu các slide đã xong và làm tiếp khi tới lượt.
+Slide mẫu chỉ dời trong lượt chạy của nó, workbook chỉ dời trong slide mẫu của nó, worksheet chỉ dời trong workbook của nó. Bạn làm được việc này cả khi đang chạy: worksheet phải nhường chỗ sẽ lưu các slide đã xong và làm tiếp khi tới lượt.
 
 Phần đã kết thúc nằm ở cuối danh sách và không còn chỗ trong hàng đợi.
 

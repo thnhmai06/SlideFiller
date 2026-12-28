@@ -2,7 +2,7 @@
 title: Thông tin lượt chạy
 ---
 
-Phần trên của **Tạo mới** chứa những gì áp dụng cho cả lượt chạy: tên, nơi lưu file, loại file và các workbook được dùng.
+Phần trên của **Tạo mới** chứa những gì áp dụng cho cả lượt chạy: tên, nơi lưu file, loại file và các slide mẫu được dùng.
 
 ![Thông tin lượt chạy](/img/vi/run-info.png)
 
@@ -10,20 +10,23 @@ Phần trên của **Tạo mới** chứa những gì áp dụng cho cả lượ
 
 Tên giúp phân biệt các lượt chạy trong **Tiến độ** và **Kết quả**, và cũng là tên của log. Tên dài tối đa 100 ký tự.
 
-Khi bạn chưa gõ gì, lượt chạy lấy tên file của workbook đầu tiên, thêm (2), (3)… phía sau nếu tên đó đã có. Xóa trống ô để quay về cách đặt tên này.
+Khi bạn chưa gõ gì, lượt chạy lấy tên file của mẫu đầu tiên, thêm (2), (3)… phía sau nếu tên đó đã có. Xóa trống ô để quay về cách đặt tên này.
 
 Tên không được trùng. Muốn dùng lại một tên, hãy xóa lượt chạy cũ khỏi [Kết quả](results.md#deletion) trước.
 
 ## Vị trí lưu {#save-folder}
 
-Gõ đường dẫn đầy đủ như `D:\Slides`, hoặc bấm **Chọn…**. Thư mục chưa có sẽ được tạo. Trong đó, SlideFiller tạo một thư mục cho mỗi workbook, và trong thư mục này một file cho mỗi worksheet:
+Gõ đường dẫn đầy đủ như `D:\Slides`, hoặc bấm **Chọn…**. Thư mục chưa có sẽ được tạo. Trong đó, SlideFiller tạo một thư mục cho mỗi mẫu, bên trong là một thư mục cho mỗi workbook, rồi tới một file cho mỗi worksheet:
 
 ```text
 Vị trí lưu/
-└── NhanSu/             workbook
-    ├── Thiết kế.pptx   worksheet
-    └── Hỗ trợ.pptx
+└── TheNhanSu/              mẫu
+    └── NhanSu/             workbook
+        ├── Thiết kế.pptx   worksheet
+        └── Hỗ trợ.pptx
 ```
+
+Nếu lượt chạy dùng nhiều slide của cùng một file mẫu, tên thư mục có thêm số thứ tự của slide, ví dụ `TheNhanSu - slide 2`.
 
 Khi đường dẫn không dùng được, lý do hiện ngay dưới ô:
 
@@ -51,62 +54,45 @@ Lựa chọn này áp dụng cho mọi file của lượt chạy.
 
 Mục này tắt sẵn để workbook của người khác không thể âm thầm đưa file của bạn lên slide.
 
-## Danh sách workbook {#list-of-workbooks}
+## Danh sách slide mẫu {#list-of-template-slides}
 
-Bên dưới thông tin lượt chạy là các workbook được dùng, kèm số lượng.
+Bên dưới thông tin lượt chạy là các slide mẫu được dùng, kèm số lượng. Mỗi slide mẫu có dữ liệu và thiết lập thay thế riêng, nên cùng một lượt chạy có thể vừa làm thẻ từ slide này, vừa làm giấy khen từ slide kia.
 
-**Thêm workbook.** Kéo file vào cửa sổ, hoặc bấm **Thêm workbook**. Bạn thêm được nhiều file cùng lúc. File không đúng loại và workbook đã có trong danh sách sẽ bị bỏ qua, và một thông báo cho biết đó là file nào. Workbook mới dùng sẵn mẫu và các thiết lập thay thế của workbook ngay trên nó.
+**Thêm slide mẫu.** Kéo file mẫu vào cửa sổ, hoặc bấm **Thêm file mẫu**. Bạn thêm được nhiều file cùng lúc. Muốn dùng thêm một slide của cùng file, hãy thêm file đó lần nữa: ứng dụng chọn sẵn slide đầu tiên chưa được dùng. Trong một lượt chạy, mỗi slide chỉ dùng được một lần.
 
-**Tìm workbook** thu gọn danh sách ngay khi bạn gõ. Không cần gõ dấu hay gõ đủ chữ.
+Workbook kéo vào cửa sổ sẽ vào slide mẫu đang mở. File không đúng loại và workbook mà slide mẫu đó đã có sẽ bị bỏ qua, và ứng dụng báo cho bạn.
+
+**Tìm slide mẫu** thu gọn danh sách ngay khi bạn gõ. Không cần gõ dấu hay gõ đủ chữ.
 
 **File vừa được sửa.** Khi bạn sửa workbook hoặc mẫu ở chương trình khác rồi quay lại, ứng dụng tự đọc lại file và báo cho bạn trong vài giây. Các thiết lập vẫn còn.
 
-### Dòng tiêu đề của workbook {#heading-of-a-workbook}
+### Dòng tiêu đề của slide mẫu {#heading-of-a-template-slide}
 
-Bấm vào dòng tiêu đề để mở hoặc đóng một workbook. Mỗi lúc chỉ mở một workbook.
+Bấm vào dòng tiêu đề để mở hoặc đóng một slide mẫu. Mỗi lúc chỉ mở một slide mẫu.
 
 | Thành phần | Chức năng |
 |---|---|
-| Tên file | Khi hai file trùng tên, thư mục cũng được hiện ra |
+| Tên | Tên file mẫu và số thứ tự của slide. Khi hai file trùng tên, thư mục cũng được hiện ra |
 | Tóm tắt | Số presentation và số slide, hoặc điều đang chờ: **Đang đọc file…**, **Cần mật khẩu**, **Không tìm thấy file**, **Không đọc được file** |
-| Cảnh báo và vấn đề | Số lượng trong workbook này |
-| **Chép sang…** | [Chép thiết lập](#same-setup-for-other-workbooks) sang workbook khác. Cần có ít nhất hai workbook |
-| **Bỏ workbook** | Bỏ khỏi lượt chạy. File trên máy vẫn còn. Nếu bạn đã thiết lập gì đó, ứng dụng hỏi lại trước |
+| Cảnh báo và vấn đề | Số lượng trong slide mẫu này |
+| **Chép sang…** | [Chép thiết lập](#same-setup-for-other-template-slides) sang slide mẫu khác. Cần có ít nhất hai slide mẫu |
+| **Bỏ slide mẫu** | Bỏ khỏi lượt chạy cùng với dữ liệu và thiết lập thay thế của nó. File trên máy vẫn còn. Nếu bạn đã thiết lập gì đó, ứng dụng hỏi lại trước |
 
-### File của workbook {#file-of-a-workbook}
+Bên trong là năm bước, mỗi lúc mở một bước. Khi bước đang đóng, dòng của nó tóm tắt những gì bạn đã chọn. Các trang tiếp theo nói về từng bước.
 
-Workbook đang mở bắt đầu bằng **Đường dẫn file workbook**. Bạn có thể gõ đường dẫn khác; <kbd>Enter</kbd> để áp dụng, <kbd>Esc</kbd> để lấy lại đường dẫn cũ.
+### Thiết lập chung cho nhiều slide mẫu {#same-setup-for-other-template-slides}
 
-- **Mở file** mở workbook bằng Excel, hoặc chương trình mở loại file đó trên máy bạn.
-- **Mở thư mục** cho thấy file nằm ở đâu.
-- **Thay đổi** chọn file khác. Mẫu, bộ lọc và thiết lập thay thế của workbook sẽ mất, nên ứng dụng hỏi lại trước.
-- **Thử lại** hiện ra khi không đọc được file, ví dụ vì chương trình khác đang khóa nó.
+Thiết lập xong một slide mẫu, rồi bấm **Chép sang…** trên nó. Cửa sổ hiện ra liệt kê các slide mẫu khác và cho biết từng cái **cùng file mẫu** hay **khác file mẫu**. Slide mẫu nào có file đang được đọc hoặc không đọc được thì chưa chọn được.
 
-Bên dưới là năm bước, mỗi lúc mở một bước. Khi bước đang đóng, dòng của nó tóm tắt những gì bạn đã chọn. Các trang tiếp theo nói về từng bước.
+Tìm theo tên file, đánh dấu những slide mẫu cần chép hoặc **Chọn tất cả**, rồi bấm **Chép thiết lập**. Nếu có thiết lập cũ sắp bị ghi đè, ứng dụng hỏi thêm một lần.
 
-### Workbook có mật khẩu {#workbook-with-a-password}
-
-Ô nhập mật khẩu hiện ra thay cho các bước. Nút hình con mắt cho thấy những gì bạn gõ. Bấm **Mở khóa** để đọc file.
-
-Nếu đóng ứng dụng trước khi chạy, bạn phải nhập lại mật khẩu.
-
-Khi lượt chạy đã bắt đầu, mật khẩu được lưu cùng nó trong thư mục dữ liệu của ứng dụng, ở dạng đọc được. Ứng dụng cần mật khẩu để tiếp tục lượt chạy sau khi khởi động lại. Khi không cần nữa, hãy xóa lượt chạy khỏi **Kết quả**.
-
-### Thiết lập chung cho nhiều workbook {#same-setup-for-other-workbooks}
-
-Thiết lập xong một workbook, rồi bấm **Chép sang…** trên nó. Cửa sổ hiện ra liệt kê các workbook khác và cho biết điều sẽ xảy ra với từng workbook:
-
-| Trạng thái | Ý nghĩa |
+| Phần được chép | Điều xảy ra |
 |---|---|
-| cùng mẫu | Mọi thiết lập thay thế cũ được thay bằng thiết lập mới |
-| thay … | Workbook đó đổi sang mẫu này, rồi nhận các thiết lập thay thế |
-| chưa có mẫu | Nhận cả mẫu lẫn thiết lập thay thế |
-| đang đọc file, không đọc được file, cần mật khẩu | Lúc này chưa chọn được |
+| Dữ liệu | Workbook, worksheet đã chọn và nội dung cần lấy thay cho dữ liệu cũ của slide mẫu kia |
+| Thiết lập thay thế | Chỉ placeholder và ảnh trùng tên mới nhận được |
 
-Tìm theo tên, đánh dấu những workbook cần chép hoặc **Chọn tất cả**, rồi bấm **Chép thiết lập**. Nếu có thiết lập cũ sắp bị ghi đè, ứng dụng hỏi thêm một lần.
-
-Những cột workbook kia không có sẽ bị bỏ. Ảnh nào không còn cột nào thì phải thiết lập lại. Phần chọn worksheet và hàng không được chép.
+Bản thân slide mẫu kia giữ nguyên.
 
 ## Xóa tất cả {#clear-all}
 
-**Xóa tất cả** ở góc trên bên phải làm trống cả trang. Đánh dấu **Chỉ xóa các workbook** để giữ lại tên, vị trí lưu và loại file. Thao tác này không hoàn tác được. File trên máy không bị ảnh hưởng.
+**Xóa tất cả** ở góc trên bên phải làm trống cả trang. Đánh dấu **Chỉ xóa các slide mẫu** để giữ lại tên, vị trí lưu và loại file. Thao tác này không hoàn tác được. File trên máy không bị ảnh hưởng.

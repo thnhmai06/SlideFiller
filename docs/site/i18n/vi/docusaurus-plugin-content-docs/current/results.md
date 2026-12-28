@@ -8,7 +8,7 @@ Lượt chạy chuyển sang thẻ **Kết quả** khi đã xong, đã dừng ho
 
 Phần lớn trang này dùng giống Tiến độ:
 
-- [Các cấp](progress.md#levels) lượt chạy, workbook, worksheet và hàng
+- [Các cấp](progress.md#levels) lượt chạy, slide mẫu, workbook, worksheet và hàng
 - [Tìm và lọc](progress.md#search-and-filter), ở đây với các trạng thái **Xong**, **Đã dừng** và **Lỗi**
 - [Dòng của lượt chạy](progress.md#line-of-a-run-workbook-or-worksheet), với giờ kết thúc thay cho giờ bắt đầu
 - [Mở file](progress.md#files) và [các hàng](progress.md#rows-of-a-worksheet)
@@ -30,17 +30,17 @@ Nếu một worksheet bị lỗi, các worksheet khác không bị ảnh hưởn
 
 1. Bấm vào trạng thái **Lỗi**. Worksheet mở ra và cho thấy lý do cùng cách xử lý.
 2. Sửa nguyên nhân.
-3. Bấm **Tiếp tục** trên worksheet, workbook hoặc lượt chạy. **Tiếp tục tất cả** ở thanh phía trên áp dụng cho mọi worksheet bị lỗi trong danh sách.
+3. Bấm **Tiếp tục** trên worksheet, workbook, slide mẫu hoặc lượt chạy. **Tiếp tục tất cả** ở thanh phía trên áp dụng cho mọi worksheet bị lỗi trong danh sách.
 
 Lượt chạy quay về **Tiến độ**, và ứng dụng chuyển sang đó cùng nó. Các slide đã tạo vẫn được giữ. Worksheet đã xong hoặc đã dừng không bị động tới.
 
 ## Sửa lại vài hàng {#corrections-to-a-few-rows}
 
-Không thể chạy lại một kết quả. Để sửa vài slide, hãy sửa thẳng trong PowerPoint, hoặc tạo lượt chạy mới chỉ lấy những hàng đó bằng [**Khoảng**](data.md#row-selection) ở bước 1. Nhớ chọn vị trí lưu khác, nếu không file đầu tiên sẽ bị ghi đè.
+Không thể chạy lại một kết quả. Để sửa vài slide, hãy sửa thẳng trong PowerPoint, hoặc tạo lượt chạy mới chỉ lấy những hàng đó bằng [**Khoảng**](data.md#row-selection) ở bước 2. Nhớ chọn vị trí lưu khác, nếu không file đầu tiên sẽ bị ghi đè.
 
 ## Xóa khỏi Kết quả {#deletion}
 
-Nút thùng rác trên một dòng xóa lượt chạy, workbook hoặc worksheet đó khỏi Kết quả. **Xóa tất cả** làm trống danh sách, còn **Xóa (n)** xóa những gì bạn đã chọn.
+Nút thùng rác trên một dòng xóa lượt chạy, slide mẫu, workbook hoặc worksheet đó khỏi Kết quả. **Xóa tất cả** làm trống danh sách, còn **Xóa (n)** xóa những gì bạn đã chọn.
 
 Ứng dụng hỏi trước, và câu hỏi cho biết điều sẽ xảy ra:
 

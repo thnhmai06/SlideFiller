@@ -9,9 +9,20 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - A user guide in English and Vietnamese, with a first run to follow, every setting, and the cause and remedy of every error
   and warning. The book icon at the top of the app opens it.
 - BMP and HEIC pictures, such as photos from an iPhone, are accepted. They go into the presentation as PNG.
+- **Copy to…** in New gives the data and the replacements of one template slide to others of the run.
+- A workbook that several template slides use is read once, and its password is asked for once.
+- New has a search for template slides and one for workbooks.
+- The log says how many template slides a run has, which template each finished worksheet belongs to, and when a template is
+  finished.
 
 ### Changed
 
+- New starts with the template. Each template slide has its own workbooks, worksheets and replacements, and several template
+  slides can use the same workbook in one run.
+- Presentations are saved in a folder for each template: `TeamCard/Staff/Design.pptx` instead of `Staff/Design.pptx`.
+- Progress and Results show the template slides of a run, with the workbooks under them.
+- A new run is named after its first template instead of its first workbook.
+- What you open in New, Progress and Results is scrolled into view, and lines at the side show how far each open level reaches.
 - The app is fully portable: settings, runs, logs and the draft in New are in a folder beside it, and stay there when it updates.
   To move SlideFiller to another place or computer, move both. Where it cannot write beside itself, it says so and does not
   start. Settings and runs of 2.0.0-beta.1 are not taken over; they stay in the folder that version used.
@@ -33,9 +44,9 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - Pictures from links are downloaded faster: up to 8 at once instead of 4.
 - JPEG and PNG pictures are cropped as PowerPoint does it: **Crop** in PowerPoint shows the part that was cut off, and can move
   it. To remove that part from the file, use **Compress Pictures** in PowerPoint.
-- The steps of a workbook in New are now called *Worksheets*, *Template*, *Replace Text*, *Replace Pictures* and *Output*.
+- The steps in New are now called *Template*, *Data*, *Replace Text*, *Replace Pictures* and *Output*.
 - **About** no longer shows the folder and the log file of the app. Look in **Settings** for the folder and the log.
-- **Run** glows when the run is ready to start. After a click it is off, and a light goes around the bar once.
+- **Run** glows when the run is ready to start. After a click it is off, and a light goes around the bar until the run has started.
 - For a picture, the app suggests the columns with a word such as *photo*, *link* or *ảnh* in their name first.
 - In the previews, a slide shimmers until its picture is ready. One that cannot be drawn stays blank, with only the frames
   of its pictures.

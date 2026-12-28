@@ -8,7 +8,7 @@ A run moves to the **Results** tab when it is finished, stopped or has failed. A
 
 Most of the page works as in Progress:
 
-- [Levels](progress.md#levels) of runs, workbooks, worksheets and rows
+- [Levels](progress.md#levels) of runs, template slides, workbooks, worksheets and rows
 - [Search and filter](progress.md#search-and-filter), here with the statuses **Done**, **Stopped** and **Failed**
 - [Line of a run](progress.md#line-of-a-run-workbook-or-worksheet), with the time it ended in place of the time it started
 - [Files](progress.md#files) and [rows](progress.md#rows-of-a-worksheet)
@@ -30,17 +30,17 @@ If a worksheet failed, the others are not affected.
 
 1. Click the status **Failed**. The worksheet opens and shows the reason and what to do about it.
 2. Correct the cause.
-3. Click **Resume** on the worksheet, its workbook or the run. **Resume all** in the upper bar takes every failed worksheet in the list.
+3. Click **Resume** on the worksheet, its workbook, its template slide or the run. **Resume all** in the upper bar takes every failed worksheet in the list.
 
 The run goes back to **Progress**, and the app goes there with it. The slides that were already made are kept. Worksheets that are done or stopped are not touched.
 
 ## Corrections to a few rows
 
-Results cannot be run again. To repair single slides, edit the presentation in PowerPoint, or start a new run that takes only those rows with [**Range**](data.md#row-selection) in step 1. Choose another save folder for it, or it replaces the first file.
+Results cannot be run again. To repair single slides, edit the presentation in PowerPoint, or start a new run that takes only those rows with [**Range**](data.md#row-selection) in step 2. Choose another save folder for it, or it replaces the first file.
 
 ## Deletion
 
-The bin on a line deletes a run, a workbook or a worksheet from Results. **Delete all** empties the list, and **Delete (n)** deletes what you selected.
+The bin on a line deletes a run, a template slide, a workbook or a worksheet from Results. **Delete all** empties the list, and **Delete (n)** deletes what you selected.
 
 You are asked first, and the question tells you what will happen:
 

@@ -1,12 +1,37 @@
 ---
-title: Worksheets
+title: Data
 ---
 
-Step 1, **Worksheets**, decides which worksheets and rows become slides. How the workbook itself should look is described in [Workbook preparation](prepare-workbook.md).
+In step 2, **Data**, you choose the workbooks for the template slide, and which of their worksheets and rows become slides. How a workbook should look is described in [Workbook preparation](prepare-workbook.md).
 
-![Step 1 with two worksheets and a preview of the rows](/img/en/step-1.png)
+![Step 2 with a workbook, its two worksheets and a preview of the rows](/img/en/step-2.png)
 
 The line of the closed step shows how many worksheets are chosen and how many rows they give.
+
+## Workbooks
+
+Click **Add workbook** and choose one or more files, or drag them into the window. If other template slides of the run already have workbooks, the button opens a list of those, marked **loaded**. **Choose another file…** at its end opens the file dialog.
+
+The same workbook can be used for several template slides. It is read only once, and you type its password only once. The worksheets and rows are chosen separately for each template slide.
+
+**Search workbooks** narrows the list down, and a long list scrolls. Click a workbook to open or close it; one is open at a time. The bin takes it out of the template slide. The file stays on your computer.
+
+### File of a workbook
+
+An open workbook starts with **Workbook file path**. You can type another path; <kbd>Enter</kbd> applies it and <kbd>Esc</kbd> brings the old one back.
+
+- **Open file** opens the workbook in Excel, or whatever program opens such files.
+- **Open folder** shows where it is.
+- **Change** picks another file. The chosen worksheets and rows of the workbook are lost, so you are asked first if you changed them. The replacements stay.
+- **Try again** appears when the file could not be read, for example because another program has it locked.
+
+### Workbook with a password
+
+A field for the password appears instead of the worksheets. The eye shows what you type. **Unlock** reads the file.
+
+If you close the app before you start the run, you have to type the password again.
+
+Once a run has started, its password is stored with it, in readable form, in the data folder of the app. It is needed to resume the run after a restart. Delete the run from **Results** when you no longer need it.
 
 ## Separator
 
@@ -14,7 +39,7 @@ Only for `.csv` and `.tsv` files. It is the character between the columns: comma
 
 ## Worksheet choice
 
-- The **checkbox** of a worksheet takes it into the run. Each chosen worksheet makes one presentation.
+- The **checkbox** of a worksheet takes it into the run. In a new workbook all of them are chosen. Each one makes one presentation.
 - **Select all** takes or leaves out all of them. During a search it reads **Select all results** and applies to those in sight.
 - **Search worksheets** narrows the list down. What you chose outside the search stays chosen.
 

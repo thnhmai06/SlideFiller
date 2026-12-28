@@ -50,5 +50,5 @@ Thường thì một cột là đủ. Nếu gắn nhiều cột, cột đầu ti
 | Thông báo | Cách xử lý |
 |---|---|
 | Chưa gắn cột vào placeholder | Thêm một cột, hoặc cứ để vậy nếu muốn giữ dấu ngoặc trên slide |
-| Không worksheet nào đã chọn có cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng worksheet ở bước 1. Nếu không, chữ sẽ để trống |
+| Không worksheet nào đã chọn có cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng worksheet ở bước 2. Nếu không, chữ sẽ để trống |
 | Slide mẫu không còn placeholder này | Placeholder đã bị đổi tên hoặc xóa trong PowerPoint. Chọn cái mới ở **Chuyển sang placeholder khác…**, hoặc bấm **Bỏ quy tắc** |

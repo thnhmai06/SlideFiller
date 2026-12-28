@@ -50,5 +50,5 @@ Conditions, lists and fields of a JSON value are written in the template. See [P
 | Notice | What to do |
 |---|---|
 | No column is assigned to this placeholder | Add one, or leave it if the braces should stay on the slide |
-| No chosen worksheet has the assigned columns | Check the names, or choose the right worksheet in step 1. The text would be empty |
+| No chosen worksheet has the assigned columns | Check the names, or choose the right worksheet in step 2. The text would be empty |
 | The template slide no longer has this placeholder | It was renamed or removed in PowerPoint. Pick the new one in **Move to another placeholder…**, or click **Remove rule** |

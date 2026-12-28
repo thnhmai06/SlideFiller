@@ -23,6 +23,10 @@ src/i18n/        en and vi, one file for each feature
 - **A run is a tree** in Progress and Results: run, template slide, workbook, worksheet, row. A run always shows its
   template slides, also with one. There is no command for a template or a workbook: theirs go to the worksheets under
   them. A name is unique inside its parent only, so what keys or compares a worksheet takes its template too (`keyOf`).
+  A vertical line marks each open level while the pointer is on the run, and only the innermost one otherwise
+  (`.kit-run__body` in `ui-kit.css`).
+- **One of a kind is open at a time**, and what is opened is scrolled into view (`reveal` of `Fold`). The preview of the rows
+  in New is the exception: the page stays where it is.
 - **Large runs.** Events come in batches, components subscribe to the least they need, rows are memoised and long lists
   draw only what is visible. A worksheet that never came near is an empty row (`use-near.ts`), in New too, so dragging
   and the order still see all rows. What moves many rows at once reads all sizes before it writes any (`leaving.tsx`):
@@ -47,7 +51,8 @@ src/i18n/        en and vi, one file for each feature
 - **New is built of boxes**, one for each template slide, each with its workbooks and their worksheets
   (`features/create/draft.ts`). No two boxes have the same slide: the picker greys it, and the daemon's
   `Generation.TemplateRepeated` blocks the run. A workbook that several boxes have is read once and its password asked
-  once, while ticks and row filters stay with the box (`draft-store.ts`). A draft of an earlier build is not taken over.
+  once, while ticks and row filters stay with the box (`draft-store.ts`). A template dropped into the window makes a box, a workbook
+  goes into the open one. A draft of an earlier build is not taken over.
 - **Columns are suggested by name.** The one named like the target comes first, then those that share the most letters with
   it. For a picture, the columns with a word such as *photo*, *ảnh* or *link* come before the latter (`isPictureColumn` in
   `features/create/draft.ts`). The words are listed in the user guide too, so change both.

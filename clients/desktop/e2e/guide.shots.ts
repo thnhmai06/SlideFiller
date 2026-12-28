@@ -88,6 +88,9 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         await app.evaluate(
           ([from, to]) => {
             for (const input of document.querySelectorAll("input")) input.value = input.value.replace(from, to);
+            const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            for (let text = texts.nextNode(); text; text = texts.nextNode())
+              if (text.nodeValue?.includes(from)) text.nodeValue = text.nodeValue.replace(from, to);
           },
           [files.documents, "/home/laura/Documents"],
         );
@@ -128,6 +131,7 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         await button(rules.template.preview).click();
         await shot("preview", app.getByRole("dialog"));
         await app.keyboard.press("Escape");
+        await button(rules.template.preview).blur();
       });
       await step(2, create.steps.data, async () => {
         files.next([join(files.documents, workbook)]);
@@ -165,11 +169,12 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         performance: { maxConcurrentWorksheets: 1 },
       });
       await app.getByRole("button", { name: create.footer.run, exact: true }).click();
-      // The run, its workbook and its worksheet, each inside the one before.
-      const name = workbook.replace(".xlsx", "");
+      // The run, its template slide, its workbook and its worksheet, each inside the one before. A run is named after its template.
+      const name = template.replace(".pptx", "");
+      const book = workbook.replace(".xlsx", "");
       const row = (name: string) => app.getByRole("button", { name, exact: true });
       const open = async () => {
-        for (const item of [row(name).first(), row(name).last(), row(sheet)])
+        for (const item of [row(name).first(), row(name).last(), row(book), row(sheet)])
           if ((await item.getAttribute("aria-expanded")) !== "true") await item.click();
       };
       await open();
@@ -206,7 +211,7 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       };
       const [drawn] = await draw(join(files.documents, template), [1]);
       await copyFile(drawn, join(folder, "template.png"));
-      const made = await draw(join(slides, name, `${sheet}.pptx`), [1, 2]);
+      const made = await draw(join(slides, name, book, `${sheet}.pptx`), [1, 2]);
       await app.keyboard.press("Escape");
       await drawOverview(app, { ...overview, template: drawn, slides: made }, join(folder, "overview.png"));
       if (language === "en") await drawOverview(app, README_OVERVIEW, join(README, "overview.png"));

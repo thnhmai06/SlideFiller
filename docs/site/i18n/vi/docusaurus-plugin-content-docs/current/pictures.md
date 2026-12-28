@@ -91,7 +91,7 @@ Tọa độ thấp là phía trái hoặc phía trên của ảnh, tọa độ c
 
 | Thông báo | Cách xử lý |
 |---|---|
-| Không worksheet nào đã chọn có cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng worksheet ở bước 1 |
+| Không worksheet nào đã chọn có cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng worksheet ở bước 2 |
 | Không tìm thấy ảnh thay thế của … | File đã bị di chuyển hoặc xóa. Hãy chọn lại |
 | Slide mẫu không còn shape … | Shape đã bị đổi tên hoặc xóa trong PowerPoint. Chọn shape mới ở **Chuyển sang shape khác…**, hoặc bấm **Bỏ quy tắc** |
 

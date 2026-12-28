@@ -8,7 +8,7 @@ Log cho biết điều gì đã xảy ra và vào lúc nào. Đây là nơi cầ
 
 | Log của | Chứa gì |
 |---|---|
-| Lượt chạy | Lúc bắt đầu, tạm dừng, từng worksheet đã xong, lúc mất mạng, và tổng kết ở cuối |
+| Lượt chạy | Lúc bắt đầu, tạm dừng, từng worksheet đã xong kèm mẫu của nó, lúc mất mạng, và tổng kết ở cuối. Khi có nhiều slide mẫu, log có thêm một dòng mỗi khi xong một mẫu |
 | Workbook | File có mở được hay không |
 | Worksheet | Đọc được bao nhiêu hàng, cột và placeholder nào không khớp, presentation được lưu lúc nào, vì sao bị lỗi |
 | Hàng | Từng bước: đã thử cột nào, tải và thử lại ra sao, cắt theo cách nào, và tổng kết ở cuối |

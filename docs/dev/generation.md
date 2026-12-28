@@ -24,6 +24,10 @@ run name or presentation name.
 - What can only be found later, such as a workbook that is open in Excel when the job starts, becomes the error of the
   job.
 
+A group of jobs (`Workflow.Groups`) is a template slide here. The lines about a finished or failed worksheet are in the log of
+the run and name the template first. `Run.TemplateDone` follows when every worksheet of a template is over, but only in a run
+with several: with one, the last line of the run says the same.
+
 The input of a run (`GenerationInput`) is stored with it, so later changes to a form do not touch it.
 
 ## Where a job goes on
