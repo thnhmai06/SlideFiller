@@ -18,8 +18,10 @@ download, and in a folder of the system such as `/opt`. A build that Velopack di
 folder.
 
 `bun run pack` in `clients/desktop` makes the package of the system it runs on, with Velopack. The channel of the updates
-is the name of the system, such as `linux-x64`. `package.yml` runs it for all six systems, for a release or when it
-is started by hand, never on a push. Start it after a change of a library, of the build of the daemon or of the packaging.
+is the name of the system, such as `linux-x64`. Only the package of macOS x64 is made on another system, macOS arm64, with
+`--arch x64`, because the Intel machines take twice as long. Its daemon is tested there with Rosetta; an Intel machine runs
+only the tests of a pull request, not the package. `package.yml` makes all six packages, for a release or when it is started
+by hand, never on a push. Start it after a change of a library, of the build of the daemon or of the packaging.
 `release.yml` puts the packages in a draft release when it is started by hand, and adds them to a release that is published
 without. GitHub shows the buttons for both only once the files are on the default branch.
 

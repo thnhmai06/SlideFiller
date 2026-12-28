@@ -31,7 +31,7 @@ jobs:
           - { name: windows-arm64, runner: windows-11-arm }
           - { name: linux-x64, runner: ubuntu-22.04 } # the oldest one: an AppImage needs the glibc it was built with
           - { name: linux-arm64, runner: ubuntu-22.04-arm }
-          - { name: macos-x64, runner: macos-26-intel }
+          - { name: macos-x64, runner: macos-latest, options: --arch x64 } # the Intel machines take twice as long
           - { name: macos-arm64, runner: macos-latest }
     steps:
       - uses: actions/checkout@v7
@@ -51,7 +51,12 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev squashfs-tools
       - run: bun install --frozen-lockfile
         working-directory: clients/desktop
-      - run: bun run pack
+      - name: Prepare to build and run programs of Intel
+        if: matrix.name == 'macos-x64'
+        run: |
+          rustup target add x86_64-apple-darwin
+          arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+      - run: bun run pack ${{ matrix.options }}
         working-directory: clients/desktop
         env:
           RELEASE_DATE: ${{ inputs.date }}

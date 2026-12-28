@@ -10,6 +10,11 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - The lists of **Add workbook** and **Add template file** show the folder of each file.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
 
+### Fixed
+
+- On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
+  from Homebrew was installed.
+
 ## [2.0.0-beta.2]
 
 ### Added
