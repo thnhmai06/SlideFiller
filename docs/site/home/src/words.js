@@ -154,7 +154,7 @@ const EN = [
     "Công cụ tự động tạo hàng loạt bài thuyết trình từ các mẫu.",
     "A tool that makes presentations in bulk from templates.",
   ],
-  ["Vì sao lại có SlideFiller", "Why SlideFiller exists"],
+  ["Câu chuyện của SlideFiller", "The story of SlideFiller"],
   ["Tác giả của SlideFiller", "Author of SlideFiller"],
   [
     "Ở trường mình từng học, cứ đến lễ khen thưởng hay hội nghị là lại phải làm trình chiếu. Mỗi người được vinh danh có một slide, với tên, thành tích và ảnh. Có đợt lên tới hàng nghìn slide.",

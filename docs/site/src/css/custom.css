@@ -29,6 +29,8 @@
   --header-ink: #fff;
   --header-line: #33438a;
   --header-field: #17214a;
+  /* White on the light blue of the dark theme is hard to read. */
+  --search-local-hit-active-color: #0b1247;
 }
 
 /* The pictures of the app are light and need an edge on both themes; badges do not. */
@@ -39,7 +41,8 @@
 
 /* The header and the footer: the colours, type and sizes of the home page. */
 .navbar {
-  padding: 0 max(5vw, 16px);
+  /* From edge to edge, the logo above the sidebar. */
+  padding: 0 20px;
   background: var(--header-bg);
   color: var(--header-ink);
   border-bottom: 1px solid var(--header-line);
@@ -49,8 +52,6 @@
 
 .navbar__inner {
   width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
   align-items: center;
   justify-content: flex-start;
   flex-wrap: nowrap;
@@ -204,9 +205,9 @@
   pointer-events: none;
 }
 
-@media (min-width: 1001px) {
-  .header-language {
-    margin-right: -14px;
+@media (min-width: 1101px) {
+  .header-search .navbar__search-input {
+    width: clamp(200px, 100vw - 960px, 480px);
   }
 }
 

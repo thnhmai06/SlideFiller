@@ -1,5 +1,5 @@
-// The header of the home page: logo, search, links, theme, language. Ejected, because Docusaurus puts the
-// theme button and the search box after all items, and its language menu cannot remember the choice.
+// The header of the home page: logo, links, theme, language, and the search box at the right end. Ejected, because Docusaurus has no
+// place for the theme button before the language menu, and its language menu cannot remember the choice.
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { useLocation } from "@docusaurus/router";
 import { useThemeConfig } from "@docusaurus/theme-common";
@@ -50,14 +50,14 @@ export default function NavbarContent() {
   return (
     <div className="navbar__inner">
       <Logo />
-      <div className="header-search">
-        <SearchBar />
-      </div>
       {items.map((item, i) => (
         <NavbarItem {...item} key={i} />
       ))}
       <ColorModeToggle />
       <Language />
+      <div className="header-search">
+        <SearchBar />
+      </div>
       {!mobileSidebar.disabled && <MobileSidebarToggle />}
     </div>
   );

@@ -44,6 +44,10 @@
 .top a:hover {
   text-decoration: underline;
 }
+.top a[aria-current] {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
 .head {
   padding-inline: max(5vw, 16px);
 }

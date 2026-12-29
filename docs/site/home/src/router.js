@@ -1,5 +1,5 @@
 /* One document gives the three pages; moving between them uses the History API, with real links. */
-import { $ } from "./dom.js";
+import { $, $$ } from "./dom.js";
 import { en, onLanguage } from "./language.js";
 import { PAGES } from "./pages.js";
 import { unfold } from "./brand.js";
@@ -18,6 +18,8 @@ const head = () => {
 const show = () => {
   const view = current();
   for (const id in PAGES) $("#" + id).hidden = id !== view;
+  /* The page that is open is underlined in the header. */
+  for (const a of $$(".top > a:not(.logo)")) a.ariaCurrent = viewAt(a.pathname) === view ? "page" : null;
   $("#last .btn").hidden = view === "download";
   $(".reveal").style.cursor = view === "home" ? "default" : "";
   head();

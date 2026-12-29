@@ -21,10 +21,10 @@ export const PAGES = {
   },
   about: {
     path: "/SlideFiller/about/",
-    vi: ["Giới thiệu và ủng hộ · SlideFiller", "Vì sao lại có SlideFiller, và cách ủng hộ, đóng góp cho dự án."],
+    vi: ["Giới thiệu và ủng hộ · SlideFiller", "Câu chuyện của SlideFiller, và cách ủng hộ, đóng góp cho dự án."],
     en: [
       "About and support · SlideFiller",
-      "Why SlideFiller exists, and how to support and contribute to the project.",
+      "The story of SlideFiller, and how to support and contribute to the project.",
     ],
   },
 };
