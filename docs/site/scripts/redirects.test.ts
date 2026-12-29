@@ -5,7 +5,7 @@ const files = redirects(["", "install/"], ["", "install/"]);
 
 /** Runs the script of a redirect page and returns where it goes. */
 function follow(file: string, { languages = ["en-US"], stored = null as string | null, forbidden = false } = {}) {
-  const script = /<script>([\s\S]*)<\/script>/.exec(files.get(file)!)![1];
+  const script = files.get(file)!.split("<script>")[1].split("</script>")[0];
   let target = "";
   const location = { search: "?a=1", hash: "#b", replace: (to: string) => (target = to) };
   const localStorage = {
