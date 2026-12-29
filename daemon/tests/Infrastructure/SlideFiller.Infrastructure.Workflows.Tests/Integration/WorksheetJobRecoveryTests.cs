@@ -849,7 +849,7 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		harness.Events.On = @event =>
 		{
 			if (@event is not RowProgressed
-			    { Status: RowStatus.Processing } started || started.Row != slide) return;
+			    { Status: RowStatus.Processing, Stage: RowStage.None } started || started.Row != slide) return;
 			harness.Events.On = null;
 			harness.Runtime.Pause([started.Run]);
 		};

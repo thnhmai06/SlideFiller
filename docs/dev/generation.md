@@ -118,7 +118,11 @@ than a rule that fits in one sentence.
   under a temporary name that no save deletes, and takes the name of its hash when its slide is made. The slides take them
   in order. All worksheets together work on half as many pictures at a
   time as the processor has cores, so the user can go on working. Cutting and encoding is most of the time of a run
-  with pictures. A stage is told only for the row at work.
+  with pictures.
+- **Rows ahead** (`RowsAhead`). A row whose pictures are downloaded or cropped before its turn is told as `Processing`
+  with that stage, and as `Waiting` once all of it is done; in its turn it is `Processing` again. A picture that was
+  already there is no work. Work cut off by a pause, a stop or a failure is not told as done: clients forget the rows of
+  a worksheet that stops running, and `RunBoard` keeps the rows at work for `run.list` until then.
 - **Log and warnings.** The user set up a text or a picture and expects it on the slide, so a warning means: the result is
   not that. Everything on the way there is `Information`, also a failure of the app that another crop or column made good. Each step
   is a line of its own (`ItemContents`), and none holds what is in a cell: only the name of the column. The pictures of the

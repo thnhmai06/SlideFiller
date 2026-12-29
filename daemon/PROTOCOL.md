@@ -182,7 +182,7 @@ then `Pending`, then `Paused`, then `Failed`, then `Cancelled`. It is `Complete`
 ## Reading runs
 
 ```ts
-run.list  {}  ->  { revision: number, runs: Run[] }
+run.list  {}  ->  { revision: number, runs: Run[], rows: RowProgress[] }   // RowProgress: the body of run.row.progressed
 ```
 
 Every run with its whole tree. There is no filter. Rows are not in the tree: the finished ones are lines of the log file.
@@ -429,7 +429,7 @@ resumes by itself.
 "run.worksheet.reordered"  { revision, run: Name, worksheets: WorksheetName[] } // the whole queue of the run
 
 "run.row.progressed"  { run: Name, template: Name, workbook: Name, worksheet: Name, row: number, slide: number | null,
-                               status: "Processing" | "Done",
+                               status: "Processing" | "Waiting" | "Done",
                                stage: "None" | "Downloading" | "WaitingForNetwork" | "CroppingImage" | "SavingSlide" }
 
 "settings.changed"           { revision, settings: Settings }
@@ -442,8 +442,12 @@ resumes by itself.
   `order`.
 - Progress may skip numbers: `current` may go from 14 to 17. A change of status is never skipped.
 - One change of a worksheet is told for the worksheet, then its workbook, then its template, then its run.
-- `run.row.progressed` is about the row being made right now. It is not stored, so it has no `revision`. When a
-  worksheet stops being `Running`, forget its unfinished row.
+- `run.row.progressed` is about a row at work, and a worksheet has several at once: the one being made, and the next
+  ones, whose pictures are got ready ahead. Such a row is `Processing` while that is done (`Downloading`,
+  `WaitingForNetwork` or `CroppingImage`), `Waiting` once it is done, and `Processing` again in its turn. Keep one entry
+  for each row until it is `Done`. When a worksheet stops being `Running`, forget all its unfinished rows.
+- A row event has no `revision`. `rows` of `run.list` holds the rows at work at that moment; an event you got for the
+  same row since wins over it.
 - `row` is the row of the worksheet, and `slide` the slide it became, known once the row is `Done`.
 
 ## Revision, connecting and losing the connection

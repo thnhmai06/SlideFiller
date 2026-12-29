@@ -98,6 +98,8 @@ Bấm vào một hàng để xem log của nó: từng đoạn chữ, từng ả
 
 Tình trạng của hàng đang làm cho biết việc đang diễn ra: **Đang tải ảnh**, **Đang chờ mạng**, **Đang cắt ảnh**, **Đang lưu**, hoặc chỉ là **Đang xử lý**. Hàng đã làm là **Xong**, hoặc **Lỗi** nếu worksheet bị lỗi ở hàng đó.
 
+Ảnh của vài hàng kế tiếp được tải và cắt trước khi tới lượt, nên có thể có nhiều hàng cùng **Đang xử lý**. Ảnh sẵn sàng rồi thì hàng đó hiện **Đang chờ** cho tới lượt. Khi bạn tạm dừng hoặc dừng, các hàng chưa xong không còn trong danh sách.
+
 **Đến hàng** hiện ra khi có hơn mười hàng. Gõ số và danh sách tự cuộn theo; nhấn <kbd>Enter</kbd> để tới ngay. Ứng dụng cho biết khi hàng đó chưa được tạo hoặc không tồn tại.
 
 ## Worksheet bị lỗi {#failed-worksheet}

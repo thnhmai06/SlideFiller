@@ -59,6 +59,19 @@
           }
         ]
       }
+    ],
+    "rows": [
+      {
+        "run": "Điểm HK2",
+        "template": "DiemHK2-mau",
+        "workbook": "DiemHK2",
+        "worksheet": "Lop10C",
+        "row": 15,
+        "slide": null,
+        "status": "Waiting",
+        "stage": "None",
+        "timestamp": "2026-12-24T09:15:00+07:00"
+      }
     ]
   },
   "run.pause": [

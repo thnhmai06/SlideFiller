@@ -14,12 +14,15 @@
 
 namespace SlideFiller.Domain.Generation.Jobs;
 
-/// <summary>What happens to the slide being made.</summary>
+/// <summary>What happens to a row at work.</summary>
 public enum RowStatus
 {
 	/// <summary>It is being made.</summary>
 	Processing,
 
 	/// <summary>It is finished.</summary>
-	Done
+	Done,
+
+	/// <summary>What was got ready ahead is done, and its turn has not come.</summary>
+	Waiting
 }

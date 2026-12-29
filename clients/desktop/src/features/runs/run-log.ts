@@ -24,13 +24,16 @@ export type RunLog = {
   books: Record<string, Line[]>;
   sheets: Record<string, SheetLog>;
 };
-/** The row a worksheet is making. */
-export type Live = { row: number; stage: Events["run.row.progressed"]["stage"] };
+type Progress = Events["run.row.progressed"];
+/** A row at work: the one being made, or one whose pictures are got ready ahead. */
+export type Live = { row: number; status: Exclude<Progress["status"], "Done">; stage: Progress["stage"] };
+/** The rows at work of one worksheet, by row. */
+export type LiveRows = Record<number, Live>;
 
 export type LogState = {
   /** The logs that are open somewhere. */
   logs: Record<Name, RunLog>;
-  live: Record<string, Live>;
+  live: Record<string, LiveRows>;
 };
 
 const READ_DELAY = 100;
@@ -58,17 +61,58 @@ export function createRunLogs(client: DaemonClient, mirror: StoreApi<Mirror>, fi
   });
 
   // Rows pass by the dozen each second; only where a worksheet is now matters.
-  let live: Record<string, Live> | null = null;
+  let live: Record<string, LiveRows> | null = null;
   const showLive = pace(LIVE_DELAY, () => {
     store.setState({ live: live ?? {} });
     live = null;
   });
-  client.on("run.row.progressed", (body) => {
+  const change = (key: string, to: (rows: LiveRows) => void) => {
     live ??= { ...store.getState().live };
     showLive.ask();
-    const key = keyOf(body);
-    if (body.status === "Processing") live[key] = { row: body.row, stage: body.stage };
+    const rows = { ...live[key] };
+    to(rows);
+    if (Object.keys(rows).length) live[key] = rows;
     else delete live[key];
+  };
+  // The daemon writes events apart from replies, so the rows read on connecting can be older than an event that came
+  // before them. Until they are read, this holds the rows and the stopped worksheets the events told of.
+  let heard: Set<string> | null = new Set();
+  const follow = ({ row, status, stage, ...at }: Progress) =>
+    change(keyOf(at), (rows) => {
+      if (status === "Done") delete rows[row];
+      else rows[row] = { row, status, stage };
+    });
+  client.on("run.row.progressed", (body) => {
+    heard?.add(`${keyOf(body)}\n${body.row}`);
+    follow(body);
+  });
+  client.on("run.worksheet.changed", ({ run, template, workbook, worksheet }) => {
+    if (worksheet.status === "Running") return;
+    const key = keyOf({ run, template, workbook, worksheet: worksheet.name });
+    heard?.add(key);
+    change(key, (rows) => {
+      for (const row of Object.keys(rows)) delete rows[Number(row)];
+    });
+  });
+  const start = (rows: Progress[]) => {
+    for (const read of rows) {
+      const key = keyOf(read);
+      if (!heard?.has(key) && !heard?.has(`${key}\n${read.row}`)) follow(read);
+    }
+  };
+  start(mirror.getState().rows);
+  mirror.subscribe((now, before) => {
+    if (now.rows === before.rows) return;
+    start(now.rows);
+    heard = null;
+  });
+  client.onConnection((connected) => {
+    // A daemon that was away has forgotten its rows.
+    if (!connected) return;
+    showLive.cancel();
+    live = null;
+    heard = new Set();
+    store.setState({ live: {} });
   });
 
   class Follower {
@@ -231,8 +275,8 @@ function parse(raw: string): { at: At; line: Line } | null {
 export type Row = { row: number; slide: number | null; lines: Line[]; live: Live | null };
 const NO_LINES: Line[] = [];
 
-/** The rows with a slide in the file, by slide, and at the end the one being made. */
-export function rowsOf(log: SheetLog | undefined, sheet: { status: string; current: number }, live?: Live): Row[] {
+/** The rows with a slide in the file, by slide, and at the end those at work, by row. */
+export function rowsOf(log: SheetLog | undefined, sheet: { status: string; current: number }, live?: LiveRows): Row[] {
   const rows: Row[] = [];
   if (log) {
     for (const [row, slide] of log.slides) {
@@ -241,8 +285,13 @@ export function rowsOf(log: SheetLog | undefined, sheet: { status: string; curre
     }
     rows.sort((a, b) => (a.slide as number) - (b.slide as number));
   }
-  if (sheet.status === "Running" && live && !rows.some(({ row }) => row === live.row)) {
-    rows.push({ row: live.row, slide: null, lines: log?.rows.get(live.row) ?? NO_LINES, live });
+  if (sheet.status === "Running" && live) {
+    const made = new Set(rows.map(({ row }) => row));
+    // By row, as numbers are the keys.
+    for (const now of Object.values(live)) {
+      if (!made.has(now.row))
+        rows.push({ row: now.row, slide: null, lines: log?.rows.get(now.row) ?? NO_LINES, live: now });
+    }
   }
   return rows;
 }

@@ -95,7 +95,7 @@ export const log: typeof en = {
   rows: {
     of: (sheet) => `Các hàng của ${sheet}`,
     name: (row) => `Hàng ${row}`,
-    state: { Error: "Lỗi", Processing: "Đang xử lý", Done: "Xong" },
+    state: { Error: "Lỗi", Waiting: "Đang chờ", Processing: "Đang xử lý", Done: "Xong" },
     stage: {
       None: "Đang xử lý",
       Downloading: "Đang tải ảnh",

@@ -165,10 +165,10 @@ internal sealed class ImageCache(
 	///     (including cancellation) and never produces an unobserved task exception. Safe to call repeatedly
 	///     with the same source — the underlying cache is shared.
 	/// </summary>
-	public void Prefetch(Uri source)
+	public Task Prefetch(Uri source, Action<DownloadStep>? watch = null)
 	{
 		_network.Expect(source);
-		_ = PrefetchAsync(source);
+		return PrefetchAsync(source, watch);
 	}
 
 	#region Private helpers
@@ -432,12 +432,12 @@ internal sealed class ImageCache(
 		}
 	}
 
-	private async Task PrefetchAsync(Uri source)
+	private async Task PrefetchAsync(Uri source, Action<DownloadStep>? watch)
 	{
 		try
 		{
 			// Its failure is kept for the row it was fetched for.
-			await FetchOnceAsync(source, null, _cts.Token).ConfigureAwait(false);
+			await FetchOnceAsync(source, watch, _cts.Token).ConfigureAwait(false);
 		}
 		catch (Exception ex)
 		{

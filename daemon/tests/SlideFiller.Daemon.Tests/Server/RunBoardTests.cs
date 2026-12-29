@@ -17,6 +17,7 @@ using SlideFiller.Application.Workflows.Models;
 using SlideFiller.Domain.Workflows.Control;
 using SlideFiller.Domain.Workflows.Jobs;
 using SlideFiller.Domain.Workflows.Workflows;
+using SlideFiller.Domain.Generation.Jobs;
 using SlideFiller.Protocol.Contract;
 using SlideFiller.Daemon.Server;
 using Xunit;
@@ -102,6 +103,34 @@ public sealed class RunBoardTests
 
 		told.Should().Equal("run.worksheet.deleted", "run.workbook.deleted", "run.template.deleted", "run.deleted");
 		board.List().Runs.Should().BeEmpty();
+	}
+
+	/// <summary>A client that connects in between hears of every row at work, until the worksheet stops running.</summary>
+	[Fact]
+	public void List_RowsAtWork_HoldsThemUntilTheyAreDoneOrTheWorksheetStops()
+	{
+		var runs = new FakeRuns();
+		var told = new List<object>();
+		var board = new RunBoard(runs.Shape, (_, body) => told.Add(body));
+		var run = runs.Add(1, 1);
+		board.Apply(runs.Added(run));
+		var row = new RowProgressed(run.Name, "Template 0", "Book 0", "S0", 2, null, RowStatus.Processing,
+			RowStage.Downloading, DateTimeOffset.UnixEpoch);
+		var waiting = row with { Row = 3, Status = RowStatus.Waiting, Stage = RowStage.None };
+
+		board.Apply(waiting);
+		board.Apply(row);
+
+		board.List().Rows.Should().Equal(row, waiting);
+		told.OfType<RowProgressed>().Should().Equal(waiting, row);
+
+		board.Apply(row with { Status = RowStatus.Done, Slide = 2 });
+
+		board.List().Rows.Should().Equal(waiting);
+
+		board.Apply(new Told.JobChanged(run.Name, run.Jobs[0] with { Status = Status.Paused }));
+
+		board.List().Rows.Should().BeEmpty();
 	}
 
 	/// <summary>An address fits when the file is in that workbook of that template of that run.</summary>
