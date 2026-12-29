@@ -68,23 +68,22 @@ const plain = () => {
 const frame = () => {
   for (const element of $$("#home p,#home li,#download p,#about p,#last p")) {
     if (element.closest(".slide,.page,.award,.npo") || element.id) continue;
-    for (const node of [...element.childNodes])
-      if (node.nodeType === Node.TEXT_NODE) {
-        const full = node.data,
-          found = [...full.matchAll(KEY)];
-        if (!found.length) continue;
-        const added = [];
-        found.forEach((m, i) => {
-          const hole = m[0][0] === "{";
-          added.push(
-            el(hole ? "code" : "em", hole ? "hole" : "", m[0]),
-            new Text(full.slice(m.index + m[0].length, found[i + 1]?.index)),
-          );
-        });
-        node.data = full.slice(0, found[0].index);
-        node.after(...added);
-        framed.push([node, full, added]);
-      }
+    for (const node of [...element.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE)) {
+      const full = node.data,
+        found = [...full.matchAll(KEY)];
+      if (!found.length) continue;
+      const added = [];
+      found.forEach((m, i) => {
+        const hole = m[0][0] === "{";
+        added.push(
+          el(hole ? "code" : "em", hole ? "hole" : "", m[0]),
+          new Text(full.slice(m.index + m[0].length, found[i + 1]?.index)),
+        );
+      });
+      node.data = full.slice(0, found[0].index);
+      node.after(...added);
+      framed.push([node, full, added]);
+    }
   }
 };
 

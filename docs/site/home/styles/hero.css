@@ -232,7 +232,7 @@
   position: absolute;
   inset: 0;
   background: var(--c);
-  opacity: light-dark(0.4, 0.22);
+  opacity: 0.38;
   transform-origin: 0 0;
   transform: scaleX(var(--p, 0));
 }
@@ -240,9 +240,6 @@
   :root:not([data-theme="light"]) .seg::before {
     opacity: 0.22;
   }
-}
-.seg::before {
-  opacity: 0.38;
 }
 :root[data-theme="dark"] .seg::before {
   opacity: 0.22;

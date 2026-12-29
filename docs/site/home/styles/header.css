@@ -220,7 +220,7 @@ li em {
 .runs-on {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 14px;
   align-items: center;
   margin-top: 16px;
   font-size: 15px;
@@ -232,9 +232,6 @@ li em {
 .os .ic {
   width: 24px;
   height: 24px;
-}
-.runs-on {
-  gap: 8px 14px;
 }
 .line {
   display: block;

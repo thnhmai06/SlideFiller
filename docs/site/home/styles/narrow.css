@@ -47,7 +47,7 @@
     display: none;
   }
   .seg:last-child {
-    border-radius: 0 0 14px 0;
+    border-radius: 0 0 14px;
   }
   .lab {
     grid-template-columns: minmax(0, 1fr);

@@ -1,8 +1,6 @@
 /* app + end */
 .app {
   background: var(--field);
-}
-.app {
   padding-block: clamp(40px, 6vw, 88px);
 }
 /* small until it is reached, then it jumps to its size with a little swing, as the film on hypr.land does */
@@ -87,6 +85,7 @@
 .foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px 28px;
   margin-top: 48px;
   font-weight: 500;
@@ -94,9 +93,6 @@
 .foot a {
   min-height: 44px;
   display: inline-flex;
-  align-items: center;
-}
-.foot {
   align-items: center;
 }
 .foot .copy a {

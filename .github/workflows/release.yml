@@ -76,3 +76,16 @@ jobs:
             gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "SlideFiller ${TAG#v}" --notes-file packages/notes.md
           fi
           gh release upload "$TAG" packages/SlideFiller-* packages/releases.*.json
+
+  # The home page shows the latest release. A draft is not one yet.
+  website:
+    needs: [ check, upload ]
+    if: ${{ !cancelled() && !failure() && github.event_name == 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run docs.yml --ref main

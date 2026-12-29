@@ -1,4 +1,4 @@
-/* The colours of the logo. */
+/* The colours of the logo, and those, the type and the height of the home page's header. */
 :root {
   --ifm-color-primary: #0f6fd1;
   --ifm-color-primary-dark: #0e64bc;
@@ -7,6 +7,13 @@
   --ifm-color-primary-light: #107ae6;
   --ifm-color-primary-lighter: #1b84ef;
   --ifm-color-primary-lightest: #1e90ff;
+
+  --header-bg: #fff;
+  --header-ink: #0b1247;
+  --header-line: #b9d2ff;
+  --header-field: #e6f0ff;
+  --header-font: "Space Grotesk", system-ui, sans-serif;
+  --ifm-navbar-height: 79px;
 }
 
 [data-theme="dark"] {
@@ -17,6 +24,11 @@
   --ifm-color-primary-light: #6bb6ff;
   --ifm-color-primary-lighter: #7cbeff;
   --ifm-color-primary-lightest: #9dcfff;
+
+  --header-bg: #0b1020;
+  --header-ink: #fff;
+  --header-line: #33438a;
+  --header-field: #17214a;
 }
 
 /* The pictures of the app are light and need an edge on both themes; badges do not. */
@@ -26,22 +38,6 @@
 }
 
 /* The header and the footer: the colours, type and sizes of the home page. */
-:root {
-  --header-bg: #fff;
-  --header-ink: #0b1247;
-  --header-line: #b9d2ff;
-  --header-field: #e6f0ff;
-  --header-font: "Space Grotesk", system-ui, sans-serif;
-  --ifm-navbar-height: 79px;
-}
-
-[data-theme="dark"] {
-  --header-bg: #0b1020;
-  --header-ink: #fff;
-  --header-line: #33438a;
-  --header-field: #17214a;
-}
-
 .navbar {
   padding: 0 max(5vw, 16px);
   background: var(--header-bg);

@@ -125,12 +125,8 @@ export const startPlayer = () => {
   };
   const keyOf = (person) => en + person.name + "|" + person.role + "|" + person.city;
 
-  const seek = (at) => {
-    now = Math.max(0, Math.min(END, at));
-    const i = Math.min(people.length - 1, Math.floor(now / ROW)),
-      u = now - i * ROW,
-      person = people[i],
-      done = u >= DONE;
+  /* The table, the timeline and the slides already made. */
+  const drawRows = (i, u) => {
     rows.forEach((row, j) => row.classList.toggle("on", i === j));
     segments.forEach((segment, j) => {
       const x = Math.max(0, Math.min(1, (now - j * ROW) / ROW));
@@ -139,73 +135,90 @@ export const startPlayer = () => {
       $$(".tick", segment).forEach((tick, n) => tick.classList.toggle("on", x * ROW >= STOPS[n + 1]));
     });
     $("#head").style.left = (now / END) * 100 + "%";
-    put(live, en + "row" + i, () => {
-      const box = slide(person);
-      for (const field in HOLES) $(`[data-f=${field}]`, box).textContent = L(HOLES[field]);
-      return [box];
-    });
     slots.forEach((slot, j) => {
       const full = j < i || (j === i && share(u, TO) >= 1);
       put(slot, full ? keyOf(people[j]) : "", () => (full ? [slide(people[j])] : []));
     });
-
-    let what = `Đọc hàng ${i + 1}`;
-    for (const field in HOLES) {
-      const x = share(u, FLY[field]),
-        chip = chips[field];
-      chip.hidden = true;
-      const target = $(`[data-f=${field}]`, live),
-        source = $(`[data-f=${field}]`, rows[i]),
-        text = x >= 1 ? said(person, field) : L(HOLES[field]);
-      if (target.textContent !== text) target.textContent = text;
-      if (x > 0) what = person[field] ? FILLING[field](i + 1) : `Hàng ${i + 1}: ô trống, chỗ đó để trống`;
-      if (x > 0 && x < 1 && source.offsetParent) {
-        const style = getComputedStyle(target),
-          a = boxOf(source);
-        if (chip.textContent !== said(person, field)) chip.textContent = said(person, field);
-        chip.style.setProperty("--c", person.color);
-        chip.style.font = style.font;
-        place(chip, x, { x: a.x + 10, y: a.y + 15, k: 15 / parseFloat(style.fontSize) }, boxOf(target));
-      }
-    }
-    const x = share(u, PHOTO);
+  };
+  const drawField = (field, i, x) => {
+    const person = people[i],
+      chip = chips[field],
+      target = $(`[data-f=${field}]`, live),
+      source = $(`[data-f=${field}]`, rows[i]),
+      text = x >= 1 ? said(person, field) : L(HOLES[field]);
+    chip.hidden = true;
+    if (target.textContent !== text) target.textContent = text;
+    if (x <= 0 || x >= 1 || !source.offsetParent) return;
+    const style = getComputedStyle(target),
+      a = boxOf(source);
+    if (chip.textContent !== said(person, field)) chip.textContent = said(person, field);
+    chip.style.setProperty("--c", person.color);
+    chip.style.font = style.font;
+    place(chip, x, { x: a.x + 10, y: a.y + 15, k: 15 / parseFloat(style.fontSize) }, boxOf(target));
+  };
+  const drawPhoto = (i, x) => {
+    const { img } = people[i];
     face.hidden = true;
-    if (!person.img) {
-      if (x > 0) what = `Hàng ${i + 1}: không có ảnh, giữ hình của mẫu`;
-    } else {
-      const frame = $(".ph", live),
-        url = `${IMG}${person.img}.jpg`;
-      frame.firstChild.style.visibility = x >= 1 ? "" : "hidden";
-      if (x > 0) what = `Hàng ${i + 1}: đặt ảnh, căn theo khuôn mặt`;
-      if (x > 0 && x < 1) {
-        const b = boxOf(frame),
-          a = boxOf($(".pic", rows[i]));
-        if (face.dataset.u !== url) face.src = face.dataset.u = url;
-        face.style.cssText += `;width:${b.w}px;height:${b.h}px;border-radius:50%;max-width:none`;
-        place(face, x, { x: a.x + 10, y: a.y + 6, k: 38 / b.w }, b);
-      }
-    }
-    if (done) what = `Slide từ hàng ${i + 1}`;
-    const y = share(u, TO);
+    if (!img) return;
+    const frame = $(".ph", live),
+      url = `${IMG}${img}.jpg`;
+    frame.firstChild.style.visibility = x >= 1 ? "" : "hidden";
+    if (x <= 0 || x >= 1) return;
+    const b = boxOf(frame),
+      a = boxOf($(".pic", rows[i]));
+    if (face.dataset.u !== url) face.src = face.dataset.u = url;
+    face.style.cssText += `;width:${b.w}px;height:${b.h}px;border-radius:50%;max-width:none`;
+    place(face, x, { x: a.x + 10, y: a.y + 6, k: 38 / b.w }, b);
+  };
+  /* The finished slide on its way to the timeline. */
+  const drawCard = (i, x) => {
     card.hidden = true;
-    if (y > 0 && y < 1) {
-      const b = boxOf(slots[i]),
-        a = boxOf(live);
-      put(card, keyOf(person), () => [slide(person)]);
-      card.style.width = b.w + "px";
-      place(card, y, { x: a.x, y: a.y, k: a.w / b.w }, b);
-      card.style.opacity = 1;
-    }
+    if (x <= 0 || x >= 1) return;
+    const b = boxOf(slots[i]),
+      a = boxOf(live);
+    put(card, keyOf(people[i]), () => [slide(people[i])]);
+    card.style.width = b.w + "px";
+    place(card, x, { x: a.x, y: a.y, k: a.w / b.w }, b);
+    card.style.opacity = 1;
+  };
+  const drawButton = () => {
+    const [label, icon] = playing ? ["Tạm dừng", "hold"] : now >= END ? ["Chạy lại", "refresh"] : ["Tiếp tục", "go"];
+    if (playButton.dataset.say === label) return;
+    playButton.dataset.say = label;
+    playButton.title = label;
+    playButton.setAttribute("aria-label", label);
+    playButton.replaceChildren(ico(icon));
+  };
+  /* What happens at the time u of row i, in words. */
+  const tell = (i, u) => {
+    const person = people[i],
+      row = i + 1;
+    if (u >= DONE) return `Slide từ hàng ${row}`;
+    if (share(u, PHOTO) > 0)
+      return person.img ? `Hàng ${row}: đặt ảnh, căn theo khuôn mặt` : `Hàng ${row}: không có ảnh, giữ hình của mẫu`;
+    const field = Object.keys(HOLES).findLast((name) => share(u, FLY[name]) > 0);
+    if (!field) return `Đọc hàng ${row}`;
+    return person[field] ? FILLING[field](row) : `Hàng ${row}: ô trống, chỗ đó để trống`;
+  };
+
+  const seek = (at) => {
+    now = Math.max(0, Math.min(END, at));
+    const i = Math.min(people.length - 1, Math.floor(now / ROW)),
+      u = now - i * ROW,
+      what = tell(i, u);
+    put(live, en + "row" + i, () => {
+      const box = slide(people[i]);
+      for (const field in HOLES) $(`[data-f=${field}]`, box).textContent = L(HOLES[field]);
+      return [box];
+    });
+    drawRows(i, u);
+    for (const field in HOLES) drawField(field, i, share(u, FLY[field]));
+    drawPhoto(i, share(u, PHOTO));
+    drawCard(i, share(u, TO));
     caption.textContent = what;
     time.value = now;
     time.setAttribute("aria-valuetext", what);
-    const label = playing ? "Tạm dừng" : now >= END ? "Chạy lại" : "Tiếp tục";
-    if (playButton.dataset.say !== label) {
-      playButton.dataset.say = label;
-      playButton.title = label;
-      playButton.setAttribute("aria-label", label);
-      playButton.replaceChildren(ico(playing ? "hold" : now >= END ? "refresh" : "go"));
-    }
+    drawButton();
   };
 
   const advance = (stamp) => {

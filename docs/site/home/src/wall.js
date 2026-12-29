@@ -142,19 +142,21 @@ export const startWall = () => {
       $("button", tile).disabled = locked;
       tile.classList.toggle("busy", phase === 2);
     });
+  const blocked = () => !!(armed || state === "stop" || (state === "pause" && saving));
   /* The one button under the wall: pause, continue or run again. */
   const drawHold = () => {
     const end = saved >= total && total > 0,
       paused = state === "pause" && !saving,
-      fallen = !!phase && opened !== "net",
-      word = L(end ? "Chạy lại" : paused || fallen ? "Tiếp tục" : "Tạm dừng");
-    hold.setAttribute("aria-disabled", !end && !!(armed || state === "stop" || (state === "pause" && saving)));
+      waits = paused || (!!phase && opened !== "net"),
+      [word, icon] = end ? ["Chạy lại", "refresh"] : waits ? ["Tiếp tục", "go"] : ["Tạm dừng", "hold"],
+      say = L(word);
+    hold.setAttribute("aria-disabled", !end && blocked());
     hold.classList.toggle("due", phase === 2 && paused);
     wall.classList.toggle("paused", paused && !end && phase !== 1);
-    if (hold.dataset.say === word) return;
-    hold.dataset.say = word;
-    hold.classList.toggle("quiet", !paused && !fallen && !end);
-    hold.replaceChildren(ico(end ? "refresh" : paused || fallen ? "go" : "hold"), el("span", "", word));
+    if (hold.dataset.say === say) return;
+    hold.dataset.say = say;
+    hold.classList.toggle("quiet", icon === "hold");
+    hold.replaceChildren(ico(icon), el("span", "", say));
   };
 
   const clear = () => {
@@ -225,18 +227,19 @@ export const startWall = () => {
     );
   };
 
-  const cycle = (dt) => {
-    if (armed) {
-      if (saved >= total) {
-        armed = null;
-        light(null);
-      } else if (enough()) {
-        const kind = armed;
-        armed = null;
-        fall(kind);
-        return;
-      }
+  /* A case that waited happens as soon as there is enough to lose. */
+  const strike = () => {
+    if (saved >= total) {
+      armed = null;
+      light(null);
+    } else if (enough()) {
+      const kind = armed;
+      armed = null;
+      fall(kind);
     }
+  };
+  const cycle = (dt) => {
+    if (armed) strike();
     if (state === "stop") return;
     if (saving) {
       saving = Math.max(0, saving - dt);
@@ -289,7 +292,7 @@ export const startWall = () => {
   };
   hold.onclick = () => {
     if (saved >= total) $("#anew").click();
-    else if (armed || state === "stop" || (state === "pause" && saving)) return;
+    else if (blocked()) return;
     else if (state === "pause") {
       state = "run";
       if (phase === 2) {

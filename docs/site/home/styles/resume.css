@@ -130,6 +130,7 @@
   opacity: 1;
 }
 .falls > li {
+  position: relative;
   background: var(--field);
   border: 2px solid transparent;
   border-radius: 12px;
@@ -141,9 +142,6 @@
 }
 .falls > li.on {
   border-color: #1e90ff;
-}
-.falls > li {
-  position: relative;
 }
 .falls button {
   all: unset;
