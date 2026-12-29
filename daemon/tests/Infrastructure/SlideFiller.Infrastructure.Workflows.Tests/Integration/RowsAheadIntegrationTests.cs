@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
@@ -49,23 +49,14 @@ public sealed class RowsAheadIntegrationTests : IDisposable
 	public async Task Run_PicturesAreGotAhead_RowsAheadAreProcessingThenWaitingThenAtTheirTurn()
 	{
 		await using var harness = Harness(4);
-		Arrives(1);
-		using var downloading = new ManualResetEventSlim();
-		using var waiting = new ManualResetEventSlim();
-		harness.Events.On = @event =>
-		{
-			if (Rows(harness).Where(row => row is { Stage: RowStage.Downloading, Row: > 1 }).DistinctBy(row => row.Row)
-				    .Count() == 3) downloading.Set();
-			if (Rows(harness).Where(row => row.Status == RowStatus.Waiting).DistinctBy(row => row.Row).Count() == 3)
-				waiting.Set();
-			if (@event is not RowProgressed { Status: RowStatus.Done, Row: 1 }) return;
-
-			downloading.Wait(Timeout).Should().BeTrue("the pictures of the next three rows are being got");
-			foreach (var row in new[] { 2, 3, 4 }) Arrives(row);
-			waiting.Wait(Timeout).Should().BeTrue("the three rows are ready before their turn");
-		};
 
 		var workflow = await harness.StartAsync([_files.Plan(images: Pictures())]);
+		await UntilAsync(() => Count(harness, row => row is { Stage: RowStage.Downloading, Row: > 1 }) == 3,
+			"the pictures of the next three rows are being got");
+		foreach (var row in new[] { 2, 3, 4 }) Arrives(row);
+		await UntilAsync(() => Count(harness, row => row.Status == RowStatus.Waiting) == 3,
+			"the three rows are ready before their turn");
+		Arrives(1);
 		await harness.IdleAsync();
 
 		workflow.Status.Should().Be(Status.Complete, harness.ReadLog(workflow.Name));
@@ -120,32 +111,35 @@ public sealed class RowsAheadIntegrationTests : IDisposable
 		{
 			if (Volatile.Read(ref full) && path.EndsWith(".png.tmp")) throw new IOException("The disk is full.");
 		}));
-		Arrives(1);
-		using var downloading = new ManualResetEventSlim();
-		using var over = new ManualResetEventSlim();
-		harness.Events.On = @event =>
-		{
-			if (@event is RowProgressed { Row: 2, Stage: RowStage.Downloading }) downloading.Set();
-			if (@event is RowProgressed { Row: 2, Status: RowStatus.Waiting }) over.Set();
-			if (@event is not RowProgressed { Status: RowStatus.Done, Row: 1 }) return;
-
-			downloading.Wait(Timeout).Should().BeTrue("the picture of the next row is being got");
-			Volatile.Write(ref full, true);
-			Arrives(2);
-			over.Wait(Timeout).Should().BeTrue("nothing works on the row any more");
-		};
 
 		var workflow = await harness.StartAsync([_files.Plan(images: Pictures())]);
+		await UntilAsync(() => Count(harness, row => row is { Stage: RowStage.Downloading, Row: 2 }) == 1,
+			"the picture of the next row is being got");
+		Volatile.Write(ref full, true);
+		Arrives(2);
+		await UntilAsync(() => Count(harness, row => row.Status == RowStatus.Waiting) == 1,
+			"nothing works on the row any more");
+		Arrives(1);
 		await harness.IdleAsync();
 
+		// Row 1 meets the same full disk.
 		workflow.Status.Should().Be(Status.Failed, harness.ReadLog(workflow.Name));
-		Told(harness, 2).Should().StartWith([
+		Told(harness, 2).Should().Equal(
 			(RowStatus.Processing, RowStage.Downloading), (RowStatus.Processing, RowStage.CroppingImage),
-			(RowStatus.Waiting, RowStage.None)
-		]);
+			(RowStatus.Waiting, RowStage.None));
 	}
 
 	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
+
+	private static Task UntilAsync(Func<bool> condition, string what)
+	{
+		return WorkflowTestHarness.WaitUntilAsync(condition, Timeout, what, TestContext.Current.CancellationToken);
+	}
+
+	private static int Count(WorkflowTestHarness harness, Func<RowProgressed, bool> which)
+	{
+		return Rows(harness).Where(which).DistinctBy(row => row.Row).Count();
+	}
 
 	private static IEnumerable<RowProgressed> Rows(WorkflowTestHarness harness)
 	{

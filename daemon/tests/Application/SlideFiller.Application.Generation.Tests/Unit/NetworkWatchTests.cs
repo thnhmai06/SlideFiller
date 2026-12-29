@@ -182,7 +182,7 @@ public sealed class NetworkWatchTests : IDisposable
 		// Only once the wait for the first link is under way, so that is the one asked in full.
 		await waits.WaitAsync(Ct);
 		var ahead = new Uri("https://c.example/chi.png?token=1");
-		_cache.Prefetch(ahead);
+		_ = _cache.Prefetch(ahead);
 		while (!_network.Probed.Contains("HEAD https://c.example/")) await Task.Delay(20, Ct);
 		_network.IsGone = false;
 		await fetch;

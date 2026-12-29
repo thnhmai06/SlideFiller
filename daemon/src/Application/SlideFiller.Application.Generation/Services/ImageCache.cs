@@ -165,6 +165,9 @@ internal sealed class ImageCache(
 	///     (including cancellation) and never produces an unobserved task exception. Safe to call repeatedly
 	///     with the same source — the underlying cache is shared.
 	/// </summary>
+	/// <param name="source">The link to fetch.</param>
+	/// <param name="watch">Told each step of the fetch, if someone follows it.</param>
+	/// <returns>Ends when the fetch is over, whether it worked or not.</returns>
 	public Task Prefetch(Uri source, Action<DownloadStep>? watch = null)
 	{
 		_network.Expect(source);
