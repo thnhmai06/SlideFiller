@@ -27,7 +27,7 @@ const GUIDES = [
       table: [
         ["Name", "Role", "City", "Photo"],
         ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
-        ["Daniel Hughes", "Illustrator", "Dublin", "https://…"],
+        ["Marcus Reed", "Illustrator", "Dublin", "https://…"],
       ],
     },
   },
@@ -56,7 +56,7 @@ const README_OVERVIEW: Overview = {
   table: [
     ["Name", "Role", "City", "Photo"],
     ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
-    ["Daniel Hughes", "Software Engineer", "Toronto", "https://…"],
+    ["Marcus Reed", "Software Engineer", "Toronto", "https://…"],
   ],
   template: join(README, "template-1.png"),
   slides: [join(README, "result-1.png"), join(README, "result-2.png")],
@@ -175,7 +175,7 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
 
       // One worksheet after the other, and slow enough to be seen at work.
       await daemon.ask("settings.update", {
-        network: { maxBytesPerSecond: 4_000 },
+        network: { maxBytesPerSecond: 250_000 },
         performance: { maxConcurrentWorksheets: 1 },
       });
       await app.getByRole("button", { name: create.footer.run, exact: true }).click();

@@ -11,6 +11,8 @@ Tải hai file sau về cùng một thư mục:
 - [`NhanSu.xlsx`](pathname:///SlideFiller/samples/NhanSu.xlsx) là workbook. File có hai worksheet *Thiết kế* và *Hỗ trợ*, với các cột Họ tên, Chức vụ, Thành phố, Email và Ảnh.
 - [`TheNhanSu.pptx`](pathname:///SlideFiller/samples/TheNhanSu.pptx) là mẫu. Slide trong file có các placeholder `{{{Họ tên}}}`, `{{{Chức vụ}}}`, `{{{Thành phố}}}`, `{{{Email}}}` và một ảnh tròn tên *Ảnh*.
 
+Ảnh: [WOCinTech Chat](https://www.flickr.com/photos/wocintechchat/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), đã cắt.
+
 Mở ra xem hai file khớp với nhau thế nào, rồi đóng lại. Ảnh chân dung là link tới trang này nên máy cần có mạng.
 
 ## 2. Mẫu {#2-template}

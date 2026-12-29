@@ -9,6 +9,8 @@ SlideFiller tạo bài thuyết trình PowerPoint từ workbook Excel. Bạn thi
 
 ![Workbook và mẫu đi vào SlideFiller, mỗi hàng cho ra một slide](/img/vi/overview.png)
 
+Ảnh: [WOCinTech Chat](https://www.flickr.com/photos/wocintechchat/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), đã cắt.
+
 SlideFiller hợp với những việc mà bình thường bạn phải chép slide rồi gõ đè lên: thẻ nhân sự, giấy khen, bảng tên, trang giới thiệu sản phẩm, danh sách lớp.
 
 Ứng dụng chạy trên Windows, macOS và Linux, không cần Microsoft Office, và file của bạn không rời khỏi máy. Ứng dụng chỉ lên mạng để tải ảnh mà workbook dẫn link tới và để cập nhật.

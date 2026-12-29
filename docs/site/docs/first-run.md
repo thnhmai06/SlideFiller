@@ -11,6 +11,8 @@ Download both files into the same folder:
 - [`Staff.xlsx`](pathname:///SlideFiller/samples/Staff.xlsx), the workbook. It has the worksheets *Design* and *Support*, with the columns Name, Role, City, Email and Photo.
 - [`TeamCard.pptx`](pathname:///SlideFiller/samples/TeamCard.pptx), the template. Its slide has the placeholders `{{{Name}}}`, `{{{Role}}}`, `{{{City}}}` and `{{{Email}}}`, and a round picture named *Photo*.
 
+Photos: [WOCinTech Chat](https://www.flickr.com/photos/wocintechchat/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped.
+
 Open them to see how they fit together, then close them again. The photos are links to this site, so you need to be online.
 
 ## 2. Template
