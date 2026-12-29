@@ -67,6 +67,39 @@ internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine,
 		}
 	}
 
+	/// <inheritdoc />
+	public Task<Result<ITemplateSample>> SampleTemplateAsync(PresentationIdentifier identifier,
+		IReadOnlyCollection<int> slides, CancellationToken ct = default)
+	{
+		return Task.Run(() => Sample(identifier, slides), ct);
+	}
+
+	private Result<ITemplateSample> Sample(PresentationIdentifier identifier, IReadOnlyCollection<int> slides)
+	{
+		if (!Read(identifier.Path).TryGet(out var file, out var problem)) return problem;
+
+		// Slides are taken out of it, so it needs a stream that can grow.
+		var content = new MemoryStream();
+		using (file)
+		{
+			file.CopyTo(content);
+		}
+
+		content.Position = 0;
+		if (!Load(content, identifier, true, templateEngine).TryGet(out var loaded, out problem)) return problem;
+
+		try
+		{
+			using var presentation = (OpenXmlPresentation)loaded;
+			return TemplateSample.Take(presentation, slides, templateEngine);
+		}
+		// The parts are only parsed when they are read.
+		catch (Exception ex) when (IsDamage(ex))
+		{
+			return new TemplateProblem.Corrupt(identifier.Path);
+		}
+	}
+
 	/// <summary>Reads a presentation file whole, or says why it cannot be used.</summary>
 	internal static Result<MemoryStream> Read(string path)
 	{

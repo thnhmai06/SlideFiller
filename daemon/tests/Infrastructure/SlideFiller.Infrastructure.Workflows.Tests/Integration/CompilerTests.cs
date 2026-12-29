@@ -495,6 +495,12 @@ public sealed class CompilerTests : IAsyncDisposable
 			throw new NotSupportedException();
 		}
 
+		public Task<Result<ITemplateSample>> SampleTemplateAsync(PresentationIdentifier identifier,
+			IReadOnlyCollection<int> slides, CancellationToken ct = default)
+		{
+			throw new NotSupportedException();
+		}
+
 		public Task<Result<PresentationSummary>> SummarizePresentationAsync(PresentationIdentifier identifier,
 			CancellationToken ct = default)
 		{

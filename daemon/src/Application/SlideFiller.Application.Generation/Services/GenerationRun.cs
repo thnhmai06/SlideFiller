@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using SlideFiller.Application.Documents.Ports;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Logging.Ports;
@@ -37,7 +38,7 @@ public sealed class GenerationRun : Workflow
 	private readonly WorksheetServices _services;
 	private readonly string _working;
 	private readonly Dictionary<WorkbookIdentifier, SourceGroup<Workbook>> _workbooks;
-	private readonly Dictionary<PresentationIdentifier, SourceGroup<ReadOnlyPresentation>> _templates;
+	private readonly Dictionary<PresentationIdentifier, SourceGroup<ITemplateSample>> _templates;
 	private readonly HashSet<(string, string?, int, object)> _told = [];
 	private ImageCache? _images;
 
@@ -60,9 +61,17 @@ public sealed class GenerationRun : Workflow
 				ct => services.Workbooks.OpenWorkbookAsync(book, ct), SweepSources));
 		_templates = input.Presentations.Select(output => output.Template.Presentation).Distinct().ToDictionary(
 			template => template,
-			template => new SourceGroup<ReadOnlyPresentation>(
-				() => Reading(plan => plan.Template.Presentation == template),
-				ct => services.Presentations.OpenPresentationReadOnlyAsync(template, ct), SweepSources));
+			template =>
+			{
+				int[] slides =
+				[
+					.. input.Presentations.Where(output => output.Template.Presentation == template)
+						.Select(output => output.Template.Slide.Index).Distinct()
+				];
+				return new SourceGroup<ITemplateSample>(
+					() => Reading(plan => plan.Template.Presentation == template),
+					ct => services.Presentations.SampleTemplateAsync(template, slides, ct), SweepSources, true);
+			});
 	}
 
 	/// <summary>What was requested.</summary>
@@ -92,7 +101,7 @@ public sealed class GenerationRun : Workflow
 		return _workbooks[job.Plan.Source.Workbook];
 	}
 
-	internal SourceGroup<ReadOnlyPresentation> TemplateSource(WorksheetJob job)
+	internal SourceGroup<ITemplateSample> TemplateSource(WorksheetJob job)
 	{
 		return _templates[job.Plan.Template.Presentation];
 	}

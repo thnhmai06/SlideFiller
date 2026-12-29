@@ -43,6 +43,8 @@ internal sealed class OpenXmlPresentation(
 	private int? _count;
 	private uint? _nextId;
 	private int? _packAt;
+	// The copy of a split slide whose XML is not yet written whole.
+	private (SlidePart Part, SlideSplit Split)? _unwritten;
 
 	public override PresentationIdentifier Identifier { get; } = identifier;
 
@@ -80,17 +82,45 @@ internal sealed class OpenXmlPresentation(
 		_nextId ??= SlideIds.Elements<P.SlideId>().Select(other => other.Id!.Value + 1).Append(FirstSlideId).Max();
 		var id = _nextId.Value;
 		_nextId++;
+		Complete();
 		if (SlideIds.LastChild is P.SlideId last) Store((SlidePart)Part.GetPartById(last.RelationshipId!));
 		Pack();
 		var count = SlideCount + 1;
-		var copy = _copier.Copy(((OpenXmlSlide)slide).Core);
+		var source = (OpenXmlSlide)slide;
+		var copy = _copier.Copy(source.Core);
 		SlideIds.Append(new P.SlideId { Id = id, RelationshipId = Part.GetIdOfPart(copy) });
 
 		// Once a presentation has sections, every slide belongs to one.
 		Root.PresentationExtensionList?.Descendants<P14.Section>().LastOrDefault()?.SectionSlideIdList
 			?.Append(new P14.SectionSlideIdListEntry { Id = id });
 		_count = count;
-		return new OpenXmlSlide(copy, count, Size, templateEngine, _pictures);
+		if (source.Split is { } split) _unwritten = (copy, split);
+		return new OpenXmlSlide(copy, count, Size, templateEngine, _pictures, source.Split);
+	}
+
+	internal SlidePart SlidePartAt(int position)
+	{
+		return (SlidePart)Part.GetPartById(SlideIds.Elements<P.SlideId>().ElementAt(position).RelationshipId!);
+	}
+
+	/// <summary>The slide at a 0-based position, read as the given number with the given split.</summary>
+	internal Slide SlideAt(int position, int index, SlideSplit? split)
+	{
+		return new OpenXmlSlide(SlidePartAt(position), index, Size, templateEngine, _pictures, split);
+	}
+
+	// Puts the filled shapes of the last copy back among the bytes of its template. The XML is written here as a whole,
+	// and nothing reads it again.
+	private void Complete()
+	{
+		if (_unwritten is not var (part, split)) return;
+
+		_unwritten = null;
+		using var content = new MemoryStream();
+		split.Write(content, part.Slide!);
+		part.UnloadRootElement();
+		content.Position = 0;
+		part.FeedData(content);
 	}
 
 	// The XML tree of a slide takes many times the memory of its text, and a presentation can have thousands of slides.
@@ -124,6 +154,7 @@ internal sealed class OpenXmlPresentation(
 	{
 		var id = SlideIds.Elements<P.SlideId>().ElementAt(index);
 		var slide = Part.GetPartById(id.RelationshipId!);
+		if (slide == _unwritten?.Part) _unwritten = null;
 		var media = slide.DataPartReferenceRelationships.Select(reference => reference.DataPart).Distinct().ToList();
 
 		foreach (var entry in Root.Descendants<P14.SectionSlideIdListEntry>().Where(e => e.Id! == id.Id!).ToList())
@@ -179,6 +210,7 @@ internal sealed class OpenXmlPresentation(
 	/// <param name="path">The path; its extension says of which type the presentation is.</param>
 	internal MemoryStream Store(string path)
 	{
+		Complete();
 		SetType(new PresentationIdentifier(path).Type is PresentationType.Ppsx
 			? PresentationDocumentType.Slideshow
 			: PresentationDocumentType.Presentation);
@@ -190,6 +222,7 @@ internal sealed class OpenXmlPresentation(
 	/// <inheritdoc />
 	public override void Save(Stream stream)
 	{
+		Complete();
 		_copier.Release();
 		document.Save();
 		content.WriteTo(stream);

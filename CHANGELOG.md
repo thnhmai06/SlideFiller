@@ -20,6 +20,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
 - The lists of **Add workbook** and **Add template file** show the folder of each file.
 - The previews of a template file are drawn faster: the file is opened once instead of once for each slide.
+- A run takes less memory, above all with a template slide of many shapes. A template file that is changed while a run is
+  at work is read again only after the run has paused.
 - When the network is lost, the slides made so far are saved at once, before the run waits for the network.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
 

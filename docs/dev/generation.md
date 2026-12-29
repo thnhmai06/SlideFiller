@@ -53,7 +53,8 @@ before the first save, while the undo record already says that there was no file
 A file the user edited in PowerPoint during a pause is taken as it is. Only what a new slide needs is checked
 (`Presentation.Accepts`): without its layout the job fails with `Template.Changed`.
 
-It goes on **from a position, not from content**. The workbook and the template are read as they are now, and positions
+It goes on **from a position, not from content**. The workbook and the template are read as they are now (the template
+again only once no job of the run is at work), and positions
 count after the row filter. With 50 rows instead of 32 it goes on from 10 to 50; with 5 it keeps its 9 slides and is
 complete; a row inserted at the top can make a row appear twice. Guessing what the user meant by an edit would be worse
 than a rule that fits in one sentence.
@@ -66,7 +67,9 @@ than a rule that fits in one sentence.
   fill from the same template file (`SourceGroup`), so a file is loaded once while its group needs it. A workbook is
   needed until the rows are read, a template until the worksheet stops. The group gives the file back when none of its
   worksheets uses it, waits for a place or has yet to come for it, and always when no job of the run is at work. Every
-  worksheet that enters opens the file again, so a file that changed on disk is taken as it is now.
+  worksheet that enters opens a workbook again, so one that changed on disk is taken as it is now. A template is not
+  kept: the first worksheet takes a sample of it (`ITemplateSample`) and lets the file go, and the others use that
+  sample until the group gives it back.
 - **Working folder.** `{WorkingRoot}/{run}/{template}/{workbook}/{worksheet}`, each level `Naming.FolderName`; where two
   worksheets of a run give the same folder, the later one is numbered. It holds the pictures that wait for a save,
   `{SHA-256 of the bytes}.png` or `.jpg`, and `save.undo` while a save is under way. A picture is written to a temporary file and

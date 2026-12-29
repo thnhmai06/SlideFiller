@@ -1,9 +1,25 @@
 # Presentation files and workbooks
 
 Presentations are read from `.pptx` and `.potx` and written as `.pptx` or `.ppsx`. Files with macros are not accepted.
-A presentation (`OpenXmlPresentationService`) is read whole into memory and its file closed. The template stays open for
-the whole run, because every slide is copied from it. `SlideCopier` relies on the output having started as a copy of the
-template:
+A presentation (`OpenXmlPresentationService`) is read whole into memory and its file closed.
+
+**A run does not keep the template.** Whole Open XML trees take many times the memory of their text, and a slide can have
+over a thousand shapes of which a row changes a few. `SampleTemplateAsync` therefore makes a `TemplateSample` once and
+lets the pptx go:
+
+- The package is the template cut down to the slides the run copies, with their masters, layouts, media, charts, SmartArt
+  and notes. `CreatePresentation` makes the empty frame of a worksheet from it, by removing the slides.
+- `SlideSplit` splits each sampled slide at the top-level elements of its shape tree. One that holds `{{` or a picture
+  stays in the slide part; the rest of the XML, written through `XmlReader` and `XmlWriter`, is kept as bytes. Links to
+  other slides and comments are removed before. A slide without a shape tree is left whole and copied as a tree.
+- Each worksheet opens a document of its own over the bytes (`OpenSlide`). A copy clones only the filled shapes. Its
+  `Shapes` and `TextBoxes` show only those, which are all that anything fills.
+- The copy is written whole, the filled shapes between the kept bytes, before the next slide is added and before a save
+  (`OpenXmlPresentation.Complete`), straight into the part. Nothing builds its full tree.
+- A relationship that the kept bytes name is never deleted, although the filled shapes no longer use it
+  (`SlideSplit.Relationships`).
+
+`SlideCopier` relies on the output having started as a copy of the template:
 
 - Relationship ids are kept, so the XML of the slide is copied as it is.
 - The copy uses the output's own layout and notes master, found by URI.

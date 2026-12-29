@@ -129,24 +129,24 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		Log.Write(LogLevel.Information, new WorksheetRead(sheet.Records.Count));
 
 		var templateId = Plan.Template.Presentation;
-		var entered = await ((GenerationRun)Workflow).TemplateSource(this).EnterAsync(this, ct).ConfigureAwait(false);
+		var group = ((GenerationRun)Workflow).TemplateSource(this);
+		var entered = await group.EnterAsync(this, ct).ConfigureAwait(false);
 		if (!entered.TryGet(out var use, out problem)) return problem;
 		using var shared = use;
-		var loaded = await _services.Presentations.OpenPresentationReadOnlyAsync(templateId, ct)
-			.ConfigureAwait(false);
-		if (!loaded.TryGet(out var template, out problem)) return problem;
+
+		var sample = group.File;
+		var index = Plan.Template.Slide.Index;
+		if (index > sample.SlideCount) return new TemplateProblem.InvalidSlide(templateId.Path, index);
 
 		// Kept open for the rest of the run: every slide is copied out of it.
-		using var templateHandle = template;
-		var index = Plan.Template.Slide.Index;
-		if (index > template.SlideCount) return new TemplateProblem.InvalidSlide(templateId.Path, index);
+		using var reading = sample.OpenSlide(index);
 		((GenerationRun)Workflow).TellTemplateOpened(this);
-		return await GoOnAsync(file, sheet, template.Slides.ElementAt(index - 1), ct).ConfigureAwait(false);
+		return await GoOnAsync(file, sheet, sample, reading.Slide, ct).ConfigureAwait(false);
 	}
 
 	// Makes the slides that the file does not have yet.
-	private async Task<Problem?> GoOnAsync(IPresentationFile file, SheetRows sheet, ReadOnlySlide source,
-		CancellationToken ct)
+	private async Task<Problem?> GoOnAsync(IPresentationFile file, SheetRows sheet, ITemplateSample sample,
+		ReadOnlySlide source, CancellationToken ct)
 	{
 		var files = _services.Files;
 		var template = Plan.Template;
@@ -182,11 +182,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 			if (kept < total)
 			{
 				files.CreateDirectory(_files.Folder);
-				if (working is null)
-				{
-					var created = await CreateWorkingAsync(template.Presentation, ct).ConfigureAwait(false);
-					if (!created.TryGet(out working, out problem)) return problem;
-				}
+				working ??= sample.CreatePresentation();
 
 				await MakeSlidesAsync(file, working, source, sheet, kept, warned, missing, ct).ConfigureAwait(false);
 			}
@@ -286,17 +282,6 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 			return new SheetRows(rows, WorksheetRows.ReadRows(worksheet, headers, rows),
 				WorksheetRows.ReadErrors(worksheet, headers, rows), headers, duplicates);
 		}
-	}
-
-	// The template without its slides, in memory.
-	private async Task<Result<Presentation>> CreateWorkingAsync(PresentationIdentifier template, CancellationToken ct)
-	{
-		var opened = await _services.Presentations.OpenPresentationAsync(template, ct).ConfigureAwait(false);
-		if (opened.Value is not { } presentation) return opened;
-
-		if (presentation.IsWriteProtected) presentation.RemoveWriteProtection();
-		while (presentation.SlideCount > 0) presentation.RemoveSlideAt(presentation.SlideCount - 1);
-		return opened;
 	}
 
 	#endregion
