@@ -92,9 +92,8 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
   TypeScript only), each when its code changed, and `integration.yml` with both together. A push is tested on Windows x64,
   Linux x64 and macOS arm64. A pull request that is ready for review, not a draft, is also tested on Windows arm64, Linux
   arm64 and macOS x64. A release starts no tests, only the packaging. `docs.yml` tests and builds the site (home page
-  and user guide) and publishes it from `main`, also when `release.yml` starts it for a published release, because
-  the home page shows the latest release. A change of `assets/` starts nothing. `daemon.yml` builds the solution in Release and runs its
-  test projects in parallel (`--report-trx`).
+  and user guide) and publishes it from `main`. A change of `assets/` starts nothing. `daemon.yml` builds the solution in
+  Release and runs its test projects in parallel (`--report-trx`).
 - Only `main` and pull requests save the caches of cargo: the caches of a repository share 10 GB. NuGet has none, because
   loading it took longer than the restore.
 - **Syncfusion license**: only the slide previews use Syncfusion. The `GenerateLicenseKey` target in

@@ -3,6 +3,7 @@ import { $, $$, el, ico, IMG } from "./dom.js";
 import { en, onLanguage } from "./language.js";
 
 const BASE = "https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-";
+const LATEST = "https://api.github.com/repos/thnhmai06/SlideFiller/releases/latest";
 /* Name, x64 package, ARM package, and the install steps: a drawing and a sentence each. */
 const SYSTEMS = [
   [
@@ -63,8 +64,22 @@ const DRAW = {
   term: (code) => `<span class="term"><i><s></s><s></s><s></s></i><code>$ ${escape(code)}<q></q></code></span>`,
 };
 
-/** `release` is `{ version, sizes }`, the sizes in MB by the end of the asset name. */
-export const startDownload = (release) => {
+let release,
+  offer = () => {};
+/** Asks GitHub for the version and the sizes of the latest release. Without an answer the page goes on without them. */
+export const askRelease = async () => {
+  if (release) return;
+  try {
+    const response = await fetch(LATEST);
+    if (!response.ok) return;
+    release = await response.json();
+    offer();
+  } catch {
+    /* The links always lead to the latest release, so the download still works. */
+  }
+};
+
+export const startDownload = () => {
   const osBox = $("#os"),
     archBox = $("#arch");
   let shown = 0;
@@ -94,12 +109,20 @@ export const startDownload = (release) => {
         return option;
       }),
     );
-  const offer = () => {
+  offer = () => {
     const system = SYSTEMS[osBox.value],
       asset = system[+archBox.value + 1];
     $("#best").href = BASE + asset;
     $("#best").replaceChildren(ico("download"), `Tải cho ${system[0]}`);
-    $("#size").textContent = `Portable · ${release.version} · ${release.sizes[asset]} MB`;
+    const size = release?.assets.find((a) => a.name === "SlideFiller-" + asset)?.size;
+    $("#size").textContent = [
+      "Portable",
+      release?.tag_name.replace(/^v/, ""),
+      /* Decimal megabytes, as the file managers of macOS and Linux count them. */
+      size && `${Math.round(size / 1e6)} MB`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   };
   const choose = (os, arm) => {
     osBox.value = os;

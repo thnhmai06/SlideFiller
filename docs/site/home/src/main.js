@@ -25,7 +25,7 @@ startPictures();
 startScenes();
 startFilm();
 startWall();
-startDownload(__RELEASE__);
+startDownload();
 startDeck();
 startBrand();
 startTitles();

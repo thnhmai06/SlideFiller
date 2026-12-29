@@ -4,6 +4,7 @@ import { en, onLanguage } from "./language.js";
 import { PAGES } from "./pages.js";
 import { unfold } from "./brand.js";
 import { ask } from "./scenes.js";
+import { askRelease } from "./download.js";
 import { drop } from "./titles.js";
 
 const viewAt = (path) => Object.keys(PAGES).find((view) => PAGES[view].path === path);
@@ -21,6 +22,7 @@ const show = () => {
   $(".reveal").style.cursor = view === "home" ? "default" : "";
   head();
   ask();
+  if (view === "download") askRelease();
   const h = $(`#${view} h1`);
   if (h) drop(h);
   unfold(0, 1, 500);

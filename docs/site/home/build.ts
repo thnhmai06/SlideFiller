@@ -3,8 +3,6 @@ import { cp, mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { ORIGIN, PAGES } from "./src/pages.js";
 
-export type Release = { version: string; sizes: Record<string, number> };
-
 const BLOCKS = "h[1-6]|p|li|div|section|blockquote|figcaption|figure|td|th|tr|table|thead|tbody|ol|ul|nav|main|footer";
 
 /* The source is indented for reading; scripts that read a text must not get its line breaks. */
@@ -14,7 +12,7 @@ export const squeeze = (html: string) =>
     .replace(new RegExp(`\\s*\\n\\s*(</(?:${BLOCKS})>)`, "g"), "$1")
     .replace(/[ \t]*\n\s*/g, " ");
 
-export async function buildHome(outDir: string, release: Release): Promise<void> {
+export async function buildHome(outDir: string): Promise<void> {
   const assets = join(outDir, "home");
   await mkdir(assets, { recursive: true });
   for (const folder of ["img", "fonts"])
@@ -27,7 +25,6 @@ export async function buildHome(outDir: string, release: Release): Promise<void>
       minify: true,
       target,
       external: ["/SlideFiller/*"],
-      define: { __RELEASE__: JSON.stringify(release) },
     });
     return "/SlideFiller/home/" + basename(built.outputs[0].path);
   };

@@ -2,7 +2,6 @@ name: "Docs"
 
 # Tests and builds the site (home page and user guide) on every branch, and publishes it from main.
 on:
-  # Also started by release.yml: the home page shows the version and the sizes of the latest release.
   workflow_dispatch:
   push:
     paths:
@@ -35,9 +34,6 @@ jobs:
       - run: bun run test
       - run: bun run typecheck
       - run: bun run build
-        env:
-          # Reads the latest release without the low limit of an anonymous caller.
-          GITHUB_TOKEN: ${{ github.token }}
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:

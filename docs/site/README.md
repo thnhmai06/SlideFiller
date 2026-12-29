@@ -39,12 +39,11 @@ Run them in this folder with [Bun](https://bun.sh).
 | `bun run start`, `bun run start:vi` | Shows one language of the guide and follows your changes |
 | `bun run build` | Builds the whole site into `build/`. A broken link, anchor or picture of the guide stops it |
 | `bun run serve` | Shows what was built, at <http://localhost:3000/SlideFiller/>; `PORT` names another port |
-| `bun run test` | Checks the redirects and the release, that every problem of the app is explained in both languages, and that the region types have the descriptions and links of the app |
+| `bun run test` | Checks the redirects, that every problem of the app is explained in both languages, and that the region types have the descriptions and links of the app |
 | `bun run typecheck` | Checks the types |
 
-The build reads the version and the sizes of the packages from the latest release on GitHub, so it needs the network. It
-stops when a package of the download page is missing. GitHub allows few requests an hour without a token: set
-`GITHUB_TOKEN` when you reach that limit.
+The download page asks GitHub for the version and the sizes of the latest release when it is opened, so a release needs no
+new build. GitHub allows 60 such requests an hour from one address; past that, or offline, the page leaves both out.
 
 ## Writing
 
