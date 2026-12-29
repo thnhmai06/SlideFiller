@@ -38,7 +38,7 @@ const answers = {
   "document.workbook.summarize": () => ({ sheets: sheets(2) }),
   "document.template.summarize": () => ({ slides: [slide] }),
   "document.workbook.previewRows": () => ({ total: 32, rows: [{ row: 1, values: ["An", "a.png"] }] }),
-  "generation.compile": ({ recipe }: GenerationRequest) => ({
+  "generation.check": ({ recipe }: GenerationRequest) => ({
     problems: [],
     worksheets: recipe.mappings.flatMap(({ sources, template }) =>
       sources.map(({ workbook, worksheet }) => {

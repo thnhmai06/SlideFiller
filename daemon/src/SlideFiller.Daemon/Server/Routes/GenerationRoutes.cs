@@ -21,7 +21,7 @@ using SlideFiller.Domain.Images.Cropping;
 using SlideFiller.Protocol.Contract;
 using AppResultType = SlideFiller.Application.Generation.Models.ResultType;
 using AppRequest = SlideFiller.Application.Generation.Models.GenerationRequest;
-using CompiledWorksheet = SlideFiller.Protocol.Contract.CompiledWorksheet;
+using CheckedWorksheet = SlideFiller.Protocol.Contract.CheckedWorksheet;
 using Documents = SlideFiller.Domain.Documents.Workbooks;
 using Mapping = SlideFiller.Protocol.Contract.Mapping;
 using Recipes = SlideFiller.Domain.Generation.Recipes;
@@ -34,15 +34,15 @@ internal static class GenerationRoutes
 {
 	public static void Add(Router router, ISender sender)
 	{
-		router.On<GenerationRequest, CompileResult>("generation.compile", request =>
+		router.On<GenerationRequest, CheckResult>("generation.check", request =>
 		{
-			var message = new CompileGeneration(Translate(request));
+			var message = new CheckGeneration(Translate(request));
 			return async () =>
 			{
 				var (problems, sheets) = await sender.Send(message).ConfigureAwait(false);
-				return new CompileResult([.. problems.Select(ProblemNames.ToWire)],
+				return new CheckResult([.. problems.Select(ProblemNames.ToWire)],
 				[
-					.. sheets.Select(sheet => new CompiledWorksheet(sheet.Workbook, sheet.Worksheet, sheet.Presentation, sheet.Rows,
+					.. sheets.Select(sheet => new CheckedWorksheet(sheet.Workbook, sheet.Worksheet, sheet.Presentation, sheet.Rows,
 						[.. sheet.Problems.Select(ProblemNames.ToWire)], [.. sheet.Warnings.Select(ProblemNames.ToWire)]))
 				]);
 			};

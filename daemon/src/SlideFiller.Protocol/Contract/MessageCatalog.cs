@@ -39,7 +39,7 @@ public static class MessageCatalog
 		["run.worksheet.stop"] = Of<WorksheetRefs, IReadOnlyList<WorksheetOutcome>>(),
 		["run.worksheet.delete"] = Of<WorksheetRefs, IReadOnlyList<WorksheetOutcome>>(),
 		["run.worksheet.reorder"] = Of<WorksheetMove, Outcome>(),
-		["generation.compile"] = Of<GenerationRequest, CompileResult>(),
+		["generation.check"] = Of<GenerationRequest, CheckResult>(),
 		["generation.run"] = Of<GenerationRequest, RunStarted>(),
 		["document.workbook.summarize"] = Of<WorkbookFile, WorkbookSummary>(),
 		["document.workbook.previewRows"] = Of<RowsQuery, RowPreview>(),

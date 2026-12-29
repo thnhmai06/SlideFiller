@@ -124,11 +124,11 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   ├── Domain/                     — business rules, no I/O
 │   │   │   ├── Cloud, Images, Settings, Updates
 │   │   │   ├── Documents      presentations, workbooks, RowFilter, and the problems both can have
-│   │   │   ├── Generation     Recipes/ (the input of a run), Jobs/ (PresentationPlan, WorksheetState, CompiledWorksheet, output problems), Pictures/
+│   │   │   ├── Generation     Recipes/ (the input of a run), Jobs/ (PresentationPlan, WorksheetState, CheckedWorksheet, output problems), Pictures/
 │   │   │   └── Workflows      Workflows/ (Workflow, Queue), Jobs/ (Job, Job<TState>), Control/ (Status, Outcome)
 │   │   ├── Application/                — the runtime: live objects, services, ports, messages and handlers
 │   │   │   ├── Cloud, Documents, Images, Logging, Storage, Settings, Updates
-│   │   │   ├── Generation     Compiler, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
+│   │   │   ├── Generation     Checker, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
 │   │   │   └── Workflows      Runtime, live Workflow and Job/Job<TState>, store/codec/factory ports
 │   │   ├── Infrastructure/             — implementations of Application ports that depend on a third-party library
 │   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble, Syncfusion for previews), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
@@ -171,7 +171,7 @@ the same commit. This file holds only the rules.
 | The ideas, the rings, problems, start and stop | [architecture.md](docs/dev/architecture.md) |
 | `Domain.Workflows`, `Application.Workflows`: queue, order, statuses | [workflows.md](docs/dev/workflows.md) |
 | `Server/`, `Protocol`, messages and events | [messages.md](docs/dev/messages.md), [PROTOCOL.md](daemon/PROTOCOL.md) |
-| `Application.Generation`: compiler, jobs, texts, pictures, network, recipe | [generation.md](docs/dev/generation.md) |
+| `Application.Generation`: checker, jobs, texts, pictures, network, recipe | [generation.md](docs/dev/generation.md) |
 | `Infrastructure.Documents`: reading, copying and saving files | [presentation-files.md](docs/dev/presentation-files.md) |
 | `Infrastructure.Images` | [images.md](docs/dev/images.md) |
 | Logs, database, stored JSON | [storage.md](docs/dev/storage.md) |
@@ -196,7 +196,7 @@ registered breaks start-up.
 **Workflows.** Status, order and attempt have `internal` setters and are `Runtime`'s alone. A run is known by its name; never add
 an id, and never parse the name of a job. Names are compared with `Naming.Names`.
 
-**Generation.** What only the running job can find is the error of the job; everything else is found by the compiler. The count
+**Generation.** What only the running job can find is the error of the job; everything else is found by the checker. The count
 of the slides in the file is right, not the stored number. What another column or crop makes good is `Information`, what
 nothing makes good is one warning, blank cells included. One line of a log says one thing and never holds the value of a cell,
 not even the link of a picture: it names the column. The first chosen row is slide 1. Never look a slide up by index.
@@ -262,7 +262,7 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 | Infrastructure.Workflows | `AddWorkflowServices()` — `IWorkflowStore`, `IStateCodec` |
 | Infrastructure.Updates | `AddUpdateServices()` — `IUpdateSource` (`VelopackSource`) |
 | Application.Workflows | `AddWorkflowRuntime()` — `Runtime` |
-| Application.Generation | `AddGenerationApplication()` — `ICompiler`, `IGenerator`, `GenerationRunFactory`, image cache, text composer |
+| Application.Generation | `AddGenerationApplication()` — `IChecker`, `IGenerator`, `GenerationRunFactory`, image cache, text composer |
 | Application.Images | `AddImageApplication()` — `ICropper`, `IAnchorCropper` |
 | Application.Cloud | `AddCloudApplication()` — `ICloudClient`, `BandwidthLimiter` |
 | Application.Updates | `AddUpdateApplication()` — `Updater` |
@@ -327,7 +327,7 @@ split by object type only when it holds many files, and keep small folders flat.
 needs.
 
 - Application: `Ports/` (interfaces a third party implements: `IFileStore`, `IImageLoader`, `IWorkflowStore`),
-  `Services/` (runnable classes: `Runtime`, `Compiler`, `Generator`),
+  `Services/` (runnable classes: `Runtime`, `Checker`, `Generator`),
   `Logic/` (pure helpers and policies: `ImageSourcePolicy`, `TextComposer`), `Models/` (request/summary/progress data).
 - Infrastructure: `Adapters/` (wrappers of a library: `OpenXml*`, `Excel*`, `Vips*`, `YuNet*`), `Services/` (implementations of
   Application contracts), `Persistence/` (DbContext, repositories, `Migrations/`), `Serialization/` (JSON converters and

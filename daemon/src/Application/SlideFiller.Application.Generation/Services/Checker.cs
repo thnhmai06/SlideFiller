@@ -3,7 +3,7 @@
  *
  * Solution: SlideFiller
  * Project: SlideFiller.Application.Generation
- * File: Compiler.cs
+ * File: Checker.cs
  *
  * This file is part of this solution.
  * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
@@ -29,24 +29,24 @@ using SlideFiller.Shared;
 namespace SlideFiller.Application.Generation.Services;
 
 /// <summary>Tells which files a request would give and what is in their way.</summary>
-public interface ICompiler
+public interface IChecker
 {
 	/// <summary>Reads the files of a request and lists its presentations, creating nothing.</summary>
 	/// <param name="request">What the user asks for.</param>
 	/// <param name="ct">Cancels the reading.</param>
 	/// <returns>What is wrong with the run and one entry for each chosen worksheet.</returns>
-	Task<Compilation> CompileAsync(GenerationRequest request, CancellationToken ct = default);
+	Task<CheckResult> CheckAsync(GenerationRequest request, CancellationToken ct = default);
 }
 
-/// <inheritdoc cref="ICompiler" />
-internal sealed class Compiler(
+/// <inheritdoc cref="IChecker" />
+internal sealed class Checker(
 	Runtime runtime,
 	IWorkbookService workbooks,
 	IPresentationService presentations,
-	IFileStore files) : ICompiler
+	IFileStore files) : IChecker
 {
 	/// <inheritdoc />
-	public async Task<Compilation> CompileAsync(GenerationRequest request,
+	public async Task<CheckResult> CheckAsync(GenerationRequest request,
 		CancellationToken ct = default)
 	{
 		var chosen = request.Recipe.Mappings
@@ -79,7 +79,7 @@ internal sealed class Compiler(
 		var taken = ActivePresentationPaths();
 		var writable = new Dictionary<string, bool>();
 
-		var jobs = new List<CompiledWorksheet>(chosen.Count);
+		var jobs = new List<CheckedWorksheet>(chosen.Count);
 		foreach (var ((((mapping, source), (records, read, problems)), output), (template, book, sheetName)) in chosen
 			         .Zip(sheets).Zip(outputs).Zip(names))
 		{
@@ -112,7 +112,7 @@ internal sealed class Compiler(
 				.Where(fallback => !files.FileExists(fallback))
 				.Select(fallback => new FallbackNotFound(fallback)));
 
-			jobs.Add(new CompiledWorksheet(path, name, output, records, problems, warnings)
+			jobs.Add(new CheckedWorksheet(path, name, output, records, problems, warnings)
 				{ WorkbookName = book, Name = sheetName });
 		}
 
@@ -124,7 +124,7 @@ internal sealed class Compiler(
 				repeated.Slide.Index)));
 		if (string.IsNullOrWhiteSpace(request.Name)) whole.Add(new GenerationProblem.NameMissing());
 		else if (runtime.IsTaken(request.Name)) whole.Add(new GenerationProblem.NameTaken(request.Name));
-		return new Compilation(whole, jobs);
+		return new CheckResult(whole, jobs);
 	}
 
 	#region Reading

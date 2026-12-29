@@ -33,7 +33,7 @@ public sealed class TemplateRunTests : IAsyncDisposable
 	private const string First = "Template/book/A";
 	private const string Second = "Layouts/book/A";
 
-	private readonly CompileFiles _files = new();
+	private readonly CheckFiles _files = new();
 	private readonly WorkflowTestHarness _harness = new();
 
 	private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -129,7 +129,7 @@ public sealed class TemplateRunTests : IAsyncDisposable
 	{
 		var book = _files.Workbook("book.xlsx", ("A", 3));
 		var other = _files.Copy("Layouts.pptx");
-		var mapping = CompileFiles.Map(other, 1, CompileFiles.Source(book, "A")) with
+		var mapping = CheckFiles.Map(other, 1, CheckFiles.Source(book, "A")) with
 		{
 			Texts =
 			[
@@ -139,7 +139,7 @@ public sealed class TemplateRunTests : IAsyncDisposable
 		};
 
 		(await _harness.Service<IGenerator>()
-			.RunAsync(_files.Request(_files.Map(CompileFiles.Source(book, "A")), mapping))).Require();
+			.RunAsync(_files.Request(_files.Map(CheckFiles.Source(book, "A")), mapping))).Require();
 
 		return (GenerationRun)_harness.Find(Run)!;
 	}

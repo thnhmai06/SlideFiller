@@ -99,9 +99,9 @@ public static class ProblemNames
 		Add("Daemon.NotWritable", (string n, NotWritableProblem p) => new PathProblem(n, p.Message, p.Path));
 		Add(Unforeseen, (string n, UnexpectedProblem p) => new PlainProblem(n, p.Message));
 
-		Add("Generation.CompileFailed", (string n, CompileFailed p) => new CompileProblem(n, p.Message,
+		Add("Generation.CheckFailed", (string n, CheckFailed p) => new CheckProblem(n, p.Message,
 			p.Problems.Select(ToWire).ToList(),
-			p.Worksheets.Select(sheet => new CompiledWorksheet(sheet.Workbook, sheet.Worksheet, sheet.Presentation, sheet.Rows,
+			p.Worksheets.Select(sheet => new CheckedWorksheet(sheet.Workbook, sheet.Worksheet, sheet.Presentation, sheet.Rows,
 				sheet.Problems.Select(ToWire).ToList(), sheet.Warnings.Select(ToWire).ToList())).ToList()));
 		ProblemShapes.Add("Protocol.UnknownMessage", typeof(PlainProblem));
 		ProblemShapes.Add("Protocol.InvalidBody", typeof(PlainProblem));

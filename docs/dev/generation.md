@@ -5,11 +5,11 @@ how a picture is cut in [Images](images.md).
 
 ## Before a run
 
-`generation.compile` opens every workbook and template of the request once and reports every finding (`Compiler`): one
-`CompiledWorksheet` per mapping × worksheet, with the presentation path, the number of rows, the problems that block and the
+`generation.check` opens every workbook and template of the request once and reports every finding (`Checker`): one
+`CheckedWorksheet` per mapping × worksheet, with the presentation path, the number of rows, the problems that block and the
 warnings, and beside them the problems of the whole run (`Generation.NameMissing`, `Generation.NameTaken`, and
 `Generation.TemplateRepeated` for a slide that is in two mappings).
-`generation.run` compiles again, starts nothing when there is a problem (`Generation.CompileFailed`, with both lists),
+`generation.run` checks again, starts nothing when there is a problem (`Generation.CheckFailed`, with both lists),
 and else starts one `GenerationRun`. Runs are started one at a time (`Generator`), so two requests cannot take the same
 run name or presentation name.
 
@@ -117,7 +117,7 @@ than a rule that fits in one sentence.
   fallback picture belongs to the author of the request and is exempt.
 - **Warnings of a worksheet** are removed links to other slides, placeholders without a column, and the names the recipe uses that the files do not
   have (`MissingNames`: column, duplicate column, picture shape, placeholder), and nothing else. A missing column counts
-  only when the worksheet has none of the columns of its instruction. The compiler and the job share that rule. They
+  only when the worksheet has none of the columns of its instruction. The checker and the job share that rule. They
   describe the file as it is: a slide made again is not counted twice, and `WorksheetState.Missing` keeps a name from
   being told twice after a resume.
 

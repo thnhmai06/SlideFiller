@@ -152,8 +152,8 @@
     "message": "m",
     "path": "/in/none.png"
   },
-  "Generation.CompileFailed": {
-    "type": "Generation.CompileFailed",
+  "Generation.CheckFailed": {
+    "type": "Generation.CheckFailed",
     "message": "m",
     "problems": [
       {
