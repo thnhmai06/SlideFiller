@@ -19,9 +19,9 @@ const BOLT =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 5-3M12 5c3.7 0 7 1.500 9.500 4M5.500 12.500a9.500 9.500 0 0 1 4-2.300M15 10.500a9.500 9.500 0 0 1 3.500 2M8.700 16a5 5 0 0 1 6.600 0M12 19.500h.01M4 3l16 18"/></svg>';
 /* Look of the wall, title, button that puts it right, and sign. */
 const FALL = {
-  app: ["closed", "Ứng dụng đã tắt", "Mở lại ứng dụng", `<img src="${IMG}mark.webp" alt="">`],
-  power: ["off", "Mất điện", "Bật máy lại", BOLT],
-  net: ["wait", "Mất mạng", "Nối mạng lại", NONET],
+  app: ["closed", "The app closed", "Open the app again", `<img src="${IMG}mark.webp" alt="">`],
+  power: ["off", "Power went out", "Turn the computer on", BOLT],
+  net: ["wait", "No network", "Connect again", NONET],
 };
 
 export const startWall = () => {
@@ -75,9 +75,9 @@ export const startWall = () => {
   const number = (n) => n.toLocaleString(en ? "en-US" : "vi-VN"),
     two = (n) => (n < 10 ? "0" + n : number(n));
   const count = () => {
-    let text = `Xong ${number(total)} slide`;
-    if (saved < total && saving) text = `${two(saved)} / ${two(total)} slide (Đang lưu ${two(done - saved)} slide)`;
-    else if (saved < total) text = `${two(saved)} / ${two(total)} slide (Chờ lưu: ${two(done - saved)} slide)`;
+    let text = `Done, ${number(total)} slides`;
+    if (saved < total && saving) text = `${two(saved)} / ${two(total)} slides (saving ${two(done - saved)})`;
+    else if (saved < total) text = `${two(saved)} / ${two(total)} slides (waiting to be saved: ${two(done - saved)})`;
     $("#count").textContent = text;
   };
 
@@ -148,7 +148,7 @@ export const startWall = () => {
     const end = saved >= total && total > 0,
       paused = state === "pause" && !saving,
       waits = paused || (!!phase && opened !== "net"),
-      [word, icon] = end ? ["Chạy lại", "refresh"] : waits ? ["Tiếp tục", "go"] : ["Tạm dừng", "hold"],
+      [word, icon] = end ? ["Run again", "refresh"] : waits ? ["Continue", "go"] : ["Pause", "hold"],
       say = L(word);
     hold.setAttribute("aria-disabled", !end && blocked());
     hold.classList.toggle("due", phase === 2 && paused);
@@ -188,7 +188,7 @@ export const startWall = () => {
     void wall.offsetWidth;
     wall.classList.add(look);
     $("#sign").innerHTML = sign;
-    $("#msg").replaceChildren(el("b", "", title), el("small", "", `Đã lưu ${number(saved)} slide`));
+    $("#msg").replaceChildren(el("b", "", title), el("small", "", `${number(saved)} slides saved`));
     mend.textContent = fix;
     mend.hidden = false;
     light(kind, 1);

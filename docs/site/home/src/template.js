@@ -59,7 +59,7 @@ export const parse = (text) => {
     parts.push(p);
     if (raw === undefined && name === undefined) {
       p.cls = "bad";
-      wrong ||= "Dấu ngoặc nhọn chưa khép";
+      wrong ||= "The braces are not closed";
     } else if (kind === "!") p.cls = "rem";
     else if (kind === "#" || kind === "^") {
       p.cls = "tag";
@@ -71,13 +71,13 @@ export const parse = (text) => {
         p.mate.mate = p;
       } else {
         p.cls = "bad";
-        wrong ||= `Thẻ đóng ${all} không có thẻ mở`;
+        wrong ||= `The closing tag ${all} has no opening tag`;
       }
     }
   }
   for (const p of open) {
     p.cls = "bad";
-    wrong ||= `Thiếu thẻ đóng {{/${p.name}}}`;
+    wrong ||= `The closing tag {{/${p.name}}} is missing`;
   }
   return { parts, wrong };
 };

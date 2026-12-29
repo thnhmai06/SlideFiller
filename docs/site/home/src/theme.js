@@ -4,8 +4,8 @@ import { L, onLanguage } from "./language.js";
 
 /* Whole sentences, so that each one can be translated. */
 const SAYS = {
-  light: "Giao diện: Sáng. Bấm để chuyển sang Tối.",
-  dark: "Giao diện: Tối. Bấm để chuyển sang Sáng.",
+  light: "Theme: Light. Click to switch to Dark.",
+  dark: "Theme: Dark. Click to switch to Light.",
 };
 const night = matchMedia("(prefers-color-scheme:dark)"),
   page = document.documentElement,

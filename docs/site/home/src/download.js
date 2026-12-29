@@ -11,9 +11,9 @@ const SYSTEMS = [
     "win-x64-Portable.zip",
     "win-arm64-Portable.zip",
     [
-      ["zip", "Giải nén file .zip vào một thư mục riêng của bạn."],
-      ["app", "Mở SlideFiller."],
-      ["guard", 'Nếu hiện "Windows protected your PC", chọn More info rồi Run anyway.'],
+      ["zip", "Unzip the file into a folder of its own."],
+      ["app", "Open SlideFiller."],
+      ["guard", 'If "Windows protected your PC" appears, choose More info, then Run anyway.'],
     ],
   ],
   [
@@ -21,12 +21,12 @@ const SYSTEMS = [
     "osx-x64-Portable.zip",
     "osx-arm64-Portable.zip",
     [
-      ["drag", "Giải nén, rồi dùng Finder chuyển SlideFiller vào Applications."],
+      ["drag", "Unzip it, then use Finder to move SlideFiller to Applications."],
       [
         "term",
-        "Nếu macOS báo ứng dụng bị hỏng, chạy lệnh này một lần trong Terminal: `xattr -dr com.apple.quarantine /Applications/SlideFiller.app`",
+        "If macOS says that the app is damaged, run this command once in Terminal: `xattr -dr com.apple.quarantine /Applications/SlideFiller.app`",
       ],
-      ["app", "Mở SlideFiller."],
+      ["app", "Open SlideFiller."],
     ],
   ],
   [
@@ -34,9 +34,9 @@ const SYSTEMS = [
     "linux-x64.AppImage",
     "linux-arm64.AppImage",
     [
-      ["file", "Chuyển file vào thư mục bạn muốn để ứng dụng."],
-      ["term", "Cho phép chạy: `chmod +x SlideFiller-*.AppImage`"],
-      ["app", "Mở file."],
+      ["file", "Move the file to the folder where you want to keep the app."],
+      ["term", "Allow it to run: `chmod +x SlideFiller-*.AppImage`"],
+      ["app", "Open the file."],
     ],
   ],
 ];
@@ -113,7 +113,7 @@ export const startDownload = () => {
     const system = SYSTEMS[osBox.value],
       asset = system[+archBox.value + 1];
     $("#best").href = BASE + asset;
-    $("#best").replaceChildren(ico("download"), `Tải cho ${system[0]}`);
+    $("#best").replaceChildren(ico("download"), `Download for ${system[0]}`);
     const size = release?.assets.find((a) => a.name === "SlideFiller-" + asset)?.size;
     $("#size").textContent = [
       "Portable",

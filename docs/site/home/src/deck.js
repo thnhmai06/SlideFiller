@@ -10,21 +10,21 @@ const TABS = [
     "Tạo mới",
     "New",
     [0.075, 0.25, 0.845, 0.36],
-    "Tab Tạo mới: cả cửa sổ ứng dụng, nổi bật phần gắn cột vào placeholder trong Thay thế Văn bản",
+    "The New tab: the whole app window, with columns assigned to placeholders under Replace Text brought forward",
   ],
   [
     "progress",
     "Tiến độ",
     "Progress",
     [0.083, 0.493, 0.849, 0.334],
-    "Tab Tiến độ: cả cửa sổ ứng dụng, nổi bật lượt chạy với các thanh tiến độ",
+    "The Progress tab: the whole app window, with the run and its progress bars brought forward",
   ],
   [
     "results",
     "Kết quả",
     "Results",
     [0.11, 0.535, 0.82, 0.445],
-    "Tab Kết quả: cả cửa sổ ứng dụng, nổi bật lượt đã xong với các worksheet",
+    "The Results tab: the whole app window, with the finished run's worksheets brought forward",
   ],
 ];
 const TILT = [12, -18, 4];

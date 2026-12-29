@@ -5,18 +5,23 @@ import { parse, render } from "./template.js";
 
 /* Name, column, template, and the values the cell is shown with. */
 const CASES = [
-  ["Danh sách", "Kỹ năng", "{{#Kỹ năng}}• {{{.}}} {{/Kỹ năng}}", ["Vẽ", "Vẽ, Chụp ảnh", "Vẽ, Chụp ảnh, Dựng phim"]],
   [
-    "Kiểu logic",
-    "Tốt nghiệp",
-    "{{#Tốt nghiệp}}Đã tốt nghiệp{{/Tốt nghiệp}}{{^Tốt nghiệp}}Đang học{{/Tốt nghiệp}}",
+    "List",
+    "Skills",
+    "{{#Skills}}• {{{.}}} {{/Skills}}",
+    ["Drawing", "Drawing, Photography", "Drawing, Photography, Film editing"],
+  ],
+  [
+    "Boolean",
+    "Graduated",
+    "{{#Graduated}}Has graduated{{/Graduated}}{{^Graduated}}Still studying{{/Graduated}}",
     ["FALSE", "TRUE", ""],
   ],
   [
-    "Đối tượng",
-    "Địa chỉ",
-    "Sống tại {{{Địa chỉ.City}}} - {{{Địa chỉ.Country}}}",
-    ["Hà Nội", "Huế"].map((city) => `{\n  "City": "${city}",\n  "Country": "Việt Nam"\n}`),
+    "Object",
+    "Address",
+    "Lives in {{{Address.City}}} - {{{Address.Country}}}",
+    ["Hanoi", "Hue"].map((city) => `{\n  "City": "${city}",\n  "Country": "Vietnam"\n}`),
   ],
 ];
 const valuesOf = (i) =>
@@ -50,7 +55,7 @@ export const startMustache = () => {
     if ($("#lint").dataset.say !== wrong) $("#lint").textContent = $("#lint").dataset.say = wrong;
   };
   const fill = () => {
-    const x = render(template.value, cell.value, L(CASES[current][1]), L("Họ tên"));
+    const x = render(template.value, cell.value, L(CASES[current][1]), L("Full name"));
     if (x === out.textContent) return;
     out.textContent = x;
     out.classList.remove("new");
@@ -112,11 +117,11 @@ export const startMustache = () => {
       $("#col").textContent = CASES[i][1];
       cell.classList.toggle("json", i === 2);
       cell.rows = i === 2 ? 4 : 1;
-      cell.placeholder = i === 1 ? L("Để trống") : "";
+      cell.placeholder = i === 1 ? L("Leave empty") : "";
       set(valuesOf(i).at(i === 1 ? 0 : -1));
       $("#tries").replaceChildren(
         ...valuesOf(i).map((v) => {
-          const button = el("button", v ? "" : "none", v[0] === "{" ? JSON.parse(v).City : v || "Để trống");
+          const button = el("button", v ? "" : "none", v[0] === "{" ? JSON.parse(v).City : v || "Leave empty");
           button.onclick = () => {
             touched = true;
             set(v);

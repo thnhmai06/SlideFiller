@@ -13,15 +13,15 @@ export const startShare = () => {
     const url = ORIGIN + PAGES.download.path;
     if (navigator.share)
       try {
-        return await navigator.share({ title: L("Tải SlideFiller"), url });
+        return await navigator.share({ title: L("Download SlideFiller"), url });
       } catch (e) {
         if (e.name === "AbortError") return;
       }
     try {
       await navigator.clipboard.writeText(url);
-      $("#sent").textContent = L("Đã chép link.");
+      $("#sent").textContent = L("Link copied.");
     } catch {
-      $("#sent").textContent = L("Không chép được link. Hãy chép từ thanh địa chỉ.");
+      $("#sent").textContent = L("Could not copy the link. Copy it from the address bar.");
     }
   };
 };

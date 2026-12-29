@@ -21,14 +21,14 @@ export const startFilm = () => {
   const wide = () => document.fullscreenElement === shot || shot.classList.contains("full");
   const label = () => {
     for (const [button, text, icon] of [
-      [playButton, film.paused ? "Phát video" : "Dừng video", film.paused ? "go" : "hold"],
-      [sizeButton, wide() ? "Thu nhỏ" : "Xem toàn màn hình", wide() ? "small" : "full"],
+      [playButton, film.paused ? "Play the film" : "Pause the film", film.paused ? "go" : "hold"],
+      [sizeButton, wide() ? "Make it small again" : "Full screen", wide() ? "small" : "full"],
     ]) {
       button.setAttribute("aria-label", L(text));
       button.title = L(text);
       button.replaceChildren(ico(icon));
     }
-    film.setAttribute("aria-label", L("Dùng SlideFiller từ lúc tạo mới tới khi chạy xong"));
+    film.setAttribute("aria-label", L("Using SlideFiller, from a new run until it is complete"));
   };
   const roll = () => {
     if (seen && !stopped) film.play().catch(() => {});

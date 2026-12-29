@@ -1,4 +1,4 @@
-/* Scenes driven by the scroll: the hand that moves a picture into place, and "Miễn phí" growing. */
+/* Scenes driven by the scroll: the hand that moves a picture into place, and "Free" growing. */
 import { $, still, clamp } from "./dom.js";
 import { L, onLanguage } from "./language.js";
 import { slide } from "./slide.js";
@@ -28,9 +28,9 @@ const hand = (tops, thumb) => {
 
 export const startScenes = () => {
   const emma = () => {
-    const box = slide({ name: "Emma Clarke", role: "Nhân sự", city: "TP. Hồ Chí Minh", img: "office" });
+    const box = slide({ name: "Emma Clarke", role: "HR", city: "Ho Chi Minh City", img: "office" });
     box.setAttribute("role", "img");
-    box.setAttribute("aria-label", L("Slide của Emma Clarke"));
+    box.setAttribute("aria-label", L("The slide of Emma Clarke"));
     $("#zslide").replaceChildren(box);
   };
   emma();

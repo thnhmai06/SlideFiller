@@ -1,9 +1,9 @@
-/* The page is written in Vietnamese. English is swapped in place, and back, without a reload. */
+/* The page is written in English. Vietnamese is swapped in place, and back, without a reload. */
 import { $, $$, el, remember } from "./dom.js";
-import { english } from "./words.js";
+import { vietnamese } from "./words.js";
 
-export let en = false;
-export const L = (s) => (en ? english(s) || s : s);
+export let en = true;
+export const L = (s) => (en ? s : vietnamese(s) || s);
 const listeners = [];
 /** What is drawn or simulated is made again in the new language. */
 export const onLanguage = (listener) => listeners.push(listener);
@@ -25,20 +25,20 @@ const swap = (root) => {
   while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const node of nodes) {
     if (!node.parentElement || node.parentElement.closest(OWN)) continue;
-    const e = english(node.data);
-    if (e && e !== node.data) {
-      texts.set(node, [node.data, e]);
-      node.data = e;
+    const vi = vietnamese(node.data);
+    if (vi && vi !== node.data) {
+      texts.set(node, [node.data, vi]);
+      node.data = vi;
     }
   }
 };
 const tell = (element, name) => {
   const value = element.getAttribute(name);
   if (!value || element.closest("[data-keep]")) return;
-  const e = english(value);
-  if (e && e !== value) {
-    attributes.set(element, { ...attributes.get(element), [name]: [value, e] });
-    element.setAttribute(name, e);
+  const vi = vietnamese(value);
+  if (vi && vi !== value) {
+    attributes.set(element, { ...attributes.get(element), [name]: [value, vi] });
+    element.setAttribute(name, vi);
   }
 };
 
@@ -94,13 +94,13 @@ export const speak = (toEnglish) => {
   $("#lang").value = en ? "en" : "vi";
   watch.disconnect();
   labels.disconnect();
-  if (en) {
+  if (!en) {
     swap(document.body);
     watch.observe(document.body, { childList: true, subtree: true, characterData: true });
     $$(ATTRS.map((name) => `[${name}]`).join()).forEach((element) => ATTRS.forEach((name) => tell(element, name)));
     labels.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTRS });
   } else {
-    for (const [node, [vi, e]] of texts) if (node.data === e) node.data = vi;
+    for (const [node, [written, vi]] of texts) if (node.data === vi) node.data = written;
     texts.clear();
     for (const [element, list] of attributes)
       for (const name in list)
@@ -116,7 +116,7 @@ export const speak = (toEnglish) => {
 
 /** The head of the page has already decided the language; this words the page and follows the picker. */
 export const startLanguage = () => {
-  if (document.documentElement.lang === "en") speak(true);
+  if (document.documentElement.lang === "vi") speak(false);
   else frame();
   $("#lang").onchange = (e) => {
     remember("language", e.target.value);

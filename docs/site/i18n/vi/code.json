@@ -372,5 +372,9 @@
   "header.theme.button": {
     "message": "Giao diện: {now}. Bấm để chuyển sang {next}.",
     "description": "The label of the theme button"
+  },
+  "footer.review": {
+    "message": "Slide do máy điền tự động, bạn nên xem lại trước khi trình chiếu.",
+    "description": "The advice at the end of the footer"
   }
 }

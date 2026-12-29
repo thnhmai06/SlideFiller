@@ -6,7 +6,7 @@ The home page of SlideFiller and the guide for people who use the app, published
 
 | Path | What it holds |
 |---|---|
-| `home/` | The home, download and about pages. `home/build.ts` builds them |
+| `home/` | The home, download and about pages. `home/build.ts` builds them. They are written in English; the Vietnamese is in `home/src/words.js` |
 | `docs/` | The English pages of the guide |
 | `i18n/vi/docusaurus-plugin-content-docs/current/` | The same pages in Vietnamese, with the same file names |
 | `sidebars.ts` | The order of the pages |

@@ -3,10 +3,10 @@ import { $, $$, el } from "./dom.js";
 import { L, onLanguage } from "./language.js";
 
 const ROWS = [
-  ["{{{Họ tên}}}", "{{{Giải}}}", "{{{Cuộc thi}}}"],
-  ["Laura Bennett", "Giải Nhất", "Thiết kế trẻ 2026"],
-  ["Marcus Reed", "Giải Nhì", "Lập trình mùa hè"],
-  ["Nguyễn Hoàng Bảo Ngọc", "Giải Khuyến khích", "Ảnh đẹp quê hương"],
+  ["{{{Full name}}}", "{{{Prize}}}", "{{{Contest}}}"],
+  ["Laura Bennett", "First Prize", "Young Design 2026"],
+  ["Marcus Reed", "Second Prize", "Summer of Code Camp"],
+  ["Nguyễn Hoàng Bảo Ngọc", "Honourable Mention", "Pictures of Home"],
 ];
 let shown = -1,
   chosen = 0,
@@ -16,11 +16,11 @@ const give = (i) => {
   if (i === shown) return;
   shown = i;
   const [name, prize, contest] = ROWS[i].map(L);
-  const won = el("p", "", L("đạt") + " "),
-    at = el("p", "", L("cuộc thi") + " ");
+  const won = el("p", "", L("won") + " "),
+    at = el("p", "", L("in the contest") + " ");
   won.append(el("span", "g", prize));
   at.append(el("span", "d", contest));
-  $("#award").replaceChildren(el("p", "", L("Chúc mừng")), el("p", "n hit", name), won, at);
+  $("#award").replaceChildren(el("p", "", L("Congratulations")), el("p", "n hit", name), won, at);
   trs.forEach((row, j) => {
     row.classList.toggle("on", i === j);
     $("button", row).setAttribute("aria-pressed", i === j);

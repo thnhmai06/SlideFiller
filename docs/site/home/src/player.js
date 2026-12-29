@@ -15,14 +15,14 @@ const ROW = 4000,
   REST = 5000;
 /* Whole sentences, so that each one can be translated. */
 const FILLING = {
-  name: (row) => `Hàng ${row}: điền họ tên`,
-  role: (row) => `Hàng ${row}: điền chức vụ`,
-  city: (row) => `Hàng ${row}: điền thành phố`,
+  name: (row) => `Row ${row}: filling in the name`,
+  role: (row) => `Row ${row}: filling in the job`,
+  city: (row) => `Row ${row}: filling in the city`,
 };
 const COLUMNS = {
-  name: (row) => `Họ tên, hàng ${row}`,
-  role: (row) => `Chức vụ, hàng ${row}`,
-  city: (row) => `Thành phố, hàng ${row}`,
+  name: (row) => `Full name, row ${row}`,
+  role: (row) => `Job title, row ${row}`,
+  city: (row) => `City, row ${row}`,
 };
 
 export const startPlayer = () => {
@@ -42,7 +42,7 @@ export const startPlayer = () => {
     row.style.setProperty("--c", person.color);
     const number = el("td"),
       button = el("button", "", i + 1);
-    button.setAttribute("aria-label", `Chạy hàng ${i + 1}`);
+    button.setAttribute("aria-label", `Play row ${i + 1}`);
     button.onclick = () => run(i * ROW, (i + 1) * ROW);
     number.append(button);
     row.append(number);
@@ -75,7 +75,7 @@ export const startPlayer = () => {
         slot = el("div", "slot"),
         who = el("div", "who1");
       segment.style.setProperty("--c", person.color);
-      who.append(el("b", "", person.name), el("span", "", `Hàng ${i + 1}`));
+      who.append(el("b", "", person.name), el("span", "", `Row ${i + 1}`));
       segment.append(slot, who);
       $("#slots").append(segment);
       segments.push(segment);
@@ -182,7 +182,7 @@ export const startPlayer = () => {
     card.style.opacity = 1;
   };
   const drawButton = () => {
-    const [label, icon] = playing ? ["Tạm dừng", "hold"] : now >= END ? ["Chạy lại", "refresh"] : ["Tiếp tục", "go"];
+    const [label, icon] = playing ? ["Pause", "hold"] : now >= END ? ["Run again", "refresh"] : ["Continue", "go"];
     if (playButton.dataset.say === label) return;
     playButton.dataset.say = label;
     playButton.title = label;
@@ -193,12 +193,14 @@ export const startPlayer = () => {
   const tell = (i, u) => {
     const person = people[i],
       row = i + 1;
-    if (u >= DONE) return `Slide từ hàng ${row}`;
+    if (u >= DONE) return `Slide from row ${row}`;
     if (share(u, PHOTO) > 0)
-      return person.img ? `Hàng ${row}: đặt ảnh, căn theo khuôn mặt` : `Hàng ${row}: không có ảnh, giữ hình của mẫu`;
+      return person.img
+        ? `Row ${row}: placing the photo, aligned to the face`
+        : `Row ${row}: no picture, the shape of the template stays`;
     const field = Object.keys(HOLES).findLast((name) => share(u, FLY[name]) > 0);
-    if (!field) return `Đọc hàng ${row}`;
-    return person[field] ? FILLING[field](row) : `Hàng ${row}: ô trống, chỗ đó để trống`;
+    if (!field) return `Reading row ${row}`;
+    return person[field] ? FILLING[field](row) : `Row ${row}: an empty cell leaves its place empty`;
   };
 
   const seek = (at) => {

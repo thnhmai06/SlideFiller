@@ -80,13 +80,14 @@ export default {
       ],
     },
     footer: {
+      // The pages of the header again; src/theme/Footer draws them.
       links: [
-        { label: "For developers", href: `${REPOSITORY}/tree/main/docs/dev` },
-        { label: "Report a bug", href: `${REPOSITORY}/issues` },
-        { label: "Changelog", href: `${REPOSITORY}/blob/main/CHANGELOG.md` },
-        { label: "Support the project", href: "https://github.com/sponsors/thnhmai06" },
+        { label: "About", href: `${HOME}about/` },
+        { label: "Download", href: `${HOME}download/` },
+        { label: "Docs", to: "/" },
+        { label: "GitHub", href: REPOSITORY },
       ],
-      copyright: "Copyright © Mai Thành. Apache License 2.0.",
+      copyright: "© Mai Thành. Apache License 2.0.",
     },
   } satisfies ThemeConfig,
 } satisfies Config;

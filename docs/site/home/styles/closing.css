@@ -105,3 +105,8 @@
   align-self: center;
   font-size: 15px;
 }
+.foot .copy small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--soft);
+}

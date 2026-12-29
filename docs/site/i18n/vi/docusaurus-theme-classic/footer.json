@@ -1,22 +1,22 @@
 {
-  "link.item.label.For developers": {
-    "message": "Dành cho nhà phát triển",
-    "description": "The label of footer link with label=For developers"
+  "link.item.label.About": {
+    "message": "Giới thiệu",
+    "description": "The label of footer link with label=About linking to /SlideFiller/about/"
   },
-  "link.item.label.Report a bug": {
-    "message": "Báo lỗi",
-    "description": "The label of footer link with label=Report a bug linking to https://github.com/thnhmai06/SlideFiller/issues"
+  "link.item.label.Download": {
+    "message": "Tải về",
+    "description": "The label of footer link with label=Download linking to /SlideFiller/download/"
   },
-  "link.item.label.Changelog": {
-    "message": "Lịch sử thay đổi",
-    "description": "The label of footer link with label=Changelog linking to https://github.com/thnhmai06/SlideFiller/blob/main/CHANGELOG.md"
+  "link.item.label.Docs": {
+    "message": "Tài liệu",
+    "description": "The label of footer link with label=Docs linking to /"
   },
-  "link.item.label.Support the project": {
-    "message": "Ủng hộ dự án",
-    "description": "The label of footer link with label=Support the project linking to https://github.com/sponsors/thnhmai06"
+  "link.item.label.GitHub": {
+    "message": "GitHub",
+    "description": "The label of footer link with label=GitHub linking to https://github.com/thnhmai06/SlideFiller"
   },
   "copyright": {
-    "message": "Copyright © Mai Thành. Apache License 2.0.",
+    "message": "© Mai Thành. Apache License 2.0.",
     "description": "The footer copyright"
   }
 }

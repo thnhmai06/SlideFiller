@@ -137,7 +137,7 @@ const fillIn = async (h) => {
 /* The title about formats: a template first, then its words fly in when it is well into view. */
 const fillLater = (h) => {
   const spots = $$("[data-hole]", h),
-    words = ["thay đổi", "giữ nguyên"];
+    words = ["changes", "stays"];
   spots.forEach((s) => (s.textContent = L(s.dataset.hole)));
   let done = false;
   const go = () => {
@@ -167,7 +167,7 @@ export const startTitles = () => {
     h.id === "libre"
       ? type(h)
       : "typed" in h.dataset
-        ? type(h, /^(Sập|Crash)/.test(h.textContent) ? h.textContent.indexOf(",") + 1 : -1)
+        ? type(h, /^(Crash|Sập)/.test(h.textContent) ? h.textContent.indexOf(",") + 1 : -1)
         : drop(h);
   const come = new IntersectionObserver(
     (entries) =>

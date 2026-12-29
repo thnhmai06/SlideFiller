@@ -8,7 +8,7 @@ export const startMenu = () => {
   const open = (on) => {
     nav.classList.toggle("menu-open", on);
     menu.setAttribute("aria-expanded", on);
-    menu.setAttribute("aria-label", L(on ? "Đóng menu" : "Mở menu"));
+    menu.setAttribute("aria-label", L(on ? "Close the menu" : "Open the menu"));
   };
   menu.onclick = () => open(!nav.classList.contains("menu-open"));
   nav.addEventListener("click", (e) => e.target.closest("a") && open(false));

@@ -9,8 +9,8 @@ export const startSteps = () => {
 
   const table = el("table"),
     head = el("tr");
-  head.append(...["Họ tên", "Chức vụ", "Thành phố", "Ảnh"].map((name) => el("th", "", name)));
-  table.append(el("caption", "", "NhanSu.xlsx"), head);
+  head.append(...["Full name", "Job title", "City", "Photo"].map((name) => el("th", "", name)));
+  table.append(el("caption", "", "Staff.xlsx"), head);
   for (const person of people.filter((p) => p.img)) {
     const row = el("tr"),
       image = el("img"),

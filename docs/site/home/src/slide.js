@@ -2,29 +2,36 @@
 import { el, IMG } from "./dom.js";
 import { L } from "./language.js";
 
-export const HOLES = { name: "{{{Họ tên}}}", role: "{{{Chức vụ}}}", city: "{{{Thành phố}}}" };
+export const HOLES = { name: "{{{Full name}}}", role: "{{{Job title}}}", city: "{{{City}}}" };
 
 export const people = [
   {
     name: "Laura Bennett",
-    role: "Thiết kế",
-    city: "Đà Nẵng",
+    role: "Designer",
+    city: "Da Nang",
     img: "laura",
     src: "drive.google.com/file/d/…",
     color: "#bcdcff",
   },
   {
     name: "Marcus Reed",
-    role: "Lập trình",
-    city: "Hà Nội",
+    role: "Developer",
+    city: "Hanoi",
     img: "marcus",
     src: "https://…/marcus.jpg",
     color: "#dcedff",
   },
-  { name: "Sofia Martins", role: "Hỗ trợ", city: "Huế", img: "sofia", src: "D:\\Anh\\sofia.jpg", color: "#bcdcff" },
-  { name: "Mai Trần", role: "Minh hoạ", city: "Cần Thơ", img: "mai", src: "/home/an/mai.png", color: "#dcedff" },
+  {
+    name: "Sofia Martins",
+    role: "Helpdesk",
+    city: "Hue",
+    img: "sofia",
+    src: "D:\\Photos\\sofia.jpg",
+    color: "#bcdcff",
+  },
+  { name: "Mai Trần", role: "Illustrator", city: "Can Tho", img: "mai", src: "/home/an/mai.png", color: "#dcedff" },
   /* No picture source in the cell: the app then leaves the shape as the template has it. */
-  { name: "Linh Phạm", role: "", city: "Vinh", src: "sẽ gửi ảnh sau", color: "#bcdcff" },
+  { name: "Linh Phạm", role: "", city: "Vinh", src: "photo to follow", color: "#bcdcff" },
 ];
 
 /** What the visitor typed is shown as it is; the words of the example follow the language. */
@@ -43,7 +50,7 @@ export const slide = (person) => {
     image.decoding = "sync";
     picture.append(image);
   }
-  text.append(el("b", "", L("ĐỘI NGŨ")), el("i"));
+  text.append(el("b", "", L("OUR TEAM")), el("i"));
   for (const field in HOLES) {
     const line = el("span", "", person ? said(person, field) : L(HOLES[field]));
     line.dataset.f = field;

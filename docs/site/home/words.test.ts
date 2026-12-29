@@ -1,19 +1,20 @@
-/* Every Vietnamese text of the markup and the scripts has an English one. */
+/* The markup and the scripts are English, and every text of theirs has a Vietnamese one. */
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { PAGES } from "./src/pages.js";
-import { english } from "./src/words.js";
+import { RULES, WORDS, vietnamese } from "./src/words.js";
 
-/** Names of people, which read the same in both languages. */
-const SAME = ["Mai Thành", "Mai Trần", "Linh Phạm", "Nguyễn Hoàng Bảo Ngọc"];
+/** Names, which read the same in both languages. */
+const SAME = ["Mai Thành", "© Mai Thành.", "Mai Trần", "Linh Phạm", "Nguyễn Hoàng Bảo Ngọc"];
 /** The deck of the download page holds these with their English beside them. */
 const PAIRED = ["Tạo mới", "Tiến độ", "Kết quả"];
 const VIETNAMESE = /[À-ỹĐđ]/;
-const missing = (texts: string[]) =>
-  texts.map((s) => s.trim()).filter((s) => VIETNAMESE.test(s) && ![...SAME, ...PAIRED].includes(s) && !english(s));
+const flat = (s: string) => s.trim().replace(/\s+/g, " ");
+const foreign = (texts: string[]) =>
+  texts.map(flat).filter((s) => VIETNAMESE.test(s) && ![...SAME, ...PAIRED].includes(s) && !vietnamese(s));
 const read = (name: string) => Bun.file(join(import.meta.dir, name)).text();
 
-test("markup", async () => {
+const markup = async () => {
   const drop = { element: (e: HTMLRewriterTypes.Element) => void e.remove() };
   const html = new HTMLRewriter().on("[data-keep], script, style", drop).transform(await read("index.html"));
   const texts: string[] = [];
@@ -21,7 +22,8 @@ test("markup", async () => {
   new HTMLRewriter()
     .on("*", {
       element(e) {
-        for (const name of ["alt", "aria-label", "title", "placeholder"]) texts.push(e.getAttribute(name) ?? "");
+        for (const name of ["alt", "aria-label", "title", "placeholder", "data-hole"])
+          texts.push(e.getAttribute(name) ?? "");
       },
     })
     .onDocument({
@@ -33,11 +35,10 @@ test("markup", async () => {
       },
     })
     .transform(html);
-  expect(texts.length).toBeGreaterThan(100);
-  expect(missing(texts)).toEqual([]);
-});
+  return texts.map(flat).filter(Boolean);
+};
 
-test("scripts", async () => {
+const scripts = async () => {
   /* Comments are matched too, so that a quote inside one does not start a string. */
   const TOKEN = /\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/g;
   const texts: string[] = [];
@@ -45,14 +46,63 @@ test("scripts", async () => {
     if (file.endsWith("words.js") || file.endsWith("pages.js")) continue;
     for (const [token] of (await read(file)).matchAll(TOKEN)) {
       if (token.startsWith("/")) continue;
-      const literal = token.slice(1, -1).replace(/\$\{[^}]*\}/g, "1");
+      const literal = token
+        .slice(1, -1)
+        .replace(/\$\{[^}]*\}/g, "1")
+        .replaceAll("\\\\", "\\");
       /* A JSON cell is translated word by word, and an install step around its command. */
       if (literal.startsWith("{\\n")) texts.push(...[...literal.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
       else texts.push(...(token[0] === "`" ? [literal] : literal.split("`")));
     }
   }
+  return texts.map(flat).filter(Boolean);
+};
+
+/** Texts of the markup that read the same in both languages. */
+const NAMES = [
+  "%TITLE%",
+  "Windows",
+  "macOS",
+  "Linux",
+  "GitHub",
+  "GitHub Sponsors",
+  "Ko-fi",
+  "Mustache",
+  "SlideFiller",
+  "Laura Bennett",
+  "Apache License 2.0",
+  "WOCinTech Chat",
+  "CC BY 2.0",
+];
+
+test("markup", async () => {
+  const texts = await markup();
   expect(texts.length).toBeGreaterThan(100);
-  expect(missing(texts)).toEqual([]);
+  expect(foreign(texts)).toEqual([]);
+  expect(texts.filter((s) => /\p{L}{2}/u.test(s) && ![...SAME, ...NAMES].includes(s) && !vietnamese(s))).toEqual([]);
+});
+
+test("scripts", async () => {
+  const texts = await scripts();
+  expect(texts.length).toBeGreaterThan(100);
+  expect(foreign(texts)).toEqual([]);
+});
+
+/* Those without a mark over a letter, such as file names, are not found by their letters. */
+test("no Vietnamese text is in the source", async () => {
+  const texts = [...(await markup()), ...(await scripts())];
+  const english = WORDS.map(([en]) => flat(en!));
+  const left = WORDS.map(([, vi]) => flat(vi!)).filter((vi) => texts.includes(vi) && !english.includes(vi));
+  expect(left.filter((vi) => !PAIRED.includes(vi))).toEqual([]);
+});
+
+/* A text of a script that is worded anew leaves its old pair behind. */
+test("no word is left over", async () => {
+  const texts = [...(await markup()), ...(await scripts())];
+  expect(WORDS.map(([en]) => flat(en!)).filter((en) => !texts.includes(en))).toEqual([]);
+  expect(RULES.filter(([rule]) => !texts.some((s) => (rule as RegExp).test(s))).map(([rule]) => String(rule))).toEqual(
+    [],
+  );
 });
 
 test("pages", () => {

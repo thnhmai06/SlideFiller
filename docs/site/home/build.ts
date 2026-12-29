@@ -37,12 +37,12 @@ export async function buildHome(outDir: string): Promise<void> {
   const source = head + "<body>" + squeeze(body.replace("<!--icons-->", await read("icons.svg")));
 
   for (const [view, page] of Object.entries(PAGES)) {
-    const [title, description] = page.vi;
+    const [title, description] = page.en;
     let html = source
       .replaceAll("%TITLE%", title)
       .replaceAll("%DESCRIPTION%", description)
       .replaceAll("%URL%", ORIGIN + page.path)
-      .replace("%ENGLISH%", JSON.stringify(page.en))
+      .replace("%VIETNAMESE%", JSON.stringify(page.vi))
       .replace("%CSS%", style)
       .replace("%JS%", script);
     /* The right view is in the static HTML, so the home page never flashes on the others. */

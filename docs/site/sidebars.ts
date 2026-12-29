@@ -27,5 +27,10 @@ export default {
     "results",
     { type: "category", label: "The app", collapsed: false, items: ["settings", "updates"] },
     { type: "category", label: "Help", collapsed: false, items: ["errors", "faq"] },
+    {
+      type: "link",
+      label: "Developer documentation",
+      href: "https://github.com/thnhmai06/SlideFiller/tree/main/docs/dev",
+    },
   ],
 } satisfies SidebarsConfig;

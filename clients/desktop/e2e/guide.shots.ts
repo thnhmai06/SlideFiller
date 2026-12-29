@@ -29,6 +29,8 @@ const GUIDES = [
         ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
         ["Marcus Reed", "Illustrator", "Dublin", "https://…"],
       ],
+      title: "MEET THE TEAM",
+      emails: ["laura@example.com", "marcus@example.com"],
     },
   },
   {
@@ -46,6 +48,8 @@ const GUIDES = [
         ["Nguyễn Thu Hà", "Thiết kế sản phẩm", "Hà Nội", "https://…"],
         ["Trần Minh Đức", "Họa sĩ minh họa", "Huế", "https://…"],
       ],
+      title: "ĐỘI NGŨ",
+      emails: ["ha@example.com", "duc@example.com"],
     },
   },
 ];
@@ -58,6 +62,8 @@ const README_OVERVIEW: Overview = {
     ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
     ["Marcus Reed", "Software Engineer", "Toronto", "https://…"],
   ],
+  title: GUIDES[0].overview.title,
+  emails: GUIDES[0].overview.emails,
   template: join(README, "template-1.png"),
   slides: [join(README, "result-1.png"), join(README, "result-2.png")],
 };

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -10,9 +10,9 @@
     <meta property="og:title" content="%TITLE%" />
     <meta property="og:description" content="%DESCRIPTION%" />
     <meta property="og:url" content="%URL%" />
-    <meta property="og:image" content="https://thnhmai06.github.io/SlideFiller/home/img/demo-vi.webp" />
+    <meta property="og:image" content="https://thnhmai06.github.io/SlideFiller/home/img/demo-en.webp" />
     <link rel="icon" href="/SlideFiller/home/img/logo.svg" />
-    <!-- Theme and language are decided before the first paint. English stays unseen until the script has worded it. -->
+    <!-- Theme and language are decided before the first paint. Vietnamese stays unseen until the script has worded it. -->
     <style>
       .wording body {
         opacity: 0;
@@ -30,8 +30,8 @@
         if (language !== "en" && language !== "vi")
           language = /^vi/i.test(navigator.languages.find((x) => /^(en|vi)/i.test(x))) ? "vi" : "en";
         page.lang = language;
-        if (language !== "en") return;
-        const [title, description] = %ENGLISH%;
+        if (language !== "vi") return;
+        const [title, description] = %VIETNAMESE%;
         document.title = title;
         document.querySelector("meta[name=description]").content = description;
         page.classList.add("wording");
@@ -43,16 +43,17 @@
     <script type="module" src="%JS%"></script>
   </head>
   <body>
-<!--icons-->
-<div class="nav">
-      <nav class="top" aria-label="Chính">
-        <a class="logo reveal" href="/SlideFiller/" aria-label="SlideFiller, trang chủ"
+    <!--icons-->
+    <div class="nav">
+      <nav class="top" aria-label="Main">
+        <a class="logo reveal" href="/SlideFiller/" aria-label="SlideFiller, home"
           ><span
-            ><i><img class="name" src="/SlideFiller/home/img/name.webp" alt="" /></i><img class="mark" src="/SlideFiller/home/img/mark.webp" alt="" /></span
+            ><i><img class="name" src="/SlideFiller/home/img/name.webp" alt="" /></i
+            ><img class="mark" src="/SlideFiller/home/img/mark.webp" alt="" /></span
         ></a>
-        <a href="/SlideFiller/about/">Giới thiệu</a>
-        <a href="/SlideFiller/download/">Tải về</a>
-        <a href="/SlideFiller/docs/vi/">Tài liệu</a>
+        <a href="/SlideFiller/about/">About</a>
+        <a href="/SlideFiller/download/">Download</a>
+        <a href="/SlideFiller/docs/en/">Docs</a>
         <a href="https://github.com/thnhmai06/SlideFiller" target="_blank" rel="noopener"
           ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>GitHub<svg
             class="ic out"
@@ -60,7 +61,7 @@
             aria-hidden="true"
           >
             <use href="#i-open"></use></svg
-          ><span class="sr">(mở tab mới)</span></a
+          ><span class="sr">(opens a new tab)</span></a
         >
         <button id="theme"></button>
         <label class="lang" data-keep
@@ -68,10 +69,10 @@
           ><span class="sr">Ngôn ngữ / Language</span
           ><select id="lang">
             <option value="vi">Tiếng Việt</option>
-            <option value="en">English</option>
+            <option value="en" selected>English</option>
           </select></label
         >
-        <button id="menu" aria-expanded="false" aria-label="Mở menu">
+        <button id="menu" aria-expanded="false" aria-label="Open the menu">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
             <path class="bars" d="M4 6.5h16M4 12h16M4 17.5h16"></path>
             <path class="cross" d="m6 6 12 12M18 6 6 18"></path>
@@ -83,19 +84,20 @@
     <main id="home">
       <section class="hero head">
         <div class="say">
-          <h1>Tự động tạo bài&nbsp;thuyết&nbsp;trình hàng loạt từ mẫu</h1>
+          <h1>Make presentations in bulk from a template</h1>
           <div>
-            <p>Mỗi hàng trong bảng tính thành một slide.<br />Bạn chỉ việc thiết kế.</p>
+            <p>Every row of your spreadsheet becomes a slide.<br />All you do is design.</p>
             <div class="cta">
               <a class="btn big" href="/SlideFiller/download/"
-                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>Tải về miễn
-                phí</a
-              ><a href="/SlideFiller/docs/vi/first-run/"
-                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>Xem ví dụ</a
+                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>Download for
+                free</a
+              ><a href="/SlideFiller/docs/en/first-run/"
+                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>See an
+                example</a
               >
             </div>
             <div class="runs-on">
-              <span>Chạy trên</span
+              <span>Runs on</span
               ><span class="os" role="img" aria-label="Windows" title="Windows"
                 ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-windows"></use></svg></span
               ><span class="os" role="img" aria-label="macOS" title="macOS"
@@ -108,19 +110,19 @@
         </div>
         <div class="stage" id="stage">
           <div>
-            <p class="cap">Bảng tính của bạn</p>
+            <p class="cap">Your spreadsheet</p>
             <div class="sheet">
               <div class="bar">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-workbook"></use></svg>NhanSu.xlsx
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-workbook"></use></svg>Staff.xlsx
               </div>
               <table>
                 <thead>
                   <tr>
                     <th></th>
-                    <th>Họ tên</th>
-                    <th>Chức vụ</th>
-                    <th class="cty">Thành phố</th>
-                    <th class="pic">Ảnh</th>
+                    <th>Full name</th>
+                    <th>Job title</th>
+                    <th class="cty">City</th>
+                    <th class="pic">Photo</th>
                   </tr>
                 </thead>
                 <tbody id="rows"></tbody>
@@ -128,13 +130,13 @@
             </div>
           </div>
           <div>
-            <p class="cap" id="cap">Slide mẫu</p>
+            <p class="cap" id="cap">Template slide</p>
             <div id="live"></div>
           </div>
           <div class="player" id="player">
             <div class="keys">
-              <button id="prev" aria-label="Lùi một bước" title="Lùi một bước"></button><button id="go"></button
-              ><button id="next" aria-label="Tới một bước" title="Tới một bước"></button>
+              <button id="prev" aria-label="One step back" title="One step back"></button><button id="go"></button
+              ><button id="next" aria-label="One step forward" title="One step forward"></button>
             </div>
             <div class="track">
               <div class="segs" id="slots"></div>
@@ -145,74 +147,75 @@
                 max="16000"
                 step="10"
                 value="0"
-                aria-label="Dòng thời gian của ví dụ"
+                aria-label="Timeline of the example"
               /><i class="needle" id="head"></i>
             </div>
           </div>
           <p class="note">
-            Ảnh lấy được từ link chia sẻ, link ảnh và file trên máy.<br />Người và dữ liệu trong trang chỉ là ví dụ.
+            Pictures can come from share links, picture links and files on your computer.<br />The people and data on
+            this page are examples.
           </p>
         </div>
       </section>
 
       <section class="band">
         <div class="in">
-          <h2>Bạn thiết kế, SlideFiller làm phần còn lại</h2>
+          <h2>You design, SlideFiller does the rest</h2>
           <ol class="steps">
             <li>
               <div class="art wide"><div data-mini="tpl"></div></div>
               <h3 class="hi">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>Thiết kế mẫu
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>Design the
+                template
               </h3>
-              <p>Làm như một slide bình thường. Chỗ nào cần thay thì viết dạng {{{Họ tên}}}.</p>
+              <p>Make it like any other slide. Where something changes, write it as {{{Full name}}}.</p>
             </li>
             <li>
               <div class="art wide"><div class="mini" id="mini"></div></div>
               <h3 class="hi">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-workbook"></use></svg>Cung cấp dữ
-                liệu
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-workbook"></use></svg>Provide the
+                data
               </h3>
-              <p>Chọn file bảng tính của bạn. Mỗi hàng là một slide, mỗi cột là một thông tin.</p>
+              <p>Choose your spreadsheet. Each row is a slide, each column a piece of information.</p>
             </li>
             <li>
               <div class="art wide">
                 <div class="bind">
                   <div>
-                    <span class="col">Họ tên</span
+                    <span class="col">Full name</span
                     ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg
-                    ><code class="hole">{{{Họ tên}}}</code>
+                    ><code class="hole">{{{Full name}}}</code>
                   </div>
                   <div>
-                    <span class="col">Chức vụ</span
+                    <span class="col">Job title</span
                     ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg
-                    ><code class="hole">{{{Chức vụ}}}</code>
+                    ><code class="hole">{{{Job title}}}</code>
                   </div>
                   <div>
-                    <span class="col">Thành phố</span
+                    <span class="col">City</span
                     ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg
-                    ><code class="hole">{{{Thành phố}}}</code>
+                    ><code class="hole">{{{City}}}</code>
                   </div>
                   <div>
-                    <span class="col">Ảnh</span
+                    <span class="col">Photo</span
                     ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg
-                    ><span class="face"><span class="put">Căn theo mặt</span></span>
+                    ><span class="face"><span class="put">Align to the face</span></span>
                   </div>
                   <div class="goes">
                     <b
-                      ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-go"></use></svg>Chạy</b
+                      ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-go"></use></svg>Run</b
                     >
                   </div>
                 </div>
               </div>
               <h3 class="hi">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg>Cấu hình lượt
-                chạy
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg>Set up the run
               </h3>
-              <p>Cho ứng dụng biết cột nào điền vào chỗ nào.</p>
+              <p>Tell the app which column goes where.</p>
             </li>
           </ol>
           <p class="aside" style="margin-top: 32px">
-            Slide do máy điền tự động, bạn nên xem lại trước khi trình chiếu.
+            Slides are filled automatically. Please review them before presenting.
           </p>
         </div>
       </section>
@@ -221,24 +224,26 @@
         <div class="band">
           <div class="in">
             <h2 id="same">
-              Dữ liệu <span class="f1" data-hole="{{{Nội dung}}}">thay đổi</span>, định dạng
-              <span class="f2" data-hole="{{{Kiểu chữ}}}">giữ nguyên</span>
+              Data <span class="f1" data-hole="{{{Content}}}">changes</span>, formatting
+              <span class="f2" data-hole="{{{Style}}}">stays</span>
             </h2>
-            <p class="lead">Giữ nguyên font, cỡ và màu chữ như thiết kế. Đổi dữ liệu, định dạng vẫn giữ nguyên.</p>
+            <p class="lead">Font, size and colour stay as designed. Change the data, and the formatting stays.</p>
             <div class="two">
               <div class="award tilt"><div id="award"></div></div>
               <div>
                 <table class="who" id="who">
                   <thead>
                     <tr>
-                      <th>Họ tên</th>
-                      <th>Giải</th>
-                      <th>Cuộc thi</th>
+                      <th>Full name</th>
+                      <th>Prize</th>
+                      <th>Contest</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
                 </table>
-                <p class="lead" style="font-size: 17px">Hỗ trợ Text Box, Shape, Table, SmartArt, Chart và Notes.</p>
+                <p class="lead" style="font-size: 17px">
+                  Works in Text Boxes, Shapes, Tables, SmartArt, Charts and Notes.
+                </p>
               </div>
             </div>
           </div>
@@ -248,21 +253,21 @@
         <div class="in">
           <div class="must" style="margin-top: 0">
             <h3>
-              Nội dung linh hoạt với cú pháp
-              <a href="/SlideFiller/docs/vi/prepare-template/#placeholder-syntax" target="_blank" rel="noopener"
+              Flexible content, written in
+              <a href="/SlideFiller/docs/en/prepare-template/#placeholder-syntax" target="_blank" rel="noopener"
                 >Mustache<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-open"></use></svg
-                ><span class="sr">(mở tab mới)</span></a
+                ><span class="sr">(opens a new tab)</span></a
               >
             </h3>
-            <p class="lead" style="margin-top: 8px">Viết trực tiếp trong slide mẫu.</p>
+            <p class="lead" style="margin-top: 8px">Write it right in the template slide.</p>
             <div class="pick" id="cases"></div>
             <div class="flow">
               <div class="edit">
-                <label for="cell">Sửa dữ liệu</label>
+                <label for="cell">Edit the data</label>
                 <div class="sheet">
                   <div class="bar">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-workbook"></use></svg
-                    >NhanSu.xlsx
+                    >Staff.xlsx
                   </div>
                   <div class="grid">
                     <i></i><b id="col"></b><i>1</i>
@@ -275,13 +280,14 @@
                 <div class="tries" id="tries"></div>
               </div>
               <div>
-                <label for="tpl">Sửa slide mẫu</label>
+                <label for="tpl">Edit the template slide</label>
                 <div class="deck">
                   <div class="bar">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>Mau.pptx
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg
+                    >Template.pptx
                   </div>
                   <div class="page">
-                    <b>{{{Họ tên}}}</b>
+                    <b>{{{Full name}}}</b>
                     <div class="tbox" data-keep>
                       <pre id="hl" aria-hidden="true"></pre>
                       <textarea id="tpl" autocomplete="off" spellcheck="false"></textarea><i></i><i></i><i></i><i></i>
@@ -291,10 +297,10 @@
                 <p class="lint" id="lint" role="status"></p>
               </div>
               <div>
-                <span class="t">Slide kết quả</span>
+                <span class="t">Result slide</span>
                 <div class="deck done">
                   <div class="bar">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>KetQua.pptx
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>Result.pptx
                   </div>
                   <div class="page"><b>Laura Bennett</b><output data-keep id="out" for="cell tpl"></output></div>
                 </div>
@@ -306,16 +312,16 @@
 
       <section class="zoom" id="zoom">
         <div class="zhead">
-          <h2>Ảnh tự căn vào đúng khung</h2>
-          <p class="lead">Ảnh mỗi tấm một cỡ. SlideFiller giữ đúng tỉ lệ và tự chọn chỗ cắt.</p>
+          <h2>Pictures fit their frame by themselves</h2>
+          <p class="lead">Pictures come in all sizes. SlideFiller keeps their proportions and finds where to crop.</p>
         </div>
         <div class="hold">
           <div id="zslide"></div>
-          <img class="photo" src="/SlideFiller/home/img/office-big.jpg" alt="Một người đứng bên cửa phòng họp, đang cười" /><img
-            class="photo ghost2"
+          <img
+            class="photo"
             src="/SlideFiller/home/img/office-big.jpg"
-            alt=""
-          />
+            alt="A smiling person at the door of a meeting room"
+          /><img class="photo ghost2" src="/SlideFiller/home/img/office-big.jpg" alt="" />
           <div class="ring" aria-hidden="true"></div>
           <span class="grab" aria-hidden="true"></span>
         </div>
@@ -324,35 +330,37 @@
         <div class="in">
           <div class="lab">
             <div class="src" id="src">
-              <img alt="Ảnh gốc" />
+              <img alt="Original picture" />
               <div class="frame"></div>
               <div class="eye"></div>
             </div>
             <div>
               <div class="ctl">
                 <div>
-                  <p>Ảnh gốc</p>
+                  <p>Original picture</p>
                   <div class="pick" id="photos"></div>
                 </div>
                 <div>
-                  <p>Khung trên slide</p>
+                  <p>Frame on the slide</p>
                   <div class="pick" id="shapes"></div>
                 </div>
               </div>
               <div class="res">
-                <p class="who hand">Làm tay</p>
-                <p class="who auto">SlideFiller làm</p>
+                <p class="who hand">By hand</p>
+                <p class="who auto">By SlideFiller</p>
                 <figure>
                   <div class="box"><img alt="" /></div>
-                  <figcaption>Kéo ảnh cho vừa khung<span>Sai tỉ lệ, người bị méo</span></figcaption>
+                  <figcaption>Stretched to fit the frame<span>Wrong proportions, a distorted person</span></figcaption>
                 </figure>
                 <figure>
                   <div class="box"><img alt="" /></div>
-                  <figcaption>Cắt lấy phần giữa<span id="mid"></span></figcaption>
+                  <figcaption>Cut to the middle<span id="mid"></span></figcaption>
                 </figure>
                 <figure>
                   <div class="box"><img alt="" /></div>
-                  <figcaption>Căn theo khuôn mặt<span>Đúng tỉ lệ, đúng vị trí, tự động cho mọi ảnh</span></figcaption>
+                  <figcaption>
+                    Aligned to the face<span>Right proportions, right place, automatic for every picture</span>
+                  </figcaption>
                 </figure>
               </div>
             </div>
@@ -360,23 +368,23 @@
           <div class="by">
             <div>
               <h3 class="hi">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"></use></svg>Theo khuôn mặt
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"></use></svg>By face
               </h3>
-              <p>Cả khuôn mặt, giữa hai mắt, một mắt, mũi, miệng hoặc khóe miệng.</p>
+              <p>The whole face, between the eyes, one eye, the nose, the mouth or a corner of the mouth.</p>
             </div>
             <div>
               <h3 class="hi">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target-square"></use></svg>Theo tỉ
-                lệ ảnh
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target-square"></use></svg>By
+                picture ratio
               </h3>
-              <p>Chính giữa hay bất kỳ điểm nào của ảnh, đặt vào chỗ bạn chọn trong khung.</p>
+              <p>The middle or any other point of the picture, put where you choose in the frame.</p>
             </div>
             <div>
               <h3 class="hi">
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg>Theo vùng đáng
-                chú ý
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg>By what stands
+                out
               </h3>
-              <p>Tìm phần dễ thu hút mắt hoặc nhiều chi tiết, hợp với ảnh sản phẩm, phong cảnh.</p>
+              <p>Finds the part that draws the eye or has the most detail. Good for products and landscapes.</p>
             </div>
           </div>
         </div>
@@ -384,15 +392,15 @@
 
       <section class="band">
         <div class="in">
-          <h2 data-typed>Sập giữa chừng, vẫn chạy tiếp</h2>
-          <p class="lead">Tiếp tục xử lý khi gặp sự cố.</p>
+          <h2 data-typed>Crashes halfway, still carries on</h2>
+          <p class="lead">The work goes on after an incident.</p>
           <div class="crash">
             <div>
               <div class="wall" id="wall">
-                <canvas id="cv" role="img" aria-label="Các slide đang được tạo"></canvas>
+                <canvas id="cv" role="img" aria-label="Slides being made"></canvas>
                 <p class="held">
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hold"></use></svg
-                  ><span>Đã tạm dừng</span>
+                  ><span>Paused</span>
                 </p>
                 <div class="msg">
                   <span class="sign" id="sign" aria-hidden="true"></span>
@@ -403,69 +411,69 @@
               <div class="run">
                 <button id="hold"></button><span class="n" id="count"></span
                 ><button id="anew">
-                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"></use></svg>Chạy lại từ
-                  đầu
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"></use></svg>Start over
                 </button>
               </div>
               <p class="key">
-                <i style="background: #1e90ff"></i>Đã lưu<i style="background: #ffc34d"></i>Vừa xong, chờ lưu
+                <i style="background: #1e90ff"></i>Saved<i style="background: #ffc34d"></i>Just done, waiting to be
+                saved
               </p>
-              <p class="aside">Tốc độ ở đây chỉ để minh hoạ</p>
+              <p class="aside">The speed here is for illustration only</p>
             </div>
             <div>
-              <p class="ask">Bấm một tình huống để thử:</p>
+              <p class="ask">Press a case to try it:</p>
               <ul class="falls">
                 <li data-fall="app">
                   <button data-hit="app">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dismiss"></use></svg
-                    ><span>Ứng dụng tắt đột ngột</span
+                    ><span>The app closes suddenly</span
                     ><svg class="ic again" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"></use></svg>
                   </button>
                   <div class="fold">
                     <div>
                       <ol>
-                        <li>Đang chạy</li>
-                        <li>Ứng dụng tắt</li>
-                        <li>Mở lại ứng dụng, bấm Tiếp tục</li>
-                        <li>Chạy tiếp từ slide đã lưu</li>
+                        <li>Running</li>
+                        <li>The app closes</li>
+                        <li>Open the app, press Continue</li>
+                        <li>Carries on from the saved slides</li>
                       </ol>
-                      <p>Chỉ làm lại những slide chưa lưu.</p>
+                      <p>Only the slides not saved yet are made again.</p>
                     </div>
                   </div>
                 </li>
                 <li data-fall="power">
                   <button data-hit="power">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lightbulb"></use></svg
-                    ><span>Máy mất điện</span
+                    ><span>Power cut</span
                     ><svg class="ic again" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"></use></svg>
                   </button>
                   <div class="fold">
                     <div>
                       <ol>
-                        <li>Đang chạy</li>
-                        <li>Máy tắt</li>
-                        <li>Bật máy, mở ứng dụng, bấm Tiếp tục</li>
-                        <li>Chạy tiếp từ slide đã lưu</li>
+                        <li>Running</li>
+                        <li>The computer turns off</li>
+                        <li>Turn it on, open the app, press Continue</li>
+                        <li>Carries on from the saved slides</li>
                       </ol>
-                      <p>File đang làm không bị hỏng.</p>
+                      <p>The file being made is not damaged.</p>
                     </div>
                   </div>
                 </li>
                 <li data-fall="net">
                   <button data-hit="net">
                     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"></use></svg
-                    ><span>Mất mạng</span
+                    ><span>No network</span
                     ><svg class="ic again" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"></use></svg>
                   </button>
                   <div class="fold">
                     <div>
                       <ol>
-                        <li>Đang chạy</li>
-                        <li>Mất mạng, ứng dụng chờ</li>
-                        <li>Có mạng lại</li>
-                        <li>Tự chạy tiếp</li>
+                        <li>Running</li>
+                        <li>No network, the app waits</li>
+                        <li>The network is back</li>
+                        <li>Carries on by itself</li>
                       </ol>
-                      <p>Không bỏ ảnh nào vì mất mạng.</p>
+                      <p>No picture is skipped because of it.</p>
                     </div>
                   </div>
                 </li>
@@ -477,28 +485,28 @@
 
       <section class="band free">
         <div class="in">
-          <div class="zero" id="zero">Miễn phí</div>
+          <div class="zero" id="zero">Free</div>
           <div>
-            <h2 id="libre">Và mã nguồn mở</h2>
+            <h2 id="libre">And open source</h2>
             <p>
-              SlideFiller là dự án phi lợi nhuận, mã nguồn mở trên GitHub theo giấy phép Apache 2.0. Mọi người đều có
-              thể xem, chỉnh sửa và đóng góp.
+              SlideFiller is not for profit and open source on GitHub, under the Apache 2.0 license. Everyone can read
+              it, change it and contribute.
             </p>
             <div class="cta">
               <a class="btn" href="/SlideFiller/about/"
-                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart-filled"></use></svg>Ủng hộ
-                dự án</a
+                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart-filled"></use></svg>Support
+                the project</a
               ><a class="btn plain" href="https://github.com/thnhmai06/SlideFiller" target="_blank" rel="noopener"
-                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>Xem mã
-                nguồn<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-open"></use></svg
-                ><span class="sr">(mở tab mới)</span></a
+                ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>See the source
+                code<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-open"></use></svg
+                ><span class="sr">(opens a new tab)</span></a
               >
             </div>
           </div>
         </div>
       </section>
 
-      <section class="band app" aria-label="SlideFiller đang chạy">
+      <section class="band app" aria-label="SlideFiller at work">
         <div class="in">
           <div id="shot">
             <video id="film" width="1280" height="720" muted loop playsinline preload="none"></video>
@@ -513,10 +521,13 @@
         <div class="in">
           <div>
             <span class="logo"
-              ><img src="/SlideFiller/home/img/mark.webp" alt="SlideFiller" /><img class="name" src="/SlideFiller/home/img/name.webp" alt=""
+              ><img src="/SlideFiller/home/img/mark.webp" alt="SlideFiller" /><img
+                class="name"
+                src="/SlideFiller/home/img/name.webp"
+                alt=""
             /></span>
-            <h1>Tải SlideFiller</h1>
-            <p>Công cụ tự động tạo hàng loạt bài thuyết trình từ các mẫu.</p>
+            <h1>Download SlideFiller</h1>
+            <p>A tool that makes presentations in bulk from templates.</p>
             <div class="runs-on">
               <span class="os" role="img" aria-label="Windows" title="Windows"
                 ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-windows"></use></svg></span
@@ -528,36 +539,42 @@
             </div>
             <div class="sel">
               <div>
-                <label for="os">Hệ điều hành</label
+                <label for="os">Operating system</label
                 ><select id="os"></select>
               </div>
               <div>
-                <label for="arch">Kiến trúc</label
+                <label for="arch">Architecture</label
                 ><select id="arch"></select>
               </div>
             </div>
-            <a class="btn big" id="best" aria-describedby="size" href="https://github.com/thnhmai06/SlideFiller/releases/latest">Tải SlideFiller</a>
+            <a
+              class="btn big"
+              id="best"
+              aria-describedby="size"
+              href="https://github.com/thnhmai06/SlideFiller/releases/latest"
+              >Download SlideFiller</a
+            >
             <p class="size" id="size"></p>
             <div id="send" hidden>
-              <p><b>SlideFiller chạy trên máy tính.</b> Gửi trang này sang máy tính của bạn.</p>
-              <button class="btn big" id="sendGo">Chia sẻ</button>
+              <p><b>SlideFiller runs on a computer.</b> Send this page to your computer.</p>
+              <button class="btn big" id="sendGo">Share</button>
               <p class="size" role="status" id="sent"></p>
             </div>
           </div>
           <div class="shots" id="shots">
             <div class="deck3"></div>
             <div class="deck3 ghost3" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="hits" role="group" aria-label="Các tab của ứng dụng"></div>
+            <div class="hits" role="group" aria-label="Tabs of the app"></div>
           </div>
         </div>
       </section>
       <section class="band">
         <div class="in">
-          <h2 id="how">Cài đặt</h2>
-          <div class="pick" id="sys" role="group" aria-label="Hệ điều hành" style="margin-top: 20px"></div>
+          <h2 id="how">Install</h2>
+          <div class="pick" id="sys" role="group" aria-label="Operating system" style="margin-top: 20px"></div>
           <p class="lead">
-            Không có trình cài đặt, ứng dụng tự cập nhật. Gói chưa được ký số nên máy sẽ hỏi trước khi mở. Chỉ tải từ
-            trang này hoặc GitHub của dự án.
+            There is no installer, and the app updates itself. The package is not signed yet, so your computer asks
+            before opening it. Download only from this page or the project on GitHub.
           </p>
           <ol class="guide" id="open"></ol>
         </div>
@@ -568,12 +585,15 @@
       <section class="band">
         <div class="in">
           <span class="logo" style="--h: 110px; margin-bottom: 28px"
-            ><img src="/SlideFiller/home/img/mark.webp" alt="SlideFiller" /><img class="name" src="/SlideFiller/home/img/name.webp" alt=""
+            ><img src="/SlideFiller/home/img/mark.webp" alt="SlideFiller" /><img
+              class="name"
+              src="/SlideFiller/home/img/name.webp"
+              alt=""
           /></span>
-          <h1>Giới thiệu</h1>
-          <p class="lead">Công cụ tự động tạo hàng loạt bài thuyết trình từ các mẫu.</p>
+          <h1>About</h1>
+          <p class="lead">A tool that makes presentations in bulk from templates.</p>
           <div style="margin-top: 44px">
-            <h2 data-typed>Câu chuyện của SlideFiller</h2>
+            <h2 data-typed>The story of SlideFiller</h2>
             <figure class="story">
               <figcaption>
                 <div class="author">
@@ -585,51 +605,52 @@
                     <path d="M8 100c0-21 14-34 32-34s32 13 32 34Z"></path>
                   </svg>
                 </div>
-                <span><b>Mai Thành</b><span>Tác giả của SlideFiller</span></span>
+                <span><b>Mai Thành</b><span>Author of SlideFiller</span></span>
               </figcaption>
               <blockquote>
                 <p>
-                  Ở trường mình từng học, cứ đến lễ khen thưởng hay hội nghị là lại phải làm trình chiếu. Mỗi người được
-                  vinh danh có một slide, với tên, thành tích và ảnh. Có đợt lên tới hàng nghìn slide.
+                  At my old school, every award ceremony and conference meant making a presentation. Each person
+                  honoured had a slide, with their name, achievement and photo. Some events took thousands of slides.
                 </p>
                 <p>
-                  Phần lớn làm bằng tay: chép tên, chèn ảnh, căn lại, rồi sang slide tiếp theo. Không thì viết script,
-                  mà lần sau lại phải viết lại. Thiếu một tấm ảnh, hỏng một link hay mất mạng giữa chừng là script dừng,
-                  hoặc làm sai mà không báo. Ai không biết lập trình thì đành chịu.
+                  We did most of it by hand: copy the name, insert the photo, align it, go to the next slide. Or we
+                  wrote a script, and wrote it again the next time. One missing photo, one dead link or a lost
+                  connection, and the script stopped or got things wrong without a word. If you could not program, you
+                  were stuck.
                 </p>
                 <p>
-                  Mình có tìm phần mềm làm sẵn, nhưng làm nhiều thì phải trả phí, mà vẫn không có đủ những thứ mình cần:
-                  tự tải ảnh, cắt ảnh, căn ảnh theo khuôn mặt.
+                  I did look for existing software, but large batches cost money, and it still did not do everything I
+                  needed: downloading the photos, cropping them, aligning them to the face.
                 </p>
                 <p>
-                  Rồi mình nhận ra đâu chỉ có trường mình. Ở đâu có lễ trao giải, hội nghị hay sự kiện, ở đó có người
-                  đang ngồi làm từng slide một.
+                  Then I realised it was not only my school. Wherever there is an award ceremony, a conference or an
+                  event, someone is making slides one at a time.
                 </p>
-                <p>Vậy nên mình làm SlideFiller: bạn chỉ cần thiết kế một slide, phần lặp lại để máy lo.</p>
+                <p>So I made SlideFiller: you design one slide, and the computer does the repetition.</p>
               </blockquote>
             </figure>
-            <p class="npo">Dự án phi lợi nhuận.</p>
+            <p class="npo">Not for profit.</p>
             <div class="sup">
               <div>
-                <h2>Ủng hộ</h2>
+                <h2>Support</h2>
                 <p>
-                  <b>SlideFiller</b> là phần mềm miễn phí và mã nguồn mở, được phát triển với mong muốn giúp việc tạo và
-                  điền nội dung hàng loạt vào các bài thuyết trình trở nên đơn giản, thuận tiện và nhanh chóng.
+                  <b>SlideFiller</b> is free and open-source software, built to make creating and filling presentations
+                  in bulk simple, convenient and fast.
                 </p>
                 <p>
-                  Nếu <b>SlideFiller</b> hữu ích với bạn, sự ủng hộ của bạn sẽ góp phần duy trì dự án, hỗ trợ quá trình
-                  phát triển, sửa lỗi và bổ sung những tính năng mới.
+                  If <b>SlideFiller</b> helps you, your support keeps the project going: development, bug fixes and new
+                  features.
                 </p>
                 <p>
-                  Mọi đóng góp, dù lớn hay nhỏ, đều đáng được trân trọng. Cảm ơn bạn đã đồng hành cùng
+                  Every contribution, big or small, is appreciated. Thank you for being with
                   <b>SlideFiller</b>! 💙
                 </p>
-                <p class="sig">- Mai Thành, tác giả của SlideFiller -</p>
+                <p class="sig">- Mai Thành, author of SlideFiller -</p>
                 <div class="cta">
                   <a class="btn" href="https://github.com/sponsors/thnhmai06" target="_blank" rel="noopener"
                     ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>GitHub
                     Sponsors<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-open"></use></svg
-                    ><span class="sr">(mở tab mới)</span></a
+                    ><span class="sr">(opens a new tab)</span></a
                   ><a class="btn" href="https://ko-fi.com/thnhmai06" target="_blank" rel="noopener"
                     ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kofi"></use></svg>Ko-fi<svg
                       class="ic out"
@@ -637,7 +658,7 @@
                       aria-hidden="true"
                     >
                       <use href="#i-open"></use></svg
-                    ><span class="sr">(mở tab mới)</span></a
+                    ><span class="sr">(opens a new tab)</span></a
                   >
                 </div>
               </div>
@@ -646,22 +667,22 @@
                 href="https://github.com/sponsors/thnhmai06"
                 target="_blank"
                 rel="noopener"
-                aria-label="Ủng hộ SlideFiller"
+                aria-label="Support SlideFiller"
                 ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path
                     d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"
                   ></path></svg
-                ><span class="sr">(mở tab mới)</span></a
+                ><span class="sr">(opens a new tab)</span></a
               >
             </div>
             <div class="split">
-              <h2 style="font-size: 28px">Đóng góp</h2>
+              <h2 style="font-size: 28px">Contribute</h2>
               <div>
                 <p>
                   <a href="https://github.com/thnhmai06/SlideFiller/issues" target="_blank" rel="noopener"
-                    >Báo lỗi hoặc đề xuất<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
+                    >Report a bug or suggest an idea<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
                       <use href="#i-open"></use></svg
-                    ><span class="sr">(mở tab mới)</span></a
+                    ><span class="sr">(opens a new tab)</span></a
                   >
                 </p>
                 <p>
@@ -669,28 +690,28 @@
                     href="https://github.com/thnhmai06/SlideFiller/blob/main/CONTRIBUTING.md"
                     target="_blank"
                     rel="noopener"
-                    >Đóng góp code<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
+                    >Contribute code<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
                       <use href="#i-open"></use></svg
-                    ><span class="sr">(mở tab mới)</span></a
+                    ><span class="sr">(opens a new tab)</span></a
                   >
                 </p>
                 <p>
                   <a href="https://github.com/thnhmai06/SlideFiller/tree/main/docs/dev" target="_blank" rel="noopener"
-                    >Tài liệu cho lập trình viên<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
+                    >Developer documentation<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
                       <use href="#i-open"></use></svg
-                    ><span class="sr">(mở tab mới)</span></a
+                    ><span class="sr">(opens a new tab)</span></a
                   >
                 </p>
               </div>
             </div>
             <div class="split">
-              <h2 style="font-size: 28px">Giấy phép</h2>
+              <h2 style="font-size: 28px">License</h2>
               <div>
                 <p>
                   <a href="https://github.com/thnhmai06/SlideFiller/blob/main/LICENSE" target="_blank" rel="noopener"
                     >Apache License 2.0<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
                       <use href="#i-open"></use></svg
-                    ><span class="sr">(mở tab mới)</span></a
+                    ><span class="sr">(opens a new tab)</span></a
                   >
                 </p>
               </div>
@@ -703,21 +724,24 @@
     <footer class="band end">
       <div class="in">
         <div class="row" id="last">
-          <h2 data-typed>Chỉ cần thiết kế, còn lại SlideFiller lo.</h2>
+          <h2 data-typed>Just design, SlideFiller does the rest.</h2>
           <a class="btn big" href="/SlideFiller/download/"
-            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>Tải về miễn
-            phí</a
+            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>Download for
+            free</a
           >
         </div>
         <div class="foot">
           <span class="logo" style="margin-right: 12px"
-            ><img src="/SlideFiller/home/img/mark.webp" alt="SlideFiller" /><img class="name" src="/SlideFiller/home/img/name.webp" alt="" /></span
+            ><img src="/SlideFiller/home/img/mark.webp" alt="SlideFiller" /><img
+              class="name"
+              src="/SlideFiller/home/img/name.webp"
+              alt="" /></span
           ><a href="/SlideFiller/about/"
-            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-about"></use></svg>Giới thiệu</a
+            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-about"></use></svg>About</a
           ><a href="/SlideFiller/download/"
-            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>Tải về</a
-          ><a href="/SlideFiller/docs/vi/"
-            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"></use></svg>Tài liệu</a
+            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>Download</a
+          ><a href="/SlideFiller/docs/en/"
+            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"></use></svg>Docs</a
           ><a href="https://github.com/thnhmai06/SlideFiller" target="_blank" rel="noopener"
             ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"></use></svg>GitHub<svg
               class="ic out"
@@ -725,16 +749,20 @@
               aria-hidden="true"
             >
               <use href="#i-open"></use></svg
-            ><span class="sr">(mở tab mới)</span></a
+            ><span class="sr">(opens a new tab)</span></a
           ><span class="copy"
-            >© Mai Thành. Ảnh:
-            <a href="https://www.flickr.com/photos/wocintechchat/" target="_blank" rel="noopener">WOCinTech Chat</a>,
-            <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, đã
-            cắt.</span
+            >© Mai Thành.<small
+              >Photos:
+              <a href="https://www.flickr.com/photos/wocintechchat/" target="_blank" rel="noopener">WOCinTech Chat</a>,
+              <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>,
+              cropped.</small
+            ></span
           >
         </div>
-        <p class="aside" style="margin-top: 18px">Slide do máy điền tự động, bạn nên xem lại trước khi trình chiếu.</p>
+        <p class="aside" style="margin-top: 18px">
+          Slides are filled automatically. Please review them before presenting.
+        </p>
       </div>
     </footer>
-    </body>
+  </body>
 </html>
