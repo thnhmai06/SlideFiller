@@ -60,8 +60,13 @@ than a rule that fits in one sentence.
 
 ## Making the slides
 
-- **Rows are read once.** The columns in use and the selected rows are read into memory and the workbook is closed
-  before any slide work.
+- **Rows are read once.** The columns in use and the selected rows are read into memory, and the worksheet closes the
+  workbook before any slide work.
+- **Files shared in a run.** Worksheets that read the same workbook keep it open together, and so do worksheets that
+  fill from the same template file (`SourceGroup`), so a file is loaded once while its group needs it. A workbook is
+  needed until the rows are read, a template until the worksheet stops. The group gives the file back when none of its
+  worksheets uses it, waits for a place or has yet to come for it, and always when no job of the run is at work. Every
+  worksheet that enters opens the file again, so a file that changed on disk is taken as it is now.
 - **Working folder.** `{WorkingRoot}/{run}/{template}/{workbook}/{worksheet}`, each level `Naming.FolderName`; where two
   worksheets of a run give the same folder, the later one is numbered. It holds the pictures that wait for a save,
   `{SHA-256 of the bytes}.png` or `.jpg`, and `save.undo` while a save is under way. A picture is written to a temporary file and
@@ -85,10 +90,10 @@ than a rule that fits in one sentence.
   (`StoreAsync`), so a crash in between loses none; those of slides the file does not have are dropped on resume.
 - **When it saves.** A save goes through all slides in memory, so its cost still grows with their number. `SaveClock` waits 20 times
   as long as the last save took, at least 30 seconds and at most 5 minutes. A pause, a stop, giving the place up and the end save at
-  once.
-- **One slide at a time**: copy the template slide, fill the text (`TextComposer`, on every `TextBox` of the slide, and on
-  the speaker notes when `fillNotes` is on), then place the pictures. `ct.ThrowIfCancellationRequested()` is called before each slide.
-  A slide interrupted in the middle is dropped.
+  once, and so does a slide that has to wait for a lost network.
+- **One slide at a time**: wait for its pictures, copy the template slide, fill the text (`TextComposer`, on every `TextBox` of the slide, and on
+  the speaker notes when `fillNotes` is on), then place the pictures. Nothing is waited for once the slide is
+  added, so the presentation holds whole slides only, whenever it is saved. `ct.ThrowIfCancellationRequested()` is called before each slide.
 - **Text.** For each `TextInstruction` the first column with a non-blank cell wins. A cell with an error of Excel counts as
   blank (`Worksheet.GetRowErrors`, by the type of the cell, so a typed `#N/A` is a text). When none has a text the place
   stays empty, which is one warning per placeholder (`ItemMissing`). A name that the template uses in conditional blocks only

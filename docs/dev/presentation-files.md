@@ -54,15 +54,19 @@ The sheets are read into memory on open and the file is closed. `CellText` gives
 the number format stored in the cell, in the culture of the machine; add no formatting of our own. The separator of a CSV
 file is found among comma, semicolon, tab and `|`, unless the request names one.
 
-A file that is only read is read once, however many worksheets, templates or requests need it, at once or in turn
-(`SharedReads`). A workbook never changes after it was read, so all get the same instance. Of a presentation the bytes
-are shared and each user gets a document of its own over them: the SDK parses a part when it is first read, which two
-jobs cannot do at once on one document. A file with another time or size on the disk is read again, and one that nobody
-asked for in a minute is let go.
+A file that is only read lives in one place, `SourceFiles`, with one entry for each file. Opening it is a use: the first
+loads the file, all uses at the same time share it, and the last one to be disposed releases it. No timer keeps a file for
+someone who may come later. A file with another time or size on the disk is loaded beside the old one, which stays until its
+own last use ends. A workbook never changes after it was read, so all uses get the same sheets. Of a presentation
+(`TemplateFile`) the bytes are shared and each user gets a document of its own over them: the SDK parses a part when it is
+first read, which two jobs cannot do at once on one document.
 
 `SummarizeWorkbookAsync` and `SummarizePresentationAsync` open a file, let the model describe itself and close it again.
 Previews are apart: `SfSlideRenderer`, the only code that uses Syncfusion, renders the requested slides into
-`Previews` and opens the file only when a PNG is missing. The fallback fonts of Syncfusion are used only when a font of
+`Previews` and opens the file only when a PNG is missing. The app asks for one slide a request, two at a time. The requests
+share the drawing of the `TemplateFile`, which draws one slide after another, so the next request comes before the last use
+has ended and the file is opened once. All drawing of a file is done on one thread (`WorkThread`): on any other, a
+presentation of Syncfusion fails with a `NullReferenceException`. The fallback fonts of Syncfusion are used only when a font of
 the file lacks a character it uses (`FontCoverage`): with any of them each text is looked up in all fonts of the machine,
 which took longer than drawing the slide. Each slide gets a path or a problem.
 `Setting.Preview.FallbackFont` replaces fonts the machine lacks; it is part of the cache key and never changes the

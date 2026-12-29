@@ -27,11 +27,13 @@ namespace SlideFiller.Infrastructure.Documents.Adapters.Presentations;
 /// <param name="content">The bytes the document is saved into.</param>
 /// <param name="identifier">The identifier the presentation was opened with.</param>
 /// <param name="templateEngine">Finds the placeholders in the texts.</param>
+/// <param name="use">The use of the file that <paramref name="content" /> belongs to, when it is shared.</param>
 internal sealed class OpenXmlPresentation(
 	PresentationDocument document,
 	MemoryStream content,
 	PresentationIdentifier identifier,
-	ITemplateEngine templateEngine) : Presentation
+	ITemplateEngine templateEngine,
+	IDisposable? use = null) : Presentation
 {
 	private const float EmuPerPixel = 9525;
 	private const uint FirstSlideId = 256;
@@ -56,6 +58,7 @@ internal sealed class OpenXmlPresentation(
 	{
 		document.Dispose();
 		content.Dispose();
+		use?.Dispose();
 	}
 
 	#region Slides

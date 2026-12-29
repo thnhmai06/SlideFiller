@@ -24,11 +24,11 @@ namespace SlideFiller.Infrastructure.Documents.Services;
 
 /// <summary>
 ///     ExcelDataReader implementation of <see cref="IWorkbookService" />. Reads the file whole into memory and
-///     closes it, so a workbook holds no file handle. It never changes, so all who open the same file get the same one.
+///     closes it, so a workbook holds no file handle. It never changes, so all who have the same file open share one.
 /// </summary>
-internal sealed class ExcelWorkbookService(TimeProvider? time = null) : IWorkbookService
+internal sealed class ExcelWorkbookService(SourceFiles? files = null) : IWorkbookService
 {
-	private readonly SharedReads<WorkbookIdentifier, Workbook> _reads = new(time ?? TimeProvider.System);
+	private readonly SourceFiles _files = files ?? new SourceFiles();
 
 	// The library needs code page 1252 even for CSV; done here so a service built by hand works too.
 	static ExcelWorkbookService()
@@ -37,9 +37,10 @@ internal sealed class ExcelWorkbookService(TimeProvider? time = null) : IWorkboo
 	}
 
 	/// <inheritdoc />
-	public Task<Result<Workbook>> OpenWorkbookAsync(WorkbookIdentifier identifier, CancellationToken ct = default)
+	public async Task<Result<Workbook>> OpenWorkbookAsync(WorkbookIdentifier identifier, CancellationToken ct = default)
 	{
-		return _reads.GetAsync(identifier, identifier.Path, () => Open(identifier), ct);
+		var opened = await _files.OpenAsync(identifier, identifier.Path, () => Open(identifier), ct).ConfigureAwait(false);
+		return opened.TryGet(out var use, out var problem) ? new SharedWorkbook(use) : problem;
 	}
 
 	/// <inheritdoc />

@@ -56,13 +56,13 @@ internal sealed class PictureQueue(
 	private int _started;
 	private int _taken;
 
-	/// <summary>The frames of every slide. Has to be set before the first picture is taken.</summary>
-	public IReadOnlyList<PictureFrame>? Frames { get; set; }
+	/// <summary>The frames of every slide.</summary>
+	public required IReadOnlyList<PictureFrame> Frames { get; init; }
 
 	/// <summary>Gets the picture of the next frame.</summary>
 	public async Task<PickedPicture> NextAsync()
 	{
-		var frames = Frames!;
+		var frames = Frames;
 		var last = Math.Min((_taken / frames.Count) + rowsAhead, rows.Count - first - 1);
 		while (_searches.Count < MaxPictures && _started / frames.Count <= last)
 		{

@@ -129,6 +129,9 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		Log.Write(LogLevel.Information, new WorksheetRead(sheet.Records.Count));
 
 		var templateId = Plan.Template.Presentation;
+		var entered = await ((GenerationRun)Workflow).TemplateSource(this).EnterAsync(this, ct).ConfigureAwait(false);
+		if (!entered.TryGet(out var use, out problem)) return problem;
+		using var shared = use;
 		var loaded = await _services.Presentations.OpenPresentationReadOnlyAsync(templateId, ct)
 			.ConfigureAwait(false);
 		if (!loaded.TryGet(out var template, out problem)) return problem;
@@ -263,8 +266,11 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 	private async Task<Result<SheetRows>> ReadRecordsAsync(CancellationToken ct)
 	{
 		var (book, sheet, columns, filter) = Plan.Source;
+		var entered = await ((GenerationRun)Workflow).WorkbookSource(this).EnterAsync(this, ct).ConfigureAwait(false);
+		if (!entered.TryGet(out var use, out var problem)) return problem;
+		using var shared = use;
 		var opened = await _services.Workbooks.OpenWorkbookAsync(book, ct).ConfigureAwait(false);
-		if (!opened.TryGet(out var workbook, out var problem)) return problem;
+		if (!opened.TryGet(out var workbook, out problem)) return problem;
 
 		using (workbook)
 		{
@@ -311,7 +317,16 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		var done = kept;
 		await using var pictures = new PictureQueue(picker, records, kept, PrefetchRows,
 			i => Log.At("row", sheet.Numbers[i]),
-			(i, stage) => Report(sheet.Numbers[i], RowStatus.Processing, stage), ct);
+			(i, stage) => Report(sheet.Numbers[i], RowStatus.Processing, stage), ct) { Frames = FindFrames(source) };
+
+		// Nobody knows how long the network stays away, so what is made is saved before the wait.
+		async Task<PickedPicture> NextPictureAsync()
+		{
+			var next = pictures.NextAsync();
+			if (done > saved && await Task.WhenAny(next, images.NetworkLost).ConfigureAwait(false) != next)
+				await SaveSlidesAsync().ConfigureAwait(false);
+			return await next.ConfigureAwait(false);
+		}
 
 		async Task SaveSlidesAsync()
 		{
@@ -349,9 +364,15 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 				Report(row, RowStatus.Processing);
 				PrefetchAhead(records, i, images);
 
+				var values = BuildRowTexts(records[i], sheet.Errors[i], Plan.TextInstructions);
+				var (texts, empty) = TellTexts(values, placeholders, log);
+				var (picked, shapes, unplaced) = await PickPicturesAsync(pictures.Frames, NextPictureAsync, records[i], log)
+					.ConfigureAwait(false);
+
+				// Added once nothing has to be waited for any more, so a save in between finds whole slides only.
 				var slide = working.AddSlide(source);
-				var (texts, empty) = FillTexts(slide, records[i], sheet.Errors[i], placeholders, log);
-				var (shapes, unplaced) = await PlacePicturesAsync(pictures, slide, records[i], log).ConfigureAwait(false);
+				FillTexts(slide, values);
+				PlacePictures(slide, pictures.Frames, picked);
 				warned.AddRange(Enumerable.Repeat(number, empty + unplaced));
 				done = number;
 				// Live progress only: the saved position must never run ahead of the presentation.
@@ -370,10 +391,9 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		}
 		catch (OperationCanceledException) when (ct.IsCancellationRequested && done > saved)
 		{
-			// Keep every finished slide. The interrupted one may be half filled, so it goes.
+			// Keep every finished slide.
 			try
 			{
-				while (working.SlideCount > done) working.RemoveSlideAt(working.SlideCount - 1);
 				await SaveSlidesAsync().ConfigureAwait(false);
 			}
 			catch (Exception ex) when (!DiskFullProblem.Caused(ex))
@@ -386,14 +406,17 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		}
 	}
 
-	private (FilledShare Share, int Warnings) FillTexts(Slide slide, IReadOnlyDictionary<ColumnIdentifier, string> record,
-		IReadOnlySet<ColumnIdentifier> errors, SlidePlaceholders placeholders, ILog log)
+	private void FillTexts(Slide slide, IReadOnlyDictionary<string, RowText> texts)
 	{
-		var texts = BuildRowTexts(record, errors, Plan.TextInstructions);
 		var values = texts.ToDictionary(text => text.Key, text => text.Value.Value);
 		foreach (var box in slide.TextBoxes) _services.Text.Compose(box, values);
 		if (Plan.FillNotes && slide.Notes is { } notes) _services.Text.Compose(notes, values);
+	}
 
+	private (FilledShare Share, int Warnings) TellTexts(IReadOnlyDictionary<string, RowText> texts,
+		SlidePlaceholders placeholders, ILog log)
+	{
+		var values = texts.ToDictionary(text => text.Key, text => text.Value.Value);
 		var (filled, total, warnings) = (0, 0, 0);
 		IReadOnlySet<string>? missed = null;
 		foreach (var name in placeholders.All)
@@ -479,13 +502,14 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		return [.. keys];
 	}
 
-	private List<PictureFrame> FindFrames(Slide slide)
+	// Every slide is a copy of the template slide, so its frames are those of all.
+	private List<PictureFrame> FindFrames(ReadOnlySlide source)
 	{
 		// Several shapes may carry the same name: each gets the picture, cropped to its own frame.
 		return
 		[
 			.. from instruction in Plan.ImageInstructions
-			from item in slide.Shapes.Select((shape, index) => (Shape: shape, Index: index))
+			from item in source.Shapes.Select((shape, index) => (Shape: shape, Index: index))
 			where item.Shape.HasImage && instruction.Shapes.Contains(item.Shape.Identifier)
 			select new PictureFrame(instruction, item.Index, item.Shape.Name, new Size(
 				Math.Max(1, (int)Math.Round(item.Shape.Bounds.Width, MidpointRounding.AwayFromZero)),
@@ -493,20 +517,16 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		];
 	}
 
-	private async Task<(FilledShare Share, int Warnings)> PlacePicturesAsync(PictureQueue pictures, Slide slide,
+	private static async Task<(List<PickedPicture> Pictures, FilledShare Share, int Warnings)> PickPicturesAsync(
+		IReadOnlyList<PictureFrame> frames, Func<Task<PickedPicture>> next,
 		IReadOnlyDictionary<ColumnIdentifier, string> record, ILog log)
 	{
-		// Every slide is a copy of the same one, so the first tells the frames of all.
-		pictures.Frames ??= FindFrames(slide);
-		if (pictures.Frames.Count == 0) return default;
-
+		var pictures = new List<PickedPicture>(frames.Count);
 		var (filled, warnings) = (0, 0);
-		var shapes = slide.Shapes.ToList();
-		foreach (var (instruction, index, name, _) in pictures.Frames)
+		foreach (var (instruction, _, name, _) in frames)
 		{
-			var picked = await pictures.NextAsync().ConfigureAwait(false);
-			if (picked.Image is { } image)
-				shapes[index].LinkImage(_files.Store(_services.Files, image.Content, image.Extension), image.Area);
+			var picked = await next().ConfigureAwait(false);
+			pictures.Add(picked);
 			if (picked.Column is not null)
 			{
 				filled++;
@@ -521,7 +541,17 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 			warnings++;
 		}
 
-		return (new FilledShare(filled, pictures.Frames.Count), warnings);
+		return (pictures, new FilledShare(filled, frames.Count), warnings);
+	}
+
+	private void PlacePictures(Slide slide, IReadOnlyList<PictureFrame> frames, List<PickedPicture> pictures)
+	{
+		if (frames.Count == 0) return;
+
+		var shapes = slide.Shapes.ToList();
+		foreach (var (frame, picked) in frames.Zip(pictures))
+			if (picked.Image is { } image)
+				shapes[frame.Shape].LinkImage(_files.Store(_services.Files, image.Content, image.Extension), image.Area);
 	}
 
 	private void Report(int row, RowStatus status, RowStage stage = RowStage.None, int? slide = null)
