@@ -64,19 +64,15 @@ public sealed class TextComposerTests
 		shape.ParagraphCount.Should().Be(0);
 	}
 
-	/// <summary>
-	///     Verifies that <see cref="TextComposer.Compose" /> does nothing when the resolved-value
-	///     dictionary is empty.
-	/// </summary>
+	/// <summary>Placeholders without a value leave no text, also when no placeholder of the template has one.</summary>
 	[Fact]
-	public void Compose_EmptyResolvedValues_ShapeUnchanged()
+	public void Compose_NoValues_PlaceholdersBecomeEmpty()
 	{
 		var shape = ShapeWithParagraphs(["Hello {{name}}"]);
 
 		_composer.Compose(shape, new Dictionary<string, string>());
 
-		shape.ParagraphCount.Should().Be(1);
-		shape.AllText.Should().Be("Hello {{name}}");
+		shape.ParagraphTexts.Should().Equal("Hello ");
 	}
 
 	#endregion
@@ -114,41 +110,33 @@ public sealed class TextComposerTests
 
 	#region Multi-part paragraph
 
-	/// <summary>
-	///     Verifies that when a placeholder is split across two <see cref="TextPart" /> instances
-	///     (2 chars in part 0, 6 chars in part 1, total tag length 8), the rendered value is
-	///     distributed proportionally — 25 % to the first output part, 75 % to the second —
-	///     so that each output part inherits the formatting source of the original part it overlaps.
-	/// </summary>
-	[Fact]
-	public void Compose_PlaceholderSpanningMultipleParts_RatioPreservedInOutputParts()
+	/// <summary>A value has one format, that of the first letter of the name: braces, spaces and later letters do not count.</summary>
+	[Theory]
+	[InlineData("name}}", "{{", "name}}")]
+	[InlineData("name", "{{{", "name", "}}}")]
+	[InlineData("n", "{{{", "n", "ame", "}}}")]
+	[InlineData("name", "{{{ ", "name", " }}}")]
+	[InlineData("name", "{{& ", "name", "}}")]
+	[InlineData("{{na", "{{na", "me}}")]
+	public void Compose_PlaceholderWithSeveralFormats_TakesFormatOfFirstLetter(string expected, params string[] parts)
 	{
-		// "{{" (2 chars) + "name}}" (6 chars) → tag coverage ratio 2:6 = 0.25: 0.75
-		// "Alice" (5 chars) → round(0.25×5)=1 char in part 0, remaining 4 chars in part 1
-		var shape = ShapeWithParagraphs(["{{", "name}}"]);
+		var shape = ShapeWithParagraphs(parts);
 
-		_composer.Compose(shape, Values(("name", "Alice")));
+		_composer.Compose(shape, Values(("name", "Alice Smith")));
 
-		var parts = shape.Paragraphs.Cast<FakeParagraph>().Single().TextParts.Cast<FakeTextPart>().ToList();
-		parts.Should().HaveCount(2);
-		parts[0].Text.Should().Be("A");
-		parts[1].Text.Should().Be("lice");
+		shape.FormattedTexts.Should().Equal(("Alice Smith", expected));
 	}
 
-	/// <summary>A share that would end inside a character made of several code units takes the whole character.</summary>
-	[Theory]
-	[InlineData("\U0001F389", "ab")] // surrogate pair
-	[InlineData("\U0001F44D\U0001F3FD", "abcdef")] // modifier
-	[InlineData("\U0001F468\u200D\U0001F469\u200D\U0001F467", "abc")] // ZWJ sequence
-	[InlineData("e\u0301", "abc")] // combining mark
-	public void Compose_ShareEndsInsideGrapheme_GraphemeIsKeptWhole(string grapheme, string rest)
+	/// <summary>The text around a placeholder keeps each of its formats, also in a part it shares with the braces.</summary>
+	[Fact]
+	public void Compose_StaticTextWithSeveralFormats_KeepsEachFormat()
 	{
-		var shape = ShapeWithParagraphs(["{{", "name}}"]);
+		var shape = ShapeWithParagraphs(["Dear ", "Mr {{", "name", "}}, wel", "come"]);
 
-		_composer.Compose(shape, Values(("name", grapheme + rest)));
+		_composer.Compose(shape, Values(("name", "Bob")));
 
-		var parts = shape.Paragraphs.Cast<FakeParagraph>().Single().TextParts.Cast<FakeTextPart>();
-		parts.Select(p => p.Text).Should().Equal(grapheme, rest);
+		shape.FormattedTexts.Should().Equal(("Dear ", "Dear "), ("Mr ", "Mr {{"), ("Bob", "name"),
+			(", wel", "}}, wel"), ("come", "come"));
 	}
 
 	/// <summary>A tag like a paragraph break whose number is too large is ordinary text.</summary>
@@ -267,7 +255,7 @@ public sealed class TextComposerTests
 		shape.AllText.Should().Be(expected);
 	}
 
-	/// <summary>A placeholder split over many text parts renders its whole value, whatever the rounding.</summary>
+	/// <summary>A placeholder split over many text parts renders its whole value.</summary>
 	[Theory]
 	[InlineData("abcdefghijkl")]
 	[InlineData("abcd")]
@@ -333,20 +321,10 @@ public sealed class TextComposerTests
 		paragraphs[1].AllText().Should().Be("item: y ");
 	}
 
-	/// <summary>
-	///     Verifies that when a cross-section body placeholder (<c>{{.}}</c>) is split across three
-	///     <see cref="TextPart" /> instances ("{{" 2 chars, "." 1 char, "}}" 2 chars, total tag 5 chars),
-	///     the rendered value for each list item is distributed proportionally across the same three
-	///     output parts — coverage ratio 2:1:2 = 0.4: 0.2: 0.4. The section itself spans three
-	///     paragraphs (open tag / body / close tag).
-	/// </summary>
+	/// <summary>Each item of a list takes the format of the dot that stands for it.</summary>
 	[Fact]
-	public void Compose_SectionBodyWithSplitPlaceholderInValues_RatioPreservedAcrossItems()
+	public void Compose_SectionBodyWithSplitPlaceholder_EachItemTakesFormatOfName()
 	{
-		// Para 0: section open; Para 1: body with {{.}} split 2+1+2; Para 2: section close
-		// Tag coverage ratio: part0=2/5=0.4, part1=1/5=0.2, part2=2/5=0.4
-		// "Alice"(5): round(0.4×5)=2→"Al", round(0.2×5)=1→"i", 5-3=2→"ce"
-		// "Bob"(3):   round(0.4×3)=1→"B",  round(0.2×3)=1→"o",  3-2=1→"b"
 		var shape = ShapeWithParagraphs(
 			["{{#items}}"],
 			["{{", ".", "}}"],
@@ -354,20 +332,8 @@ public sealed class TextComposerTests
 
 		_composer.Compose(shape, Values(("items", "Alice,Bob")));
 
-		var paragraphs = shape.Paragraphs.Cast<FakeParagraph>().ToList();
-		shape.ParagraphCount.Should().Be(2);
-
-		var parts0 = paragraphs[0].TextParts.Cast<FakeTextPart>().ToList();
-		parts0.Should().HaveCount(3);
-		parts0[0].Text.Should().Be("Al");
-		parts0[1].Text.Should().Be("i");
-		parts0[2].Text.Should().Be("ce");
-
-		var parts1 = paragraphs[1].TextParts.Cast<FakeTextPart>().ToList();
-		parts1.Should().HaveCount(3);
-		parts1[0].Text.Should().Be("B");
-		parts1[1].Text.Should().Be("o");
-		parts1[2].Text.Should().Be("b");
+		shape.ParagraphTexts.Should().Equal("Alice", "Bob");
+		shape.FormattedTexts.Should().Equal(("Alice", "."), ("Bob", "."));
 	}
 
 	/// <summary>
@@ -401,39 +367,20 @@ public sealed class TextComposerTests
 	}
 
 	/// <summary>
-	///     Verifies that a placeholder spanning a paragraph boundary (opening braces in paragraph 0,
-	///     closing braces in paragraph 1) distributes the rendered value proportionally across the
-	///     original source TextParts. The paragraph boundary is preserved: paragraph 0 receives
-	///     "Hello " plus the portion of "World" overlapping the boundary (ratio 0.25→"W" and 0.75→"orld"),
-	///     while paragraph 1 receives only the trailing "!" from the original second part.
+	///     A value whose placeholder crosses a paragraph boundary goes to the paragraph where the placeholder
+	///     starts, and the text after it stays in its own paragraph.
 	/// </summary>
 	[Fact]
-	public void Compose_PlaceholderSplitAcrossParagraphBoundary_RatioPreservedInOutputParts()
+	public void Compose_PlaceholderSplitAcrossParagraphBoundary_ValueStaysInFirstParagraph()
 	{
-		// Para 0: "Hello {{" (8 chars), Para 1: "name}}!" (7 chars)
-		// {{name}} tag spans positions 6-14: part0 overlaps [6,8)→2 chars (ratio 0.25),
-		//                                    part1 overlaps [8,14)→6 chars (ratio 0.75)
-		// "World"(5): round(0.25×5)=1→"W", 5-1=4→"orld"
-		// <pb_0/> injected between pos 14 and pos 14 (before "!" segment) → "!" goes to para 1
-		// Para 0: 3 TextParts ["Hello ", "W", "orld"]; Para 1: 1 TextPart ["!"]
 		var shape = ShapeWithParagraphs(
 			["Hello {{"],
 			["name}}!"]);
 
 		_composer.Compose(shape, Values(("name", "World")));
 
-		var paragraphs = shape.Paragraphs.Cast<FakeParagraph>().ToList();
-		shape.ParagraphCount.Should().Be(2);
-
-		var parts0 = paragraphs[0].TextParts.Cast<FakeTextPart>().ToList();
-		parts0.Should().HaveCount(3);
-		parts0[0].Text.Should().Be("Hello ");
-		parts0[1].Text.Should().Be("W");
-		parts0[2].Text.Should().Be("orld");
-
-		var parts1 = paragraphs[1].TextParts.Cast<FakeTextPart>().ToList();
-		parts1.Should().HaveCount(1);
-		parts1[0].Text.Should().Be("!");
+		shape.ParagraphTexts.Should().Equal("Hello World", "!");
+		shape.FormattedTexts.Should().Equal(("Hello ", "Hello {{"), ("World", "name}}!"), ("!", "name}}!"));
 	}
 
 	#endregion
@@ -525,8 +472,11 @@ public sealed class TextComposerTests
 /// <summary>
 ///     A hand-coded test stub for <see cref="TextPart" /> that stores mutable text state.
 /// </summary>
-internal sealed class FakeTextPart(string text) : TextPart
+internal sealed class FakeTextPart(string text, string format) : TextPart
 {
+	/// <summary>Stands for the formatting: the text of the template part this one was made from.</summary>
+	public string Format { get; } = format;
+
 	public override string Text { get; set; } = text;
 }
 
@@ -546,7 +496,7 @@ internal sealed class FakeParagraph : Paragraph
 	/// <inheritdoc />
 	public override TextPart AddTextPart(TextPart textPart)
 	{
-		var newPart = new FakeTextPart(textPart.Text);
+		var newPart = new FakeTextPart(textPart.Text, ((FakeTextPart)textPart).Format);
 		_parts.Add(newPart);
 		return newPart;
 	}
@@ -566,7 +516,7 @@ internal sealed class FakeParagraph : Paragraph
 	/// <summary>Appends a text part with the given text directly.</summary>
 	public void AddText(string text)
 	{
-		_parts.Add(new FakeTextPart(text));
+		_parts.Add(new FakeTextPart(text, text));
 	}
 }
 
@@ -579,6 +529,10 @@ internal sealed class FakeTextBox : TextBox
 
 	/// <summary>Returns the concatenated text of all paragraphs and text parts.</summary>
 	public string AllText => string.Concat(_paragraphs.Select(p => p.AllText()));
+
+	/// <summary>Returns the text and the format of each text part.</summary>
+	public IEnumerable<(string Text, string Format)> FormattedTexts => _paragraphs.SelectMany(p => p.TextParts)
+		.Cast<FakeTextPart>().Select(part => (part.Text, part.Format));
 
 	/// <summary>Returns the text of each paragraph.</summary>
 	public IEnumerable<string> ParagraphTexts => _paragraphs.Select(p => p.AllText());

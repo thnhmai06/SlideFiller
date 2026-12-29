@@ -243,18 +243,11 @@ public sealed class MustacheEngineTests
 
 	#region Render
 
-	/// <summary>
-	///     Verifies that <see cref="MustacheEngine.Render" /> returns the template unchanged when
-	///     the resolved-value dictionary is empty.
-	/// </summary>
+	/// <summary>Without any value every placeholder becomes empty text.</summary>
 	[Fact]
-	public void Render_EmptyResolvedValues_ReturnsTemplateUnchanged()
+	public void Render_NoValues_PlaceholdersBecomeEmpty()
 	{
-		const string template = "Hello {{name}}!";
-
-		var result = _engine.Render(template, new Dictionary<string, string>());
-
-		result.Should().Be(template);
+		_engine.Render("Hello {{name}}!", new Dictionary<string, string>()).Should().Be("Hello !");
 	}
 
 	/// <summary>
@@ -309,30 +302,23 @@ public sealed class MustacheEngineTests
 		result.Should().Be("A-B");
 	}
 
-	/// <summary>A placeholder without a value stays as it is written, with two braces or three.</summary>
+	/// <summary>A placeholder without a value becomes empty text, however it is written.</summary>
 	[Theory]
 	[InlineData("Hello {{missing}}!")]
 	[InlineData("Hello {{{missing}}}!")]
 	[InlineData("Hello {{ Họ và tên }}!")]
 	[InlineData("Hello {{&missing}}!")]
 	[InlineData("Hello {{missing.first}}!")]
-	public void Render_PlaceholderWithoutValue_StaysAsWritten(string template)
+	[InlineData("Hello {{}}!")]
+	[InlineData("Hello {{ }}!")]
+	public void Render_PlaceholderWithoutValue_BecomesEmpty(string template)
 	{
 		var result = _engine.Render(template, new Dictionary<string, string> { ["other"] = "x" });
 
-		result.Should().Be(template);
+		result.Should().Be("Hello !");
 	}
 
-	/// <summary>A placeholder whose value is empty becomes empty text, beside one that has none.</summary>
-	[Fact]
-	public void Render_EmptyValue_RemovesOnlyItsPlaceholder()
-	{
-		var result = _engine.Render("[{{blank}}][{{{missing}}}]", new Dictionary<string, string> { ["blank"] = "" });
-
-		result.Should().Be("[][{{{missing}}}]");
-	}
-
-	/// <summary>Inside a section a name belongs to the item, so it renders as before.</summary>
+	/// <summary>Inside a section a name belongs to the item.</summary>
 	[Fact]
 	public void Render_NameInsideSection_IsReadFromTheItem()
 	{
@@ -340,7 +326,7 @@ public sealed class MustacheEngineTests
 
 		var result = _engine.Render("{{#people}}<{{name}}>{{/people}} {{name}}", values);
 
-		result.Should().Be("<An><> {{name}}");
+		result.Should().Be("<An><> ");
 	}
 
 	/// <summary>

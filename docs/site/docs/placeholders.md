@@ -41,7 +41,7 @@ Usually one column is enough. With several, the first one that has something in 
 |---|---|
 | A column has content | The content |
 | All its columns are empty in this row | Nothing. The row gets a [warning](errors.md#texts-missing), except when the name is only used in a [block](prepare-template.md#placeholder-syntax) and the slide has no gap for it |
-| No column is assigned | The placeholder as you wrote it, with one [warning](errors.md#placeholder-unbound) for the file. A block of this name can disappear instead |
+| No column is assigned | Nothing, with one [warning](errors.md#placeholder-unbound) for the file |
 
 Conditions, lists and fields of a JSON value are written in the template. See [Placeholder syntax](prepare-template.md#placeholder-syntax).
 
@@ -49,6 +49,6 @@ Conditions, lists and fields of a JSON value are written in the template. See [P
 
 | Notice | What to do |
 |---|---|
-| No column is assigned to this placeholder | Add one, or leave it if the braces should stay on the slide |
+| No column is assigned to this placeholder | Add one, or leave it if its place should be empty |
 | No chosen worksheet has the assigned columns | Check the names, or choose the right worksheet in step 2. The text would be empty |
 | The template slide no longer has this placeholder | It was renamed or removed in PowerPoint. Pick the new one in **Move to another placeholder…**, or click **Remove rule** |

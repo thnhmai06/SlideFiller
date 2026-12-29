@@ -92,7 +92,7 @@ const lines: Texts = {
           : `there is no ${what}`;
     return `${{ Empty: "left empty", TemplatePicture: "kept the template picture", AlternativePicture: "used the alternative picture" }[c.result]} (${why})`;
   },
-  "Item.Unbound": () => "stays as it is on the slides (it has no column)",
+  "Item.Unbound": () => "left empty on every slide (it has no column)",
 };
 
 export const log = {

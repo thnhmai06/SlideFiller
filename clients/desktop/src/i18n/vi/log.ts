@@ -85,7 +85,7 @@ const lines: typeof en.lines = {
           : `không có ${what}`;
     return `${{ Empty: "để trống", TemplatePicture: "giữ ảnh của file mẫu", AlternativePicture: "dùng ảnh thay thế" }[c.result]} (${why})`;
   },
-  "Item.Unbound": () => "giữ nguyên trên slide (chưa gắn cột nào)",
+  "Item.Unbound": () => "để trống trên mọi slide (chưa gắn cột nào)",
 };
 
 export const log: typeof en = {

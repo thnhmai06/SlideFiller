@@ -95,7 +95,8 @@ than a rule that fits in one sentence.
   (`ITemplateEngine.ScanShown`) is there to be blank, so then it is `ItemConditional` and no warning, unless a cell holds an
   error or the slide has a gap: `{{^Phone}}Mail: {{Mail}}{{/Phone}}` with both blank (`ITemplateEngine.ScanMissed`, asked for
   the row, as only its values say which blocks are shown). A name without a column leaves the same gap inside a block, and
-  nothing tells it, because it may be a field of the items of a list. A placeholder no column is bound to stays as it is written, and the worksheet warns of it once (`ItemUnbound`).
+  nothing tells it, because it may be a field of the items of a list. A placeholder no column is bound to has no value, so Mustache renders it as empty text, and the worksheet warns of it once (`ItemUnbound`).
+  A value has one format, that of the first letter of the placeholder's name; the text around it keeps its own.
 - **Pictures** (`PicturePicker`). The columns are tried in turn and the first that gives a *usable* picture wins, then the
   fallback, then the template keeps its own. Example: column "Ảnh" has a dead link and "Ảnh cũ" a good one, so the slide
   gets "Ảnh cũ" and no warning. When no column works, blank ones included, that is one warning per picture (`ItemMissing`),

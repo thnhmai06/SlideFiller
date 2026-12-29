@@ -24,7 +24,7 @@ Không, mỗi worksheet thành một file riêng. Hãy gom các hàng vào một
 
 ## Vì sao `{{{Họ tên}}}` vẫn còn trên slide? {#why-does-name-still-appear-on-my-slides}
 
-Placeholder đó chưa được gắn cột ở bước 3, hoặc dấu ngoặc trong hộp văn bản không khớp nhau. Xem [Văn bản không được thay](prepare-template.md#unreplaced-text).
+Dấu ngoặc trong hộp văn bản đó không khớp nhau, hoặc placeholder nằm trong ghi chú mà **Thay cả trong ghi chú** đang tắt. Xem [Văn bản không được thay](prepare-template.md#unreplaced-text).
 
 ## Vì sao hình xem trước khác với PowerPoint? {#why-does-a-preview-look-different-from-powerpoint}
 

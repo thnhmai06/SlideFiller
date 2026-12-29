@@ -226,10 +226,10 @@ public sealed record ItemMissing(LogItem Item, IReadOnlyList<string> Columns, Lo
 	}}{(Columns.Count == 0 ? "" : $" (no column has one: {string.Join(", ", Columns.Select(column => $"\"{column}\""))})")}";
 }
 
-/// <summary>A placeholder of the template has no column, so it stays on every slide as it is written.</summary>
+/// <summary>A placeholder of the template has no column, so its place is empty on every slide.</summary>
 /// <param name="Item">The item.</param>
 public sealed record ItemUnbound(LogItem Item) : ItemContent(Item)
 {
 	/// <inheritdoc />
-	protected override string What => "stays on the slides (it has no column)";
+	protected override string What => "is empty on every slide (it has no column)";
 }

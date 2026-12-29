@@ -130,8 +130,7 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 	/// <inheritdoc />
 	public string Render(string templateText, IReadOnlyDictionary<string, string> resolvedValue)
 	{
-		if (string.IsNullOrWhiteSpace(templateText) || resolvedValue.Count == 0)
-			return templateText;
+		if (string.IsNullOrWhiteSpace(templateText)) return templateText;
 		// Stubble never comes back from a change of the braces that is not complete, such as "{{=x}}".
 		if (BraceChange().IsMatch(templateText)) return templateText;
 
@@ -139,12 +138,10 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 
 		var data = Parse(templateText, resolvedValue);
 
-		// Render the template, with the tags that have no value set aside so that they stay as written
-		var unbound = new List<string>();
 		string rendered;
 		try
 		{
-			rendered = Renderer.Render(SetAside(templateText, data, unbound), data);
+			rendered = Renderer.Render(templateText, data);
 		}
 		catch (Exception exception) when (exception is StubbleException or IndexOutOfRangeException)
 		{
@@ -152,8 +149,6 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 			logger?.LogDebug("The template text is not well formed and stays as it is written");
 			return templateText;
 		}
-
-		for (var i = 0; i < unbound.Count; i++) rendered = rendered.Replace(Marker(i), unbound[i]);
 
 		logger?.LogDebug(rendered == templateText
 			? "Rendering produced no changes"
@@ -171,6 +166,12 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 		return data;
 	}
 
+	// Private use characters, which no text on a slide holds.
+	private static string Marker(int index)
+	{
+		return $"\uE000{index}\uE001";
+	}
+
 	/// <summary>
 	///     Identifies keys used in complex Mustache contexts (sections or property access).
 	/// </summary>
@@ -180,33 +181,6 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 	///     - Property access: {{obj.prop}}
 	///     These keys need to be parsed into objects or arrays rather than simple strings.
 	/// </remarks>
-	// Only tags outside every section: inside one, a name may belong to the item the section is at.
-	private static string SetAside(string template, Dictionary<string, object> data, List<string> unbound)
-	{
-		var depth = 0;
-		return AnyTag().Replace(template, tag =>
-		{
-			var kind = tag.Groups["kind"].Value;
-			var name = NameOf(tag);
-			if (kind is "#" or "^") depth++;
-			else if (kind == "/") depth--;
-			else if (depth <= 0 && kind is "" or "&" && name != "." && !data.ContainsKey(name)
-			         && !data.ContainsKey(name.Split('.')[0]))
-			{
-				unbound.Add(tag.Value);
-				return Marker(unbound.Count - 1);
-			}
-
-			return tag.Value;
-		});
-	}
-
-	// Private use characters, which no text on a slide holds.
-	private static string Marker(int index)
-	{
-		return $"\uE000{index}\uE001";
-	}
-
 	private static HashSet<string> GetComplexKeys(string template)
 	{
 		var complexKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

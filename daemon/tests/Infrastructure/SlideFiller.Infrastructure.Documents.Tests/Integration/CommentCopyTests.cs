@@ -83,9 +83,9 @@ public sealed class CommentCopyTests : IDisposable
 		summary.Slides[0].Placeholders.Concat(summary.Slides[0].NotePlaceholders).Should().NotContain("unbound");
 	}
 
-	/// <summary>On the slide and in its notes, only the placeholders that have a value are replaced.</summary>
+	/// <summary>On the slide and in its notes, a placeholder without a value becomes empty text.</summary>
 	[Fact]
-	public async Task Compose_SlideAndNotes_KeepsUnboundPlaceholders()
+	public async Task Compose_SlideAndNotes_EmptiesUnboundPlaceholders()
 	{
 		var composer = new TextComposer(_engine);
 		var values = new Dictionary<string, string> { ["Type"] = "Photo", ["speech"] = "" };
@@ -104,7 +104,7 @@ public sealed class CommentCopyTests : IDisposable
 			}
 		}
 
-		texts.Should().Contain(text => text.Before.Contains("{{{Provider}}}") && text.After.Contains("{{{Provider}}}")
+		texts.Should().Contain(text => text.Before.Contains("{{{Provider}}}") && !text.After.Contains("{{{Provider}}}")
 			&& text.After.Contains("Photo") && !text.After.Contains("{{{Type}}}"));
 		texts.Should().Contain(text => text.Before.Contains("{{speech}}") && !text.After.Contains("{{speech}}"));
 	}

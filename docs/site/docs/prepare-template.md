@@ -22,7 +22,7 @@ The file can have several slides. You choose the one to copy in the app. A run c
 
 ## Text placeholders
 
-Format a placeholder like normal text. The data takes over its font, size and colour.
+Format a placeholder like normal text. The data takes over the font, size and colour of the first letter of the name. The format of the braces does not count.
 
 It helps to give placeholders the same names as your columns, but they do not have to match. You connect the two in [step 3](placeholders.md).
 

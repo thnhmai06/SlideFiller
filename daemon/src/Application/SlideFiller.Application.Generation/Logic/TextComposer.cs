@@ -12,7 +12,6 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using SlideFiller.Application.Documents.Ports;
@@ -21,15 +20,15 @@ using SlideFiller.Domain.Documents.Presentations;
 namespace SlideFiller.Application.Generation.Logic;
 
 /// <summary>
-///     Renders template placeholders across all paragraphs of a text box while preserving
-///     per-TextPart formatting through coverage ratio distribution.
+///     Renders template placeholders across all paragraphs of a text box. A value takes the formatting of
+///     the first letter of its placeholder's name; the text around it keeps its own.
 /// </summary>
 /// <remarks>
 ///     <para>Algorithm overview:</para>
 ///     <list type="number">
 ///         <item>
 ///             Flatten all TextParts across all paragraphs into a single logical string,
-///             tracking each TextPart's character range (PartSpan).
+///             tracking where each TextPart starts (PartSpan).
 ///         </item>
 ///         <item>
 ///             Use a two-pointer scan to locate Mustache tag boundaries and classify tags
@@ -43,8 +42,8 @@ namespace SlideFiller.Application.Generation.Logic;
 ///         <item>Render the marked template via <see cref="ITemplateEngine" />.</item>
 ///         <item>Parse the rendered output to extract per-paragraph chunks and per-marker content.</item>
 ///         <item>
-///             Reconstruct the box: for each chunk, create a new paragraph and distribute
-///             the rendered text across TextParts proportionally (Coverage Ratio).
+///             Reconstruct the box: for each chunk, create a new paragraph and add each marker's text
+///             with the formatting of the TextPart it came from.
 ///         </item>
 ///     </list>
 /// </remarks>
@@ -74,18 +73,18 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 
 	/// <summary>
 	///     Renders all template placeholders in the given text box, replacing them with values
-	///     from <paramref name="resolvedValue" /> while preserving the formatting of each text part.
+	///     from <paramref name="resolvedValue" /> each with the formatting of the first letter of its name.
 	/// </summary>
 	/// <param name="box">The box whose paragraphs will be processed.</param>
 	/// <param name="resolvedValue">A dictionary mapping placeholder names to their resolved string values.</param>
 	public void Compose(TextBox box, IReadOnlyDictionary<string, string> resolvedValue)
 	{
-		if (box.ParagraphCount == 0 || resolvedValue.Count == 0) return;
+		if (box.ParagraphCount == 0) return;
 
 		var (flat, partSpans, paraEnds) = FlattenBox(box);
 		if (string.IsNullOrWhiteSpace(flat)) return;
 
-		var segments = ScanSegments(flat, paraEnds);
+		var segments = ScanSegments(flat, partSpans);
 		if (segments.TrueForAll(segment => segment.Kind == SegmentKind.StaticText)) return;
 
 		var (markedTemplate, markerMap) = BuildMarkedTemplate(flat, segments, partSpans, paraEnds);
@@ -112,7 +111,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	/// <returns>
 	///     A tuple containing:
 	///     - A string representing the concatenated text of all paragraphs and text parts.
-	///     - A read-only list mapping text parts to their positions and lengths in the flat string.
+	///     - A read-only list mapping text parts to their positions in the flat string.
 	///     - A read-only list indicating the end positions of each paragraph in the flat string.
 	/// </returns>
 	private static (string Flat, IReadOnlyList<PartSpan> PartSpans, IReadOnlyList<ParagraphEnd> Ends)
@@ -129,7 +128,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 			{
 				var text = part.Text;
 				if (text.Length > 0)
-					spans.Add(new PartSpan(part, sb.Length, text.Length));
+					spans.Add(new PartSpan(part, sb.Length));
 				sb.Append(text);
 			}
 
@@ -142,27 +141,22 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 
 	#endregion
 
-	#region Step 3: Coverage ratio
+	#region Step 3: Format of a segment
 
 	/// <summary>
-	///     Calculates the coverage of text parts within a specified segment of a string.
+	///     Finds the text part whose formatting a segment takes: static text lies in one part, a tag takes
+	///     the part of the first letter of its name.
 	/// </summary>
-	/// <param name="segStart">The starting position of the segment.</param>
-	/// <param name="segLength">The length of the segment.</param>
-	/// <param name="partSpans">A collection of text part spans representing the positions and lengths of text parts.</param>
-	/// <returns>A list of coverage entries representing the fractional ownership of the segment by each text part.</returns>
-	private static List<CoverageEntry> CalculateCoverage(
-		int segStart, int segLength, IReadOnlyList<PartSpan> partSpans)
+	/// <param name="segment">The static text or placeholder.</param>
+	/// <param name="partSpans">The text parts by their position in the flat string.</param>
+	/// <returns>The text part to copy the formatting from.</returns>
+	private static TextPart FindSource(FlatSegment segment, IReadOnlyList<PartSpan> partSpans)
 	{
-		return
-		[
-			.. from span in partSpans
-			let overlapStart = Math.Max(segStart, span.GlobalStart)
-			let overlapEnd = Math.Min(segStart + segLength, span.GlobalStart + span.Length)
-			where overlapEnd > overlapStart
-			let ratio = (double)(overlapEnd - overlapStart) / segLength
-			select new CoverageEntry(span.Source, ratio)
-		];
+		var position = segment.Start;
+		if (segment.Kind == SegmentKind.RenderableTag)
+			position += segment.Content.TakeWhile(c => c is '{' or '&' || char.IsWhiteSpace(c)).Count();
+
+		return partSpans.Last(span => span.GlobalStart <= position).Source;
 	}
 
 	#endregion
@@ -183,7 +177,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	/// <param name="paraEnds">A list of positions marking the ends of paragraphs in the flattened string.</param>
 	/// <returns>
 	///     A tuple containing the marked template string and a dictionary mapping unique marker IDs
-	///     to their respective coverage entries, which represent the ownership of text parts over specific segments.
+	///     to the text part each takes its formatting from.
 	/// </returns>
 	private static (string MarkedTemplate, Dictionary<string, Marker> MarkerMap)
 		BuildMarkedTemplate(
@@ -208,8 +202,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 
 			var id = $"m{Guid.NewGuid():N}";
 			var isStatic = seg.Kind == SegmentKind.StaticText;
-			markerMap[id] = new Marker(CalculateCoverage(seg.Start, seg.Length, partSpans),
-				isStatic ? seg.Content : null);
+			markerMap[id] = new Marker(FindSource(seg, partSpans), isStatic ? seg.Content : null);
 			sb.Append('<').Append(id).Append('>')
 				.Append(isStatic ? "" : seg.Content)
 				.Append("</").Append(id).Append('>');
@@ -235,13 +228,15 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	///     or tags.
 	/// </summary>
 	/// <param name="flat">The input string to scan and segmentize.</param>
-	/// <param name="paraEnds">Where the paragraphs end: static text is cut there, a tag is not.</param>
+	/// <param name="partSpans">
+	///     The text parts: static text is cut where one starts, so also between paragraphs; a tag is not.
+	/// </param>
 	/// <returns>
 	///     A list of segments, where each segment contains metadata
 	///     like start position, length, content, and categorization (e.g.,
 	///     static text or tag).
 	/// </returns>
-	private static List<FlatSegment> ScanSegments(string flat, IReadOnlyList<ParagraphEnd> paraEnds)
+	private static List<FlatSegment> ScanSegments(string flat, IReadOnlyList<PartSpan> partSpans)
 	{
 		var segments = new List<FlatSegment>();
 		var i = 0;
@@ -281,7 +276,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 		void AddStaticText(int end)
 		{
 			var start = lastEnd;
-			foreach (var position in paraEnds.Select(e => e.Position).Where(p => p > lastEnd && p < end).Append(end))
+			foreach (var position in partSpans.Select(s => s.GlobalStart).Where(p => p > lastEnd && p < end).Append(end))
 			{
 				if (position > start)
 					segments.Add(new FlatSegment(start, position - start, flat[start..position],
@@ -416,41 +411,6 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	#region Step 6: Reconstruct
 
 	/// <summary>
-	///     Divides the specified content into segments based on the provided coverage ratios,
-	///     associating each segment with its corresponding text part source.
-	/// </summary>
-	/// <param name="content">The text content to be split into segments.</param>
-	/// <param name="coverages">A list of coverage entries defining the ratio and source for each segment.</param>
-	/// <returns>
-	///     A list of tuples where each tuple contains a text part of the source and the corresponding segment of the text
-	///     content.
-	/// </returns>
-	private static List<(TextPart Source, string Text)> SplitByRatio(
-		string content, IReadOnlyList<CoverageEntry> coverages)
-	{
-		var result = new List<(TextPart, string)>(coverages.Count);
-		var total = content.Length;
-		var allocated = 0;
-		var ratio = 0d;
-		var graphemes = StringInfo.ParseCombiningCharacters(content);
-
-		for (var i = 0; i < coverages.Count; i++)
-		{
-			// Rounding the running total, not each share, keeps the shares inside the content.
-			ratio += coverages[i].Ratio;
-			var end = i == coverages.Count - 1 ? total : Math.Min(total, (int)Math.Round(ratio * total));
-			// A share that ends inside a grapheme takes the whole of it.
-			var next = Array.BinarySearch(graphemes, end);
-			if (next < 0) end = ~next < graphemes.Length ? graphemes[~next] : total;
-			var charCount = end - allocated;
-			result.Add((coverages[i].Source, content.Substring(allocated, charCount)));
-			allocated += charCount;
-		}
-
-		return result;
-	}
-
-	/// <summary>
 	///     Reconstructs the box by mapping processed text chunks back to paragraphs and markers within the box.
 	/// </summary>
 	/// <param name="box">
@@ -462,9 +422,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	///     These chunks represent the text content to be added back to paragraphs in the box.
 	/// </param>
 	/// <param name="markerMap">
-	///     A dictionary containing marker entries, where the key is a string identifying a marker and the value is a list of
-	///     coverage entries. Each coverage entry maps original text parts to their fractional ownership in the marker
-	///     segments.
+	///     The markers by their ID, each with the text part its content takes the formatting from.
 	/// </param>
 	/// <param name="blankParagraphs">The paragraphs without text in the template: they are spacing, so they are kept.</param>
 	private static void ReconstructBox(
@@ -487,12 +445,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 				if (content.Length == 0) continue;
 				para ??= box.AddParagraph(sources[paraIndex]);
 
-				foreach (var (source, text) in SplitByRatio(content, marker.Coverages))
-				{
-					if (text.Length == 0) continue;
-					var newPart = para.AddTextPart(source);
-					newPart.Text = text;
-				}
+				para.AddTextPart(marker.Source).Text = content;
 			}
 		}
 	}
@@ -554,7 +507,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 
 	/// <summary>
 	///     Represents a span of text originating from a specific text part within a paragraph,
-	///     providing metadata for its position and length within a flattened text structure.
+	///     providing its position within a flattened text structure.
 	/// </summary>
 	/// <remarks>
 	///     A <c>PartSpan</c> describes a segment of text extracted from an <see cref="TextPart" />.
@@ -562,7 +515,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	///     original sources during text transformations, ensuring that formatting and structure
 	///     are preserved when reconstructing boxes or paragraphs.
 	/// </remarks>
-	private record PartSpan(TextPart Source, int GlobalStart, int Length);
+	private record PartSpan(TextPart Source, int GlobalStart);
 
 	/// <summary>
 	///     Represents the positional endpoint of a paragraph within a flattened text structure,
@@ -613,20 +566,10 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	/// </remarks>
 	private record FlatSegment(int Start, int Length, string Content, SegmentKind Kind);
 
-	/// <summary>
-	///     Represents a mapping of a text part to its coverage ratio relative to a segment within a composition process.
-	/// </summary>
-	/// <remarks>
-	///     This record is primarily used to track how much of a given text part contributes to a specific segment.
-	///     The ratio value indicates the proportion of the text part that overlaps with the segment, enabling proportional
-	///     distribution of content during text rendering and formatting.
-	/// </remarks>
-	private record CoverageEntry(TextPart Source, double Ratio);
-
 	/// <summary>Represents what a marker in the template stands for.</summary>
-	/// <param name="Coverages">The text parts the marked segment came from.</param>
+	/// <param name="Source">The text part whose formatting the text takes.</param>
 	/// <param name="StaticText">The text of a static segment; <see langword="null" /> when the engine renders it.</param>
-	private record Marker(IReadOnlyList<CoverageEntry> Coverages, string? StaticText);
+	private record Marker(TextPart Source, string? StaticText);
 
 	#endregion
 

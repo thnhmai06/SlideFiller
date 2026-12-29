@@ -160,9 +160,9 @@ Không cột nào có ảnh dùng được ở hàng này. Đây là cảnh báo
 
 Không cột nào của placeholder có chữ ở hàng này nên chỗ đó trên slide để trống. Các dòng phía trên cho biết ô trống hay bị lỗi Excel như `#N/A`. Hãy điền ô, sửa công thức, hoặc gắn thêm một cột dự phòng. Nếu chữ này có thể vắng, hãy đặt nó trong [khối điều kiện](prepare-template.md#placeholder-syntax) mang chính tên nó: khi đó ô trống không bị cảnh báo. Nếu nằm trong khối của tên khác, ô trống vẫn bị cảnh báo mỗi khi khối đó hiện.
 
-### Giữ nguyên trên slide {#placeholder-unbound}
+### Để trống trên mọi slide {#placeholder-unbound}
 
-Slide mẫu có placeholder chưa gắn cột nào nên mọi slide đều hiện nó như bạn đã viết, ví dụ `{{Họ tên}}`. Cảnh báo, một lần cho mỗi file. Hãy gắn cột cho nó ở mục Tạo mới, hoặc xóa nó khỏi file mẫu.
+Slide mẫu có placeholder chưa gắn cột nào nên chỗ đó để trống trên mọi slide. Cảnh báo, một lần cho mỗi file. Hãy gắn cột cho nó ở mục Tạo mới, hoặc xóa nó khỏi file mẫu.
 
 ### File mới không có các liên kết tới slide khác của file mẫu {#slide-links-removed}
 
