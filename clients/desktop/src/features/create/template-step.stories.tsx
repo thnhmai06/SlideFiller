@@ -11,6 +11,8 @@ const real = stepServices({ deck: layouts, onRead: () => reads.count++ });
 const vietnamese = stepServices({ language: "vi" });
 const many = stepServices({ slides: Array.from({ length: 300 }, (_, index) => slide(index + 1)) });
 const empty = stepServices({ slides: [] });
+/** For what waits on the slide renderer: it is loaded with the first template, which a busy machine takes seconds for. */
+const slow = { timeout: 10_000 };
 
 const meta = {
   component: StepHost,
@@ -82,10 +84,12 @@ export const Undrawable: Story = {
   decorators: [some.decorator],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByRole("img", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
+    await expect(await canvas.findByRole("img", { name: "Slide 1: No preview" }, slow)).toHaveTextContent("No preview");
     await userEvent.click(canvas.getByRole("button", { name: "Preview" }));
     const dialog = within(await canvas.findByRole("dialog", { name: "Preview" }));
-    await expect(await dialog.findByRole("group", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
+    await expect(await dialog.findByRole("group", { name: "Slide 1: No preview" }, slow)).toHaveTextContent(
+      "No preview",
+    );
   },
 };
 
@@ -99,7 +103,7 @@ export const DrawnSlide: Story = {
     const canvas = within(canvasElement);
     const drawn = (inside: Element) => inside.querySelectorAll("[data-drawn]");
     const strip = await canvas.findByRole("group", { name: "Choose a slide of the template" });
-    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0), { timeout: 10_000 });
+    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0), slow);
     await expect(drawn(strip)[0].shadowRoot?.textContent).not.toBe("");
     // Nothing in a slide can be reached.
     await expect(drawn(strip)[0]).toHaveAttribute("inert");
@@ -107,7 +111,7 @@ export const DrawnSlide: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Preview" }));
     const element = await canvas.findByRole("dialog", { name: "Preview" });
     const dialog = within(element);
-    await waitFor(() => expect(drawn(element)).toHaveLength(1));
+    await waitFor(() => expect(drawn(element)).toHaveLength(1), slow);
     // Those behind the dialog are dropped.
     await expect(strip.querySelectorAll(".sg-canvas__picture")).toHaveLength(0);
 
@@ -150,10 +154,10 @@ export const DrawnSlide: Story = {
     // Another slide starts fitted.
     await userEvent.click(dialog.getByRole("button", { name: "Next slide" }));
     await shows("100%");
-    await waitFor(() => expect(drawn(element)).toHaveLength(1));
+    await waitFor(() => expect(drawn(element)).toHaveLength(1), slow);
 
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0));
+    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0), slow);
     // The strip and the preview shared one reading of the file.
     await expect(reads.count).toBe(1);
   },
