@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
