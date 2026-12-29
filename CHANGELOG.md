@@ -12,8 +12,10 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
-- A run needs less memory, above all with many slides or with templates of many shapes. After a crash, the app shows
-  the slides that were already made, also those not yet saved, and keeps them when the run goes on. The daemon gives memory back once it has nothing to do.
+- A run needs less memory, above all with many slides or a template slide of many shapes, and with such templates it is
+  also faster. A template file that is changed while a run is at work is read again only after the run has paused.
+- After a crash, the app shows the slides that were already made, also those not yet saved, and keeps them when the run
+  goes on.
 - A value takes the format of the first letter of the placeholder's name. Before, a placeholder with several formats shared them
   out over the value, and the format of the braces counted too.
 - A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The
@@ -24,8 +26,6 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   on if you changed a setting under **Appearance** in an earlier version.
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
 - The lists of **Add workbook** and **Add template file** show the folder of each file.
-- A run takes less memory, above all with a template slide of many shapes. A template file that is changed while a run is
-  at work is read again only after the run has paused.
 - The app draws the previews of slides itself, so they appear sooner and stay sharp when zoomed. They can differ from
   PowerPoint in other places than before.
 - The preview zooms from the whole slide up to 400%, also by pinching and double-clicking, and the percentage lists

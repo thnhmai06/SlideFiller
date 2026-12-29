@@ -146,10 +146,14 @@ internal sealed class PresentationStore : IPresentationStore
 
 		public bool Accepts(ReadOnlySlide slide)
 		{
+			// A new slide links these under the names the template gives them.
 			var source = ((OpenXmlSlide)slide).Core;
-			return source.SlideLayoutPart is { } layout && _names.Contains(layout.Uri.OriginalString.TrimStart('/'))
-			                                            && (source.NotesSlidePart?.NotesMasterPart is null
-			                                                || _manifest is { HasNotesMaster: true });
+			return Has(source.SlideLayoutPart) && (source.NotesSlidePart?.NotesMasterPart is not { } notes || Has(notes));
+
+			bool Has(OpenXmlPart? part)
+			{
+				return part is not null && _names.Contains(part.Uri.OriginalString.TrimStart('/'));
+			}
 		}
 
 		public IReadOnlyList<int> TakeOver(string key)
@@ -169,6 +173,13 @@ internal sealed class PresentationStore : IPresentationStore
 			var checkedPictures = new Dictionary<string, bool>(StringComparer.Ordinal);
 			var whole = _spool.Slides.TakeWhile(slide => !_names.Contains(slide.Name) && slide.Pictures.All(picture =>
 				_names.Contains(picture.Entry) || IsThere(picture.Picture))).Count();
+			// One that nothing is taken of is not held: the job may delete the folder under it.
+			if (whole == 0)
+			{
+				DropSpool();
+				return [];
+			}
+
 			_spool.Keep(whole);
 			Reserve();
 			return [.. _spool.Slides.Select(slide => slide.Warnings)];
@@ -310,7 +321,7 @@ internal sealed class PresentationStore : IPresentationStore
 			_names.UnionWith(_items.Select(item => item.Name));
 			// The slides are durable now, and only now.
 			DropSpool();
-			foreach (var picture in pictures) File.Delete(Path.Combine(_paths.Folder, picture));
+			foreach (var picture in pictures) TryDelete(Path.Combine(_paths.Folder, picture));
 		}
 
 		public void Dispose()
@@ -353,7 +364,20 @@ internal sealed class PresentationStore : IPresentationStore
 		{
 			_spool?.Dispose();
 			_spool = null;
-			File.Delete(SpoolPath);
+			TryDelete(SpoolPath);
+		}
+
+		// What is durable must not fail for a file left behind: it goes with the folder, a spool no longer fits the file,
+		// and the next one is written over it.
+		private static void TryDelete(string path)
+		{
+			try
+			{
+				File.Delete(path);
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+			{
+			}
 		}
 
 		private FileStream Hold(FileMode mode)

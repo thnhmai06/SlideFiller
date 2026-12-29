@@ -62,9 +62,9 @@ internal sealed class PictureQueue(
 	/// <summary>The frames of every slide.</summary>
 	public required IReadOnlyList<PictureFrame> Frames { get; init; }
 
-	/// <summary>Gets the picture of the next frame.</summary>
 	private Task _next = Task.CompletedTask;
 
+	/// <summary>Gets the picture of the next frame.</summary>
 	public Task<PickedPicture> NextAsync()
 	{
 		var next = TakeAsync();

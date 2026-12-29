@@ -15,12 +15,14 @@
 using System.Drawing;
 using System.IO.Compression;
 using System.Security.Cryptography;
+using System.Text;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;
 using FluentAssertions;
 using SlideFiller.Application.Documents.Ports;
 using SlideFiller.Domain.Documents.Presentations;
+using SlideFiller.Infrastructure.Documents.Adapters.Presentations;
 using SlideFiller.Infrastructure.Documents.Services;
 using SlideFiller.Shared;
 using Xunit;
@@ -187,6 +189,7 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 	[InlineData("deleted", "key", 1)]
 	[InlineData("changed", "key", 1)]
 	[InlineData("kept", "other", 0)]
+	[InlineData("all deleted", "key", 0)]
 	[InlineData("zeros", "key", 3)]
 	public async Task TakeOver_AfterTheProcessDied_GivesTheSlidesThatStillFit(string damaged, string key, int taken)
 	{
@@ -195,6 +198,9 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		var second = Path.Combine(Paths.Folder, pictures[1].Name);
 		if (damaged == "deleted") File.Delete(second);
 		if (damaged == "changed") await File.WriteAllTextAsync(second, "wrong", Ct);
+		if (damaged == "all deleted")
+			foreach (var picture in pictures)
+				File.Delete(Path.Combine(Paths.Folder, picture.Name));
 		// What a power cut can leave behind the last record.
 		if (damaged == "zeros")
 			await using (var spool = new FileStream(Path.Combine(Paths.Folder, "slides.tmp"), FileMode.Append))
@@ -207,6 +213,8 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		using (var file = _store.Open(Paths))
 		{
 			file.TakeOver(key).Should().HaveCount(taken);
+			File.Exists(Path.Combine(Paths.Folder, "slides.tmp")).Should()
+				.Be(taken > 0, "a spool nothing is taken of is not held, the folder may be deleted");
 			using var working = await EmptyAsync();
 			file.Replace();
 			file.Save(working);
@@ -244,6 +252,81 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		}
 
 		ShouldHold(pictures);
+	}
+
+	/// <summary>
+	///     A spool or a picture that cannot be deleted after its save does not fail it, and what stays adds nothing.
+	/// </summary>
+	[Fact]
+	public async Task Save_WaitingFilesCannotBeDeleted_SucceedsAndTakesNothingOverAgain()
+	{
+		// Elsewhere an open file can be deleted, and a folder that denies it would hold back the undo record too.
+		if (!OperatingSystem.IsWindows()) Assert.Skip("Only Windows keeps a held file from being deleted.");
+		var pictures = Pictures(1, 2);
+		await KeepAsync("key", pictures);
+		using (new FileStream(Path.Combine(Paths.Folder, "slides.tmp"), FileMode.Open, FileAccess.Read,
+			       FileShare.ReadWrite))
+		using (new FileStream(Path.Combine(Paths.Folder, pictures[0].Name), FileMode.Open, FileAccess.Read,
+			       FileShare.Read))
+		using (var file = _store.Open(Paths))
+		{
+			file.TakeOver("key").Should().HaveCount(2);
+			using var working = await EmptyAsync();
+			file.Replace();
+			file.Save(working);
+		}
+
+		ShouldHold(pictures);
+		using var reopened = _store.Open(Paths);
+		reopened.Read().Should().BeNull();
+		reopened.TakeOver("key").Should().BeEmpty();
+	}
+
+	/// <summary>
+	///     A new slide links the notes master under the name the template gives it, so a file that has it under another
+	///     name, as another program may save it, does not accept the slide.
+	/// </summary>
+	[Fact]
+	public async Task Accepts_NotesMasterRenamed_RefusesTheSlide()
+	{
+		var template = Path.Combine("fixtures", "data", "Layouts.pptx");
+		using var source = (await _service.OpenPresentationAsync(new PresentationIdentifier(Path.GetFullPath(template)), Ct))
+			.Require();
+		var noted = source.Slides.Single(slide => ((OpenXmlSlide)slide).Core.NotesSlidePart is not null);
+		Directory.CreateDirectory(Path.GetDirectoryName(Paths.Presentation)!);
+		File.Copy(template, Paths.Presentation);
+		using (var file = _store.Open(Paths))
+		{
+			file.Read().Should().BeNull();
+			file.Accepts(noted).Should().BeTrue();
+		}
+
+		Rename(Paths.Presentation, "notesMaster1.xml", "notesMaster7.xml");
+
+		using var renamed = _store.Open(Paths);
+		renamed.Read().Should().BeNull();
+		renamed.Accepts(noted).Should().BeFalse();
+	}
+
+	// Renames a part, with every relationship and content type that names it.
+	private static void Rename(string path, string from, string to)
+	{
+		using var zip = ZipFile.Open(path, ZipArchiveMode.Update);
+		foreach (var entry in zip.Entries.ToList())
+		{
+			using var content = new MemoryStream();
+			using (var read = entry.Open()) read.CopyTo(content);
+			var isText = entry.FullName.EndsWith(".xml", StringComparison.Ordinal) ||
+			             entry.FullName.EndsWith(".rels", StringComparison.Ordinal);
+			var name = entry.FullName.Replace(from, to, StringComparison.Ordinal);
+			var bytes = isText
+				? Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(content.ToArray())
+					.Replace(from, to, StringComparison.Ordinal))
+				: content.ToArray();
+			entry.Delete();
+			using var written = zip.CreateEntry(name).Open();
+			written.Write(bytes);
+		}
 	}
 
 	// Makes slides and dies before they are saved.

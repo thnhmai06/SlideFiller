@@ -57,9 +57,6 @@ internal sealed class PresentationManifest
 
 	public int SlideCount => SlideIds.Count();
 
-	public bool HasNotesMaster => _relationships.Root!.Elements(Rels + "Relationship")
-		.Any(link => ((string?)link.Attribute("Type"))?.EndsWith("/notesMaster", StringComparison.Ordinal) == true);
-
 	/// <summary>Reads the manifest of a package, and gives the CRC of its slide list.</summary>
 	/// <exception cref="InvalidDataException">The package is no presentation.</exception>
 	public static (PresentationManifest Manifest, uint Mark) Read(Stream zip, IReadOnlyCollection<ZipItem> items)
