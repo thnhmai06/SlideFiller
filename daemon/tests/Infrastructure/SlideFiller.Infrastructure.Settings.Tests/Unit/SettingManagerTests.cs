@@ -53,6 +53,19 @@ public sealed class SettingManagerTests : IDisposable
 			Directory.Delete(_testFilePath + ".tmp");
 	}
 
+	/// <summary>A file written when the previews had a setting loads, and keeps its other values.</summary>
+	[Fact]
+	public async Task Load_FileWithRemovedSetting_KeepsTheOtherValues()
+	{
+		await File.WriteAllTextAsync(_testFilePath,
+			"""{"Application":{"Preview":{"FallbackFont":"Inter"},"Performance":{"MaxConcurrentWorksheets":7}}}""",
+			TestContext.Current.CancellationToken);
+
+		(await _manager.Load()).Should().BeTrue();
+
+		_manager.Current.Performance.MaxConcurrentWorksheets.Should().Be(7u);
+	}
+
 	#region Update
 
 	private static SettingPatch Jobs(long count)

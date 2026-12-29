@@ -1902,6 +1902,17 @@
   overflow: hidden;
   pointer-events: none;
 }
+.sg-canvas__failed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 0.25rem;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  pointer-events: none;
+}
 /* The slide renderer measures text on a hidden copy of the slide in the body, which must look as in the shadow tree the
    slide is shown in. Its own inline styles win over these. */
 body > div[style*="-100000px"] {

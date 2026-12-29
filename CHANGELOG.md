@@ -22,9 +22,18 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   on if you changed a setting under **Appearance** in an earlier version.
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
 - The lists of **Add workbook** and **Add template file** show the folder of each file.
-- The previews of a template file are drawn faster: the file is opened once instead of once for each slide.
+- The app draws the previews of slides itself, so they appear sooner and stay sharp when zoomed. They can differ from
+  PowerPoint in other places than before.
+- The preview zooms from the whole slide up to 400%, also by pinching and double-clicking, and the percentage lists
+  ready-made levels.
 - When the network is lost, the slides made so far are saved at once, before the run waits for the network.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
+
+### Removed
+
+- The **Save** button of the preview, which saved the picture of a slide.
+- The **Preview** settings with the fallback font, and the preview pictures that earlier versions kept. They are deleted
+  the first time the app starts.
 
 ### Fixed
 

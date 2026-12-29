@@ -48,6 +48,19 @@ describe("slide decks", () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
+  test("show_readFailedOnce_theNextDrawReadsAgain", async () => {
+    const { open, log, show, done } = setup();
+    open.mockRejectedValueOnce(new Error("the file is being saved"));
+    show(1);
+    await settle();
+    expect(done).toHaveBeenLastCalledWith(false);
+    expect(open).toHaveBeenCalledTimes(1);
+    show(2);
+    await settle();
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(log).toEqual(["draw 2"]);
+  });
+
   test("hold_betweenTwoSlides_keepsTheFileWithoutReadingItAlone", () => {
     const { open, show, hold } = setup();
     const release = hold();

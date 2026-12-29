@@ -60,7 +60,6 @@ jobs:
         working-directory: clients/desktop
         env:
           RELEASE_DATE: ${{ inputs.date }}
-          SYNCFUSION_LICENSE_KEY: ${{ secrets.SYNCFUSION_LICENSE_KEY || 'empty' }}
           GITHUB_USERNAME: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v7

@@ -36,7 +36,6 @@ using SlideFiller.Protocol.Contract;
 using SlideFiller.Shared;
 using AllRowFilter = SlideFiller.Protocol.Contract.AllRowFilter;
 using AppLine = SlideFiller.Application.Logging.Models.LogLine;
-using AppPreview = SlideFiller.Application.Documents.Ports.SlidePreview;
 using AppRequest = SlideFiller.Application.Generation.Models.GenerationRequest;
 using CheckFailed = SlideFiller.Domain.Generation.Jobs.CheckFailed;
 using WorksheetRef = SlideFiller.Protocol.Contract.WorksheetRef;
@@ -272,25 +271,6 @@ public sealed class DaemonTests
 			.Which.Type.Should().Be("Workbook.NotFound");
 	}
 
-	/// <summary>A slide that cannot be drawn comes with a problem a client can read, beside the others.</summary>
-	[Fact]
-	public async Task PreviewSlidesAsync_FailedSlide_KeepsItsProblem()
-	{
-		await using var daemon = DaemonHarness.Start();
-		await using var client = await daemon.ConnectAsync();
-		var path = Path.GetFullPath("a.pptx");
-		daemon.Port<ISlideRenderer>().RenderAsync(default!, default!, default).ReturnsForAnyArgs(
-			Task.FromResult<Result<AppPreview[]>>(new[]
-			{
-				new AppPreview(1, "/p/1.png", null), new AppPreview(9, null, new TemplateProblem.InvalidSlide(path, 9))
-			}));
-
-		var previews = await client.Client.PreviewSlidesAsync(path, [1, 9]);
-
-		previews.Select(preview => preview.Path).Should().Equal("/p/1.png", null);
-		previews[1].Error.Should().BeOfType<SlideProblem>().Which.Type.Should().Be("Template.InvalidSlide");
-	}
-
 	/// <summary>Every request of the library is one the daemon knows and can read.</summary>
 	[Fact]
 	public async Task Client_EveryCall_IsUnderstoodByTheDaemon()
@@ -318,7 +298,7 @@ public sealed class DaemonTests
 			() => client.ReorderWorksheetsAsync("a", [new WorksheetName("t", "b", "c")], null), () => client.CheckAsync(Request(mapping)),
 			() => client.RunAsync(Request(mapping)), () => client.SummarizeWorkbookAsync(file),
 			() => client.PreviewRowsAsync(new RowsQuery(file, "S", filter)),
-			() => client.SummarizeTemplateAsync(template), () => client.PreviewSlidesAsync(template, [1]),
+			() => client.SummarizeTemplateAsync(template),
 			() => client.GetSettingsAsync(), () => client.GetDefaultSettingsAsync(),
 			() => client.UpdateSettingsAsync(new SettingPatch()), () => client.GetUpdateAsync(),
 			() => client.CheckUpdateAsync(), () => client.DownloadUpdateAsync(), () => client.GetInfoAsync(),

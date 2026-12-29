@@ -3110,6 +3110,7 @@ name = "slidefiller-desktop"
 version = "2.0.0-beta.2"
 dependencies = [
  "dirs",
+ "flate2",
  "glib",
  "rustix",
  "serde",

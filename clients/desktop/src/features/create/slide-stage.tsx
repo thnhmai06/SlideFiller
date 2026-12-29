@@ -48,6 +48,7 @@ type StageProps = ShapeMarks & {
   slide: SlideSummary;
   picture?: ReactNode;
   loading: boolean;
+  failed?: string;
   label: string;
   className?: string;
   style?: CSSProperties;
@@ -58,7 +59,7 @@ type StageProps = ShapeMarks & {
  * goes one deeper, then none, then the top again. A keyboard activation names its shape itself.
  */
 export function SlideStage(props: StageProps) {
-  const { slide, picture, loading, label, className, style, hot, setHot, over, setOver, ruled } = props;
+  const { slide, picture, loading, failed, label, className, style, hot, setHot, over, setOver, ruled } = props;
   const words = useWords().rules.shapes;
   const frames = framesOf(slide);
   /** The names under the pointer, topmost first. */
@@ -88,6 +89,7 @@ export function SlideStage(props: StageProps) {
         shapes={frames}
         picture={picture}
         loading={loading}
+        failed={failed}
         label={label}
         pick={{ selected: hot, label: words.pick, onPick: (name) => setHot(hot === name ? null : name) }}
       />

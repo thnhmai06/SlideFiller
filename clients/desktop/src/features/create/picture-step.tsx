@@ -155,7 +155,7 @@ function PictureRules({ box, slide }: { box: Box; slide: SlideSummary }) {
   const entries = useEntries(box.id);
   const template = box.template as NonNullable<Box["template"]>;
   const deck = { path: template.path, modified: template.file?.modified ?? null };
-  const [picture, loading] = useSlideDrawing(deck, template.slide);
+  const [picture, loading, failed] = useSlideDrawing(deck, template.slide);
   const [picked, setPicked] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const latest = useRef(box.id);
@@ -228,7 +228,14 @@ function PictureRules({ box, slide }: { box: Box; slide: SlideSummary }) {
   return (
     <div className="kit-imgstep" ref={root}>
       <div className="kit-imgstep__canvas">
-        <SlideStage {...marks} slide={slide} picture={picture} loading={loading} label={all.rules.shapes.slide} />
+        <SlideStage
+          {...marks}
+          slide={slide}
+          picture={picture}
+          loading={loading}
+          failed={failed}
+          label={all.rules.shapes.slide}
+        />
       </div>
       <div className="kit-peek__side kit-imgstep__shapes">
         <section>

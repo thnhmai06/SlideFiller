@@ -5,6 +5,7 @@ use std::{env, sync::Mutex, time::Duration};
 use tauri::{Manager, RunEvent, webview::PageLoadEvent};
 use velopack::VelopackApp;
 
+mod archive;
 pub mod daemon;
 pub mod files;
 pub mod folder;

@@ -23,6 +23,7 @@ export const rules: typeof en = {
     strip: "Chọn slide của mẫu",
     slide: (slide) => `Slide ${slide}`,
     previewThis: "Bấm để xem trước",
+    noPreview: "Không xem trước được",
   },
   peek: {
     title: "Xem trước",

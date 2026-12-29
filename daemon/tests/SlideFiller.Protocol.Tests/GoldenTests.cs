@@ -63,7 +63,7 @@ public sealed class GoldenTests
 	[Fact]
 	public void Catalog_HoldsEveryMessage()
 	{
-		MessageCatalog.Requests.Should().HaveCount(25);
+		MessageCatalog.Requests.Should().HaveCount(24);
 		MessageCatalog.Events.Should().HaveCount(16);
 	}
 

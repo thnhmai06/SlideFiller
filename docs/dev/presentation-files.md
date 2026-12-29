@@ -62,12 +62,4 @@ own last use ends. A workbook never changes after it was read, so all uses get t
 first read, which two jobs cannot do at once on one document.
 
 `SummarizeWorkbookAsync` and `SummarizePresentationAsync` open a file, let the model describe itself and close it again.
-Previews are apart: `SfSlideRenderer`, the only code that uses Syncfusion, renders the requested slides into
-`Previews` and opens the file only when a PNG is missing. The app asks for one slide a request, two at a time. The requests
-share the drawing of the `TemplateFile`, which draws one slide after another, so the next request comes before the last use
-has ended and the file is opened once. All drawing of a file is done on one thread (`WorkThread`): on any other, a
-presentation of Syncfusion fails with a `NullReferenceException`. The fallback fonts of Syncfusion are used only when a font of
-the file lacks a character it uses (`FontCoverage`): with any of them each text is looked up in all fonts of the machine,
-which took longer than drawing the slide. Each slide gets a path or a problem.
-`Setting.Preview.FallbackFont` replaces fonts the machine lacks; it is part of the cache key and never changes the
-presentation. `Previews` is cleared at every start.
+The daemon draws no slides: the app does ([desktop-app.md](desktop-app.md)).

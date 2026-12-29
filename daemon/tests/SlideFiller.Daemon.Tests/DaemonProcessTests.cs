@@ -114,6 +114,22 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 		return process;
 	}
 
+	/// <summary>A start deletes the folder of the previews that earlier versions stored, and nothing beside it.</summary>
+	[Fact]
+	public async Task Start_PreviewsOfAnEarlierVersion_AreDeleted()
+	{
+		var previews = Path.Combine(_user, "Previews");
+		var other = Path.Combine(_user, "Previews kept");
+		Directory.CreateDirectory(Path.Combine(previews, "a", "b"));
+		Directory.CreateDirectory(other);
+		await File.WriteAllTextAsync(Path.Combine(previews, "a", "b", "1.png"), "", TestContext.Current.CancellationToken);
+
+		await StartListeningDaemonAsync();
+
+		Directory.Exists(previews).Should().BeFalse();
+		Directory.Exists(other).Should().BeTrue();
+	}
+
 	/// <summary>
 	///     A second daemon on the same pipe must exit quietly with code 0 while the first one keeps running.
 	/// </summary>

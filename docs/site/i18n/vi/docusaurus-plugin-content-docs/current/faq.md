@@ -28,7 +28,7 @@ Dấu ngoặc trong hộp văn bản đó không khớp nhau, hoặc placeholder
 
 ## Vì sao hình xem trước khác với PowerPoint? {#why-does-a-preview-look-different-from-powerpoint}
 
-Hình xem trước được vẽ mà không cần PowerPoint. Font máy bạn không có sẽ bị thay, và SmartArt trong file đã tạo không được vẽ. Mở presentation để thấy đúng hình thật.
+Ứng dụng tự vẽ hình xem trước, không cần PowerPoint, nên chỗ xuống dòng, chữ được thu nhỏ và một số ảnh (EMF, WMF) có thể trông khác. Font máy bạn không có sẽ được thay bằng font khác. Mở presentation để thấy đúng hình thật.
 
 ## Vì sao ảnh bị cắt sai chỗ? {#why-was-the-wrong-part-of-a-photo-cut-off}
 

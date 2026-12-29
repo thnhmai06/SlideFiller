@@ -77,6 +77,18 @@ export const Preview: Story = {
   },
 };
 
+/** A file that cannot be drawn says so where the slide would be, in the strip and in the preview. */
+export const Undrawable: Story = {
+  decorators: [some.decorator],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("img", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
+    await userEvent.click(canvas.getByRole("button", { name: "Preview" }));
+    const dialog = within(await canvas.findByRole("dialog", { name: "Preview" }));
+    await expect(await dialog.findByRole("group", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
+  },
+};
+
 /** A real presentation, drawn: in the strip, then only in the preview, where it is zoomed. */
 export const DrawnSlide: Story = {
   decorators: [real.decorator],

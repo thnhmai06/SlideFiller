@@ -36,6 +36,3 @@ public sealed record RowsQuery(WorkbookFile Workbook, string Worksheet, RowFilte
 
 /// <summary>A template to read.</summary>
 public sealed record TemplatePath(string Path);
-
-/// <summary>Slides of a template to draw.</summary>
-public sealed record SlidesQuery(string Path, IReadOnlyList<int> Slides);

@@ -44,7 +44,6 @@ public static class MessageCatalog
 		["document.workbook.summarize"] = Of<WorkbookFile, WorkbookSummary>(),
 		["document.workbook.previewRows"] = Of<RowsQuery, RowPreview>(),
 		["document.template.summarize"] = Of<TemplatePath, PresentationSummary>(),
-		["document.template.previewSlides"] = Of<SlidesQuery, IReadOnlyList<SlidePreview>>(),
 		["settings.get"] = Of<Empty, SettingsSnapshot>(),
 		["settings.getDefaults"] = Of<Empty, Settings>(),
 		["settings.update"] = Of<SettingPatch, Empty>(),

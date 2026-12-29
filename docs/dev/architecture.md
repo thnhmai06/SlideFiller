@@ -72,7 +72,8 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
 4. `BootstrapSystemLogger`: Serilog with a file of NDJSON and a **stderr** console sink; sets static `Log.Logger`. The
    minimum level is `Logging:System:MinimumLevel` (`Information` by default). Everything after this runs inside the
    `try` that flushes the log, so what fails is written.
-5. `SystemLogs.Prune` keeps the newest 20 files, the folders are made and `Previews` is cleared. `MigrateDatabase` applies
+5. `SystemLogs.Prune` keeps the newest 20 files, the folders are made and `Previews`, which only earlier versions
+   used, is deleted. `MigrateDatabase` applies
    the EF Core migrations to `Runs/Data.db` and reads every row. Only when SQLite calls the file damaged or no database
    (result codes 11 and 26) is it deleted, with its journals, and a new one made; a locked file, a
    missing permission or a failing migration ends the daemon and leaves the file.

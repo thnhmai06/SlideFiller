@@ -96,11 +96,6 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
   Release and runs its test projects in parallel (`--report-trx`).
 - Only `main` and pull requests save the caches of cargo: the caches of a repository share 10 GB. NuGet has none, because
   loading it took longer than the restore.
-- **Syncfusion license**: only the slide previews use Syncfusion. The `GenerateLicenseKey` target in
-  `SlideFiller.Infrastructure.Documents.csproj` reads `SYNCFUSION_LICENSE_KEY` from `.env` at the repository root (copy
-  `.env.example`; takes precedence) or from the environment and bakes it (XOR-obfuscated) into a generated
-  `SyncfusionLicense` class that `AddDocumentServices()` registers. A missing key becomes `empty`: previews then carry
-  a trial watermark, and everything else, tests included, works without it.
 - **GitHub Packages**: `SlideFiller.Infrastructure.Images` depends on per-platform
   `SlideFiller.OpenCvSharp4.runtime.*`
   packages hosted at `nuget.pkg.github.com/thnhmai06`. `nuget.config` reads credentials from `%GITHUB_USERNAME%` and
@@ -131,7 +126,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   │   ├── Generation     Checker, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
 │   │   │   └── Workflows      Runtime, live Workflow and Job/Job<TState>, store/codec/factory ports
 │   │   ├── Infrastructure/             — implementations of Application ports that depend on a third-party library
-│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble, Syncfusion for previews), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
+│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
 │   │   │   ├── Generation     JSON converters of the stored input
 │   │   │   ├── Workflows      WorkflowsDbContext (+ migrations), WorkflowStore, StateCodec
 │   │   │   └── Persistence    DatabaseMigrator
@@ -141,7 +136,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   ├── SlideFiller.Daemon.Tests         the exe: composition, in-process daemon, real daemon process
 │   │   └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
 │   └── tools/ApplyCopyright/           — build-time tool (in the slnx, not a module)
-├── .env(.example)                      — Syncfusion license and MCP key, GitHub Packages credentials (`.env` is git-ignored)
+├── .env(.example)                      — GitHub Packages credentials (`.env` is git-ignored)
 ├── docs/                               — `dev/` explains the code (Markdown), `site/` is the website (home page, and the user guide in Docusaurus, en and vi)
 ├── CHANGELOG.md                        — what users notice, per version; the source of the release notes
 ├── assets/                             — logos and other artwork; the app and the daemon only hold links to them (`logo/icons` holds `app-icon.*` and what `bunx tauri icon` makes from `app-icon.svg`). Git on Windows needs the Developer Mode and `core.symlinks` for the links
@@ -229,7 +224,7 @@ trimmed, so work with a new library or file format belongs in `e2e/package.spec.
 - `SlideFiller.Protocol` references only Domain and Shared. Only the exe and `SlideFiller.Client` reference it, and the
   client references nothing else.
 - The workflow projects of every ring do not reference documents, images or generation.
-- Domain and Application carry no framework or I/O package: no Serilog, Syncfusion, Open XML SDK, ExcelDataReader, NetVips,
+- Domain and Application carry no framework or I/O package: no Serilog, Open XML SDK, ExcelDataReader, NetVips,
   OpenCV, SQLite, EF, Velopack or `System.Text.Json`. File access goes through `IFileStore`; the paths of the user's
   folders through `IWorkspace`; the log of a run through `ILog`.
 - Domain knows nothing of serialization or transport (no JSON attributes, no HTTP wording). Converters and the repair of a
@@ -256,7 +251,7 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 | Infrastructure.Storage | `AddStorageServices()` — `IFileStore` (`LocalFileStore`), `IWorkspace` (`AppWorkspace`) |
 | Infrastructure.Settings | `AddSettingsServices()` — `ISettingManager`, `ISettingProvider` |
 | Infrastructure.Cloud | `AddCloudServices()` — the `CloudResolver`s |
-| Infrastructure.Documents | `AddDocumentServices()` — workbooks, presentations, previews, template engine (also registers the Syncfusion license) |
+| Infrastructure.Documents | `AddDocumentServices()` — workbooks, presentations, template engine |
 | Infrastructure.Images | `AddImageServices()` — image loader, face detector, interest cropper |
 | Infrastructure.Generation | `AddGenerationServices()` — the `JsonConverter`s of the stored input |
 | Infrastructure.Workflows | `AddWorkflowServices()` — `IWorkflowStore`, `IStateCodec` |
@@ -383,7 +378,6 @@ UserPath/                  — per-user, so other users of the machine cannot re
 │   ├── Cache/{run}/{hash(url)}  — IWorkspace.CacheRoot; ImageCache. Shared by the run's jobs, deleted when the run is
 │   │                              over (`OnIdleAsync`); a paused run keeps it
 │   └── Working/{run}/{template}/{workbook}/{worksheet}/ — IWorkspace.WorkingRoot; waiting pictures and undo record of a worksheet
-├── Previews/{hash(path)}/{ticks}-{hash(font)}/{n}.png   — PreviewsFolder; slide previews, see ISlideRenderer
 ├── Logs/System/                 — LogsFolder.SystemPath (the log of the daemon, one file per run)
 └── Logs/Runs/{run}.log          — LogsFolder.RunsPath (one NDJSON file per run)
 ```

@@ -29,6 +29,8 @@ export type SlideCanvasProps = Omit<ComponentProps<"div">, "children"> & {
   picture?: ReactNode;
   /** The picture is still on its way. */
   loading?: boolean;
+  /** Said in place of a picture that cannot be drawn. */
+  failed?: string;
   /** Makes each picture shape a button. */
   pick?: SlidePick;
 };
@@ -40,20 +42,21 @@ const place = ({ x, y, w, h }: SlideShape) => ({
   height: `${h * 100}%`,
 });
 
-/** The picture of a slide with the frames of its picture shapes. A skeleton stands for one on its way; without one it is blank. */
+/** The picture of a slide with the frames of its picture shapes. A skeleton stands for one on its way. */
 export function SlideCanvas(props: SlideCanvasProps) {
-  const { shapes, label, pick, picture, loading: waiting = false, className, ...rest } = props;
+  const { shapes, label, pick, picture, loading: waiting = false, failed, className, ...rest } = props;
   return (
     // An image may not hold buttons, so a canvas that is picked from is a group.
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both roles take a name.
     <div
       className={classNames("sg-canvas", className)}
       role={pick ? "group" : "img"}
-      aria-label={label}
+      aria-label={failed ? `${label}: ${failed}` : label}
       aria-busy={waiting || undefined}
       {...rest}
     >
       {picture}
+      {failed ? <span className="sg-canvas__failed">{failed}</span> : null}
       {waiting ? <Skeleton className="sg-canvas__wait" height="100%" radius={0} /> : null}
       {waiting ? null : shapes.map((shape) => <div key={shape.id} className="sg-canvas__shape" style={place(shape)} />)}
       {pick

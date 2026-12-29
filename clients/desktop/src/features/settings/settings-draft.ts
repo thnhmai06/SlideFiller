@@ -15,7 +15,7 @@ export type Draft = {
 export const NO_DRAFT: Draft = { edits: {}, base: null };
 
 /** `update` is left out: About owns it. */
-export function flatten({ update: _, preview: __, ...settings }: Settings): Values {
+export function flatten({ update: _, ...settings }: Settings): Values {
   const values: Values = {};
   const walk = (part: object, prefix: string) => {
     for (const [key, value] of Object.entries(part)) {

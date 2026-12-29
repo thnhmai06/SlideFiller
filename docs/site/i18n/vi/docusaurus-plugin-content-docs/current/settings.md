@@ -14,7 +14,7 @@ Bên trái là các nhóm. Dấu chấm cạnh một nhóm cho biết nhóm đó
 |---|---|
 | **Lưu** | Áp dụng các thay đổi, kể cả với lượt chạy đang diễn ra |
 | **Hủy thay đổi** | Quay về những gì đã lưu |
-| **Khôi phục về mặc định** | Đưa mạng, hiệu năng và xem trước về mặc định, sau khi hỏi lại |
+| **Khôi phục về mặc định** | Đưa mạng và hiệu năng về mặc định, sau khi hỏi lại |
 
 Các mục trong **Giao diện** có hiệu lực ngay, không cần **Lưu**. Nếu bạn đóng cửa sổ khi còn thay đổi, ứng dụng hỏi có lưu không. Số không hợp lệ được đánh dấu, kèm lý do bên dưới.
 
@@ -64,13 +64,9 @@ Proxy dùng cho cả tải ảnh lẫn cập nhật.
 
 Nếu bạn giảm khi đang chạy, những worksheet phải nhường chỗ sẽ lưu slide của mình và chờ tới lượt.
 
-## Xem trước {#preview}
-
-**Font thay thế** dùng cho những font máy bạn không có, mặc định là Arial. Cài đặt này chỉ ảnh hưởng tới hình xem trước trong ứng dụng. Presentation vẫn giữ font của mẫu.
-
 ## Chẩn đoán {#diagnostics}
 
-**Thư mục** cho biết SlideFiller lưu cài đặt, lượt chạy, ảnh xem trước và nhật ký ở đâu. Bấm vào đường dẫn để sao chép, hoặc **Mở thư mục** để tới đó.
+**Thư mục** cho biết SlideFiller lưu cài đặt, lượt chạy và nhật ký ở đâu. Bấm vào đường dẫn để sao chép, hoặc **Mở thư mục** để tới đó.
 
 **Nhật ký** là log của chính ứng dụng, và tự thêm dòng mới khi bạn đang xem. Bấm vào số cảnh báo hoặc số lỗi để lần lượt tới từng chỗ, và bấm **Sao chép log** để lấy nội dung.
 

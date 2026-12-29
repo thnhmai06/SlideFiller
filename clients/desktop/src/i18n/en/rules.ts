@@ -22,6 +22,7 @@ export const rules = {
     preview: "Preview",
     strip: "Choose a slide of the template",
     slide: (slide: number) => `Slide ${slide}`,
+    noPreview: "No preview",
     previewThis: "Click to preview",
   },
   peek: {

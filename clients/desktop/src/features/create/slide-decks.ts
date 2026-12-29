@@ -77,7 +77,11 @@ export function createSlideDecks(open: (path: string) => Promise<OpenDeck>, turn
      */
     show(deck: Deck, slide: number, into: HTMLElement, first: boolean, done: (drawn: boolean) => void): () => void {
       const [held, release] = use(deck);
-      held.opened ??= open(deck.path).catch(() => null);
+      // A failure is not kept: the next draw reads again, as after a save that was still under way.
+      held.opened ??= open(deck.path).catch(() => {
+        held.opened = undefined;
+        return null;
+      });
       const job: Job = { slide, into, done };
       void held.opened.then((opened) => {
         if (job.over) return;

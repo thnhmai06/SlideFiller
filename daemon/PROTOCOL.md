@@ -316,9 +316,6 @@ document.template.summarize  { path: string }
   -> { slides: { slide: number, width: number, height: number,
                  placeholders: string[], notePlaceholders: string[],
                  shapes: { name: string, x: number, y: number, width: number, height: number }[] }[] }
-
-document.template.previewSlides  { path: string, slides: number[] }
-  -> { slide: number, path: string | null, error: Problem | null }[]
 ```
 
 - `previewRows` returns at most 20 rows, those the filter keeps. `total` is how many it keeps. `row` is the number in
@@ -329,7 +326,6 @@ document.template.previewSlides  { path: string, slides: number[] }
   names without braces. The names of the series and categories of a chart are data, and are not read or filled.
 - A text that is not well formed, such as `{{#a}}` without `{{/a}}`, stays on the slide as it is written.
 - The made slides keep the speaker notes, filled or as written. They have no comments.
-- `previewSlides` answers with the path of a PNG for each slide. One slide that cannot be drawn does not spoil the others.
 - A file that cannot be read fails the whole request with a `Workbook.*` or `Template.*` problem.
 
 | Use | Extensions |
@@ -350,7 +346,6 @@ type Settings = {
     retry: { maxRetries: number, timeout: number, maxRetryDelay: number },     // seconds
     maxDownloadBytes: number, maxBytesPerSecond: number                        // 0: unlimited
   },
-  preview: { fallbackFont: string },
   update: { autoUpdate: boolean }                                              // true by default
 }
 

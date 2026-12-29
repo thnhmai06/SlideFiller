@@ -10,17 +10,15 @@ const settings: Settings = {
     maxDownloadBytes: 52_428_800,
     maxBytesPerSecond: 0,
   },
-  preview: { fallbackFont: "Arial" },
   update: { autoUpdate: true },
 };
 const saved = flatten(settings);
 const WORKSHEETS = "performance.maxConcurrentWorksheets";
 
 describe("settings draft", () => {
-  it("names every field by its path, without the updates that About owns and what has no field", () => {
+  it("names every field by its path, without the updates that About owns", () => {
     expect(saved["network.retry.timeout"]).toBe(30);
     expect(Object.keys(saved)).not.toContain("update.autoUpdate");
-    expect(Object.keys(saved)).not.toContain("preview.fallbackFont");
   });
 
   it("builds only the changed fields, on every level", () => {

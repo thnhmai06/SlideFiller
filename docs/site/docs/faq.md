@@ -28,7 +28,7 @@ The braces in that text box do not match, or it is in the speaker notes and **Re
 
 ## Why does a preview look different from PowerPoint?
 
-The preview is drawn without PowerPoint. Fonts your computer lacks are replaced, and SmartArt in finished files is not drawn. Open the presentation to see how it really looks.
+The app draws the preview itself, without PowerPoint, so line breaks, shrunk text and some pictures (EMF, WMF) can look different. A font your computer lacks is replaced by another one. Open the presentation to see how it really looks.
 
 ## Why was the wrong part of a photo cut off?
 

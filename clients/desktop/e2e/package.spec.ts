@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
@@ -33,19 +33,6 @@ test("the daemon does all of its work", async ({ daemon }) => {
     await ask("document.workbook.summarize", { path: join(DATA, "formats/10x10.xlsb") });
     const encrypted = await daemon.ask("document.workbook.summarize", { path: join(DATA, "formats/Encrypted.xls") });
     expect(encrypted.error).toMatchObject({ data: { type: "Workbook.PasswordRequired" } });
-  });
-
-  await test.step("draws the slides of a template", async () => {
-    const path = join(DATA, "Layouts.pptx");
-    const { slides } = await ask<{ slides: { slide: number }[] }>("document.template.summarize", { path });
-    const previews = await ask<{ path: string; error: unknown }[]>("document.template.previewSlides", {
-      path,
-      slides: slides.map(({ slide }) => slide),
-    });
-    for (const preview of previews) {
-      expect(preview.error).toBeNull();
-      expect(statSync(preview.path).size).toBeGreaterThan(1000);
-    }
   });
 
   await test.step("keeps a setting", async () => {

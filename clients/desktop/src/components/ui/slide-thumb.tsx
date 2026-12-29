@@ -9,6 +9,7 @@ export type SlideThumbProps = Omit<ComponentProps<"button">, "children" | "onSel
   shapes: SlideShape[];
   picture?: ReactNode;
   loading?: boolean;
+  failed?: string;
   selected?: boolean;
   /** Why it cannot be chosen. It is greyed then, and still reached by keyboard, so it can be read. */
   note?: string;
@@ -17,7 +18,7 @@ export type SlideThumbProps = Omit<ComponentProps<"button">, "children" | "onSel
 
 /** One slide of the template picker: its picture and its number. */
 export function SlideThumb(props: SlideThumbProps) {
-  const { index, label, shapes, picture, loading, selected, note, onSelect, className, ...rest } = props;
+  const { index, label, shapes, picture, loading, failed, selected, note, onSelect, className, ...rest } = props;
   return (
     <button
       type="button"
@@ -27,7 +28,7 @@ export function SlideThumb(props: SlideThumbProps) {
       onClick={onSelect}
       {...rest}
     >
-      <SlideCanvas shapes={shapes} label={label} picture={picture} loading={loading} />
+      <SlideCanvas shapes={shapes} label={label} picture={picture} loading={loading} failed={failed} />
       <span className="sg-thumb__n">{index}</span>
       {note ? <span className="sg-thumb__note">{note}</span> : null}
     </button>

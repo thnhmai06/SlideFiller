@@ -40,7 +40,7 @@ const Thumb = memo(function Thumb({ path, modified, slide, index, selected, take
   const words = useWords().rules.template;
   const ref = useRef<HTMLButtonElement>(null);
   const seen = useInView(ref);
-  const [picture, loading] = useSlideDrawing({ path, modified }, index, seen && !covered);
+  const [picture, loading, failed] = useSlideDrawing({ path, modified }, index, seen && !covered);
   return (
     <SlideThumb
       ref={ref}
@@ -49,6 +49,7 @@ const Thumb = memo(function Thumb({ path, modified, slide, index, selected, take
       shapes={seen ? framesOf(slide) : NONE}
       picture={picture}
       loading={loading}
+      failed={failed}
       // The canvas is 16:9 unless told otherwise.
       style={{ "--slide-ratio": slideRatio(slide) } as React.CSSProperties}
       selected={selected}
@@ -225,7 +226,7 @@ function SlidePeek({
   const [over, setOver] = useState<string | null>(null);
   const [page, setPage] = useState(String(at));
   const slide = slides[at - 1];
-  const [picture, loading] = useSlideDrawing({ path, modified }, at, true, true);
+  const [picture, loading, failed] = useSlideDrawing({ path, modified }, at, true, true);
 
   // The wheel zooms around the pointer, and dragging moves the zoomed slide.
   const view = useRef<HTMLElement>(null);
@@ -372,6 +373,7 @@ function SlidePeek({
                   slide={slide}
                   picture={picture}
                   loading={loading}
+                  failed={failed}
                   label={words.rules.template.slide(at)}
                   hot={hot}
                   setHot={setHot}

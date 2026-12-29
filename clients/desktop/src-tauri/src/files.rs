@@ -7,7 +7,7 @@ use std::{
     time::UNIX_EPOCH,
 };
 
-use crate::shell;
+use crate::{archive, shell};
 use serde::Serialize;
 use tauri::{AppHandle, WebviewWindow, async_runtime::spawn_blocking, ipc::Response};
 use tauri_plugin_dialog::{DialogExt, FilePath};
@@ -72,8 +72,9 @@ fn is_one_of(path: &Path, extensions: &[&str]) -> bool {
     })
 }
 
-/// The bytes of a template, refused unless it is a presentation that is there. The page asks with any path it likes, so
-/// the real path is judged too: a link with the name of a presentation may lead anywhere.
+/// The bytes of a template, refused unless it is a presentation that is there and unpacks to what it says. The page
+/// asks with any path it likes, so the real path is judged too: a link with the name of a presentation may lead
+/// anywhere.
 pub fn template(path: &Path) -> io::Result<Vec<u8>> {
     let refused = || io::Error::from(io::ErrorKind::PermissionDenied);
     if !path.is_absolute() || !is_one_of(path, &TEMPLATES) {
@@ -85,7 +86,9 @@ pub fn template(path: &Path) -> io::Result<Vec<u8>> {
     if !is_one_of(&real, &TEMPLATES) || !metadata.is_file() || metadata.len() > TEMPLATE_CAP {
         return Err(refused());
     }
-    fs::read(real)
+    let bytes = fs::read(real)?;
+    archive::check(&bytes)?;
+    Ok(bytes)
 }
 
 /// The whole lines of a log from the byte `from` on, or from the start when the log is shorter than that.

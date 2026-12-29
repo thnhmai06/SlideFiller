@@ -35,9 +35,6 @@ public sealed record RunStarted(string Run);
 
 #region Documents
 
-/// <summary>The picture of one slide, or why it cannot be drawn.</summary>
-public sealed record SlidePreview(int Slide, string? Path, Problem? Error);
-
 #endregion
 
 #region Settings
@@ -46,7 +43,6 @@ public sealed record SlidePreview(int Slide, string? Path, Problem? Error);
 public sealed record Settings(
 	PerformanceSettings Performance,
 	NetworkSettings Network,
-	PreviewSettings Preview,
 	UpdateSettings Update);
 
 /// <summary>How much runs at once.</summary>
@@ -70,9 +66,6 @@ public sealed record ProxySettings(
 
 /// <summary>How a failed download is tried again; times in seconds.</summary>
 public sealed record RetrySettings(int MaxRetries, int Timeout, int MaxRetryDelay);
-
-/// <summary>How slide previews are drawn.</summary>
-public sealed record PreviewSettings(string FallbackFont);
 
 /// <summary>How the app updates itself.</summary>
 public sealed record UpdateSettings(bool AutoUpdate);

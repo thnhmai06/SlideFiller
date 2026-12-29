@@ -14,7 +14,6 @@ const settings: Settings = {
     maxDownloadBytes: 52_428_800,
     maxBytesPerSecond: 0,
   },
-  preview: { fallbackFont: "Arial" },
   update: { autoUpdate: true },
 };
 const replies = {
