@@ -199,7 +199,7 @@ internal sealed class PresentationStore : IPresentationStore
 					}
 
 					// A damaged one is written again for the slide that is made again.
-					if (!isWhole) File.Delete(path);
+					if (!isWhole) TryDelete(path);
 				}
 
 				return checkedPictures[picture] = isWhole;

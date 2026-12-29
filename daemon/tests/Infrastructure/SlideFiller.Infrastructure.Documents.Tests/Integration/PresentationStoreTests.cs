@@ -660,13 +660,19 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 	// Has a save fail in the middle and gives what would have undone it, had the process died there.
 	private async Task<byte[]> FailToAddAsync(Fake picture)
 	{
-		using var file = _store.Open(Paths);
-		using var working = await ReopenAsync(file);
-		Add(file, working, picture);
-		await File.WriteAllTextAsync(Path.Combine(Paths.Folder, picture.Name), "wrong", Ct);
-		file.Invoking(it => it.Save(working)).Should().Throw<InvalidDataException>();
+		byte[] undo;
+		using (var file = _store.Open(Paths))
+		{
+			using var working = await ReopenAsync(file);
+			Add(file, working, picture);
+			await File.WriteAllTextAsync(Path.Combine(Paths.Folder, picture.Name), "wrong", Ct);
+			file.Invoking(it => it.Save(working)).Should().Throw<InvalidDataException>();
+			undo = await File.ReadAllBytesAsync(Undo, Ct);
+		}
+
+		// Only the record is wanted, and Windows deletes the spool only once it is let go.
 		File.Delete(Path.Combine(Paths.Folder, "slides.tmp"));
-		return await File.ReadAllBytesAsync(Undo, Ct);
+		return undo;
 	}
 
 	// One slide for each picture, in order, and no marker left.

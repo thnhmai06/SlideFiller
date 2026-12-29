@@ -739,6 +739,15 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		await ShouldHaveResult(second, job, Names(1, 12));
 	}
 
+	// The job still holds the file for writing, which Windows lets another read only when it shares that.
+	private static byte[] ReadHeld(string path)
+	{
+		using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+		var content = new byte[file.Length];
+		file.ReadExactly(content);
+		return content;
+	}
+
 	/// <summary>A process that dies after a save, before the spool was emptied, adds no slide twice.</summary>
 	[Fact]
 	public async Task Resume_SpoolLeftAfterItsSave_AddsNothingTwice()
@@ -749,7 +758,7 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		{
 			saves.Before = at =>
 			{
-				if (at == 2) spool = File.ReadAllBytes(path = SpoolOf(saves));
+				if (at == 2) spool = ReadHeld(path = SpoolOf(saves));
 			};
 			saves.After = at =>
 			{
