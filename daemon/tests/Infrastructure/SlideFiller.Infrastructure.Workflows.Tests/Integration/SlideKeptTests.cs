@@ -49,7 +49,7 @@ public sealed class SlideKeptTests : IDisposable
 		"Logo", "Stamp", "Static group", "Static table", "Chart", "Art", "Site", "Movie", "Line"
 	];
 
-	private readonly CompileFiles _files = new();
+	private readonly CheckFiles _files = new();
 
 	/// <inheritdoc />
 	public void Dispose()

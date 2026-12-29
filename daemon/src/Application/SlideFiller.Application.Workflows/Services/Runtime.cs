@@ -916,9 +916,10 @@ public sealed class Runtime(
 	{
 		if (--_busy > 0) return;
 
+		// Raised first: whoever waits for idleness finds it raised.
+		Quiet?.Invoke();
 		_quiet?.TrySetResult();
 		_quiet = null;
-		Quiet?.Invoke();
 	}
 
 	#endregion
