@@ -186,6 +186,8 @@ export const WORDS = [
     "Mọi đóng góp, dù lớn hay nhỏ, đều đáng được trân trọng. Cảm ơn bạn đã đồng hành cùng",
   ],
   ["- Mai Thành, author of SlideFiller -", "- Mai Thành, tác giả của SlideFiller -"],
+  ["Credits", "Ghi công"],
+  ["Author, developer, UI/UX", "Tác giả, nhà phát triển, UI/UX"],
   ["Contribute", "Đóng góp"],
   ["Report a bug or suggest an idea", "Báo lỗi hoặc đề xuất"],
   ["Contribute code", "Đóng góp code"],

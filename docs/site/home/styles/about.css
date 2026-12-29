@@ -102,3 +102,60 @@
 .split .cta {
   margin-top: 20px;
 }
+.credit {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 6px 24px;
+  align-items: center;
+}
+.credit + .credit {
+  margin-top: 18px;
+}
+.credit > span {
+  color: var(--soft);
+}
+.credit a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  text-decoration: none;
+}
+.credit a:hover b {
+  text-decoration: underline;
+}
+.credit b,
+.credit small {
+  display: block;
+  line-height: 1.35;
+}
+.credit small {
+  font-size: 14px;
+  color: var(--soft);
+}
+/* The initials show until the picture is there, and when it does not come. */
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0b63e5;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+.face > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 560px) {
+  .credit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

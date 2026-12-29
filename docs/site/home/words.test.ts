@@ -5,7 +5,7 @@ import { PAGES } from "./src/pages.js";
 import { RULES, WORDS, vietnamese } from "./src/words.js";
 
 /** Names, which read the same in both languages. */
-const SAME = ["Mai Thành", "© Mai Thành.", "Mai Trần", "Linh Phạm", "Nguyễn Hoàng Bảo Ngọc"];
+const SAME = ["Mai Thành", "© Mai Thành.", "Nguyễn Hoàng Văn", "Mai Trần", "Linh Phạm", "Nguyễn Hoàng Bảo Ngọc"];
 /** The deck of the download page holds these with their English beside them. */
 const PAIRED = ["Tạo mới", "Tiến độ", "Kết quả"];
 const VIETNAMESE = /[À-ỹĐđ]/;
@@ -70,6 +70,11 @@ const NAMES = [
   "Mustache",
   "SlideFiller",
   "Laura Bennett",
+  "Logo",
+  "MT",
+  "HV",
+  "@thnhmai06",
+  "@NAV-adsf23fd",
   "Apache License 2.0",
   "WOCinTech Chat",
   "CC BY 2.0",
