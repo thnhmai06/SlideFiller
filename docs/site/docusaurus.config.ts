@@ -4,26 +4,46 @@ import type { PluginOptions as SearchOptions } from "@easyops-cn/docusaurus-sear
 
 const REPOSITORY = "https://github.com/thnhmai06/SlideFiller";
 
+// The guide lies under the home page. `pathname://` marks a page outside this site: a full load, no link check.
+// Links to it also need `autoAddBaseUrl: false`, see src/theme.
+const BASE = "/SlideFiller/";
+const HOME = `pathname://${BASE}`;
+
 export default {
   title: "SlideFiller",
   tagline: "Create presentations in bulk from templates",
   favicon: "img/logo.svg",
   url: "https://thnhmai06.github.io",
-  baseUrl: "/SlideFiller/",
+  baseUrl: `${BASE}docs/`,
   trailingSlash: true,
   organizationName: "thnhmai06",
   projectName: "SlideFiller",
-  future: { faster: true, v4: true },
+  future: {
+    faster: true,
+    v4: {
+      removeLegacyPostBuildHeadAttribute: true,
+      mdx1CompatDisabledByDefault: true,
+      fasterByDefault: true,
+      // The key of the theme stays `theme`, without a suffix: the home page reads it too.
+      siteStorageNamespacing: false,
+      // With CSS layers Infima beats src/css/custom.css: its colours and the header would not show.
+      useCssCascadeLayers: false,
+    },
+  },
+  // The fonts of the home page, for the header and the footer.
+  headTags: [{ tagName: "link", attributes: { rel: "stylesheet", href: `${BASE}home/fonts/fonts.css` } }],
 
   onBrokenLinks: "throw",
   onBrokenAnchors: "throw",
   markdown: { format: "md", hooks: { onBrokenMarkdownLinks: "throw", onBrokenMarkdownImages: "throw" } },
 
-  // The app opens this site in its own language: `/` for English and `/vi/` for Vietnamese.
   i18n: {
     defaultLocale: "en",
     locales: ["en", "vi"],
-    localeConfigs: { en: { label: "English" }, vi: { label: "Tiếng Việt" } },
+    localeConfigs: {
+      en: { label: "English", baseUrl: `${BASE}docs/en/` },
+      vi: { label: "Tiếng Việt", baseUrl: `${BASE}docs/vi/` },
+    },
   },
 
   presets: [
@@ -49,16 +69,19 @@ export default {
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
       title: "SlideFiller",
-      logo: { alt: "", src: "img/logo.svg" },
+      logo: { alt: "", src: "img/mark.webp", href: HOME, target: "_self", width: 60, height: 52 },
+      // The theme button and the language menu are in src/theme/Navbar/Content.
       items: [
-        { href: `${REPOSITORY}/releases/latest`, label: "Download", position: "right" },
-        { href: `${REPOSITORY}/tree/main/docs/dev`, label: "For developers", position: "right" },
-        { type: "localeDropdown", position: "right" },
-        { href: REPOSITORY, label: "GitHub", position: "right" },
+        { href: `${HOME}about/`, target: "_self", label: "About", position: "right", autoAddBaseUrl: false },
+        { href: `${HOME}download/`, target: "_self", label: "Download", position: "right", autoAddBaseUrl: false },
+        // Every page of this site is documentation, so this link is always the current one.
+        { type: "docSidebar", sidebarId: "guide", label: "Docs", position: "right", "aria-current": "true" },
+        { href: REPOSITORY, label: "GitHub", position: "right", className: "header-github" },
       ],
     },
     footer: {
       links: [
+        { label: "For developers", href: `${REPOSITORY}/tree/main/docs/dev` },
         { label: "Report a bug", href: `${REPOSITORY}/issues` },
         { label: "Changelog", href: `${REPOSITORY}/blob/main/CHANGELOG.md` },
         { label: "Support the project", href: "https://github.com/sponsors/thnhmai06" },

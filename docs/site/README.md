@@ -1,15 +1,33 @@
-# The user guide
+# The website
 
-The guide for people who use the app, in English and Vietnamese, made with [Docusaurus](https://docusaurus.io). A push to
-`main` publishes it to <https://thnhmai06.github.io/SlideFiller/>. The app opens `/` or `/vi/`, by its language.
+The home page of SlideFiller and the guide for people who use the app, published from `main` to
+<https://thnhmai06.github.io/SlideFiller/>. The home page is plain HTML, CSS and JavaScript; the guide is made with
+[Docusaurus](https://docusaurus.io), in English and Vietnamese.
 
 | Path | What it holds |
 |---|---|
-| `docs/` | The English pages |
+| `home/` | The home, download and about pages. `home/build.ts` builds them |
+| `docs/` | The English pages of the guide |
 | `i18n/vi/docusaurus-plugin-content-docs/current/` | The same pages in Vietnamese, with the same file names |
 | `sidebars.ts` | The order of the pages |
-| `static/samples/` | The files of the first tutorial. The workbooks link to the pictures on the published site |
+| `samples/` | The files of the first tutorial. The workbooks link to the pictures on the published site |
 | `static/img/` | The pictures of the app, taken by a script |
+| `scripts/` | Builds the whole site and serves it |
+
+## Addresses
+
+All under `/SlideFiller/`. The app opens `docs/en/` or `docs/vi/`, by its language.
+
+| Address | What it shows |
+|---|---|
+| `/`, `download/`, `about/` | The home pages, one address each for both languages |
+| `docs/en/…`, `docs/vi/…` | The guide |
+| `docs/…` without a language | Goes on to the language the visitor picked, else the browser's |
+| `<page>/`, `vi/<page>/` | The old addresses of the guide. They go on to `docs/en/<page>/` and `docs/vi/<page>/` |
+| `samples/…` | The files of the tutorial. Published workbooks link to them, so this address cannot move |
+
+`scripts/redirects.ts` makes a redirect page for every page of the built guide. A guide page cannot be named `download`,
+`about`, `home`, `docs`, `samples` or `vi`.
 
 ## Commands
 
@@ -18,10 +36,15 @@ Run them in this folder with [Bun](https://bun.sh).
 | Command | What it does |
 |---|---|
 | `bun install` | Installs the packages |
-| `bun run start`, `bun run start:vi` | Shows one language and follows your changes |
-| `bun run build` | Builds both languages. A broken link, anchor or picture stops it |
-| `bun run serve` | Shows what was built, with the language menu and the search |
-| `bun run test` | Checks that every problem of the app is explained in both languages, and that the region types have the descriptions and links of the app |
+| `bun run start`, `bun run start:vi` | Shows one language of the guide and follows your changes |
+| `bun run build` | Builds the whole site into `build/`. A broken link, anchor or picture of the guide stops it |
+| `bun run serve` | Shows what was built, at <http://localhost:3000/SlideFiller/>; `PORT` names another port |
+| `bun run test` | Checks the redirects and the release, that every problem of the app is explained in both languages, and that the region types have the descriptions and links of the app |
+| `bun run typecheck` | Checks the types |
+
+The build reads the version and the sizes of the packages from the latest release on GitHub, so it needs the network. It
+stops when a package of the download page is missing. GitHub allows few requests an hour without a token: set
+`GITHUB_TOKEN` when you reach that limit.
 
 ## Writing
 

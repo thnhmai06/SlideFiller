@@ -1,0 +1,75 @@
+/* One document gives the three pages; moving between them uses the History API, with real links. */
+import { $ } from "./dom.js";
+import { en, onLanguage } from "./language.js";
+import { PAGES } from "./pages.js";
+import { unfold } from "./brand.js";
+import { ask } from "./scenes.js";
+import { drop } from "./titles.js";
+
+const viewAt = (path) => Object.keys(PAGES).find((view) => PAGES[view].path === path);
+const current = () => viewAt(location.pathname) ?? "home";
+
+const head = () => {
+  const [title, description] = PAGES[current()][en ? "en" : "vi"];
+  document.title = title;
+  $('meta[name="description"]').content = description;
+};
+const show = () => {
+  const view = current();
+  for (const id in PAGES) $("#" + id).hidden = id !== view;
+  $("#last .btn").hidden = view === "download";
+  $(".reveal").style.cursor = view === "home" ? "default" : "";
+  head();
+  ask();
+  const h = $(`#${view} h1`);
+  if (h) drop(h);
+  unfold(0, 1, 500);
+};
+const jump = (top) => scrollTo({ top, behavior: "instant" });
+
+export const startRouter = () => {
+  /* The scroll position of each entry of the history, by the key in its state. */
+  const positions = {},
+    newKey = () => performance.timeOrigin + performance.now();
+  let key = history.state?.key ?? newKey(),
+    path = location.pathname;
+  history.replaceState({ ...history.state, key }, "");
+  addEventListener("scroll", () => (positions[key] = scrollY), { passive: true });
+  /* By hand while the page is open, by the browser again for a reload. */
+  history.scrollRestoration = "manual";
+  addEventListener("pagehide", () => (history.scrollRestoration = "auto"));
+  addEventListener("pageshow", () => (history.scrollRestoration = "manual"));
+
+  addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target || a.origin !== location.origin || !viewAt(a.pathname)) return;
+    /* An anchor inside the page is left to the browser. */
+    if (a.pathname === location.pathname && a.hash) return;
+    e.preventDefault();
+    if (a.pathname === location.pathname) return;
+    positions[key] = scrollY;
+    key = newKey();
+    path = a.pathname;
+    history.pushState({ key }, "", a.href);
+    jump(0);
+    show();
+    if (a.hash) document.getElementById(a.hash.slice(1))?.scrollIntoView();
+  });
+  addEventListener("popstate", (e) => {
+    const moved = location.pathname !== path;
+    path = location.pathname;
+    /* An entry without a key is a new anchor of this page. */
+    if (!e.state?.key) {
+      key = newKey();
+      history.replaceState({ key }, "");
+      return;
+    }
+    key = e.state.key;
+    const top = positions[key];
+    if (moved) show();
+    if (moved || top !== undefined) jump(top ?? 0);
+  });
+  onLanguage(head);
+  show();
+};

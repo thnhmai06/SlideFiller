@@ -1,0 +1,37 @@
+/* Starts every part of the page. The order matters: each part words itself before the next one measures. */
+import { startPlayer } from "./player.js";
+import { startSteps } from "./steps.js";
+import { startAward } from "./award.js";
+import { startMustache } from "./mustache.js";
+import { startPictures } from "./pictures.js";
+import { startScenes } from "./scenes.js";
+import { startFilm } from "./film.js";
+import { startWall } from "./wall.js";
+import { startDownload } from "./download.js";
+import { startDeck } from "./deck.js";
+import { startBrand } from "./brand.js";
+import { startTitles } from "./titles.js";
+import { startTheme } from "./theme.js";
+import { startLanguage } from "./language.js";
+import { startRouter } from "./router.js";
+import { startMenu } from "./menu.js";
+import { startShare } from "./share.js";
+
+startPlayer();
+startSteps();
+startAward();
+startMustache();
+startPictures();
+startScenes();
+startFilm();
+startWall();
+startDownload(__RELEASE__);
+startDeck();
+startBrand();
+startTitles();
+startTheme();
+startLanguage();
+startRouter();
+startMenu();
+startShare();
+document.documentElement.classList.remove("wording");

@@ -1,0 +1,364 @@
+/* stage */
+.stage {
+  position: relative;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-bottom: clamp(28px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px 72px;
+  align-items: start;
+}
+.sheet {
+  background: #fff;
+  color: #262626;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgb(20 30 50/0.22);
+}
+.sheet .bar {
+  background: #0f7b45;
+  color: #fff;
+  padding: 9px 16px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+}
+.sheet th {
+  text-align: left;
+  font-weight: 600;
+  background: #f3f5f7;
+  padding: 8px 10px;
+}
+.sheet td,
+.sheet th {
+  border: 1px solid #e1e5ea;
+}
+.sheet td {
+  padding: 0;
+  height: 52px;
+  transition: background 0.25s;
+}
+.sheet th:first-child {
+  width: 40px;
+}
+.sheet .pic {
+  width: 27%;
+}
+.sheet th:nth-child(2) {
+  width: 25%;
+}
+.sheet td input {
+  width: 100%;
+  height: 51px;
+  padding: 0 10px;
+  font:
+    500 15px "Space Grotesk",
+    sans-serif;
+}
+.sheet td input:focus-visible {
+  outline: 2px solid #1e90ff;
+  outline-offset: -2px;
+}
+.sheet td button {
+  width: 100%;
+  height: 51px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.sheet td.pic {
+  padding: 0 10px;
+  font: 13px/1.25 var(--mono);
+  color: #0b509c;
+  overflow-wrap: anywhere;
+}
+.sheet tr.on td {
+  background: var(--c);
+}
+.slide {
+  container-type: inline-size;
+  aspect-ratio: 16/9;
+  background: #fff;
+  color: #111b61;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.slide > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.slide .side {
+  position: absolute;
+  inset: 0 62.5% 0 0;
+  background: #111b61;
+}
+.slide .ph {
+  position: absolute;
+  left: 18.75%;
+  top: 50%;
+  width: 26.25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e3eafa url(/SlideFiller/home/img/mark.webp) center/62% no-repeat;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+.slide .ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* placed and set like the text boxes of TheNhanSu.pptx, so the drawn slide and the one the app made are the same */
+.slide .tx {
+  position: absolute;
+  inset: 0;
+  font-family: Arial, "Liberation Sans", sans-serif;
+  line-height: 1.15;
+}
+.slide .tx > * {
+  position: absolute;
+  left: 44.27%;
+  white-space: nowrap;
+}
+.slide b {
+  top: 8.5cqw;
+  font-size: 2.11cqw;
+  color: #1e90ff;
+}
+.slide [data-f="name"] {
+  top: 16.39cqw;
+  font-size: 5.625cqw;
+  font-weight: 700;
+}
+.slide [data-f="role"] {
+  top: 26.16cqw;
+  font-size: 3.125cqw;
+  color: #5b6270;
+}
+.slide i {
+  top: 33.75cqw;
+  width: 12.03cqw;
+  height: 0.55cqw;
+  background: #1e90ff;
+}
+.slide [data-f="city"] {
+  top: 36.94cqw;
+  font-size: 2.266cqw;
+  color: #5b6270;
+}
+#live {
+  box-shadow: 0 18px 40px rgb(20 30 50/0.22);
+  border-radius: 10px;
+}
+.cap {
+  font-weight: 600;
+  margin-bottom: 10px;
+  min-height: 1.55em;
+}
+.player {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: stretch;
+  border-radius: 14px;
+  background: light-dark(#fff, #232529);
+  color: var(--ink);
+  box-shadow: 0 14px 34px rgb(20 30 50/0.22);
+}
+.keys {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 8px;
+}
+.keys button {
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
+}
+.keys button:hover {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.keys .ic {
+  width: 20px;
+  height: 20px;
+}
+.keys #go .ic {
+  width: 28px;
+  height: 28px;
+}
+.track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.segs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 100%;
+}
+.seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 16px;
+  min-width: 0;
+  overflow: hidden;
+}
+.seg:last-child {
+  border-radius: 0 14px 14px 0;
+}
+.seg + .seg {
+  border-left: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.seg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  opacity: light-dark(0.4, 0.22);
+  transform-origin: 0 0;
+  transform: scaleX(var(--p, 0));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .seg::before {
+    opacity: 0.22;
+  }
+}
+.seg::before {
+  opacity: 0.38;
+}
+:root[data-theme="dark"] .seg::before {
+  opacity: 0.22;
+}
+.seg > * {
+  position: relative;
+}
+.seg .who1 {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.seg .who1 b {
+  display: block;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seg .who1 span {
+  opacity: 0.75;
+}
+.seg .tick {
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.3;
+}
+.seg .tick.on {
+  opacity: 1;
+  background: #1e90ff;
+}
+.track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 2px;
+  height: 60px;
+}
+.track input::-moz-range-thumb {
+  width: 2px;
+  height: 60px;
+  border: 0;
+}
+.track:focus-within {
+  outline: 3px solid #1e90ff;
+  outline-offset: 2px;
+  border-radius: 0 14px 14px 0;
+}
+.track:has(input:not(:focus-visible)) {
+  outline: none;
+}
+.needle {
+  position: absolute;
+  top: -7px;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #1e90ff;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.needle::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -6.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1e90ff;
+  border: 3px solid #fff;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgb(20 30 50/0.35);
+}
+.slot {
+  flex: 0 0 min(76px, 100%);
+  aspect-ratio: 16/9;
+  border-radius: 5px;
+  border: 2px dashed color-mix(in srgb, currentColor 35%, transparent);
+}
+.slot .slide {
+  position: absolute;
+  inset: -2px;
+  box-shadow: 0 6px 14px rgb(20 30 50/0.25);
+}
+.ghost {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  transform-origin: 0 0;
+  white-space: nowrap;
+  margin: 0;
+}
+.chip {
+  background: var(--c);
+  color: #111b61;
+  border-radius: 0.25em;
+  padding: 0 0.2em;
+  margin-left: -0.2em;
+  font-weight: 700;
+}
+.note {
+  font-size: 14px;
+  opacity: 0.85;
+  grid-column: 1/-1;
+}

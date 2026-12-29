@@ -1,0 +1,103 @@
+/* scroll scenes */
+.zoom {
+  padding-top: clamp(24px, 4vh, 56px);
+}
+
+.zoom .slide {
+  width: min(760px, 86vw);
+  box-shadow: 0 20px 50px rgb(20 30 50/0.2);
+  border-radius: 10px;
+}
+.zoom .photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1800px;
+  height: 2696px;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.crop {
+  padding-top: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #shot {
+    transform: none;
+  }
+}
+.wall.off canvas {
+  animation: tube 0.45s ease-in both;
+}
+@keyframes tube {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+    transform: scaleY(0.012);
+    filter: brightness(3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0, 0.012);
+    filter: brightness(3);
+  }
+}
+.wall.off {
+  background: #05070f;
+  transition: background 0.3s;
+}
+.tilt {
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+.steps .art {
+  overflow: hidden;
+}
+.live-step .mini span {
+  animation: cell 0.4s both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.live-step .fan .slide {
+  animation: deal 0.6s cubic-bezier(0.16, 0.84, 0.44, 1) both;
+  animation-delay: calc(var(--i) * 170ms + 0.5s);
+}
+@keyframes cell {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: 0 0;
+  }
+}
+@keyframes deal {
+  0% {
+    opacity: 0;
+    transform: translate(-60%, 70%) rotate(-14deg);
+  }
+}
+.free {
+  background: var(--hero);
+  color: var(--hero-ink);
+  overflow: hidden;
+}
+.free .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px 72px;
+  align-items: center;
+}
+.zero {
+  font-size: clamp(76px, 11.4vw, 164px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  transform-origin: 0 60%;
+}
+.free p {
+  margin-top: 14px;
+  font-size: 18px;
+  max-width: 52ch;
+}

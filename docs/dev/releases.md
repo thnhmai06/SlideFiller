@@ -41,6 +41,10 @@ To release a version: raise it in `tauri.conf.json`, `Cargo.toml`, `package.json
 refuses when the first and the last differ), give its section in `CHANGELOG.md` its number, start `release.yml`, and publish
 the draft.
 
+The website shows the version and the sizes of the latest release, so `docs.yml` builds and publishes it again after each
+run of `release.yml`. A release marked as a pre-release is never the latest for GitHub, and one without all six packages of
+the download page stops the build of the website. After an edit of a release by hand, start `docs.yml` by hand.
+
 `CHANGELOG.md` follows Keep a Changelog and is the source of the release notes. Changes a user notices go under
 `[Unreleased]` in the same pull request. `scripts/notes.ts` cuts out the section of the version, or `[Unreleased]` when it
 has none, and puts a line `Date: yyyy-MM-dd` before it, which `ReleaseNotes` in `Domain.Updates` reads. The build gets the

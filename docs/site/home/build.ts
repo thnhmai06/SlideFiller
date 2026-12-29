@@ -1,0 +1,59 @@
+/* Builds the three pages of the home site from index.html, with their assets under outDir/home/. */
+import { cp, mkdir } from "node:fs/promises";
+import { basename, join } from "node:path";
+import { ORIGIN, PAGES } from "./src/pages.js";
+
+export type Release = { version: string; sizes: Record<string, number> };
+
+const BLOCKS = "h[1-6]|p|li|div|section|blockquote|figcaption|figure|td|th|tr|table|thead|tbody|ol|ul|nav|main|footer";
+
+/* The source is indented for reading; scripts that read a text must not get its line breaks. */
+export const squeeze = (html: string) =>
+  html
+    .replace(new RegExp(`(<(?:${BLOCKS})\\b[^<>]*>)\\s*\\n\\s*`, "g"), "$1")
+    .replace(new RegExp(`\\s*\\n\\s*(</(?:${BLOCKS})>)`, "g"), "$1")
+    .replace(/[ \t]*\n\s*/g, " ");
+
+export async function buildHome(outDir: string, release: Release): Promise<void> {
+  const assets = join(outDir, "home");
+  await mkdir(assets, { recursive: true });
+  for (const folder of ["img", "fonts"])
+    await cp(join(import.meta.dir, folder), join(assets, folder), { recursive: true });
+  const bundle = async (entry: string, target: "browser" | "bun") => {
+    const built = await Bun.build({
+      entrypoints: [join(import.meta.dir, entry)],
+      outdir: assets,
+      naming: "[name]-[hash].[ext]",
+      minify: true,
+      target,
+      external: ["/SlideFiller/*"],
+      define: { __RELEASE__: JSON.stringify(release) },
+    });
+    return "/SlideFiller/home/" + basename(built.outputs[0].path);
+  };
+  const script = await bundle("src/main.js", "browser");
+  /* The "bun" target leaves the CSS as written: the browser one rewrites light-dark() into a polyfill. */
+  const style = await bundle("styles/main.css", "bun");
+  const read = (name: string) => Bun.file(join(import.meta.dir, name)).text();
+  /* The head keeps its lines: its script has // comments to lose otherwise. */
+  const [head, body] = (await read("index.html")).split("<body>");
+  const source = head + "<body>" + squeeze(body.replace("<!--icons-->", await read("icons.svg")));
+
+  for (const [view, page] of Object.entries(PAGES)) {
+    const [title, description] = page.vi;
+    let html = source
+      .replaceAll("%TITLE%", title)
+      .replaceAll("%DESCRIPTION%", description)
+      .replaceAll("%URL%", ORIGIN + page.path)
+      .replace("%ENGLISH%", JSON.stringify(page.en))
+      .replace("%CSS%", style)
+      .replace("%JS%", script);
+    /* The right view is in the static HTML, so the home page never flashes on the others. */
+    if (view !== "home")
+      html = html
+        .replace('<main id="home">', '<main id="home" hidden>')
+        .replace(`<main id="${view}" hidden>`, `<main id="${view}">`);
+    if (view === "download") html = html.replace(/(id="last">.*?<a class="btn big")/s, "$1 hidden");
+    await Bun.write(join(outDir, page.path.replace("/SlideFiller/", ""), "index.html"), html);
+  }
+}

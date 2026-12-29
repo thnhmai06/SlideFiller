@@ -1,0 +1,126 @@
+/* The page is written in Vietnamese. English is swapped in place, and back, without a reload. */
+import { $, $$, el, remember } from "./dom.js";
+import { english } from "./words.js";
+
+export let en = false;
+export const L = (s) => (en ? english(s) || s : s);
+const listeners = [];
+/** What is drawn or simulated is made again in the new language. */
+export const onLanguage = (listener) => listeners.push(listener);
+
+/* Drawn elements make their own words with L(), and [data-keep] is never translated. */
+const OWN = "script,.slide,.award,.seg b,.chip,[data-keep]";
+const ATTRS = ["alt", "aria-label", "title", "placeholder"];
+/* Words that are set apart in running text: placeholders, names and terms. */
+const KEY =
+  /\{\{\{[^}]+\}\}\}|(?<![\p{L}\d])(?:Mustache|[Pp]laceholder|worksheet|GitHub|Apache 2\.0|Windows|macOS|Linux|JSON|Unsplash|SlideFiller|log)(?![\p{L}\d])/gu;
+
+const texts = new Map(),
+  attributes = new Map();
+let framed = [];
+
+const swap = (root) => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT),
+    nodes = root.nodeType === Node.TEXT_NODE ? [root] : [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    if (!node.parentElement || node.parentElement.closest(OWN)) continue;
+    const e = english(node.data);
+    if (e && e !== node.data) {
+      texts.set(node, [node.data, e]);
+      node.data = e;
+    }
+  }
+};
+const tell = (element, name) => {
+  const value = element.getAttribute(name);
+  if (!value || element.closest("[data-keep]")) return;
+  const e = english(value);
+  if (e && e !== value) {
+    attributes.set(element, { ...attributes.get(element), [name]: [value, e] });
+    element.setAttribute(name, e);
+  }
+};
+
+/* What the scripts add later is translated as it arrives. */
+const watch = new MutationObserver((list) => {
+  for (const m of list)
+    if (m.type === "characterData") swap(m.target);
+    else m.addedNodes.forEach(swap);
+});
+const labels = new MutationObserver((list) => {
+  for (const m of list)
+    if (m.type === "attributes") tell(m.target, m.attributeName);
+    else
+      for (const node of m.addedNodes)
+        if (node.nodeType === Node.ELEMENT_NODE)
+          for (const element of [node, ...node.querySelectorAll("*")]) ATTRS.forEach((name) => tell(element, name));
+});
+
+/* Undone before the words change, so each text is whole again when it is looked up. */
+const plain = () => {
+  for (const [node, full, added] of framed) {
+    added.forEach((x) => x.remove());
+    node.data = full;
+  }
+  framed = [];
+};
+const frame = () => {
+  for (const element of $$("#home p,#home li,#download p,#about p,#last p")) {
+    if (element.closest(".slide,.page,.award,.npo") || element.id) continue;
+    for (const node of [...element.childNodes])
+      if (node.nodeType === Node.TEXT_NODE) {
+        const full = node.data,
+          found = [...full.matchAll(KEY)];
+        if (!found.length) continue;
+        const added = [];
+        found.forEach((m, i) => {
+          const hole = m[0][0] === "{";
+          added.push(
+            el(hole ? "code" : "em", hole ? "hole" : "", m[0]),
+            new Text(full.slice(m.index + m[0].length, found[i + 1]?.index)),
+          );
+        });
+        node.data = full.slice(0, found[0].index);
+        node.after(...added);
+        framed.push([node, full, added]);
+      }
+  }
+};
+
+export const speak = (toEnglish) => {
+  en = toEnglish;
+  plain();
+  document.documentElement.lang = en ? "en" : "vi";
+  $("#lang").value = en ? "en" : "vi";
+  watch.disconnect();
+  labels.disconnect();
+  if (en) {
+    swap(document.body);
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+    $$(ATTRS.map((name) => `[${name}]`).join()).forEach((element) => ATTRS.forEach((name) => tell(element, name)));
+    labels.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTRS });
+  } else {
+    for (const [node, [vi, e]] of texts) if (node.data === e) node.data = vi;
+    texts.clear();
+    for (const [element, list] of attributes)
+      for (const name in list)
+        if (element.getAttribute(name) === list[name][1]) element.setAttribute(name, list[name][0]);
+    attributes.clear();
+  }
+  frame();
+  $$('a[href^="/SlideFiller/docs/"]').forEach((a) =>
+    a.setAttribute("href", a.getAttribute("href").replace(/docs\/(en|vi)\//, `docs/${en ? "en" : "vi"}/`)),
+  );
+  listeners.forEach((listener) => listener());
+};
+
+/** The head of the page has already decided the language; this words the page and follows the picker. */
+export const startLanguage = () => {
+  if (document.documentElement.lang === "en") speak(true);
+  else frame();
+  $("#lang").onchange = (e) => {
+    remember("language", e.target.value);
+    speak(e.target.value === "en");
+  };
+};

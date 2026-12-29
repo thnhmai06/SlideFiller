@@ -9,7 +9,7 @@ import { expect, test } from "./test";
 const SITE = resolve(import.meta.dirname, "../../../docs/site/static");
 const README = resolve(import.meta.dirname, "../../../assets/readme");
 /** The files the guide offers. `GUIDE_SAMPLES` is a copy of them with other picture links, for when the site is not there. */
-const SAMPLES = process.env.GUIDE_SAMPLES ?? join(SITE, "samples");
+const SAMPLES = process.env.GUIDE_SAMPLES ?? join(SITE, "..", "samples");
 
 const VIEWPORT = { width: 1200, height: 860 };
 

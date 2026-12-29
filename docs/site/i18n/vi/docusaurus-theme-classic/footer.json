@@ -1,4 +1,8 @@
 {
+  "link.item.label.For developers": {
+    "message": "Dành cho nhà phát triển",
+    "description": "The label of footer link with label=For developers"
+  },
   "link.item.label.Report a bug": {
     "message": "Báo lỗi",
     "description": "The label of footer link with label=Report a bug linking to https://github.com/thnhmai06/SlideFiller/issues"
