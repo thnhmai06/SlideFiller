@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Settings } from "@/daemon/contract";
-import { changedElsewhere, edit, flatten, follow, NO_DRAFT, nest, ready, toDefaults } from "./settings-draft";
+import { changedElsewhere, edit, flatten, follow, NO_DRAFT, nest, toDefaults } from "./settings-draft";
 
 const settings: Settings = {
   performance: { maxConcurrentWorksheets: 5 },
@@ -17,9 +17,10 @@ const saved = flatten(settings);
 const WORKSHEETS = "performance.maxConcurrentWorksheets";
 
 describe("settings draft", () => {
-  it("names every field by its path, without the updates that About owns", () => {
+  it("names every field by its path, without the updates that About owns and what has no field", () => {
     expect(saved["network.retry.timeout"]).toBe(30);
     expect(Object.keys(saved)).not.toContain("update.autoUpdate");
+    expect(Object.keys(saved)).not.toContain("preview.fallbackFont");
   });
 
   it("builds only the changed fields, on every level", () => {
@@ -48,11 +49,6 @@ describe("settings draft", () => {
     const after = { ...saved, [WORKSHEETS]: 2 };
     expect(changedElsewhere(changed, after)).toBe(false);
     expect(follow(changed, after)).toEqual(NO_DRAFT);
-  });
-
-  it("sends a blank font as the Arial the daemon would store", () => {
-    const changed = edit(NO_DRAFT, { ...saved, "preview.fallbackFont": "Inter" }, "preview.fallbackFont", "  ");
-    expect(ready(changed).edits["preview.fallbackFont"]).toBe("Arial");
   });
 
   it("restores only what is not at its default", () => {

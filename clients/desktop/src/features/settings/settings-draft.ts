@@ -15,7 +15,7 @@ export type Draft = {
 export const NO_DRAFT: Draft = { edits: {}, base: null };
 
 /** `update` is left out: About owns it. */
-export function flatten({ update: _, ...settings }: Settings): Values {
+export function flatten({ update: _, preview: __, ...settings }: Settings): Values {
   const values: Values = {};
   const walk = (part: object, prefix: string) => {
     for (const [key, value] of Object.entries(part)) {
@@ -56,13 +56,6 @@ export function follow(draft: Draft, saved: Values): Draft {
 export function changedElsewhere({ edits, base }: Draft, saved: Values): boolean {
   if (!base || !Object.entries(edits).some(([key, value]) => saved[key] !== value)) return false;
   return Object.keys(saved).some((key) => saved[key] !== base[key] && saved[key] !== edits[key]);
-}
-
-/** The draft as the daemon will store it: it takes a blank font as Arial, and the draft must match to be over. */
-export function ready(draft: Draft): Draft {
-  const font = draft.edits["preview.fallbackFont"];
-  if (typeof font !== "string" || font.trim()) return draft;
-  return { ...draft, edits: { ...draft.edits, "preview.fallbackFont": "Arial" } };
 }
 
 export function toDefaults(saved: Values, defaults: Values): Values {

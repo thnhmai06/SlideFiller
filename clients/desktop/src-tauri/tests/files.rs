@@ -29,16 +29,26 @@ fn modified_is_null_for_what_cannot_be_reached() {
 }
 
 #[test]
-fn a_preview_is_only_taken_from_the_previews_folder() {
+fn only_a_presentation_that_is_there_is_read_as_a_template() {
     let folder = tempfile::tempdir().unwrap();
-    let previews = folder.path().join("Previews/a");
-    fs::create_dir_all(&previews).unwrap();
-    fs::write(previews.join("1.png"), "png").unwrap();
-    fs::write(folder.path().join("secret"), "s").unwrap();
+    let at = |name: &str| folder.path().join(name);
+    for name in ["a.pptx", "b.POTX", "secret.txt", "data.xlsx"] {
+        fs::write(at(name), name).unwrap();
+    }
+    fs::create_dir(at("folder.pptx")).unwrap();
 
-    assert!(files::preview(folder.path(), &previews.join("1.png")).is_ok());
-    for outside in ["Previews/a/../../secret", "secret", "Previews/a/2.png"] {
-        assert!(files::preview(folder.path(), &folder.path().join(outside)).is_err());
+    assert_eq!(files::template(&at("a.pptx")).unwrap(), b"a.pptx");
+    assert!(files::template(&at("b.POTX")).is_ok());
+    for refused in ["secret.txt", "data.xlsx", "folder.pptx", "gone.pptx"] {
+        assert!(files::template(&at(refused)).is_err(), "{refused}");
+    }
+    assert!(files::template(std::path::Path::new("a.pptx")).is_err());
+
+    // A link with the name of a presentation.
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(at("secret.txt"), at("link.pptx")).unwrap();
+        assert!(files::template(&at("link.pptx")).is_err());
     }
 }
 

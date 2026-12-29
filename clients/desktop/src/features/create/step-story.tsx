@@ -18,33 +18,37 @@ export const slide = (index: number, more: Partial<SlideSummary> = {}): SlideSum
   ...more,
 });
 
-const PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="#e4e4e7"/></svg>')}`;
+type Options = {
+  language?: Language;
+  slides?: SlideSummary[];
+  fails?: boolean;
+  /** The address of a presentation every template is read from. Without one the slides stay blank. */
+  deck?: string;
+  /** Hears of each reading of the presentation. */
+  onRead?: () => void;
+};
 
-type Options = { language?: Language; slides?: SlideSummary[]; fails?: boolean };
-
-/** The services of a step story. `previews` collects the slides whose pictures were asked for. */
-export function stepServices({ language, slides = [slide(1), slide(2), slide(3)], fails }: Options = {}) {
-  const previews: number[] = [];
+/** The services of a step story. */
+export function stepServices({ language, slides = [slide(1), slide(2), slide(3)], fails, deck, onRead }: Options = {}) {
   const decorator = withServices({
     language,
     files: {
       modified: async (paths) => paths.map(() => 1),
       pick: async ({ extensions }) => [extensions.includes("png") ? "/home/user/khung.png" : "/home/user/Mau.pptx"],
+      ...(deck && {
+        readTemplate: async () => {
+          onRead?.();
+          return (await fetch(deck)).arrayBuffer();
+        },
+      }),
     },
     replies: {
       "document.workbook.summarize": () => ({ sheets: [{ name: "Lop10A", rows: 32, headers: COLUMNS }] }),
       "document.template.summarize": () => (fails ? undefined : { slides }),
-      "document.template.previewSlides": (body: { slides: number[] }) => {
-        previews.push(...body.slides);
-        return body.slides.map((index) => ({ slide: index, path: PICTURE, error: null }));
-      },
       "generation.compile": () => ({ problems: [], worksheets: [] }),
     },
-    prepare: () => {
-      previews.length = 0;
-    },
   });
-  return { decorator, previews };
+  return { decorator };
 }
 
 /** Draws one step for a box with a template and a workbook, as the screen does. */

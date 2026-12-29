@@ -5,7 +5,6 @@ export const settings = {
   appearance: "Appearance",
   network: "Network",
   performance: "Performance",
-  preview: "Preview",
   diagnostics: "Diagnostics",
   retry: "Retries",
   download: "Downloads",
@@ -49,10 +48,8 @@ export const settings = {
 
   atOnce: "Worksheets at once",
   atOnceNote: "How many worksheets are processed at the same time. At least 1.",
-  font: "Fallback font",
-  fontNote: "Replaces fonts that are missing on this computer.",
 
-  folderNote: "The SlideFiller folder holds everything the app stores: settings, runs, previews and logs.",
+  folderNote: "The SlideFiller folder holds everything the app stores: settings, runs and logs.",
   copyPath: "Click to copy the path",
   copied: "Copied",
   openFolder: "Open folder",

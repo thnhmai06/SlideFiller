@@ -1,4 +1,4 @@
-import { Channel, convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { Platform, ShellListener } from "./platform";
 
@@ -45,12 +45,11 @@ export const tauriPlatform: Platform = {
   files: {
     pick: ({ many = false, ...ask }) => invoke("pick_files", { ...ask, many }),
     pickFolder: (ask) => invoke("pick_folder", ask),
-    savePreview: (preview, name) => invoke("save_preview", { preview, name }),
     exportLogs: (name) => invoke("export_logs", { name }),
     modified: (paths) => invoke("files_modified", { paths }),
     open: (path) => invoke("open_file", { path }),
     reveal: (path) => invoke("reveal", { path }),
-    previewUrl: (path) => convertFileSrc(path),
+    readTemplate: (path) => invoke("read_template", { path }),
     readLog: (path, from) => invoke("log_read", { path, from }),
     onDrop(listener) {
       const stop = getCurrentWebview().onDragDropEvent(({ payload }) => {

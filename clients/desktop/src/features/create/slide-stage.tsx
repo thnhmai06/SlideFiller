@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent } from "react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
 import { SlideCanvas, type SlideShape } from "@/components/ui/slide-canvas";
 import type { SlideSummary } from "@/daemon/contract";
@@ -46,7 +46,7 @@ export type ShapeMarks = {
 
 type StageProps = ShapeMarks & {
   slide: SlideSummary;
-  picture?: string;
+  picture?: ReactNode;
   loading: boolean;
   label: string;
   className?: string;

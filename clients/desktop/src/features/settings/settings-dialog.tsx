@@ -14,25 +14,14 @@ import type { Problem, Settings } from "@/daemon/contract";
 import { problemText } from "@/i18n/problem-text";
 import { useMirror, useServices, useWords } from "@/services/services";
 import { Appearance, type ThemeChoice } from "./appearance";
-import { Diagnostics, Network, Performance, Preview } from "./daemon-settings";
+import { Diagnostics, Network, Performance } from "./daemon-settings";
 import type { Form } from "./fields";
-import {
-  changedElsewhere,
-  draftOf,
-  edit,
-  flatten,
-  NO_DRAFT,
-  nest,
-  ready,
-  toDefaults,
-  type Values,
-} from "./settings-draft";
+import { changedElsewhere, draftOf, edit, flatten, NO_DRAFT, nest, toDefaults, type Values } from "./settings-draft";
 
 const CATEGORIES = [
   { id: "appearance", icon: "theme-light" },
   { id: "network", icon: "globe", sections: ["retry", "download", "proxy"] },
   { id: "performance", icon: "running" },
-  { id: "preview", icon: "image" },
   { id: "diagnostics", icon: "code", apart: true, sections: ["folders", "logs"] },
 ] as const;
 type Category = (typeof CATEGORIES)[number];
@@ -108,11 +97,7 @@ export function SettingsDialog({ theme, onDismiss }: { theme: ThemeChoice; onDis
       setBusy(false);
     }
   };
-  const save = () => {
-    const next = ready(store.getState());
-    store.setState(next, true);
-    return send(next.edits);
-  };
+  const save = () => send(store.getState().edits);
   const discard = () => {
     store.setState(NO_DRAFT, true);
     setFailure(null);
@@ -224,10 +209,8 @@ export function SettingsDialog({ theme, onDismiss }: { theme: ThemeChoice; onDis
                   </div>
                 ) : category.id === "network" ? (
                   <Network form={form} />
-                ) : category.id === "performance" ? (
-                  <Performance form={form} />
                 ) : (
-                  <Preview form={form} />
+                  <Performance form={form} />
                 )}
               </div>
             </div>

@@ -65,9 +65,6 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            // The only files the page may load itself. The static scope is empty.
-            let previews = folder::current().join("Previews");
-            app.asset_protocol_scope().allow_directory(previews, true)?;
             shell::set_up(app.handle());
             #[cfg(target_os = "linux")]
             if let (Some(app_image), Some(data)) = (env::var_os("APPIMAGE"), dirs::data_dir()) {
@@ -104,7 +101,7 @@ pub fn run() {
             files::machine,
             files::pick_files,
             files::pick_folder,
-            files::save_preview,
+            files::read_template,
             files::export_logs,
             files::files_modified,
             files::open_file,

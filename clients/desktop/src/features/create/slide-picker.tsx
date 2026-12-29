@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AtRoot } from "@/components/ui/at-root";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -7,11 +8,13 @@ import type { SlideShape } from "@/components/ui/slide-canvas";
 import { SlideThumb } from "@/components/ui/slide-thumb";
 import { WHOLE_ONLY } from "@/components/ui/whole-only";
 import type { SlideSummary } from "@/daemon/contract";
-import { formatCount, formatNumber, formatPercent } from "@/lib/format";
-import { stem } from "@/lib/paths";
-import { useServices, useWords } from "@/services/services";
-import { type Deck, useInView, useSlidePreview } from "./slide-previews";
+import { formatCount, formatNumber } from "@/lib/format";
+import { useWords } from "@/services/services";
+import { usePeekZoom } from "./peek-zoom";
+import { useInView, useSlideDrawing } from "./slide-drawing";
 import { framesOf, ShapeList, SlideStage, slideRatio } from "./slide-stage";
+import { FIT, MAX_ZOOM, stepZoom } from "./zoom";
+import { ZoomMenu } from "./zoom-menu";
 
 const inRange = (text: string, total: number) => {
   const number = Number(text);
@@ -28,22 +31,24 @@ type ThumbProps = {
   selected: boolean;
   /** Another box has it. */
   taken: boolean;
+  /** The preview lies over it. */
+  covered: boolean;
   onSelect: (slide: number) => void;
 };
-/** Draws, and asks for, its slide only while it is in view. */
-const Thumb = memo(function Thumb({ path, modified, slide, index, selected, taken, onSelect }: ThumbProps) {
+/** Draws its slide only while it is in view. */
+const Thumb = memo(function Thumb({ path, modified, slide, index, selected, taken, covered, onSelect }: ThumbProps) {
   const words = useWords().rules.template;
   const ref = useRef<HTMLButtonElement>(null);
   const seen = useInView(ref);
-  const [picture, file] = useSlidePreview({ path, modified }, index, seen);
+  const [picture, loading] = useSlideDrawing({ path, modified }, index, seen && !covered);
   return (
     <SlideThumb
       ref={ref}
       index={index}
       label={words.slide(index)}
       shapes={seen ? framesOf(slide) : NONE}
-      picture={seen ? picture : undefined}
-      loading={seen && file === undefined}
+      picture={picture}
+      loading={loading}
       // The canvas is 16:9 unless told otherwise.
       style={{ "--slide-ratio": slideRatio(slide) } as React.CSSProperties}
       selected={selected}
@@ -161,6 +166,7 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
             index={index + 1}
             selected={chosen === index + 1}
             taken={taken.has(index + 1)}
+            covered={peek}
             onSelect={press}
           />
         ))}
@@ -184,7 +190,6 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
 
 // #region Preview dialog
 
-const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 const AXES = {
   x: { pos: "scrollLeft", all: "scrollWidth", seen: "clientWidth", start: "left", size: "width", client: "clientX" },
   y: { pos: "scrollTop", all: "scrollHeight", seen: "clientHeight", start: "top", size: "height", client: "clientY" },
@@ -214,28 +219,26 @@ function SlidePeek({
   onClose,
 }: PickerProps & { onClose: () => void }) {
   const words = useWords();
-  const { files } = useServices();
   const total = slides.length;
   const [at, setAt] = useState(Math.max(1, Math.min(chosen, total)));
   const [hot, setHot] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(1);
   const [page, setPage] = useState(String(at));
   const slide = slides[at - 1];
-  const deck: Deck = { path, modified };
-  // The next one is drawn ahead, and the one looked at comes before all others.
-  useSlidePreview(deck, at + 1, at < total, true);
-  const [picture, file] = useSlidePreview(deck, at, true, true);
+  const [picture, loading] = useSlideDrawing({ path, modified }, at, true, true);
 
-  const zoomBy = useCallback(
-    (step: number) => setZoom((now) => ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(now) + step))]),
-    [],
-  );
+  // The wheel zooms around the pointer, and dragging moves the zoomed slide.
+  const view = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const { zoom, zoomTo, settle, reset } = usePeekZoom(view, frame);
+  const zoomBy = (steps: number) => zoomTo((now) => stepZoom(now, steps));
+
   const go = (to: number) => {
     if (to < 1 || to > total) return;
     setAt(to);
     setPage(String(to));
     setHot(null);
+    reset();
   };
   const jump = () => {
     const wanted = inRange(page, total);
@@ -243,10 +246,7 @@ function SlidePeek({
     else setPage(String(at));
   };
 
-  // The wheel zooms around the pointer, and dragging moves the zoomed slide.
-  const view = useRef<HTMLElement>(null);
   const bars = { x: useRef<HTMLDivElement>(null), y: useRef<HTMLDivElement>(null) };
-  const anchor = useRef<{ x: number; y: number; fx: number; fy: number } | null>(null);
   const dragged = useRef(false);
   /** Scrollbars drawn over the slide: each shows while the pointer is on it. */
   const syncBars = () => {
@@ -261,34 +261,6 @@ function SlidePeek({
       thumb.style[size] = `${(element[seen] / element[all]) * 100}%`;
     }
   };
-  useEffect(() => {
-    const element = view.current;
-    const frame = element?.parentElement;
-    if (!element || !frame) return;
-    const wheel = (event: WheelEvent) => {
-      event.preventDefault();
-      const box = (element.firstElementChild as HTMLElement).getBoundingClientRect();
-      anchor.current = {
-        x: event.clientX,
-        y: event.clientY,
-        fx: (event.clientX - box.left) / box.width,
-        fy: (event.clientY - box.top) / box.height,
-      };
-      zoomBy(event.deltaY < 0 ? 1 : -1);
-    };
-    frame.addEventListener("wheel", wheel, { passive: false });
-    return () => frame.removeEventListener("wheel", wheel);
-  }, [zoomBy]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: applied once the new zoom is drawn
-  useLayoutEffect(() => {
-    const held = anchor.current;
-    const element = view.current;
-    if (!held || !element) return;
-    anchor.current = null;
-    const box = (element.firstElementChild as HTMLElement).getBoundingClientRect();
-    element.scrollLeft += box.left + held.fx * box.width - held.x;
-    element.scrollTop += box.top + held.fy * box.height - held.y;
-  }, [zoom]);
   useLayoutEffect(syncBars);
   /** Both bars flash when the zoom changes. */
   const shown = useRef(zoom);
@@ -308,6 +280,8 @@ function SlidePeek({
   };
   const pan = (event: React.PointerEvent) => {
     dragged.current = false;
+    // At once: the drag starts from where the sharp slide lies.
+    flushSync(settle);
     const element = view.current;
     if (event.button !== 0 || !element) return;
     const from = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
@@ -364,7 +338,7 @@ function SlidePeek({
         else if (event.key === "ArrowRight") go(at + 1);
         else if (event.key === "+" || event.key === "=") zoomBy(1);
         else if (event.key === "-") zoomBy(-1);
-        else if (event.key === "0") setZoom(1);
+        else if (event.key === "0") zoomTo(FIT);
       }}
       actions={<Button onClick={onClose}>{words.common.close}</Button>}
     >
@@ -380,24 +354,31 @@ function SlidePeek({
               data-zoomed={zoom > 1 || undefined}
               onScroll={syncBars}
               onPointerDown={pan}
+              onDoubleClick={(event) => zoomTo((now) => (now > FIT ? FIT : 2), { x: event.clientX, y: event.clientY })}
               onClickCapture={(event) => {
+                // The second click of a double click zooms, and picks no shape.
+                if (event.detail > 1) return event.stopPropagation();
                 if (!dragged.current) return;
                 event.stopPropagation();
                 dragged.current = false;
               }}
             >
-              <SlideStage
+              <div
                 className="kit-peek__slide"
-                style={{ "--zoom": zoom } as React.CSSProperties}
-                slide={slide}
-                picture={picture}
-                loading={file === undefined}
-                label={words.rules.template.slide(at)}
-                hot={hot}
-                setHot={setHot}
-                over={over}
-                setOver={setOver}
-              />
+                ref={frame}
+                style={{ "--zoom": zoom, "--slide-ratio": slideRatio(slide) } as React.CSSProperties}
+              >
+                <SlideStage
+                  slide={slide}
+                  picture={picture}
+                  loading={loading}
+                  label={words.rules.template.slide(at)}
+                  hot={hot}
+                  setHot={setHot}
+                  over={over}
+                  setOver={setOver}
+                />
+              </div>
             </section>
             {SIDES.map((side) => (
               <div
@@ -417,34 +398,20 @@ function SlidePeek({
                 className="sg-btn--sm"
                 aria-label={texts.zoomOut}
                 title={`${texts.zoomOut} (-)`}
-                disabled={zoom === ZOOMS[0]}
+                disabled={zoom === FIT}
                 onClick={() => zoomBy(-1)}
               >
                 <Icon name="zoom-out" size={16} />
               </Button>
-              <Button className="sg-btn--sm" title={texts.fitTip} onClick={() => setZoom(1)}>
-                <span className="kit-peek__fit">
-                  <span>{formatPercent(zoom)}</span>
-                  <Icon name="arrow-reset" size={16} />
-                  <span className="sr-only">{texts.fit}</span>
-                </span>
-              </Button>
+              <ZoomMenu zoom={zoom} onChoose={zoomTo} />
               <Button
                 className="sg-btn--sm"
                 aria-label={texts.zoomIn}
                 title={`${texts.zoomIn} (+)`}
-                disabled={zoom === ZOOMS[ZOOMS.length - 1]}
+                disabled={zoom === MAX_ZOOM}
                 onClick={() => zoomBy(1)}
               >
                 <Icon name="zoom-in" size={16} />
-              </Button>
-              <Button
-                className="sg-btn--sm"
-                disabled={!file}
-                onClick={() => file && void files.savePreview(file, texts.saveName(stem(path), at))}
-              >
-                <Icon name="download" size={14} />
-                <span>{texts.save}</span>
               </Button>
             </span>
             <Button variant="primary" disabled={at === chosen || taken.has(at)} onClick={() => onSelect(at)}>

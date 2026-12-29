@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
 import { SlideCanvas, type SlideShape } from "@/components/ui/slide-canvas";
 
@@ -7,7 +7,7 @@ export type SlideThumbProps = Omit<ComponentProps<"button">, "children" | "onSel
   /** The accessible name of the picture, such as the slide and its number. */
   label: string;
   shapes: SlideShape[];
-  picture?: string;
+  picture?: ReactNode;
   loading?: boolean;
   selected?: boolean;
   /** Why it cannot be chosen. It is greyed then, and still reached by keyboard, so it can be read. */

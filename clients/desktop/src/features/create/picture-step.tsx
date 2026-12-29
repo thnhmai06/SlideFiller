@@ -26,7 +26,7 @@ import {
 import { useDraft, useEntries } from "./draft-context";
 import { PathField } from "./path-field";
 import { ColumnsInput, focusNext, GoneRule, RuleIntro } from "./rule-parts";
-import { useSlidePreview } from "./slide-previews";
+import { useSlideDrawing } from "./slide-drawing";
 import { ShapeList, SlideStage } from "./slide-stage";
 
 /** What the head of the step says while it is closed. */
@@ -155,7 +155,7 @@ function PictureRules({ box, slide }: { box: Box; slide: SlideSummary }) {
   const entries = useEntries(box.id);
   const template = box.template as NonNullable<Box["template"]>;
   const deck = { path: template.path, modified: template.file?.modified ?? null };
-  const [picture, file] = useSlidePreview(deck, template.slide);
+  const [picture, loading] = useSlideDrawing(deck, template.slide);
   const [picked, setPicked] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const latest = useRef(box.id);
@@ -228,13 +228,7 @@ function PictureRules({ box, slide }: { box: Box; slide: SlideSummary }) {
   return (
     <div className="kit-imgstep" ref={root}>
       <div className="kit-imgstep__canvas">
-        <SlideStage
-          {...marks}
-          slide={slide}
-          picture={picture}
-          loading={file === undefined}
-          label={all.rules.shapes.slide}
-        />
+        <SlideStage {...marks} slide={slide} picture={picture} loading={loading} label={all.rules.shapes.slide} />
       </div>
       <div className="kit-peek__side kit-imgstep__shapes">
         <section>

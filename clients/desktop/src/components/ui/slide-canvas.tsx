@@ -1,4 +1,4 @@
-import { type ComponentProps, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { classNames } from "@/components/ui/class-names";
 import { ShapeOverlay } from "@/components/ui/shape-overlay";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,7 +26,7 @@ export type SlideCanvasProps = Omit<ComponentProps<"div">, "children"> & {
   shapes: SlideShape[];
   label: string;
   /** The picture of the slide, under the shapes. */
-  picture?: string;
+  picture?: ReactNode;
   /** The picture is still on its way. */
   loading?: boolean;
   /** Makes each picture shape a button. */
@@ -42,13 +42,7 @@ const place = ({ x, y, w, h }: SlideShape) => ({
 
 /** The picture of a slide with the frames of its picture shapes. A skeleton stands for one on its way; without one it is blank. */
 export function SlideCanvas(props: SlideCanvasProps) {
-  const { shapes, label, pick, picture, loading = false, className, ...rest } = props;
-  // A picture stays until the next can be seen.
-  const [pictured, setPictured] = useState(false);
-  if (pictured && !picture) setPictured(false);
-  const [broken, setBroken] = useState<string>();
-  if (broken && !picture) setBroken(undefined); // it is drawn again, under the same address
-  const waiting = !pictured && (picture ? broken !== picture : loading);
+  const { shapes, label, pick, picture, loading: waiting = false, className, ...rest } = props;
   return (
     // An image may not hold buttons, so a canvas that is picked from is a group.
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: both roles take a name.
@@ -59,21 +53,8 @@ export function SlideCanvas(props: SlideCanvasProps) {
       aria-busy={waiting || undefined}
       {...rest}
     >
+      {picture}
       {waiting ? <Skeleton className="sg-canvas__wait" height="100%" radius={0} /> : null}
-      {picture && broken !== picture ? (
-        <img
-          className="sg-canvas__picture"
-          src={picture}
-          alt=""
-          draggable={false}
-          decoding="async"
-          onLoad={() => setPictured(true)}
-          onError={() => {
-            setPictured(false);
-            setBroken(picture);
-          }}
-        />
-      ) : null}
       {waiting ? null : shapes.map((shape) => <div key={shape.id} className="sg-canvas__shape" style={place(shape)} />)}
       {pick
         ? shapes.map((shape) => {
