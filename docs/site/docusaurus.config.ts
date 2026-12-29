@@ -79,15 +79,5 @@ export default {
         { href: REPOSITORY, label: "GitHub", position: "right", className: "header-github" },
       ],
     },
-    footer: {
-      // The pages of the header again; src/theme/Footer draws them.
-      links: [
-        { label: "About", href: `${HOME}about/` },
-        { label: "Download", href: `${HOME}download/` },
-        { label: "Docs", to: "/" },
-        { label: "GitHub", href: REPOSITORY },
-      ],
-      copyright: "© Mai Thành.",
-    },
   } satisfies ThemeConfig,
 } satisfies Config;

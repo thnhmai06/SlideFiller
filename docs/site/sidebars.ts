@@ -29,7 +29,7 @@ export default {
     { type: "category", label: "Help", collapsed: false, items: ["errors", "faq"] },
     {
       type: "link",
-      label: "Developer documentation",
+      label: "For developers",
       href: "https://github.com/thnhmai06/SlideFiller/tree/main/docs/dev",
     },
   ],

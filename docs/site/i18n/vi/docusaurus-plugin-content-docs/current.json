@@ -23,8 +23,8 @@
     "message": "Trợ giúp",
     "description": "The label for category 'Help' in sidebar 'guide'"
   },
-  "sidebar.guide.link.Developer documentation": {
-    "message": "Tài liệu dành cho nhà phát triển",
-    "description": "The label for link 'Developer documentation' in sidebar 'guide', linking to 'https://github.com/thnhmai06/SlideFiller/tree/main/docs/dev'"
+  "sidebar.guide.link.For developers": {
+    "message": "Dành cho nhà phát triển",
+    "description": "The label for link 'For developers' in sidebar 'guide', linking to 'https://github.com/thnhmai06/SlideFiller/tree/main/docs/dev'"
   }
 }
