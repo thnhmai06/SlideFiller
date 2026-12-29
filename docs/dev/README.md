@@ -13,8 +13,8 @@ flowchart LR
     D --> S["Data folder<br>runs, settings, logs"]
 ```
 
-The guide for people who use the app is a site of its own: <https://thnhmai06.github.io/SlideFiller/>. Its source is in
-[`docs/site`](../site).
+The website has the home page and the guide for people who use the app: <https://thnhmai06.github.io/SlideFiller/>. Its source is in
+[`docs/site`](../site/README.md).
 
 ## Write your own client
 

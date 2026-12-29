@@ -1,5 +1,5 @@
 ---
-title: Lượt chạy đầu tiên
+title: Ví dụ
 ---
 
 Trong bài này, bạn tạo thẻ nhân sự cho bảy người thuộc hai nhóm. Kết quả là hai presentation, mỗi nhóm một file.

@@ -1,11 +1,9 @@
 ---
 slug: /
-title: Giới thiệu
+title: Tổng quan
 ---
 
-## Tổng quan {#overview}
-
-SlideFiller tạo bài thuyết trình PowerPoint từ workbook Excel. Bạn thiết kế một slide, đặt placeholder như `{{{Họ tên}}}` ở chỗ cần điền dữ liệu, rồi chọn workbook. Mỗi hàng của workbook thành một slide, mỗi worksheet thành một file thuyết trình.
+Tài liệu này đi từ lúc cài SlideFiller đến lúc xem kết quả: cách chuẩn bị workbook và mẫu, thiết lập và theo dõi một lượt chạy, và ý nghĩa của từng lỗi, từng cảnh báo.
 
 ![Workbook và mẫu đi vào SlideFiller, mỗi hàng cho ra một slide](/img/vi/overview.png)
 
@@ -29,6 +27,6 @@ SlideFiller hợp với những việc mà bình thường bạn phải chép sl
 
 ## Những bước đầu tiên {#first-steps}
 
-[Cài ứng dụng](install.md), rồi làm theo [Lượt chạy đầu tiên](first-run.md). Bài này mất khoảng mười phút và có sẵn file mẫu.
+[Cài ứng dụng](install.md), rồi làm theo [Ví dụ](first-run.md). Bài này mất khoảng mười phút và có sẵn file mẫu.
 
 Nếu gặp trục trặc, tra thông báo trong [Lỗi và cảnh báo](errors.md).

@@ -21,7 +21,7 @@ It stops by itself after five minutes without a client.
 
 ## 2. Get the files
 
-Take [`Staff.xlsx`](../site/static/samples/Staff.xlsx) and [`TeamCard.pptx`](../site/static/samples/TeamCard.pptx), the
+Take [`Staff.xlsx`](../site/samples/Staff.xlsx) and [`TeamCard.pptx`](../site/samples/TeamCard.pptx), the
 samples of the user guide. The worksheet *Design* has four rows, and the slide has the placeholders `{{{Name}}}`, `{{{Role}}}`,
 `{{{City}}}` and `{{{Email}}}` and a picture named *Photo*.
 
