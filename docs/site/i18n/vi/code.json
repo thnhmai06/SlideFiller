@@ -376,5 +376,21 @@
   "footer.review": {
     "message": "Slide do máy điền tự động, bạn nên xem lại trước khi trình chiếu.",
     "description": "The advice at the end of the footer"
+  },
+  "footer.last": {
+    "message": "Chỉ cần thiết kế, còn lại SlideFiller lo.",
+    "description": "The last line of the page, above the footer's links"
+  },
+  "footer.download": {
+    "message": "Tải về miễn phí",
+    "description": "The download button of the footer"
+  },
+  "footer.outside": {
+    "message": "(mở tab mới)",
+    "description": "Said after a link that opens a new tab"
+  },
+  "footer.photos": {
+    "message": "Ảnh: {author}, {license}, đã cắt.",
+    "description": "The credit of the photos"
   }
 }

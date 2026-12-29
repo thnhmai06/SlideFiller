@@ -87,7 +87,7 @@ export default {
         { label: "Docs", to: "/" },
         { label: "GitHub", href: REPOSITORY },
       ],
-      copyright: "© Mai Thành. Apache License 2.0.",
+      copyright: "© Mai Thành.",
     },
   } satisfies ThemeConfig,
 } satisfies Config;
