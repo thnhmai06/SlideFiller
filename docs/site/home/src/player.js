@@ -214,8 +214,10 @@ export const startPlayer = () => {
       return [box];
     });
     drawRows(i, u);
-    for (const field in HOLES) drawField(field, i, share(u, FLY[field]));
-    drawPhoto(i, share(u, PHOTO));
+    /* Once the slide leaves for the timeline, the template is back in its place. */
+    const left = share(u, TO) > 0;
+    for (const field in HOLES) drawField(field, i, left ? 0 : share(u, FLY[field]));
+    drawPhoto(i, left ? 0 : share(u, PHOTO));
     drawCard(i, share(u, TO));
     caption.textContent = what;
     time.value = now;
