@@ -161,13 +161,12 @@ const fillLater = (h) => {
 
 export const startTitles = () => {
   if (still) return;
-  /* Typed where the part is about text or about going on, else line by line. */
-  const TYPED = /^(Sập|Thiết kế một|Chỉ cần thiết kế|Vì sao|Crash|Just design|Why)/;
   const titles = $$("main h2,#last h2,#zero").filter((h) => h.id !== "same" && h.id !== "how" && !h.closest(".zoom"));
+  /* Typed where the part is about text or about going on, else line by line. */
   const show = (h) =>
     h.id === "libre"
       ? type(h)
-      : TYPED.test(h.textContent)
+      : "typed" in h.dataset
         ? type(h, /^(Sập|Crash)/.test(h.textContent) ? h.textContent.indexOf(",") + 1 : -1)
         : drop(h);
   const come = new IntersectionObserver(

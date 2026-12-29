@@ -1,4 +1,4 @@
-/* Pictures: the biggest frame of the shape's ratio, placed where the app put it. */
+/* Pictures: a frame of the shape's ratio, placed where the app would put it. */
 import { $, $$, pick, IMG } from "./dom.js";
 
 /* Name, file, size and the middle of the eyes. The app cuts so that it lands at a half and a third of the frame. */
@@ -7,10 +7,12 @@ const PHOTOS = [
   ["Ảnh 2", "server", 684, 1024, 336, 251],
   ["Ảnh 3", "music", 684, 1024, 396, 308],
 ];
+/* Name, ratio, corners, and the share of the biggest frame. The app always takes the biggest one, but an upright frame
+   would then cover nearly all of these upright photos, and the three ways would look alike. */
 const SHAPES = [
-  ["Ngang", 16 / 9, "8px"],
-  ["Tròn", 1, "50%"],
-  ["Dọc", 3 / 4, "8px"],
+  ["Ngang", 16 / 9, "8px", 1],
+  ["Tròn", 1, "50%", 1],
+  ["Dọc", 3 / 4, "8px", 0.6],
 ];
 
 export const startPictures = () => {
@@ -24,8 +26,8 @@ export const startPictures = () => {
 
   const crop = () => {
     const [, file, W, H, ex, ey] = photo,
-      [, ratio, radius] = shape,
-      w = Math.min(W, H * ratio),
+      [, ratio, radius, part] = shape,
+      w = Math.min(W, H * ratio) * part,
       h = w / ratio,
       within = (v, max) => Math.max(0, Math.min(v, max));
     const middle = [(W - w) / 2, (H - h) / 2],

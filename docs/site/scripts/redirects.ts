@@ -15,7 +15,7 @@ function page(to: string, choose: boolean): string {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>SlideFiller</title>
+<title>Moved | SlideFiller</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${ORIGIN}${fallback}">
 <script>${choose ? `${CHOOSE}\n` : ""}location.replace(${target}+location.search+location.hash)</script>

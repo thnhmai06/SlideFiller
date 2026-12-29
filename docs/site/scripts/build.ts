@@ -1,5 +1,5 @@
 // Builds the whole site into build/, which is what BASE shows: the home page, the guide, the samples and the redirects.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { $, Glob } from "bun";
 import { buildHome } from "../home/build";
@@ -26,6 +26,8 @@ for (const [file, html] of redirects(pages("en"), pages("vi"))) {
 // The published workbooks link to samples/photos/N.png.
 cpSync(join(site, "samples"), join(out, "samples"), { recursive: true });
 // GitHub Pages shows this for every address that has nothing. Its links are absolute.
-cpSync(join(out, "docs", "en", "404.html"), join(out, "404.html"));
+const missing = readFileSync(join(out, "docs", "en", "404.html"), "utf8");
+// Docusaurus names the page only once its script runs.
+writeFileSync(join(out, "404.html"), missing.replace(">SlideFiller</title>", ">Page Not Found | SlideFiller</title>"));
 
 console.log(`Built the site into ${out}`);

@@ -149,7 +149,6 @@ const EN = [
   ["Chuyển file vào thư mục bạn muốn để ứng dụng.", "Move the file to the folder where you want to keep the app."],
   ["Cho phép chạy:", "Allow it to run:"],
   ["Mở file.", "Open the file."],
-  ["Giới thiệu và ủng hộ", "About and support"],
   [
     "Công cụ tự động tạo hàng loạt bài thuyết trình từ các mẫu.",
     "A tool that makes presentations in bulk from templates.",
@@ -202,7 +201,6 @@ const EN = [
   ["Tài liệu cho lập trình viên", "Developer documentation"],
   ["Giấy phép", "License"],
   ["Chỉ cần thiết kế, còn lại SlideFiller lo.", "Just design, SlideFiller does the rest."],
-  ["Báo lỗi", "Report a bug"],
   ["© Mai Thành. Ảnh:", "© Mai Thành. Photos:"],
   [", đã cắt.", ", cropped."],
 
