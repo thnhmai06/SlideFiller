@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Settings } from "@/daemon/contract";
-import { changedElsewhere, edit, flatten, follow, NO_DRAFT, nest, ready, toDefaults } from "./settings-draft";
+import { changedElsewhere, edit, flatten, follow, NO_DRAFT, nest, toDefaults } from "./settings-draft";
 
 const settings: Settings = {
   performance: { maxConcurrentWorksheets: 5 },
@@ -10,7 +10,6 @@ const settings: Settings = {
     maxDownloadBytes: 52_428_800,
     maxBytesPerSecond: 0,
   },
-  preview: { fallbackFont: "Arial" },
   update: { autoUpdate: true },
 };
 const saved = flatten(settings);
@@ -48,11 +47,6 @@ describe("settings draft", () => {
     const after = { ...saved, [WORKSHEETS]: 2 };
     expect(changedElsewhere(changed, after)).toBe(false);
     expect(follow(changed, after)).toEqual(NO_DRAFT);
-  });
-
-  it("sends a blank font as the Arial the daemon would store", () => {
-    const changed = edit(NO_DRAFT, { ...saved, "preview.fallbackFont": "Inter" }, "preview.fallbackFont", "  ");
-    expect(ready(changed).edits["preview.fallbackFont"]).toBe("Arial");
   });
 
   it("restores only what is not at its default", () => {

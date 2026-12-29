@@ -9,7 +9,7 @@ import { expect, test } from "./test";
 const SITE = resolve(import.meta.dirname, "../../../docs/site/static");
 const README = resolve(import.meta.dirname, "../../../assets/readme");
 /** The files the guide offers. `GUIDE_SAMPLES` is a copy of them with other picture links, for when the site is not there. */
-const SAMPLES = process.env.GUIDE_SAMPLES ?? join(SITE, "samples");
+const SAMPLES = process.env.GUIDE_SAMPLES ?? join(SITE, "..", "samples");
 
 const VIEWPORT = { width: 1200, height: 860 };
 
@@ -29,6 +29,8 @@ const GUIDES = [
         ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
         ["Marcus Reed", "Illustrator", "Dublin", "https://…"],
       ],
+      title: "MEET THE TEAM",
+      emails: ["laura@example.com", "marcus@example.com"],
     },
   },
   {
@@ -46,6 +48,8 @@ const GUIDES = [
         ["Nguyễn Thu Hà", "Thiết kế sản phẩm", "Hà Nội", "https://…"],
         ["Trần Minh Đức", "Họa sĩ minh họa", "Huế", "https://…"],
       ],
+      title: "ĐỘI NGŨ",
+      emails: ["ha@example.com", "duc@example.com"],
     },
   },
 ];
@@ -58,6 +62,8 @@ const README_OVERVIEW: Overview = {
     ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
     ["Marcus Reed", "Software Engineer", "Toronto", "https://…"],
   ],
+  title: GUIDES[0].overview.title,
+  emails: GUIDES[0].overview.emails,
   template: join(README, "template-1.png"),
   slides: [join(README, "result-1.png"), join(README, "result-2.png")],
 };
@@ -135,8 +141,9 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       await shot("run-problem", footer);
 
       await step(1, create.steps.template, async () => {
-        await expect(app.locator("img[src*=__preview]").first()).toBeVisible({ timeout: 20_000 });
+        await expect(app.locator(".sg-thumb [data-drawn]").first()).toBeVisible({ timeout: 20_000 });
         await button(rules.template.preview).click();
+        await expect(app.getByRole("dialog").locator("[data-drawn]")).toBeVisible({ timeout: 20_000 });
         await shot("preview", app.getByRole("dialog"));
         await app.keyboard.press("Escape");
         await button(rules.template.preview).blur();
@@ -241,13 +248,31 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         await readme("results", 620);
       }
 
-      const draw = async (path: string, slides: number[]) => {
-        const { result } = await daemon.ask("document.template.previewSlides", { path, slides });
-        return (result as { path: string }[]).map((slide) => slide.path);
+      /** A slide as the app draws it, as a picture. */
+      const draw = async (path: string, slide: number, to: string) => {
+        await app.evaluate(
+          async ([path, slide]) => {
+            // The page is served by Vite, so it can load the module of the app.
+            const { openDeck } = await import(/* @vite-ignore */ "/src/features/create/pptx-deck.ts" as string);
+            const deck = await openDeck(await window.testPlatform.files.readTemplate(path));
+            const box = document.createElement("div");
+            box.id = "shot-slide";
+            box.style.cssText = `position:fixed;left:0;top:0;z-index:99;width:960px;height:${960 / deck.ratio}px`;
+            document.body.append(box);
+            deck.draw(slide, box);
+          },
+          [path, slide] as const,
+        );
+        await app.waitForTimeout(700); // pictures in the slide are decoded
+        await app.locator("#shot-slide").screenshot({ path: to });
+        await app.evaluate(() => document.getElementById("shot-slide")?.remove());
+        return to;
       };
-      const [drawn] = await draw(join(files.documents, template), [1]);
-      await copyFile(drawn, join(folder, "template.png"));
-      const made = await draw(join(slides, name, book, `${sheet}.pptx`), [1, 2]);
+      const drawn = await draw(join(files.documents, template), 1, join(folder, "template.png"));
+      const output = join(slides, name, book, `${sheet}.pptx`);
+      const made = [];
+      for (const slide of [1, 2])
+        made.push(await draw(output, slide, join(files.documents, `overview-${language}-${slide}.png`)));
       await app.keyboard.press("Escape");
       await drawOverview(app, { ...overview, template: drawn, slides: made }, join(folder, "overview.png"));
       if (language === "en") await drawOverview(app, README_OVERVIEW, join(README, "overview.png"));

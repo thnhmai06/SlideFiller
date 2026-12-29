@@ -34,7 +34,7 @@ One slide is copied here. To use another slide of the file as well, [add the fil
 
 A slide that another template slide of the run has is marked **in use** and cannot be chosen.
 
-The frames on the small pictures show where the slide has pictures. A slide shimmers until its picture is ready, and stays blank if the app cannot draw it.
+The frames on the small pictures show where the slide has pictures. A slide shimmers until its picture is ready, and reads **No preview** if the app cannot draw it.
 
 When you choose another slide, replacements for names that slide does not have are put aside. They are back when you return to the first slide.
 
@@ -46,10 +46,9 @@ Click **Preview**, or click the chosen slide once more.
 
 | Part | What it does | Keys |
 |---|---|---|
-| Slide | Turn the wheel to zoom, drag to move it. Click a picture to see its name | |
-| **Zoom out**, **Zoom in** | From 50% to 300% | <kbd>-</kbd>, <kbd>+</kbd> |
-| Percentage | Fits the slide to the frame again | <kbd>0</kbd> |
-| **Save** | Saves the picture of the slide as a PNG file | |
+| Slide | Turn the wheel or pinch to zoom around the pointer, drag to move it, double-click for 200% and back. Click a picture to see its name | |
+| **Zoom out**, **Zoom in** | Steps of 25%, from the whole slide (100%) to 400% | <kbd>-</kbd>, <kbd>+</kbd> |
+| Percentage | Opens the choices **Fit**, 150%, 200%, 300% and 400% | <kbd>0</kbd> fits |
 | **Use as template** | Makes this the slide to copy. It reads **In use** when it already is, or when another template slide of the run has it | |
 | **Previous slide**, **Next slide**, number | Goes to another slide without choosing it | <kbd>←</kbd>, <kbd>→</kbd> |
 | **Text placeholders** | The placeholders found on this slide | |
@@ -57,4 +56,4 @@ Click **Preview**, or click the chosen slide once more.
 
 If a placeholder is missing from the list, check its braces in PowerPoint.
 
-The preview is drawn without PowerPoint and can differ a little from it. See [Preview](settings.md#preview) in the settings for missing fonts.
+The app draws the preview itself, without PowerPoint, so line breaks, shrunk text and some pictures (EMF, WMF) can look different. A font your computer lacks is replaced by another one.

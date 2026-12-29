@@ -104,6 +104,8 @@ internal static partial class Program
 			PrintMetadata();
 			SystemLogs.Prune(Path.GetDirectoryName(systemLog.Path)!, systemLog.Path, SystemLogs.Kept);
 			NameAndPaths.InitializeDirectories();
+			if (NameAndPaths.DeletePreviews() is { } kept)
+				Log.Warning(kept, "The slide previews of an earlier version could not be deleted.");
 
 			var database = new SqliteConnectionStringBuilder(NameAndPaths.RunsFolder.ConnectionString);
 			var damage = Registration.MigrateDatabase(database);

@@ -1,0 +1,166 @@
+/* other pages */
+[hidden] {
+  display: none !important;
+}
+.open {
+  margin-top: 22px;
+  max-width: 70ch;
+}
+.open ol {
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+}
+.open code {
+  font: 15px var(--mono);
+  background: var(--field);
+  padding: 3px 7px;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px 56px;
+  margin-top: 48px;
+}
+.story p {
+  font-size: 18px;
+  line-height: 1.65;
+  max-width: 62ch;
+}
+.story p + p {
+  margin-top: 16px;
+}
+.npo {
+  font-size: clamp(24px, 3.4vw, 40px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 36px 0;
+}
+.sup {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 32px;
+  align-items: center;
+  background: var(--field);
+  border-radius: 18px;
+  padding: clamp(22px, 4vw, 52px);
+  margin-bottom: 36px;
+}
+.sup p {
+  margin-top: 14px;
+  max-width: 66ch;
+}
+.sup .sig {
+  text-align: right;
+  font-style: italic;
+}
+.sup .cta {
+  margin-top: 22px;
+}
+.heart {
+  justify-self: center;
+  width: min(240px, 100%);
+  color: #1e90ff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.heart:hover {
+  transform: scale(1.14);
+}
+.heart svg {
+  display: block;
+  animation: beat 0.85s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  transform-origin: 50% 55%;
+}
+@keyframes beat {
+  0%,
+  28%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.16);
+  }
+  42% {
+    transform: scale(1.1);
+  }
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 20px 64px;
+  padding-block: 36px;
+  border-top: 1px solid var(--line);
+}
+.split p + p {
+  margin-top: 12px;
+}
+.split .cta {
+  margin-top: 20px;
+}
+/* The roles stand under the title, the people in line with the texts of the sections below. */
+.credits {
+  grid-template-columns: minmax(0, 1fr);
+}
+.credit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 16px 64px;
+  align-items: center;
+}
+.credit + .credit {
+  margin-top: 22px;
+}
+.credit > span {
+  color: var(--soft);
+}
+.credit a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  text-decoration: none;
+}
+.credit a:hover b {
+  text-decoration: underline;
+}
+.credit b,
+.credit small {
+  display: block;
+  line-height: 1.35;
+}
+.credit small {
+  font-size: 14px;
+  color: var(--soft);
+}
+/* The initials show until the picture is there, and when it does not come. */
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0b63e5;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+.face > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 560px) {
+  .credit {
+    grid-template-columns: minmax(0, 1fr) 216px;
+    column-gap: 16px;
+  }
+}

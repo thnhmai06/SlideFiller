@@ -48,12 +48,15 @@ export const tauriPlatform: Platform = {
   files: {
     pick: (ask) => window.bridgeFiles("pick", ask),
     pickFolder: (ask) => window.bridgeFiles("pickFolder", ask),
-    savePreview: (preview, name) => window.bridgeFiles("savePreview", preview, name),
     exportLogs: (name) => window.bridgeFiles("exportLogs", name),
     modified: (paths) => window.bridgeFiles("modified", paths),
     open: (path) => window.bridgeFiles("open", path),
     reveal: (path) => window.bridgeFiles("reveal", path),
-    previewUrl: (path) => `/__preview?path=${encodeURIComponent(path)}`,
+    async readTemplate(path) {
+      const file = await fetch(`/__template?path=${encodeURIComponent(path)}`);
+      if (!file.ok) throw new Error("not a template");
+      return file.arrayBuffer();
+    },
     readLog: (path, from) => window.bridgeFiles("readLog", path, from),
     onDrop(listener) {
       window.bridgeDrop = listener;

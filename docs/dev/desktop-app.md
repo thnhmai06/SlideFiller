@@ -38,9 +38,18 @@ src/i18n/        en and vi, one file for each feature
   16 ms (`pipe.rs`), because each delivery runs a script in the page and a run sends thousands of messages a second. The
   page shows a change that comes alone at once, and more of them at most every 100 ms (`lib/pace.ts`). What moves all the
   time, such as a progress bar, moves with `transform`: a new width lays the page out in every frame.
-- **Slide previews** are asked for one slide a request, two at a time, so each is shown as soon as it is drawn. A
-  skeleton fills the place of a picture until it arrives. A slide that cannot be drawn stays blank, with only the frames
-  of its picture shapes.
+- **The app draws the slides itself**, with `@aiden0z/pptx-renderer`, loaded with the first template. Rust hands it the
+  bytes (`read_template`, presentations only). `slide-decks.ts` reads each version of a file (path and time) once, counts its
+  uses and drops it with the last one; no timer keeps it. It draws one slide at a time, the one looked at first. Only slides
+  in view are drawn, and the strip behind the preview dialog is dropped while the dialog is open. A skeleton fills the place
+  until the slide is there; one that cannot be drawn says so, between the frames of its picture shapes. A read that failed,
+  as of a file that is still being saved, is not kept: the next draw reads again.
+- **A template is untrusted.** A slide lives in an `inert` shadow tree, its links have no address, external media is
+  blocked and what the file may unpack is limited (`pptx-deck.ts`). That limit goes by the sizes the file declares, so
+  `read_template` first unpacks every entry and refuses a file with one that is larger (`archive.rs`). The content security policy allows `blob:` images for
+  the pictures inside a slide.
+- **The zoom of the preview** stretches the drawn slide while the wheel or a pinch moves it and sets the real size once it
+  rests, which draws it sharp (`peek-zoom.ts`).
 - **The splash can be skipped at any time**, with a click or any key. The app already runs behind it, and its screens
   show skeletons until the daemon answers.
 - **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer (`busy` of
@@ -59,7 +68,7 @@ src/i18n/        en and vi, one file for each feature
 - **Columns are suggested by name.** The one named like the target comes first, then those that share the most letters with
   it. For a picture, the columns with a word such as *photo*, *ảnh* or *link* come before the latter (`isPictureColumn` in
   `features/create/draft.ts`). The words are listed in the user guide too, so change both.
-- **The save folder of a run starts empty**, and is empty again after each run. Without one nothing is compiled.
+- **The save folder of a run starts empty**, and is empty again after each run. Without one nothing is checked.
 - **Quitting goes through `services/leaving.ts`**, from the tray, the window and an update. It asks nothing: it stops
   the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the
   page, so there the Rust side tells the daemon (`Pipe::stop_daemon`).

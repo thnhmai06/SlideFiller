@@ -1,5 +1,5 @@
 ---
-title: Your first run
+title: Example
 ---
 
 In this tutorial you make staff cards for seven people in two teams. You end up with two presentations, one for each team.

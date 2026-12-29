@@ -38,7 +38,7 @@ const answers = {
   "document.workbook.summarize": () => ({ sheets: sheets(2) }),
   "document.template.summarize": () => ({ slides: [slide] }),
   "document.workbook.previewRows": () => ({ total: 32, rows: [{ row: 1, values: ["An", "a.png"] }] }),
-  "generation.compile": ({ recipe }: GenerationRequest) => ({
+  "generation.check": ({ recipe }: GenerationRequest) => ({
     problems: [],
     worksheets: recipe.mappings.flatMap(({ sources, template }) =>
       sources.map(({ workbook, worksheet }) => {
@@ -83,11 +83,6 @@ const TITLES: Record<string, string[]> = {
   "TheHocSinh.pptx": ["THẺ HỌC SINH"],
 };
 
-const picture = (title: string) =>
-  `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="960" height="540" fill="#fdf6e3"/><rect x="24" y="24" width="912" height="492" fill="none" stroke="#b58900" stroke-width="10"/><text x="480" y="150" font-size="64" text-anchor="middle" font-family="serif" fill="#7a1f1f">${title}</text></svg>`,
-  )}`;
-
 const schoolSlide = (index: number) => ({
   slide: index,
   width: 960,
@@ -105,8 +100,6 @@ const school = {
   "document.template.summarize": ({ path }: { path: string }) => ({
     slides: TITLES[fileName(path)].map((_, index) => schoolSlide(index + 1)),
   }),
-  "document.template.previewSlides": ({ path, slides }: { path: string; slides: number[] }) =>
-    slides.map((index) => ({ slide: index, path: picture(TITLES[fileName(path)][index - 1]), error: null })),
 };
 
 const box = (id: string, template: string, at: number, ...books: string[]): Box => ({
@@ -573,8 +566,6 @@ const lengthy = {
   ...school,
   "document.workbook.summarize": () => ({ sheets: [{ name: "10A1", rows: 42, headers: COLUMNS }] }),
   "document.template.summarize": () => ({ slides: [schoolSlide(1), schoolSlide(2), schoolSlide(3)] }),
-  "document.template.previewSlides": ({ slides }: { slides: number[] }) =>
-    slides.map((index) => ({ slide: index, path: picture("GIẤY KHEN"), error: null })),
 };
 const longPaths = () => [
   box("a", `${DEEP}/GiayKhen.pptx`, 1, `${DEEP}/KhoiLop10.xlsx`, `${LONG}/KhoiLop10.xlsx`, `${DEEP}/${LONG_BOOK}`),

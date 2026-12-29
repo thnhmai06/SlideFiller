@@ -61,21 +61,6 @@ public sealed class DocumentHandlerTests
 		result.Should().BeSameAs(summary);
 	}
 
-	/// <summary>The presentation and the slides reach the renderer unchanged.</summary>
-	[Fact]
-	public async Task Handle_RenderSlidePreviews_PassesTheSlidesToTheRenderer()
-	{
-		var presentation = new PresentationIdentifier("deck.pptx");
-		SlideIdentifier[] slides = [new(2), new(1)];
-		SlidePreview[] previews = [new(2, "2.png", null), new(1, null, new UnexpectedProblem("why"))];
-		var renderer = Substitute.For<ISlideRenderer>();
-		renderer.RenderAsync(presentation, slides, Ct).Returns(previews);
-
-		var result = await new RenderSlidePreviewsHandler(renderer).Handle(
-			new RenderSlidePreviews(presentation, slides), Ct);
-
-		result.Should().BeSameAs(previews);
-	}
 	/// <summary>A file that cannot be used fails the request with its problem.</summary>
 	[Fact]
 	public async Task Handle_UnusableWorkbook_ThrowsItsProblem()

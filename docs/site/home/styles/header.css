@@ -1,0 +1,259 @@
+/* top */
+.hero {
+  background: var(--hero);
+  color: var(--hero-ink);
+}
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  color: var(--ink);
+  padding-inline: max(5vw, 16px);
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  display: inline-block;
+}
+.logo > img {
+  height: var(--h, 50px);
+  width: auto;
+  display: inline-block;
+  vertical-align: top;
+}
+.top .logo {
+  margin-right: auto;
+  padding-block: 5px;
+}
+.top {
+  max-width: 1240px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px 26px;
+  padding-block: 8px;
+  flex-wrap: wrap;
+}
+.top a {
+  text-decoration: none;
+  font-weight: 500;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.top a:hover {
+  text-decoration: underline;
+}
+.top a[aria-current] {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.head {
+  padding-inline: max(5vw, 16px);
+}
+.say {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-block: clamp(24px, 3.2vw, 44px) clamp(22px, 2.6vw, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px 48px;
+  align-items: end;
+}
+.say p {
+  font-size: 19px;
+  line-height: 1.45;
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  margin-top: 18px;
+}
+.cta a:not(.btn) {
+  font-weight: 600;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* the logo of the app's top bar: the mark slides aside and the name comes out from behind it */
+.reveal span {
+  --h: 52px;
+  position: relative;
+  display: block;
+  width: calc(var(--h) * 1792 / 848);
+  height: var(--h);
+  overflow: hidden;
+}
+.reveal i {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.reveal i img,
+.reveal .mark {
+  position: absolute;
+  top: 0;
+  height: var(--h);
+  max-width: none;
+}
+.reveal i img {
+  left: 0;
+  width: calc(var(--h) * 814 / 848);
+  transform: translateX(calc(var(--h) * 978 / 848));
+}
+.reveal .mark {
+  left: 0;
+  width: calc(var(--h) * 978 / 848);
+}
+
+.ic {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+  fill: currentColor;
+  vertical-align: -0.28em;
+}
+.top a:not(.logo),
+.foot a,
+.cta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn .ic {
+  transition: transform 0.25s;
+}
+.btn:hover .ic {
+  transform: translateY(2px);
+}
+.hi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hi .ic {
+  color: #1e90ff;
+}
+.sheet .bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.lang .ic {
+  position: absolute;
+  left: 11px;
+  pointer-events: none;
+  width: 19px;
+  height: 19px;
+}
+.lang select {
+  appearance: none;
+  min-height: 42px;
+  padding: 0 34px 0 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    500 15px "Space Grotesk",
+    sans-serif;
+  cursor: pointer;
+}
+.lang select:hover {
+  border-color: #1e90ff;
+}
+.lang option {
+  background: var(--bg);
+  color: var(--ink);
+}
+.lang::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.ic.out {
+  width: 0.95em;
+  height: 0.95em;
+  opacity: 0.7;
+  margin-left: -1px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hole {
+  font: 500 0.88em var(--mono);
+  white-space: nowrap;
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--tint-ink);
+  border: 1px solid light-dark(#b9d9fb, #2f5075);
+}
+.who .hole {
+  font-size: clamp(10.5px, 1.05vw, 14px);
+  padding-inline: 0.3em;
+}
+.who tr.on .hole {
+  background: none;
+  color: inherit;
+  border-color: currentColor;
+}
+p em,
+li em {
+  font-style: italic;
+}
+.runs-on {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.os {
+  cursor: default;
+  display: inline-flex;
+}
+.os .ic {
+  width: 24px;
+  height: 24px;
+}
+.line {
+  display: block;
+  white-space: nowrap;
+  clip-path: inset(-0.14em -0.2em);
+}
+.line > span {
+  display: block;
+} /* the clip takes no room, so a line stands where it stays */
+
+#same {
+  position: relative;
+}
+.typed {
+  border-right: 0.07em solid #1e90ff;
+  animation: caret 0.8s steps(1) infinite;
+}
+.rest {
+  visibility: hidden;
+  margin-left: -0.07em;
+}

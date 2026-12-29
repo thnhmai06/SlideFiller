@@ -40,8 +40,7 @@ public static class NameAndPaths
 				Application.Name));
 
 	/// <summary>
-	///     Ensures that all required application directories exist on the disk, and drops the slide previews of the
-	///     last run.
+	///     Ensures that all required application directories exist on the disk.
 	/// </summary>
 	public static void InitializeDirectories()
 	{
@@ -51,8 +50,24 @@ public static class NameAndPaths
 		Directory.CreateDirectory(LogsFolder.RunsPath);
 		Directory.CreateDirectory(RunsFolder.CachePath);
 		Directory.CreateDirectory(RunsFolder.WorkingPath);
-		PreviewsFolder.Clear();
-		Directory.CreateDirectory(PreviewsFolder.FolderPath);
+	}
+
+	/// <summary>
+	///     Deletes the folder of the slide previews, which only earlier versions used.
+	/// </summary>
+	/// <returns>Why the folder, or a part of it, is still there; otherwise <see langword="null" />.</returns>
+	public static Exception? DeletePreviews()
+	{
+		try
+		{
+			var folder = Path.Combine(UserPath, "Previews");
+			if (Directory.Exists(folder)) Directory.Delete(folder, true);
+			return null;
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			return ex;
+		}
 	}
 
 	/// <summary>
@@ -118,30 +133,6 @@ public static class NameAndPaths
 
 		/// <summary>Gets the folder holding one sub-directory of work in progress per run.</summary>
 		public static string WorkingPath => Path.Combine(FolderPath, "Working");
-	}
-
-	/// <summary>
-	///     Provides the folder of the rendered slide previews, one sub-directory per presentation version.
-	/// </summary>
-	public static class PreviewsFolder
-	{
-		/// <summary>Gets the folder of the previews.</summary>
-		public static string FolderPath => Path.Combine(UserPath, "Previews");
-
-		/// <summary>
-		///     Deletes every stored preview, best-effort: a preview that cannot be removed is rendered again later.
-		/// </summary>
-		public static void Clear()
-		{
-			try
-			{
-				if (Directory.Exists(FolderPath)) Directory.Delete(FolderPath, true);
-			}
-			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-			{
-				_ = ex;
-			}
-		}
 	}
 
 	/// <summary>

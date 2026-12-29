@@ -7,6 +7,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 ### Added
 
 - **Settings > Diagnostics > Export logs** saves the logs of the app and of every run in one file, to attach to a bug report.
+- SlideFiller has a [home page](https://thnhmai06.github.io/SlideFiller/), with a download page for every system. The user
+  guide moved under it, to `/docs/`, and its old addresses lead there.
 
 ### Changed
 
@@ -16,16 +18,26 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   out over the value, and the format of the braces counted too.
 - A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The
   log still warns of it.
+- **User guide** in the app opens the guide itself, at its new address.
 - **Report a bug** opens a form with your version and system filled in.
 - **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays
   on if you changed a setting under **Appearance** in an earlier version.
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
 - The lists of **Add workbook** and **Add template file** show the folder of each file.
-- The previews of a template file are drawn faster: the file is opened once instead of once for each slide.
 - A run takes less memory, above all with a template slide of many shapes. A template file that is changed while a run is
   at work is read again only after the run has paused.
+- The app draws the previews of slides itself, so they appear sooner and stay sharp when zoomed. They can differ from
+  PowerPoint in other places than before.
+- The preview zooms from the whole slide up to 400%, also by pinching and double-clicking, and the percentage lists
+  ready-made levels.
 - When the network is lost, the slides made so far are saved at once, before the run waits for the network.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
+
+### Removed
+
+- The **Save** button of the preview, which saved the picture of a slide.
+- The **Preview** settings with the fallback font, and the preview pictures that earlier versions kept. They are deleted
+  the first time the app starts.
 
 ### Fixed
 

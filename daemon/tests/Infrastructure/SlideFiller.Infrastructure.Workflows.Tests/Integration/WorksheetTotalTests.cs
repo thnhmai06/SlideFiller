@@ -23,7 +23,7 @@ namespace SlideFiller.Infrastructure.Workflows.Tests.Integration;
 /// <summary>The rows a worksheet has to make, shown before it starts.</summary>
 public sealed class WorksheetTotalTests : IAsyncDisposable
 {
-	private readonly CompileFiles _files = new();
+	private readonly CheckFiles _files = new();
 	private readonly WorkflowTestHarness _harness = new();
 
 	private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -76,7 +76,7 @@ public sealed class WorksheetTotalTests : IAsyncDisposable
 	{
 		_harness.Settings.MaxConcurrentWorksheets = 1;
 		var book = _files.Workbook("book.xlsx", ("A", 3), ("B", 5));
-		var request = _files.Request(_files.Map(CompileFiles.Source(book, "A"), CompileFiles.Source(book, "B")));
+		var request = _files.Request(_files.Map(CheckFiles.Source(book, "A"), CheckFiles.Source(book, "B")));
 		_harness.PauseAfter(1);
 		var run = (await _harness.Service<IGenerator>().RunAsync(request)).Require();
 		await _harness.IdleAsync();

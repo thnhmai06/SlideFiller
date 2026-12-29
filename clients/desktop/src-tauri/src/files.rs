@@ -7,9 +7,9 @@ use std::{
     time::UNIX_EPOCH,
 };
 
-use crate::shell;
+use crate::{archive, shell};
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow, async_runtime::spawn_blocking};
+use tauri::{AppHandle, WebviewWindow, async_runtime::spawn_blocking, ipc::Response};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tauri_plugin_opener::OpenerExt;
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -19,9 +19,12 @@ use crate::folder;
 /// How much of a log one call reads, unless a single line is longer.
 pub const LOG_CAP: u64 = 4 * 1024 * 1024;
 
-const OPENABLE: [&str; 9] = [
-    "xls", "xlsx", "xltx", "xlsb", "csv", "tsv", "pptx", "potx", "ppsx",
-];
+/// The presentations that can be a template.
+const TEMPLATES: [&str; 3] = ["pptx", "potx", "ppsx"];
+const WORKBOOKS: [&str; 6] = ["xls", "xlsx", "xltx", "xlsb", "csv", "tsv"];
+
+/// The largest template that is read for its slides, far above any real one.
+pub const TEMPLATE_CAP: u64 = 512 * 1024 * 1024;
 
 /// What the page needs to know of the machine.
 #[derive(Serialize)]
@@ -56,19 +59,36 @@ fn inside(folder: &Path, path: &Path) -> io::Result<PathBuf> {
     }
 }
 
-/// The real path of a slide preview, refused unless it is one of the daemon.
-pub fn preview(user: &Path, preview: &Path) -> io::Result<PathBuf> {
-    inside(&user.join("Previews"), preview)
-}
-
 /// Whether the file may be opened in its program. A relative path could be an address, so it may not.
 pub fn openable(path: &Path) -> bool {
-    path.is_absolute()
-        && path.extension().is_some_and(|extension| {
-            OPENABLE
-                .iter()
-                .any(|known| extension.eq_ignore_ascii_case(known))
-        })
+    path.is_absolute() && (is_one_of(path, &WORKBOOKS) || is_one_of(path, &TEMPLATES))
+}
+
+fn is_one_of(path: &Path, extensions: &[&str]) -> bool {
+    path.extension().is_some_and(|extension| {
+        extensions
+            .iter()
+            .any(|known| extension.eq_ignore_ascii_case(known))
+    })
+}
+
+/// The bytes of a template, refused unless it is a presentation that is there and unpacks to what it says. The page
+/// asks with any path it likes, so the real path is judged too: a link with the name of a presentation may lead
+/// anywhere.
+pub fn template(path: &Path) -> io::Result<Vec<u8>> {
+    let refused = || io::Error::from(io::ErrorKind::PermissionDenied);
+    if !path.is_absolute() || !is_one_of(path, &TEMPLATES) {
+        return Err(refused());
+    }
+    let real = path.canonicalize()?;
+    // Asked before opening: opening a pipe would wait for someone to write into it.
+    let metadata = fs::metadata(&real)?;
+    if !is_one_of(&real, &TEMPLATES) || !metadata.is_file() || metadata.len() > TEMPLATE_CAP {
+        return Err(refused());
+    }
+    let bytes = fs::read(real)?;
+    archive::check(&bytes)?;
+    Ok(bytes)
 }
 
 /// The whole lines of a log from the byte `from` on, or from the start when the log is shorter than that.
@@ -224,25 +244,13 @@ pub async fn pick_folder(
     .await
 }
 
-/// Asks where to put a copy of a slide preview and makes it.
+/// [`template`] for the page, as bytes and not as a list of numbers.
 #[tauri::command]
-pub async fn save_preview(
-    window: WebviewWindow,
-    preview: PathBuf,
-    name: String,
-) -> Result<bool, String> {
-    blocking(move || {
-        let source = self::preview(folder::current(), &preview)?;
-        let dialog = window.dialog().file().set_parent(&window);
-        let dialog = dialog.set_file_name(name).add_filter("PNG", &["png"]);
-        let Some(target) = dialog.blocking_save_file() else {
-            return Ok(false);
-        };
-        let target = target.into_path().map_err(io::Error::other)?;
-        fs::copy(source, target).map(|_| true)
-    })
-    .await?
-    .map_err(|error: io::Error| error.to_string())
+pub async fn read_template(path: PathBuf) -> Result<Response, String> {
+    blocking(move || template(&path))
+        .await?
+        .map(Response::new)
+        .map_err(|error| error.to_string())
 }
 
 /// Asks where to put the packed logs and makes the file. Nothing: the user chose no place.

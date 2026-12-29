@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Page } from "@playwright/test";
 
@@ -18,7 +18,7 @@ export class TestFiles {
     mkdirSync(this.documents);
   }
 
-  /** Answers the next dialog: paths for `pick`, a path for `pickFolder`, `savePreview` and `exportLogs`. Without one it is closed. */
+  /** Answers the next dialog: paths for `pick`, a path for `pickFolder` and `exportLogs`. Without one it is closed. */
   next(answer: string | string[]): void {
     this.answers.push(answer);
   }
@@ -35,10 +35,11 @@ export class TestFiles {
     await this.page.exposeFunction("bridgeFiles", (call: keyof TestFiles["calls"], ...args: never[]) =>
       (this.calls[call] as (...args: never[]) => unknown)(...args),
     );
-    await this.page.route("**/__preview?*", (route) => {
+    // As the Rust command: a presentation that is there, and nothing else.
+    await this.page.route("**/__template?*", (route) => {
       const path = new URL(route.request().url()).searchParams.get("path") ?? "";
-      return this.inside("Previews", path)
-        ? route.fulfill({ path, contentType: "image/png" })
+      return /\.(pptx|potx|ppsx)$/i.test(path) && existsSync(path)
+        ? route.fulfill({ path, contentType: "application/octet-stream" })
         : route.fulfill({ status: 403 });
     });
   }
@@ -47,12 +48,6 @@ export class TestFiles {
     machine: () => ({ os: "linux", tray: true }),
     pick: () => this.answers.shift() ?? [],
     pickFolder: () => this.answers.shift() ?? null,
-    savePreview: (preview: string) => {
-      if (!this.inside("Previews", preview)) throw new Error("not a preview");
-      const target = this.answers.shift() as string | undefined;
-      if (target) copyFileSync(preview, target);
-      return !!target;
-    },
     // Packing is tested in Rust.
     exportLogs: () => this.answers.shift() ?? null,
     modified: (paths: string[]) =>

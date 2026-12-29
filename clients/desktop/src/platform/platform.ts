@@ -46,8 +46,6 @@ export interface Files {
   pick(ask: { title: string; kind: string; extensions: string[]; many?: boolean }): Promise<string[]>;
   /** Asks for a folder. `from` is the one shown first. */
   pickFolder(ask: { title: string; from?: string }): Promise<string | null>;
-  /** Asks where to put a copy of a slide preview and makes it. `false`: the user chose no place. */
-  savePreview(preview: string, name: string): Promise<boolean>;
   /** Asks where to put a ZIP file with the logs of the daemon and of every run, and makes it. `null`: no place was chosen. */
   exportLogs(name: string): Promise<string | null>;
   /** When each file was last written, in milliseconds, or `null` when it cannot be reached. */
@@ -56,8 +54,8 @@ export interface Files {
   open(path: string): Promise<void>;
   /** Shows a file in the file manager, or opens the folder when the path is one. */
   reveal(path: string): Promise<void>;
-  /** The address at which the page can show a slide preview. */
-  previewUrl(path: string): string;
+  /** The bytes of a template, to draw its slides. Any file but a presentation is refused. */
+  readTemplate(path: string): Promise<ArrayBuffer>;
   /** Reads a log from a byte on. `end` is the byte to go on from; a line that is not finished yet is left for then. */
   readLog(path: string, from: number): Promise<{ text: string; end: number }>;
   /** Tells when files are dragged over the window and dropped. Returns what stops it. */

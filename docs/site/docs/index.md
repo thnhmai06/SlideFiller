@@ -1,11 +1,9 @@
 ---
 slug: /
-title: Introduction
+title: Overview
 ---
 
-## Overview
-
-SlideFiller makes PowerPoint presentations from Excel workbooks. You design one slide, write placeholders such as `{{{Name}}}` where the data goes, and point SlideFiller at a workbook. Each row of the workbook becomes a slide, and each worksheet becomes a presentation.
+This guide covers SlideFiller from installing it to reading the results: how to prepare the workbook and the template, set up a run and follow it, and what each error and warning means.
 
 ![A workbook and a template go into SlideFiller, and each row comes out as a slide](/img/en/overview.png)
 
@@ -28,6 +26,6 @@ SlideFiller runs on Windows, macOS and Linux. It does not need Microsoft Office,
 
 ## First steps
 
-[Install the app](install.md), then follow [Your first run](first-run.md). It takes about ten minutes and comes with sample files.
+[Install the app](install.md), then follow the [example](first-run.md). It takes about ten minutes and comes with sample files.
 
 If something went wrong, look up the message in [Errors and warnings](errors.md).

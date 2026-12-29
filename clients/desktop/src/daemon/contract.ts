@@ -92,7 +92,7 @@ export type GenerationRequest = {
   recipe: { mappings: Mapping[] };
 };
 
-export type CompiledWorksheet = {
+export type CheckedWorksheet = {
   workbook: string;
   worksheet: string;
   presentation: string;
@@ -100,7 +100,7 @@ export type CompiledWorksheet = {
   problems: Problem[];
   warnings: Problem[];
 };
-export type Compilation = { problems: Problem[]; worksheets: CompiledWorksheet[] };
+export type CheckResult = { problems: Problem[]; worksheets: CheckedWorksheet[] };
 
 // #endregion
 
@@ -117,7 +117,6 @@ export type SlideSummary = {
   notePlaceholders: string[];
   shapes: ShapeSummary[];
 };
-export type SlidePreview = { slide: number; path: string | null; error: Problem | null };
 
 // #endregion
 
@@ -133,7 +132,6 @@ export type Settings = {
     /** 0: unlimited. */
     maxBytesPerSecond: number;
   };
-  preview: { fallbackFont: string };
   update: { autoUpdate: boolean };
 };
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -204,7 +202,7 @@ type ProblemData = {
   "Generation.NameMissing": object;
   "Generation.NameTaken": { name: string };
   "Generation.TemplateRepeated": OnSlide;
-  "Generation.CompileFailed": Compilation;
+  "Generation.CheckFailed": CheckResult;
   "Settings.OutOfRange": { fields: string[] };
   "Update.CheckFailed": object;
   "Update.DownloadFailed": object;
@@ -322,7 +320,7 @@ type Messages = {
   "run.worksheet.stop": [Worksheets, WorksheetOutcomes];
   "run.worksheet.delete": [Worksheets, WorksheetOutcomes];
   "run.worksheet.reorder": [{ run: Name; worksheets: WorksheetName[]; before: WorksheetName | null }, Outcome];
-  "generation.compile": [GenerationRequest, Compilation];
+  "generation.check": [GenerationRequest, CheckResult];
   "generation.run": [GenerationRequest, { run: Name }];
   "document.workbook.summarize": [WorkbookFile, { sheets: SheetSummary[] }];
   "document.workbook.previewRows": [
@@ -330,7 +328,6 @@ type Messages = {
     { total: number; rows: PreviewRow[] },
   ];
   "document.template.summarize": [{ path: string }, { slides: SlideSummary[] }];
-  "document.template.previewSlides": [{ path: string; slides: number[] }, SlidePreview[]];
   "settings.get": [Nothing, { revision: number; settings: Settings }];
   "settings.getDefaults": [Nothing, Settings];
   "settings.update": [DeepPartial<Settings>, Nothing];

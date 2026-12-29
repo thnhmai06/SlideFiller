@@ -20,14 +20,14 @@ using SlideFiller.Application.Generation.Services;
 
 namespace SlideFiller.Application.Generation.Handlers;
 
-/// <summary>Handles <see cref="CompileGeneration" />.</summary>
-public sealed class CompileGenerationHandler(ICompiler compiler)
-	: IRequestHandler<CompileGeneration, Compilation>
+/// <summary>Handles <see cref="CheckGeneration" />.</summary>
+public sealed class CheckGenerationHandler(IChecker checker)
+	: IRequestHandler<CheckGeneration, CheckResult>
 {
 	/// <inheritdoc />
-	public async ValueTask<Compilation> Handle(CompileGeneration request, CancellationToken ct)
+	public async ValueTask<CheckResult> Handle(CheckGeneration request, CancellationToken ct)
 	{
-		return await compiler.CompileAsync(request.Request, ct).ConfigureAwait(false);
+		return await checker.CheckAsync(request.Request, ct).ConfigureAwait(false);
 	}
 }
 

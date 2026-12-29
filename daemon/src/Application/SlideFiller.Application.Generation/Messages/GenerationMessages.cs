@@ -23,7 +23,7 @@ namespace SlideFiller.Application.Generation.Messages;
 
 /// <summary>Lists the files a request would give and what is in their way, without starting it.</summary>
 /// <param name="Request">What the user asks for.</param>
-public sealed record CompileGeneration(GenerationRequest Request) : IRequest<Compilation>;
+public sealed record CheckGeneration(GenerationRequest Request) : IRequest<CheckResult>;
 
 /// <summary>Starts a request as a run.</summary>
 /// <param name="Request">What the user asks for.</param>

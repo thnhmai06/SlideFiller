@@ -11,7 +11,7 @@ import { THEMES } from "@/services/preferences";
 import { useMirror, usePreferences, useServices, useWords } from "@/services/services";
 import type { useTheme } from "./theme";
 
-const DOCS = "https://thnhmai06.github.io/SlideFiller/";
+const DOCS = "https://thnhmai06.github.io/SlideFiller/docs/";
 
 type TopBarProps = {
   tab: Tab;
@@ -76,10 +76,7 @@ export function TopBar({ tab, dialog, theme, onTab, onDialog }: TopBarProps) {
         >
           <Icon name={`theme-${theme.theme}`} size={18} />
         </IconButton>
-        <IconButton
-          label={shell.docs}
-          onClick={() => void system.openPage(language === "en" ? DOCS : `${DOCS}${language}/`)}
-        >
+        <IconButton label={shell.docs} onClick={() => void system.openPage(`${DOCS}${language}/`)}>
           <Icon name="book-open" size={18} />
         </IconButton>
         <IconButton

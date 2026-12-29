@@ -52,7 +52,7 @@ public sealed class ProblemJsonConverterTests
 			var problem = (Problem)constructor.Invoke([
 				.. constructor.GetParameters().Select(p => p.ParameterType == typeof(string) ? "x" :
 					p.ParameterType == typeof(IReadOnlyList<Problem>) ? new Problem[] { new UnexpectedProblem("w") } :
-					p.ParameterType == typeof(IReadOnlyList<CompiledWorksheet>) ? new CompiledWorksheet[]
+					p.ParameterType == typeof(IReadOnlyList<CheckedWorksheet>) ? new CheckedWorksheet[]
 						{ new("w", "s", "o", 1, [new UnexpectedProblem("p")], []) } : (object)7)
 			]);
 

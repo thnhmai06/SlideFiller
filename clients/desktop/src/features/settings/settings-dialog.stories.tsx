@@ -14,7 +14,6 @@ const settings: Settings = {
     maxDownloadBytes: 52_428_800,
     maxBytesPerSecond: 0,
   },
-  preview: { fallbackFont: "Arial" },
   update: { autoUpdate: true },
 };
 const replies = {
@@ -71,7 +70,9 @@ export const Network: Story = {
     await expect(retries).toHaveValue(7);
     // Another window saves something: the draft stays.
     const now = services.mirror.getState().settings as Settings;
-    services.mirror.setState({ settings: { ...now, preview: { fallbackFont: "Inter" } } });
+    services.mirror.setState({
+      settings: { ...now, performance: { maxConcurrentWorksheets: now.performance.maxConcurrentWorksheets + 1 } },
+    });
     await waitFor(() => expect(canvas.getByText(/changed elsewhere/)).toBeVisible());
     await expect(retries).toHaveValue(7);
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));

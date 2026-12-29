@@ -7,7 +7,6 @@ export const settings: typeof en = {
   appearance: "Giao diện",
   network: "Mạng",
   performance: "Hiệu năng",
-  preview: "Xem trước",
   diagnostics: "Chẩn đoán",
   retry: "Thử lại",
   download: "Tải xuống",
@@ -50,10 +49,8 @@ export const settings: typeof en = {
 
   atOnce: "Số worksheet đồng thời",
   atOnceNote: "Số worksheet tối đa xử lý đồng thời. Tối thiểu 1.",
-  font: "Font thay thế",
-  fontNote: "Font thay thế cho font bị thiếu trên máy.",
 
-  folderNote: "Thư mục SlideFiller chứa mọi thứ ứng dụng lưu: cài đặt, lượt chạy, ảnh xem trước và nhật ký.",
+  folderNote: "Thư mục SlideFiller chứa mọi thứ ứng dụng lưu: cài đặt, lượt chạy và nhật ký.",
   copyPath: "Bấm để sao chép đường dẫn",
   copied: "Đã sao chép",
   openFolder: "Mở thư mục",

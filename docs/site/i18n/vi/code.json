@@ -360,5 +360,17 @@
   "theme.tags.tagsPageTitle": {
     "message": "Thẻ",
     "description": "The title of the tag list page"
+  },
+  "header.theme.light": {
+    "message": "Sáng",
+    "description": "The light theme"
+  },
+  "header.theme.dark": {
+    "message": "Tối",
+    "description": "The dark theme"
+  },
+  "header.theme.button": {
+    "message": "Giao diện: {now}. Bấm để chuyển sang {next}.",
+    "description": "The label of the theme button"
   }
 }

@@ -13,8 +13,12 @@ These limits were checked in the code and are accepted for now. Open an issue be
 - The names of the series and categories of a chart come from its data sheet and are not filled. The newer chart types
   (waterfall, treemap, funnel and the like) are copied as they are, titles included.
 - A filled SmartArt graphic keeps the text sizes and the layout of the template until someone edits it in PowerPoint.
-- The slide preview does not draw a SmartArt graphic of a file the daemon made: the Open XML SDK writes absolute part names,
-  and Syncfusion looks for relative ones. Both are allowed by the format, and templates from PowerPoint are drawn.
+- The slide preview is drawn by `@aiden0z/pptx-renderer`, not by PowerPoint: line breaks and shrunk text can differ, a font
+  the machine lacks is replaced by the web view's choice, and EMF and WMF pictures are only partly drawn.
+- A template over 512 MB, or one that unpacks to more than the limits of `pptx-deck.ts`, has no preview.
+- The pixel size of a picture in a template is not limited. A file of a few kilobytes with a 16000 × 16000 PNG makes the web
+  view of Linux decode more than 3 GB when the slide is shown; at 30000 × 30000 it shows a broken picture instead.
+- `read_template` reads any presentation the page names, not only the files the user picked.
 - A name used both as `{{{v}}}` and as a section `{{#v}}` in one text box can still print the name of a .NET type.
 - A dot in the name of a placeholder reads a property: `{{{S.T.T}}}` is offered as `S`. A column header with dots needs a
   placeholder without them.
@@ -25,7 +29,7 @@ These limits were checked in the code and are accepted for now. Open an issue be
   still give `Daemon.Failed`.
 - StreamJsonRpc sets no message-size limit; the pipe is protected only by `CurrentUserOnly`.
 - One daemon serves all copies of the app a user has. A copy opened while the daemon of another one runs shows the runs and the
-  daemon's settings of that one, and cannot show its slide previews and logs. The daemon ends 5 minutes after its last work.
+  daemon's settings of that one, and cannot show its logs. The daemon ends 5 minutes after its last work.
 - The lock of the daemon, the cache of the web view and the entries for notifications and the menu stay on the machine and do
   not go with a portable copy.
 - The draft of New is saved 0.3 seconds after an edit, and quitting does not wait for it, so the last edit before it can be lost.

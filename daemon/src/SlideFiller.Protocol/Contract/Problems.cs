@@ -58,11 +58,11 @@ public sealed record PictureSourceProblem(string Type, string Message, string? C
 public sealed record LinkProblem(string Type, string Message, string? Column, int? Status) : Problem(Type, Message);
 
 /// <summary>A run that was not started.</summary>
-public sealed record CompileProblem(
+public sealed record CheckProblem(
 	string Type,
 	string Message,
 	IReadOnlyList<Problem> Problems,
-	IReadOnlyList<CompiledWorksheet> Worksheets)
+	IReadOnlyList<CheckedWorksheet> Worksheets)
 	: Problem(Type, Message);
 
 /// <summary>Settings that are not allowed, named by their paths.</summary>

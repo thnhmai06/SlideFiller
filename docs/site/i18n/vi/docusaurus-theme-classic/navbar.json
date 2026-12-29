@@ -3,13 +3,17 @@
     "message": "SlideFiller",
     "description": "The title in the navbar"
   },
+  "item.label.About": {
+    "message": "Giới thiệu",
+    "description": "Navbar item with label About"
+  },
   "item.label.Download": {
     "message": "Tải về",
     "description": "Navbar item with label Download"
   },
-  "item.label.For developers": {
-    "message": "Dành cho nhà phát triển",
-    "description": "Navbar item with label For developers"
+  "item.label.Docs": {
+    "message": "Tài liệu",
+    "description": "Navbar item with label Docs"
   },
   "item.label.GitHub": {
     "message": "GitHub",

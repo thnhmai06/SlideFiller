@@ -91,7 +91,7 @@
     ],
     "before": null
   },
-  "generation.compile": {
+  "generation.check": {
     "name": "Điểm HK2",
     "saveFolder": "/out",
     "presentationType": "Pptx",
@@ -152,7 +152,7 @@
       ]
     }
   },
-  "generation.compile (nothing optional)": {
+  "generation.check (nothing optional)": {
     "name": "n",
     "saveFolder": "/out",
     "presentationType": "Ppsx",
@@ -216,13 +216,6 @@
   "document.template.summarize": {
     "path": "/in/Template.pptx"
   },
-  "document.template.previewSlides": {
-    "path": "/in/Template.pptx",
-    "slides": [
-      1,
-      3
-    ]
-  },
   "settings.get": {},
   "settings.getDefaults": {},
   "settings.update": {
@@ -244,9 +237,6 @@
     },
     "performance": {
       "maxConcurrentWorksheets": 3
-    },
-    "preview": {
-      "fallbackFont": "Arial"
     },
     "update": {
       "autoUpdate": false

@@ -4,8 +4,8 @@
   "scripts": {
     "start": "docusaurus start",
     "start:vi": "docusaurus start --locale vi",
-    "build": "docusaurus build",
-    "serve": "docusaurus serve",
+    "build": "bun scripts/build.ts",
+    "serve": "bun scripts/serve.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },

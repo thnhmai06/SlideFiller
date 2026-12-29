@@ -27,7 +27,7 @@ namespace SlideFiller.Infrastructure.Workflows.Tests.Integration;
 /// <summary>Tests of names, row numbers and missing names against real files.</summary>
 public sealed class NameAndRowTests : IAsyncDisposable
 {
-	private readonly CompileFiles _files = new();
+	private readonly CheckFiles _files = new();
 	private readonly WorkflowTestHarness _harness = new();
 
 	private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -39,14 +39,14 @@ public sealed class NameAndRowTests : IAsyncDisposable
 		_files.Dispose();
 	}
 
-	private Task<Compilation> CompileAsync(Mapping mapping)
+	private Task<CheckResult> CheckAsync(Mapping mapping)
 	{
-		return _harness.Service<ICompiler>().CompileAsync(_files.Request(mapping), Ct);
+		return _harness.Service<IChecker>().CheckAsync(_files.Request(mapping), Ct);
 	}
 
 	/// <summary>Equal workbook and worksheet names are numbered, past a file really called so.</summary>
 	[Fact]
-	public async Task CompileAsync_EqualNames_AreNumbered()
+	public async Task CheckAsync_EqualNames_AreNumbered()
 	{
 		Directory.CreateDirectory(Path.Combine(_files.Root, "a"));
 		Directory.CreateDirectory(Path.Combine(_files.Root, "b"));
@@ -54,9 +54,9 @@ public sealed class NameAndRowTests : IAsyncDisposable
 		var second = _files.Workbook(Path.Combine("b", "x.xlsx"), ("A", 1));
 		var real = _files.Workbook("X (1).xlsx", ("A", 1));
 
-		var sheets = (await CompileAsync(_files.Map(CompileFiles.Source(first, "A"),
-			CompileFiles.Source(first, "A"), CompileFiles.Source(second, "A"),
-			CompileFiles.Source(real, "A")))).Worksheets;
+		var sheets = (await CheckAsync(_files.Map(CheckFiles.Source(first, "A"),
+			CheckFiles.Source(first, "A"), CheckFiles.Source(second, "A"),
+			CheckFiles.Source(real, "A")))).Worksheets;
 
 		sheets.Select(sheet => $"{sheet.WorkbookName}/{sheet.Name}").Should()
 			.Equal("X/A", "X/A (1)", "x (2)/A", "X (1)/A");
@@ -68,7 +68,7 @@ public sealed class NameAndRowTests : IAsyncDisposable
 	public async Task Run_FilteredRows_AreNumberedAsInTheWorksheet()
 	{
 		var book = _files.Workbook("book.xlsx", ("A", 25));
-		var request = _files.Request(_files.Map(CompileFiles.Source(book, "A", new IndexRangeFilter(10, 20))));
+		var request = _files.Request(_files.Map(CheckFiles.Source(book, "A", new IndexRangeFilter(10, 20))));
 
 		var run = (await _harness.Service<IGenerator>().RunAsync(request)).Require();
 		await _harness.IdleAsync();
@@ -83,7 +83,7 @@ public sealed class NameAndRowTests : IAsyncDisposable
 	private Mapping AllMissing()
 	{
 		var book = _files.Write("twice.csv", "Provider,Provider\na,b\nc,d\n");
-		var source = CompileFiles.Source(book, "twice");
+		var source = CheckFiles.Source(book, "twice");
 		var text = new TextInstruction(new HashSet<string> { "Nope" },
 			[new ColumnIdentifier("Gone"), new ColumnIdentifier("Provider")]);
 		return _files.Map(source) with
@@ -105,9 +105,9 @@ public sealed class NameAndRowTests : IAsyncDisposable
 
 	/// <summary>Each missing name is warned of once and blocks nothing.</summary>
 	[Fact]
-	public async Task CompileAsync_MissingNames_WarnsOnceOfEach()
+	public async Task CheckAsync_MissingNames_WarnsOnceOfEach()
 	{
-		var sheet = (await CompileAsync(AllMissing())).Worksheets.Should().ContainSingle().Subject;
+		var sheet = (await CheckAsync(AllMissing())).Worksheets.Should().ContainSingle().Subject;
 
 		sheet.Problems.Should().BeEmpty();
 		sheet.Warnings.Select(warning => warning.GetType()).Should().BeEquivalentTo(Missing);

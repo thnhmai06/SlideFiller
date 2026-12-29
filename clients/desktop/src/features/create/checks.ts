@@ -1,4 +1,4 @@
-import type { CompiledWorksheet, Problem } from "@/daemon/contract";
+import type { CheckedWorksheet, Problem } from "@/daemon/contract";
 import {
   type Book,
   type Box,
@@ -21,8 +21,8 @@ export type Level = "block" | "warn";
 export type Step = 1 | 2 | 3 | 4 | 5;
 export const STEPS: Step[] = [1, 2, 3, 4, 5];
 
-/** What the daemon would do with one worksheet, from the last answer of `generation.compile`. */
-export type Entry = { book: string; sheet: string; result: CompiledWorksheet };
+/** What the daemon would do with one worksheet, from the last answer of `generation.check`. */
+export type Entry = { book: string; sheet: string; result: CheckedWorksheet };
 export const NO_ENTRIES: Entry[] = [];
 
 /** Told where the user can put it right, so step 5 does not repeat it. */
