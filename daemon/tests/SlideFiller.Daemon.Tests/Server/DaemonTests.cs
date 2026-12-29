@@ -38,7 +38,7 @@ using AllRowFilter = SlideFiller.Protocol.Contract.AllRowFilter;
 using AppLine = SlideFiller.Application.Logging.Models.LogLine;
 using AppPreview = SlideFiller.Application.Documents.Ports.SlidePreview;
 using AppRequest = SlideFiller.Application.Generation.Models.GenerationRequest;
-using CompileFailed = SlideFiller.Domain.Generation.Jobs.CompileFailed;
+using CheckFailed = SlideFiller.Domain.Generation.Jobs.CheckFailed;
 using WorksheetRef = SlideFiller.Protocol.Contract.WorksheetRef;
 using LogLine = SlideFiller.Protocol.Contract.LogLine;
 using Messages = SlideFiller.Application.Workflows.Messages;
@@ -253,19 +253,19 @@ public sealed class DaemonTests
 
 	/// <summary>A run that was not started comes back as its problem, with every file and what is in the way.</summary>
 	[Fact]
-	public async Task RunAsync_CompileFailed_ThrowsWithTheJobs()
+	public async Task RunAsync_CheckFailed_ThrowsWithTheJobs()
 	{
 		await using var daemon = DaemonHarness.Start();
 		await using var client = await daemon.ConnectAsync();
-		var job = new Domain.Generation.Jobs.CompiledWorksheet("/in/a.xlsx", "S", "/out/S.pptx", null,
+		var job = new Domain.Generation.Jobs.CheckedWorksheet("/in/a.xlsx", "S", "/out/S.pptx", null,
 			[new WorkbookProblem.NotFound("/in/a.xlsx")], []);
-		daemon.Port<IGenerator>().RunAsync(Arg.Any<AppRequest>()).Returns(new CompileFailed([new Domain.Generation.Jobs.GenerationProblem.NameTaken("x")], [job]));
+		daemon.Port<IGenerator>().RunAsync(Arg.Any<AppRequest>()).Returns(new CheckFailed([new Domain.Generation.Jobs.GenerationProblem.NameTaken("x")], [job]));
 
 		var act = () => client.Client.RunAsync(Request());
 
 		var error = (await act.Should().ThrowAsync<DaemonException>()).Which;
 		error.Code.Should().Be(RpcContract.HandlerFailed);
-		var problem = error.Problem.Should().BeOfType<CompileProblem>().Which;
+		var problem = error.Problem.Should().BeOfType<CheckProblem>().Which;
 		problem.Problems.Should().ContainSingle().Which.Should().BeOfType<NameProblem>().Which.Name.Should().Be("x");
 		var failed = problem.Worksheets.Should().ContainSingle().Which;
 		failed.Problems.Should().ContainSingle().Which.Should().BeOfType<PathProblem>()
@@ -315,7 +315,7 @@ public sealed class DaemonTests
 			() => client.DeleteRunsAsync(["a"]), () => client.ReorderRunsAsync(["a"], null),
 			() => client.PauseWorksheetsAsync([new WorksheetRef("a", "t", "b", "c")]), () => client.ResumeWorksheetsAsync([]),
 			() => client.StopWorksheetsAsync([]), () => client.DeleteWorksheetsAsync([]),
-			() => client.ReorderWorksheetsAsync("a", [new WorksheetName("t", "b", "c")], null), () => client.CompileAsync(Request(mapping)),
+			() => client.ReorderWorksheetsAsync("a", [new WorksheetName("t", "b", "c")], null), () => client.CheckAsync(Request(mapping)),
 			() => client.RunAsync(Request(mapping)), () => client.SummarizeWorkbookAsync(file),
 			() => client.PreviewRowsAsync(new RowsQuery(file, "S", filter)),
 			() => client.SummarizeTemplateAsync(template), () => client.PreviewSlidesAsync(template, [1]),

@@ -114,7 +114,7 @@
   ],
   "run.worksheet.delete": [],
   "run.worksheet.reorder": "NotAllowed",
-  "generation.compile": {
+  "generation.check": {
     "problems": [
       {
         "type": "Generation.NameTaken",

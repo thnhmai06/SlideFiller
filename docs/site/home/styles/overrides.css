@@ -1,0 +1,323 @@
+/* floors */
+.app,
+.get,
+.end {
+  background: var(--bg);
+}
+.end {
+  box-shadow: inset 0 1px var(--line);
+}
+.hero {
+  --btn: #ffc34d;
+  --btn-ink: #0b1247;
+}
+.zoom,
+.crop {
+  --ink: #fff;
+  --soft: #d6e2ff;
+  --field: #003399;
+  --line: #5f7fc4;
+  background: #003399;
+  color: #fff;
+}
+.crop .pick button {
+  background: #fff;
+  color: #0b1247;
+}
+:root .crop .pick button[aria-pressed="true"] {
+  background: #ffc34d;
+  color: #0b1247;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.crop .hi .ic {
+  color: #ffc34d;
+}
+.crop .who.auto {
+  border-color: #ffc34d;
+}
+.crop .res figure:last-child .box {
+  outline-color: #ffc34d;
+}
+.free {
+  --ink: #fff;
+  --soft: #d6e2ff;
+  --btn: #003399;
+  --btn-ink: #fff;
+  background: #0b63e5;
+  color: #fff;
+}
+.free .btn.plain {
+  background: #fff;
+  color: #0b1247;
+}
+.free :focus-visible {
+  outline-color: #fff;
+}
+.free .typed,
+.free .caret:not(:has(.typed))::after {
+  border-right-color: #fff;
+}
+/* focus: visible on every floor */
+.hero :focus-visible {
+  outline-color: #fff;
+}
+.hero .player :focus-visible,
+.hero .sheet :focus-visible {
+  outline-color: light-dark(#0b63e5, #fff);
+}
+.hero .sheet :focus-visible {
+  outline-color: #0b63e5;
+}
+.hero .track:focus-within {
+  outline-color: #0b63e5;
+}
+.who button:focus-visible {
+  outline-color: light-dark(#0b1247, #fff);
+}
+.who tr.on button:focus-visible {
+  outline-color: #fff;
+}
+/* filled text */
+.hole {
+  border-color: var(--tint);
+}
+.chip {
+  background: #0b63e5;
+  color: #fff;
+}
+.tbox mark {
+  color: #fff;
+  background: #0b63e5;
+  box-shadow: 0 0 0 1px #0b63e5;
+}
+.tbox mark.tag {
+  color: #0b1247;
+  background: #ffc34d;
+  box-shadow: 0 0 0 1px #ffc34d;
+}
+.tbox mark.rem {
+  color: #fff;
+  background: #3d4566;
+  box-shadow: 0 0 0 1px #3d4566;
+}
+.tbox mark.bad {
+  color: #fff;
+  background: #b3141d;
+  box-shadow: 0 0 0 1px #b3141d;
+}
+.tbox mark.pair {
+  box-shadow: 0 0 0 2px #0b1247;
+}
+/* title and award use the same two marks */
+.f1 {
+  color: light-dark(#0b63e5, #7db4ff);
+  text-decoration-color: #ffc34d;
+  text-decoration-thickness: 0.16em;
+}
+.f2 {
+  color: #0b1247;
+  background: #ffc34d;
+}
+.award .n {
+  color: #0b1247;
+  background: #ffc34d;
+  border-radius: 0.16em;
+  box-shadow: 0 0 0 0.1em #ffc34d;
+}
+.award .d {
+  color: #0b63e5;
+  text-decoration-color: #ffc34d;
+  text-decoration-thickness: 0.16em;
+}
+.who .model .hole,
+.who tr.on.model .hole {
+  background: #ffc34d;
+  border-color: #ffc34d;
+  color: #0b1247;
+}
+.who .model .hole i {
+  color: #0b1247;
+}
+.who .model .hole u {
+  color: #003399;
+}
+.who .model td:nth-child(2) .hole,
+.who tr.on.model td:nth-child(2) .hole {
+  background: #003399;
+  border-color: #003399;
+  color: #fff;
+}
+.who .model td:nth-child(3) .hole,
+.who tr.on.model td:nth-child(3) .hole {
+  background: #fff;
+  border-color: #b9d2ff;
+  color: #0b63e5;
+  text-decoration-color: #ffc34d;
+  text-decoration-thickness: 0.16em;
+}
+/* accents */
+.who tr.on,
+.who tr.on td {
+  color: var(--tint-ink);
+}
+/* blue icons and labels on the dark page or a dark panel */
+.hi .ic,
+.heart,
+.bind div > .ic {
+  color: light-dark(#0b63e5, #7db4ff);
+}
+.falls button .ic {
+  color: light-dark(#1e90ff, #7db4ff);
+}
+.flow label {
+  color: light-dark(#0c67cc, #7db4ff);
+}
+.falls > li.locked {
+  opacity: 0.6;
+}
+.falls ol li.next {
+  color: var(--ink);
+}
+
+.bind .goes b,
+.msg .main,
+.run #hold {
+  background: #0b63e5;
+}
+.bind,
+.player {
+  background: light-dark(#fff, #17214a);
+}
+.lang select:hover,
+.must .tries button:hover,
+.who.auto {
+  border-color: #0b63e5;
+}
+
+/* Without this the first margin below shows the page between the two navy sections. */
+.crop {
+  display: flow-root;
+}
+.zoom .zhead {
+  width: min(1240px, 100% - 2 * max(5vw, 16px));
+  margin-inline: auto;
+}
+/* The stage cuts the enlarged slide, so it never covers the words above. */
+.zoom .hold {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin-top: 16px;
+  padding-block: 24px;
+  min-height: min(340px, 48vh);
+}
+
+.run #hold[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: progress;
+}
+/* After a crash: the run waits for this button. */
+@media (prefers-reduced-motion: no-preference) {
+  .run #hold.due {
+    animation: due 1.8s ease-out infinite;
+  }
+}
+@keyframes due {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #1e90ff 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+/* The wall is low on narrow screens: the three messages have to fit inside it. */
+@media (max-width: 820px) {
+  .wall .msg {
+    gap: 6px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  .wall .sign {
+    width: 32px;
+    height: 32px;
+  }
+  .wall .msg b {
+    font-size: 17px;
+  }
+  .wall .msg small {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+  .wall .msg p {
+    line-height: 1.3;
+  }
+  .wall .msg .main {
+    margin-top: 0;
+    min-height: 40px;
+    padding-block: 6px;
+  }
+}
+/* The pause button and the paused wall. */
+.run #hold {
+  width: auto;
+  min-width: 148px;
+  height: 48px;
+  padding: 0 20px 0 16px;
+  border-radius: 24px;
+  border: 2px solid #0b63e5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.run #hold.quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--soft);
+}
+.held {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 10px 16px;
+  border-radius: 26px;
+  background: #fff;
+  color: #0b1247;
+  font-size: 18px;
+  font-weight: 700;
+  opacity: 0;
+  visibility: hidden;
+}
+.held .ic {
+  width: 24px;
+  height: 24px;
+}
+.wall.paused canvas {
+  filter: grayscale(0.75) brightness(0.55);
+}
+.wall.paused .held {
+  opacity: 1;
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .held {
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+}
+@media (max-width: 560px) {
+  .held {
+    font-size: 16px;
+    padding: 8px 16px 8px 12px;
+  }
+}

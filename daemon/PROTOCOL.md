@@ -278,25 +278,25 @@ type Crop =
 
 // One for each mapping and worksheet, in the order of the recipe.
 // The presentation is {saveFolder}/{template}/{workbook}/{worksheet}{ext}, with the names of the run tree.
-type CompiledWorksheet = {
+type CheckedWorksheet = {
   workbook: string, worksheet: string, presentation: string,
   rows: number | null,                                       // after the filter; null when unreadable
   problems: Problem[],                                       // block the run
   warnings: Problem[]                                        // do not
 }
-type Compilation = {
+type CheckResult = {
   problems: Problem[],                   // of the whole run: Generation.NameMissing, NameTaken, TemplateRepeated
-  worksheets: CompiledWorksheet[]
+  worksheets: CheckedWorksheet[]
 }
 
-generation.compile  GenerationRequest  ->  Compilation
+generation.check    GenerationRequest  ->  CheckResult
 generation.run      GenerationRequest  ->  { run: Name }
 ```
 
-- `generation.compile` answers "if I started now, which presentations would be made and what is in the way?". It creates nothing
+- `generation.check` answers "if I started now, which presentations would be made and what is in the way?". It creates nothing
   and remembers nothing. It returns one item for each chosen worksheet, in the order of the recipe, with all its problems.
-- `generation.run` compiles again, because files may have changed since. If any item has a problem, or the run has one, it starts
-  nothing and fails with `Generation.CompileFailed`, which carries both lists. Otherwise it starts the run and returns its
+- `generation.run` checks again, because files may have changed since. If any item has a problem, or the run has one, it starts
+  nothing and fails with `Generation.CheckFailed`, which carries both lists. Otherwise it starts the run and returns its
   name. Of two clients asking for one name, one gets it.
 - The daemon does not watch files or remember a form. It becomes responsible at `generation.run`, with the input it gets
   there.
@@ -463,7 +463,7 @@ When you connect, for the first time or again:
 2. Ask `run.list`, `settings.get`, `update.get` and `daemon.getInfo`.
 3. Draw from the answers, apply the kept events whose `revision` is larger, and drop the others.
 4. Read again the log files you have open.
-5. Repeat the compile you are showing.
+5. Repeat the check you are showing.
 6. Never send again a command whose answer you did not get.
 
 ```mermaid
@@ -494,7 +494,7 @@ A failed request answers a JSON-RPC error whose `data` is a `Problem`.
 type Problem = { type: string, message: string, ...data of the type }
 ```
 
-The same type is used for the error of a worksheet, for a finding of the compiler and in the log. A type you do not know still
+The same type is used for the error of a worksheet, for a finding of the checker and in the log. A type you do not know still
 has its `type` and `message`.
 
 | Type | Data | Meaning |
@@ -534,7 +534,7 @@ has its `type` and `message`.
 | `Generation.NameMissing` | | The run has no name |
 | `Generation.NameTaken` | `name` | A run of this name, or with the same folder, is there, or a deleted one has not stopped yet |
 | `Generation.TemplateRepeated` | `path`, `slide` | One template slide is in two mappings |
-| `Generation.CompileFailed` | `problems: Problem[]`, `worksheets: CompiledWorksheet[]` | The run was not started |
+| `Generation.CheckFailed` | `problems: Problem[]`, `worksheets: CheckedWorksheet[]` | The run was not started |
 | `Settings.OutOfRange` | `fields: string[]` | Values that are not allowed |
 | `Update.CheckFailed`, `Update.DownloadFailed` | | |
 | `Protocol.UnknownMessage`, `Protocol.InvalidBody` | | A mistake of the client |

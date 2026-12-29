@@ -39,7 +39,7 @@ The code is a modular monolith with one project per ring and module. Which proje
   runtime flag. A model a technology must implement declares its operations as synchronous `abstract` members
   (`Presentation.Save()`), with no body.
 - **Application is the runtime: what exists only while the system runs.** Live objects that wrap a Domain model (same
-  name, another namespace, exposed as `Model`) and add run state and hooks; services (`Runtime`, `Compiler`, `Updater`);
+  name, another namespace, exposed as `Model`) and add run state and hooks; services (`Runtime`, `Checker`, `Updater`);
   ports; messages, handlers and views.
 - **Infrastructure only implements Application ports that depend on a third-party library** (EF Core, Open XML SDK,
   NetVips, Serilog, Velopack, System.Text.Json). A service that needs no such library stays in Application.

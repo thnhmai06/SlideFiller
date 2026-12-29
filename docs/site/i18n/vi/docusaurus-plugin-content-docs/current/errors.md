@@ -182,7 +182,7 @@ Chọn tên khác, hoặc xóa lượt chạy cũ ở Tiến độ hay Kết qu�
 
 Hai slide mẫu của lượt chạy có cùng file và cùng slide. Chọn slide khác ở bước 1, hoặc bỏ một trong hai. Muốn điền một slide từ nhiều workbook, hãy thêm tất cả vào bước 2 của nó.
 
-### Có worksheet chưa tạo được {#generation-compilefailed}
+### Có worksheet chưa tạo được {#generation-checkfailed}
 
 Có gì đó đã thay đổi từ lần kiểm tra trước nên lượt chạy không bắt đầu. Bước 5 cho biết worksheet nào bị và vì sao.
 

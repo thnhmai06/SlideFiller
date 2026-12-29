@@ -45,7 +45,7 @@ export function stepServices({ language, slides = [slide(1), slide(2), slide(3)]
     replies: {
       "document.workbook.summarize": () => ({ sheets: [{ name: "Lop10A", rows: 32, headers: COLUMNS }] }),
       "document.template.summarize": () => (fails ? undefined : { slides }),
-      "generation.compile": () => ({ problems: [], worksheets: [] }),
+      "generation.check": () => ({ problems: [], worksheets: [] }),
     },
   });
   return { decorator };

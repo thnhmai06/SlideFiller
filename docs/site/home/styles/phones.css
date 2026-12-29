@@ -1,0 +1,339 @@
+/* ==== phones and tablets ==== */
+#menu {
+  display: none;
+}
+.wall {
+  scroll-margin: 90px 0 12px;
+}
+#menu path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#menu .cross,
+.nav.menu-open #menu .bars {
+  display: none;
+}
+.nav.menu-open #menu .cross {
+  display: inline;
+}
+#send {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--field);
+}
+#send .btn {
+  margin-top: 14px;
+}
+.handheld .sel,
+.handheld #best,
+.handheld #size {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .nav,
+  .nav .top {
+    position: sticky;
+  }
+  .nav .top {
+    position: static;
+    flex-wrap: nowrap;
+    gap: 0 16px;
+  }
+  .top a:not(.logo) .ic {
+    display: none;
+  }
+  .top .logo {
+    flex: none;
+    margin-right: auto;
+  }
+}
+@media (max-width: 699px) {
+  .nav {
+    position: sticky;
+  }
+  .nav .top {
+    flex-wrap: wrap;
+    gap: 0 4px;
+    padding-block: 6px;
+  }
+  .top .logo,
+  .top #theme,
+  .top .lang,
+  #menu {
+    order: 0;
+  }
+  #menu {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+  }
+  #menu .ic {
+    width: 26px;
+    height: 26px;
+  }
+  .top .lang select {
+    width: 62px;
+    padding: 0;
+    color: transparent;
+  }
+  .top .lang option {
+    color: var(--ink);
+  }
+  .top a:not(.logo) {
+    display: none;
+  }
+  .nav.menu-open {
+    margin-bottom: -208px;
+    box-shadow: 0 16px 30px rgb(11 18 71/0.25);
+  }
+  .nav.menu-open .top {
+    align-content: start;
+  }
+  .nav.menu-open .top a:not(.logo) {
+    display: flex;
+    order: 1;
+    flex: 0 0 100%;
+    min-height: 52px;
+    font-size: 18px;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 860px) {
+  /* hero: table, slide and player on one screen */
+  .stage .sheet td {
+    height: 38px;
+  }
+  .stage .sheet td.pic,
+  .stage .sheet td.pic * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Mustache: the result beside or right below what is typed */
+  .flow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .flow > div:nth-child(3) {
+    grid-area: 1/2 / span 2 / auto;
+  }
+  /* pictures: the choices beside the photo */
+  .lab {
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .lab > div:nth-child(2) {
+    display: contents;
+  }
+  .lab .ctl {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .lab .res {
+    grid-column: 1/-1;
+  }
+  .sup .heart {
+    order: -1;
+    width: 140px;
+  }
+  /* crash: the button right below the wall it changes, then the cases */
+  .crash .run {
+    order: 0;
+  }
+  .crash .key,
+  .crash .aside {
+    order: 0;
+  }
+  .crash .ask {
+    order: 1;
+    margin: 26px 0 12px;
+  }
+  .crash .falls {
+    order: 2;
+  }
+}
+@media (min-width: 561px) and (max-width: 860px) {
+  .steps {
+    gap: 28px;
+  }
+  .steps li,
+  .guide li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    align-content: center;
+  }
+  .steps li {
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+  .steps .art {
+    grid-area: 1/1 / span 4 / auto;
+    margin: 0;
+    max-width: none;
+  }
+  .steps h3 {
+    grid-area: 2/2;
+  }
+  .steps li > p {
+    grid-area: 3/2;
+  }
+  .guide li {
+    align-items: center;
+  }
+  #live {
+    max-width: 600px;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 560px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  } /* The result between the two that change it, so that it is on the screen with either. */
+  .flow > div:nth-child(3) {
+    grid-area: auto;
+    order: 1;
+  }
+  .flow > div:nth-child(2) {
+    order: 2;
+  }
+  .flow .grid > :nth-last-child(-n + 2) {
+    display: none;
+  }
+  .stage .sheet td,
+  .stage .sheet td :is(input, button) {
+    height: 42px;
+    min-height: 0;
+  }
+  .stage .sheet th:first-child {
+    width: 28px;
+  }
+  .stage .sheet .pic {
+    width: 27%;
+  }
+  .stage .sheet th:nth-child(2) {
+    width: 37%;
+  }
+  .must .pick button {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .must .pick {
+    gap: 6px;
+  }
+  .deck .bar,
+  .flow .sheet .bar {
+    padding-block: 6px;
+  }
+  .flow .page {
+    min-height: 0;
+    padding-block: 12px;
+  }
+  .flow .tbox,
+  .flow #out {
+    min-height: 64px;
+  }
+  .flow #tpl {
+    min-height: 64px;
+  }
+  .flow label,
+  .flow .t {
+    margin-bottom: 6px;
+  }
+  .flow .grid > * {
+    min-height: 32px;
+  }
+  /* The choices take the whole width, above the photo they change. */
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .lab .ctl {
+    order: -1;
+    gap: 18px;
+  }
+  .lab .src {
+    width: 160px;
+    justify-self: center;
+  }
+  .lab .pick {
+    gap: 10px;
+  }
+  .res {
+    gap: 14px;
+  }
+  .res figure {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  .res .box {
+    margin: 0;
+    max-width: 130px;
+  }
+  .res figcaption {
+    margin: 0;
+  }
+  .run {
+    gap: 8px 12px;
+  }
+  .run .n {
+    font-size: 17px;
+    order: 1;
+    flex: 0 0 100%;
+  }
+  .run #anew {
+    margin-left: auto;
+  }
+  .foot {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 28px;
+  }
+  .foot .logo,
+  .foot .copy {
+    grid-column: 1/-1;
+  }
+  .foot .logo {
+    margin-bottom: 8px;
+  }
+  .foot .copy {
+    margin-top: 12px;
+  }
+  .split a,
+  .sup a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #shot:not(.full):not(:fullscreen) {
+    overflow: visible;
+    margin-bottom: 64px;
+  }
+  #shot:not(.full):not(:fullscreen) video {
+    border-radius: 12px;
+  }
+  #shot:not(.full):not(:fullscreen) .film-keys {
+    left: 0;
+    bottom: -56px;
+  }
+}
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+.wall.paused {
+  cursor: pointer;
+}

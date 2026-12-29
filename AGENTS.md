@@ -91,9 +91,9 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
 - `.github/workflows/ci.yml` starts the tests, all at the same time: `daemon.yml` (C# only) and `desktop.yml` (Rust and
   TypeScript only), each when its code changed, and `integration.yml` with both together. A push is tested on Windows x64,
   Linux x64 and macOS arm64. A pull request that is ready for review, not a draft, is also tested on Windows arm64, Linux
-  arm64 and macOS x64. A release starts no tests, only the packaging. `docs.yml` tests and builds the user guide, and
-  publishes it from `main`. A change of `assets/` starts nothing. `daemon.yml` builds the solution in Release and runs its
-  test projects in parallel (`--report-trx`).
+  arm64 and macOS x64. A release starts no tests, only the packaging. `docs.yml` tests and builds the site (home page
+  and user guide) and publishes it from `main`. A change of `assets/` starts nothing. `daemon.yml` builds the solution in
+  Release and runs its test projects in parallel (`--report-trx`).
 - Only `main` and pull requests save the caches of cargo: the caches of a repository share 10 GB. NuGet has none, because
   loading it took longer than the restore.
 - **Syncfusion license**: only the slide previews use Syncfusion. The `GenerateLicenseKey` target in
@@ -124,11 +124,11 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   ├── Domain/                     — business rules, no I/O
 │   │   │   ├── Cloud, Images, Settings, Updates
 │   │   │   ├── Documents      presentations, workbooks, RowFilter, and the problems both can have
-│   │   │   ├── Generation     Recipes/ (the input of a run), Jobs/ (PresentationPlan, WorksheetState, CompiledWorksheet, output problems), Pictures/
+│   │   │   ├── Generation     Recipes/ (the input of a run), Jobs/ (PresentationPlan, WorksheetState, CheckedWorksheet, output problems), Pictures/
 │   │   │   └── Workflows      Workflows/ (Workflow, Queue), Jobs/ (Job, Job<TState>), Control/ (Status, Outcome)
 │   │   ├── Application/                — the runtime: live objects, services, ports, messages and handlers
 │   │   │   ├── Cloud, Documents, Images, Logging, Storage, Settings, Updates
-│   │   │   ├── Generation     Compiler, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
+│   │   │   ├── Generation     Checker, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
 │   │   │   └── Workflows      Runtime, live Workflow and Job/Job<TState>, store/codec/factory ports
 │   │   ├── Infrastructure/             — implementations of Application ports that depend on a third-party library
 │   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble, Syncfusion for previews), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
@@ -142,7 +142,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
 │   └── tools/ApplyCopyright/           — build-time tool (in the slnx, not a module)
 ├── .env(.example)                      — Syncfusion license and MCP key, GitHub Packages credentials (`.env` is git-ignored)
-├── docs/                               — `dev/` explains the code (Markdown), `site/` is the user guide (Docusaurus, en and vi)
+├── docs/                               — `dev/` explains the code (Markdown), `site/` is the website (home page, and the user guide in Docusaurus, en and vi)
 ├── CHANGELOG.md                        — what users notice, per version; the source of the release notes
 ├── assets/                             — logos and other artwork; the app and the daemon only hold links to them (`logo/icons` holds `app-icon.*` and what `bunx tauri icon` makes from `app-icon.svg`). Git on Windows needs the Developer Mode and `core.symlinks` for the links
 ├── clients/desktop/                    — Tauri 2 + Vite + React + TypeScript (Bun) UI; a client of the daemon, outside `daemon/`
@@ -171,7 +171,7 @@ the same commit. This file holds only the rules.
 | The ideas, the rings, problems, start and stop | [architecture.md](docs/dev/architecture.md) |
 | `Domain.Workflows`, `Application.Workflows`: queue, order, statuses | [workflows.md](docs/dev/workflows.md) |
 | `Server/`, `Protocol`, messages and events | [messages.md](docs/dev/messages.md), [PROTOCOL.md](daemon/PROTOCOL.md) |
-| `Application.Generation`: compiler, jobs, texts, pictures, network, recipe | [generation.md](docs/dev/generation.md) |
+| `Application.Generation`: checker, jobs, texts, pictures, network, recipe | [generation.md](docs/dev/generation.md) |
 | `Infrastructure.Documents`: reading, copying and saving files | [presentation-files.md](docs/dev/presentation-files.md) |
 | `Infrastructure.Images` | [images.md](docs/dev/images.md) |
 | Logs, database, stored JSON | [storage.md](docs/dev/storage.md) |
@@ -181,8 +181,8 @@ the same commit. This file holds only the rules.
 
 [common-changes.md](docs/dev/common-changes.md) lists every place a new message, problem, setting or table column has to reach.
 
-The user guide is in [`docs/site`](docs/site/README.md), in English and Vietnamese. A change a user notices updates both
-languages in the same pull request.
+The website is in [`docs/site`](docs/site/README.md): the home page, and the user guide in English and Vietnamese. A change a
+user notices updates the guide in both languages in the same pull request.
 
 ## Rules by area
 
@@ -196,7 +196,7 @@ registered breaks start-up.
 **Workflows.** Status, order and attempt have `internal` setters and are `Runtime`'s alone. A run is known by its name; never add
 an id, and never parse the name of a job. Names are compared with `Naming.Names`.
 
-**Generation.** What only the running job can find is the error of the job; everything else is found by the compiler. The count
+**Generation.** What only the running job can find is the error of the job; everything else is found by the checker. The count
 of the slides in the file is right, not the stored number. What another column or crop makes good is `Information`, what
 nothing makes good is one warning, blank cells included. One line of a log says one thing and never holds the value of a cell,
 not even the link of a picture: it names the column. The first chosen row is slide 1. Never look a slide up by index.
@@ -262,7 +262,7 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 | Infrastructure.Workflows | `AddWorkflowServices()` — `IWorkflowStore`, `IStateCodec` |
 | Infrastructure.Updates | `AddUpdateServices()` — `IUpdateSource` (`VelopackSource`) |
 | Application.Workflows | `AddWorkflowRuntime()` — `Runtime` |
-| Application.Generation | `AddGenerationApplication()` — `ICompiler`, `IGenerator`, `GenerationRunFactory`, image cache, text composer |
+| Application.Generation | `AddGenerationApplication()` — `IChecker`, `IGenerator`, `GenerationRunFactory`, image cache, text composer |
 | Application.Images | `AddImageApplication()` — `ICropper`, `IAnchorCropper` |
 | Application.Cloud | `AddCloudApplication()` — `ICloudClient`, `BandwidthLimiter` |
 | Application.Updates | `AddUpdateApplication()` — `Updater` |
@@ -327,7 +327,7 @@ split by object type only when it holds many files, and keep small folders flat.
 needs.
 
 - Application: `Ports/` (interfaces a third party implements: `IFileStore`, `IImageLoader`, `IWorkflowStore`),
-  `Services/` (runnable classes: `Runtime`, `Compiler`, `Generator`),
+  `Services/` (runnable classes: `Runtime`, `Checker`, `Generator`),
   `Logic/` (pure helpers and policies: `ImageSourcePolicy`, `TextComposer`), `Models/` (request/summary/progress data).
 - Infrastructure: `Adapters/` (wrappers of a library: `OpenXml*`, `Excel*`, `Vips*`, `YuNet*`), `Services/` (implementations of
   Application contracts), `Persistence/` (DbContext, repositories, `Migrations/`), `Serialization/` (JSON converters and

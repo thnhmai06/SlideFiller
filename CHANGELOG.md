@@ -7,6 +7,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 ### Added
 
 - **Settings > Diagnostics > Export logs** saves the logs of the app and of every run in one file, to attach to a bug report.
+- SlideFiller has a [home page](https://thnhmai06.github.io/SlideFiller/), with a download page for every system. The user
+  guide moved under it, to `/docs/`, and its old addresses lead there.
 
 ### Changed
 
@@ -14,6 +16,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   out over the value, and the format of the braces counted too.
 - A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The
   log still warns of it.
+- **User guide** in the app opens the guide itself, at its new address.
 - **Report a bug** opens a form with your version and system filled in.
 - **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays
   on if you changed a setting under **Appearance** in an earlier version.

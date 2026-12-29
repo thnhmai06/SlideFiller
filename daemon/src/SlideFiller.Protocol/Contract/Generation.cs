@@ -29,7 +29,7 @@ public enum ResultType
 	Ppsx
 }
 
-/// <summary>Everything the form holds: what to compile or run.</summary>
+/// <summary>Everything the form holds: what to check or run.</summary>
 public sealed record GenerationRequest(
 	string Name,
 	string SaveFolder,
@@ -120,18 +120,18 @@ public sealed record InterestCrop(InterestType InterestType) : Crop;
 
 #endregion
 
-#region Compile
+#region Check
 
 /// <summary>What a request would give.</summary>
 /// <param name="Problems">What is wrong with the whole run.</param>
 /// <param name="Worksheets">One entry for each chosen worksheet, in the order of the recipe.</param>
-public sealed record CompileResult(IReadOnlyList<Problem> Problems, IReadOnlyList<CompiledWorksheet> Worksheets);
+public sealed record CheckResult(IReadOnlyList<Problem> Problems, IReadOnlyList<CheckedWorksheet> Worksheets);
 
 /// <summary>The presentation a run would make and what is in the way.</summary>
 /// <param name="Rows">The rows left after the filter; <c>null</c> when the worksheet cannot be read.</param>
 /// <param name="Problems">What blocks the run.</param>
 /// <param name="Warnings">What does not.</param>
-public sealed record CompiledWorksheet(
+public sealed record CheckedWorksheet(
 	string Workbook,
 	string Worksheet,
 	string Presentation,

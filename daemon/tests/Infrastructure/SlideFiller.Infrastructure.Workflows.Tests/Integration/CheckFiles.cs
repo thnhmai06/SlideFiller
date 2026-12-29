@@ -3,7 +3,7 @@
  *
  * Solution: SlideFiller
  * Project: SlideFiller.Infrastructure.Workflows.Tests
- * File: CompileFiles.cs
+ * File: CheckFiles.cs
  *
  * This file is part of this solution.
  * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
@@ -26,11 +26,11 @@ using WorksheetSource = SlideFiller.Domain.Generation.Recipes.WorksheetSource;
 namespace SlideFiller.Infrastructure.Workflows.Tests.Integration;
 
 /// <summary>Small real files in a folder of their own, and requests that read them.</summary>
-internal sealed class CompileFiles : IDisposable
+internal sealed class CheckFiles : IDisposable
 {
-	public CompileFiles()
+	public CheckFiles()
 	{
-		Root = Directory.CreateTempSubdirectory("compile-").FullName;
+		Root = Directory.CreateTempSubdirectory("check-").FullName;
 		Template = Copy("Template.pptx");
 		Output = Path.Combine(Root, "out");
 	}

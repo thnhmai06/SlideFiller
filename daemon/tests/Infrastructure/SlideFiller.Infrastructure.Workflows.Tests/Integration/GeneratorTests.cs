@@ -29,7 +29,7 @@ namespace SlideFiller.Infrastructure.Workflows.Tests.Integration;
 /// <summary>Tests of starting runs from requests against the real runtime.</summary>
 public sealed class GeneratorTests : IAsyncDisposable
 {
-	private readonly CompileFiles _files = new();
+	private readonly CheckFiles _files = new();
 	private readonly WorkflowTestHarness _harness = new();
 
 	private IGenerator Generator => _harness.Service<IGenerator>();
@@ -46,8 +46,8 @@ public sealed class GeneratorTests : IAsyncDisposable
 	public async Task RunAsync_GoodRequest_StartsTheWorksheetsWithRecords()
 	{
 		var book = _files.Workbook("book.xlsx", ("A", 1), ("B", 0), ("C", 1));
-		var request = _files.Request(_files.Map(CompileFiles.Source(book, "A"), CompileFiles.Source(book, "B"),
-			CompileFiles.Source(book, "C")));
+		var request = _files.Request(_files.Map(CheckFiles.Source(book, "A"), CheckFiles.Source(book, "B"),
+			CheckFiles.Source(book, "C")));
 
 		var run = (await Generator.RunAsync(request)).Require();
 		await _harness.IdleAsync();
@@ -75,7 +75,7 @@ public sealed class GeneratorTests : IAsyncDisposable
 		}
 
 		var book = _files.Workbook("book.xlsx", ("A", 2));
-		var request = _files.Request(_files.Map(CompileFiles.Source(book, "A")) with
+		var request = _files.Request(_files.Map(CheckFiles.Source(book, "A")) with
 		{
 			Texts = [new TextInstruction(new HashSet<string> { "name" }, [new ColumnIdentifier("Provider")])],
 			FillNotes = fill
@@ -112,8 +112,8 @@ public sealed class GeneratorTests : IAsyncDisposable
 		File.Copy(_files.Template, plain, true);
 
 		(await Generator.RunAsync(_files.Request(
-			_files.Map(CompileFiles.Source(book, "A")) with { Texts = texts, FillNotes = true },
-			CompileFiles.Map(plain, 1, CompileFiles.Source(book, "B")) with { Texts = texts }))).Require();
+			_files.Map(CheckFiles.Source(book, "A")) with { Texts = texts, FillNotes = true },
+			CheckFiles.Map(plain, 1, CheckFiles.Source(book, "B")) with { Texts = texts }))).Require();
 		await _harness.IdleAsync();
 
 		Notes("Template", "A").Should().Contain("Say  to P2");
@@ -132,11 +132,11 @@ public sealed class GeneratorTests : IAsyncDisposable
 	public async Task RunAsync_Problem_StartsNothing()
 	{
 		var book = _files.Workbook("book.xlsx", ("A", 1));
-		var request = _files.Request(_files.Map(CompileFiles.Source(book, "A"), CompileFiles.Source(book, "Gone")));
+		var request = _files.Request(_files.Map(CheckFiles.Source(book, "A"), CheckFiles.Source(book, "Gone")));
 
 		var run = await Generator.RunAsync(request);
 
-		run.Problem.Should().BeOfType<CompileFailed>().Which.Worksheets.Should().HaveCount(2);
+		run.Problem.Should().BeOfType<CheckFailed>().Which.Worksheets.Should().HaveCount(2);
 		_harness.Runtime.All.Should().BeEmpty();
 	}
 
@@ -144,7 +144,7 @@ public sealed class GeneratorTests : IAsyncDisposable
 	[Fact]
 	public async Task RunAsync_ParallelRunsOntoOneOutput_StartsOne()
 	{
-		var request = _files.Request(_files.Map(CompileFiles.Source(_files.Workbook("book.xlsx", ("A", 1)), "A")));
+		var request = _files.Request(_files.Map(CheckFiles.Source(_files.Workbook("book.xlsx", ("A", 1)), "A")));
 		// The old result stays open elsewhere, so the run that starts cannot finish and keeps its output name.
 		var output = Path.Combine(_files.Output, "Template", "book", "A.pptx");
 		Directory.CreateDirectory(Path.GetDirectoryName(output)!);
@@ -157,7 +157,7 @@ public sealed class GeneratorTests : IAsyncDisposable
 
 		runs.Count(run => run.Value is not null).Should().Be(1);
 		runs.Where(run => run.Value is null).Should().AllSatisfy(run =>
-			run.Problem.Should().BeOfType<CompileFailed>().Which.Worksheets.Single().Problems.Should()
+			run.Problem.Should().BeOfType<CheckFailed>().Which.Worksheets.Single().Problems.Should()
 				.Equal(new PresentationProblem.UsedByAnotherRun(output)));
 		_harness.Runtime.All.Should().ContainSingle();
 	}
@@ -167,14 +167,14 @@ public sealed class GeneratorTests : IAsyncDisposable
 	public async Task RunAsync_SameNameAtOnce_OneIsRefused()
 	{
 		var book = _files.Workbook("book.xlsx", ("A", 1));
-		var request = _files.Request(_files.Map(CompileFiles.Source(book, "A")));
+		var request = _files.Request(_files.Map(CheckFiles.Source(book, "A")));
 
 		var results = await Task.WhenAll(Generator.RunAsync(request),
 			Generator.RunAsync(request with { Name = "RUN" }));
 		await _harness.IdleAsync();
 
 		results.Should().ContainSingle(result => result.Problem == null);
-		results.Single(result => result.Problem != null).Problem.Should().BeOfType<CompileFailed>()
+		results.Single(result => result.Problem != null).Problem.Should().BeOfType<CheckFailed>()
 			.Which.Problems.Should().ContainSingle().Which.Should().BeOfType<GenerationProblem.NameTaken>();
 	}
 }

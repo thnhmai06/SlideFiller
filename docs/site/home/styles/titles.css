@@ -1,0 +1,47 @@
+@keyframes caret {
+  50% {
+    border-color: transparent;
+  }
+}
+.caret:not(:has(.typed))::after {
+  content: "";
+  border-right: 0.07em solid #1e90ff;
+  margin-left: 0.08em;
+  animation: caret 0.8s steps(1) infinite;
+}
+
+.stuck::after,
+.stuck .typed {
+  animation: none !important;
+}
+/* the title about formats is itself a template: its two words come flying in and take the format of their place */
+.f1 {
+  color: light-dark(#0c67cc, #6cb6ff);
+  text-decoration: underline;
+  text-decoration-color: #e08a00;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.14em;
+  text-decoration-skip-ink: none;
+}
+.f2 {
+  font-style: italic;
+  color: var(--amber);
+  background: var(--amber-tint);
+  border-radius: 0.16em;
+  padding: 0 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ghost[hidden] {
+  display: none;
+}
+.chip:empty {
+  display: block;
+  width: 2.4em;
+  height: 1.15em;
+  border: 0.08em dashed #111b61;
+}
+.none {
+  font-style: italic;
+  opacity: 0.62;
+}

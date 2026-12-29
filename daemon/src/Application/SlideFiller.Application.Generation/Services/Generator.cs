@@ -24,15 +24,15 @@ namespace SlideFiller.Application.Generation.Services;
 /// <summary>Starts the run of a request that nothing blocks.</summary>
 public interface IGenerator
 {
-	/// <summary>Compiles a request again and starts its run.</summary>
+	/// <summary>Checks a request again and starts its run.</summary>
 	/// <param name="request">What the user asks for.</param>
-	/// <returns>The new run, or <see cref="CompileFailed" /> with what is in the way.</returns>
+	/// <returns>The new run, or <see cref="CheckFailed" /> with what is in the way.</returns>
 	Task<Result<string>> RunAsync(GenerationRequest request);
 }
 
 /// <inheritdoc cref="IGenerator" />
 internal sealed class Generator(
-	ICompiler compiler,
+	IChecker checker,
 	Runtime runtime,
 	GenerationRunFactory factory,
 	ILogger<Generator> logger) : IGenerator
@@ -46,11 +46,11 @@ internal sealed class Generator(
 		await _runLock.WaitAsync().ConfigureAwait(false);
 		try
 		{
-			var (problems, compiled) = await compiler.CompileAsync(request).ConfigureAwait(false);
-			if (problems.Count > 0 || compiled.Count == 0 || compiled.Any(job => job.Problems.Count > 0))
-				return new CompileFailed(problems, compiled);
+			var (problems, worksheets) = await checker.CheckAsync(request).ConfigureAwait(false);
+			if (problems.Count > 0 || worksheets.Count == 0 || worksheets.Any(job => job.Problems.Count > 0))
+				return new CheckFailed(problems, worksheets);
 
-			var outputs = PlanPresentations(request, compiled);
+			var outputs = PlanPresentations(request, worksheets);
 			var workflow = await runtime.StartAsync(factory.Create(new GenerationInput(request, outputs)))
 				.ConfigureAwait(false);
 			logger.LogInformation("Run {Run} started with {Count} worksheets.", workflow.Name,
@@ -64,7 +64,7 @@ internal sealed class Generator(
 	}
 
 	private static IReadOnlyList<PresentationPlan> PlanPresentations(GenerationRequest request,
-		IReadOnlyList<CompiledWorksheet> compiled)
+		IReadOnlyList<CheckedWorksheet> worksheets)
 	{
 		var chosen = request.Recipe.Mappings
 			.SelectMany(mapping => mapping.Sources.Select(source => (Mapping: mapping, Source: source)))
@@ -73,7 +73,7 @@ internal sealed class Generator(
 
 		return
 		[
-			.. chosen.Zip(compiled, templates).Where(item => item.Second.Rows != 0).Select(item =>
+			.. chosen.Zip(worksheets, templates).Where(item => item.Second.Rows != 0).Select(item =>
 			{
 				var ((mapping, source), sheet, template) = item;
 				return new PresentationPlan(source, mapping.Template, mapping.Texts, mapping.Images, sheet.Presentation,

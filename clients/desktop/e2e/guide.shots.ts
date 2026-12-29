@@ -9,7 +9,7 @@ import { expect, test } from "./test";
 const SITE = resolve(import.meta.dirname, "../../../docs/site/static");
 const README = resolve(import.meta.dirname, "../../../assets/readme");
 /** The files the guide offers. `GUIDE_SAMPLES` is a copy of them with other picture links, for when the site is not there. */
-const SAMPLES = process.env.GUIDE_SAMPLES ?? join(SITE, "samples");
+const SAMPLES = process.env.GUIDE_SAMPLES ?? join(SITE, "..", "samples");
 
 const VIEWPORT = { width: 1200, height: 860 };
 
@@ -29,6 +29,8 @@ const GUIDES = [
         ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
         ["Marcus Reed", "Illustrator", "Dublin", "https://…"],
       ],
+      title: "MEET THE TEAM",
+      emails: ["laura@example.com", "marcus@example.com"],
     },
   },
   {
@@ -46,6 +48,8 @@ const GUIDES = [
         ["Nguyễn Thu Hà", "Thiết kế sản phẩm", "Hà Nội", "https://…"],
         ["Trần Minh Đức", "Họa sĩ minh họa", "Huế", "https://…"],
       ],
+      title: "ĐỘI NGŨ",
+      emails: ["ha@example.com", "duc@example.com"],
     },
   },
 ];
@@ -58,6 +62,8 @@ const README_OVERVIEW: Overview = {
     ["Laura Bennett", "Product Designer", "Lisbon", "https://…"],
     ["Marcus Reed", "Software Engineer", "Toronto", "https://…"],
   ],
+  title: GUIDES[0].overview.title,
+  emails: GUIDES[0].overview.emails,
   template: join(README, "template-1.png"),
   slides: [join(README, "result-1.png"), join(README, "result-2.png")],
 };

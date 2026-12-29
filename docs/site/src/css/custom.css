@@ -1,4 +1,4 @@
-/* The colours of the logo. */
+/* The colours of the logo, and those, the type and the height of the home page's header. */
 :root {
   --ifm-color-primary: #0f6fd1;
   --ifm-color-primary-dark: #0e64bc;
@@ -7,7 +7,13 @@
   --ifm-color-primary-light: #107ae6;
   --ifm-color-primary-lighter: #1b84ef;
   --ifm-color-primary-lightest: #1e90ff;
-  --ifm-footer-background-color: #111b61;
+
+  --header-bg: #fff;
+  --header-ink: #0b1247;
+  --header-line: #b9d2ff;
+  --header-field: #e6f0ff;
+  --header-font: "Space Grotesk", system-ui, sans-serif;
+  --ifm-navbar-height: 79px;
 }
 
 [data-theme="dark"] {
@@ -18,10 +24,307 @@
   --ifm-color-primary-light: #6bb6ff;
   --ifm-color-primary-lighter: #7cbeff;
   --ifm-color-primary-lightest: #9dcfff;
+
+  --header-bg: #0b1020;
+  --header-ink: #fff;
+  --header-line: #33438a;
+  --header-field: #17214a;
+  /* White on the light blue of the dark theme is hard to read. */
+  --search-local-hit-active-color: #0b1247;
 }
 
 /* The pictures of the app are light and need an edge on both themes; badges do not. */
 .markdown img:not([src^="https://img.shields.io/"]) {
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 8px;
+}
+
+/* The header: the colours, type and sizes of the home page. */
+.navbar {
+  /* From edge to edge, the logo above the sidebar. */
+  padding: 0 20px;
+  background: var(--header-bg);
+  color: var(--header-ink);
+  border-bottom: 1px solid var(--header-line);
+  box-shadow: none;
+  font: 500 17px/1.55 var(--header-font);
+}
+
+.navbar__inner {
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 26px;
+}
+
+.navbar__brand {
+  height: 62px;
+  margin: 0 auto 0 0;
+  color: inherit;
+}
+
+.navbar__logo {
+  height: 52px;
+  margin: 0;
+}
+
+/* The name beside the mark is artwork too; the title stays for screen readers. */
+.navbar__title {
+  width: 50px;
+  height: 52px;
+  font-size: 0;
+  background: url("../../static/img/name.webp") center / contain no-repeat;
+}
+
+[data-theme="dark"] .navbar__title {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+.navbar__inner .navbar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  white-space: nowrap;
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+.navbar__inner .navbar__link:hover {
+  text-decoration: underline;
+}
+
+.navbar__inner .navbar__link--active {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* About and Download are pages of the same website, not other websites. */
+.navbar__link[target="_self"] svg,
+.menu__link[target="_self"] svg {
+  display: none;
+}
+
+/* The search box of the header would show through the open drawer. */
+.navbar-sidebar--show .header-search {
+  visibility: hidden;
+}
+
+.navbar__link svg {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.header-github::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.navbar__inner :focus-visible {
+  outline: 3px solid #1e90ff;
+  outline-offset: 2px;
+}
+
+.header-theme {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.header-theme:hover {
+  background: var(--header-field);
+}
+
+.header-theme svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.header-language {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.header-language svg {
+  position: absolute;
+  left: 11px;
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.header-language select {
+  appearance: none;
+  min-height: 42px;
+  padding: 0 34px 0 38px;
+  border: 1px solid var(--header-line);
+  border-radius: 10px;
+  background: var(--header-bg);
+  color: var(--header-ink);
+  font: 500 15px var(--header-font);
+  cursor: pointer;
+}
+
+.header-language select:hover {
+  border-color: #0b63e5;
+}
+
+.header-language option {
+  color: var(--header-ink);
+}
+
+.header-language::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+@media (min-width: 1101px) {
+  .header-search .navbar__search-input {
+    width: clamp(200px, 100vw - 960px, 280px);
+  }
+}
+
+.navbar__inner .navbar__toggle {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+
+.navbar__toggle svg {
+  width: 26px;
+  height: 26px;
+}
+
+@media (max-width: 1100px) {
+  /* The search box is its icon until it is used. */
+  .header-search .navbar__search-input {
+    width: 44px;
+    padding-right: 0;
+    cursor: pointer;
+  }
+
+  .header-search .navbar__search-input::placeholder {
+    color: transparent;
+  }
+
+  /* In use it lies over the bar, so that nothing moves out of the window. */
+  .header-search {
+    flex: none;
+    min-width: 60px;
+  }
+
+  .header-search:focus-within > .navbar__search {
+    position: fixed;
+    z-index: 1;
+    top: 18px;
+    right: 16px;
+    left: 16px;
+    padding: 0;
+  }
+
+  .header-search:focus-within span:has(> .navbar__search-input) {
+    display: block !important;
+  }
+
+  .header-search .navbar__search-input:focus {
+    width: 100%;
+    cursor: text;
+  }
+
+  .header-search .navbar__search-input:focus::placeholder {
+    color: var(--ifm-navbar-search-input-placeholder-color);
+  }
+
+  .header-search [class*="dropdownMenu"] {
+    right: auto !important;
+    left: 0 !important;
+    max-width: 100%;
+  }
+
+  .header-search kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .navbar__inner {
+    gap: 14px;
+  }
+
+  .header-github::before,
+  .navbar__link svg {
+    display: none;
+  }
+}
+
+@media (max-width: 996px) {
+  .navbar__inner .navbar__toggle {
+    display: grid;
+    place-items: center;
+  }
+
+  /* Infima hides the links here; the home page keeps them down to a phone. */
+  .navbar__inner {
+    gap: 11px;
+  }
+
+  .navbar__inner .navbar__item {
+    display: inline-flex;
+  }
+
+  .navbar__brand {
+    flex: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .header-language select {
+    width: 62px;
+    padding: 0;
+    color: transparent;
+  }
+}
+
+@media (max-width: 699px) {
+  :root {
+    --ifm-navbar-height: 75px;
+  }
+
+  .navbar__inner {
+    gap: 4px;
+  }
+
+  .navbar__inner .navbar__item {
+    display: none;
+  }
 }
