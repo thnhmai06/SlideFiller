@@ -10,6 +10,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- A run needs less memory, above all with many slides or with templates of many shapes. After a crash, the app shows
+  the slides that were already made, also those not yet saved, and keeps them when the run goes on. The daemon gives memory back once it has nothing to do.
 - A value takes the format of the first letter of the placeholder's name. Before, a placeholder with several formats shared them
   out over the value, and the format of the braces counted too.
 - A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The

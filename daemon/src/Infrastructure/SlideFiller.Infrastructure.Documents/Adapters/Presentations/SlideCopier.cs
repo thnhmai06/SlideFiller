@@ -57,14 +57,6 @@ internal sealed class SlideCopier(PresentationDocument target)
 			         .Where(extension => extension.Uri?.Value == CommentsExtension).ToList()) comments.Remove();
 	}
 
-	/// <summary>Whether the target has the layout, and the notes master, that the slide needs.</summary>
-	public bool CanCopy(SlidePart source)
-	{
-		return source.SlideLayoutPart is { } layout && Layout(layout.Uri) is not null
-		                                            && (source.NotesSlidePart?.NotesMasterPart is null
-		                                                || Presentation.NotesMasterPart is not null);
-	}
-
 	/// <summary>Names what <see cref="Copy" /> leaves out of a slide and its reader would miss.</summary>
 	/// <param name="slide">The slide to copy.</param>
 	public static IReadOnlyList<string> FindUncopyable(SlidePart slide)

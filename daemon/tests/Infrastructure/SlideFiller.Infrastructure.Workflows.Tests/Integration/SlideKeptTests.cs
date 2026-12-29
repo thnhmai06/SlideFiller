@@ -67,7 +67,7 @@ public sealed class SlideKeptTests : IDisposable
 	{
 		var template = Template();
 
-		var output = await RunAsync(template);
+		var (output, _) = await RunAsync(template, "Photo");
 
 		using var source = PresentationDocument.Open(template, false);
 		using var made = PresentationDocument.Open(output, false);
@@ -130,9 +130,41 @@ public sealed class SlideKeptTests : IDisposable
 		slides.Select(slide => slide.NotesSlidePart!.Uri).Should().OnlyHaveUniqueItems();
 	}
 
+	/// <summary>
+	///     A rule bound to shapes finds them as it did when the whole slide was read: one that has no picture is warned
+	///     about once and left alone, and of two shapes with one name the one with a picture is filled.
+	/// </summary>
+	[Fact]
+	public async Task Run_RuleOnShapesWithoutAPicture_WarnsOnceAndFillsTheOneThatHasOne()
+	{
+		var template = Template(TextShape(21, "Twin", "Stays") + Picture(22, "Twin", "rId3"));
+
+		var (output, log) = await RunAsync(template, "Photo", "Twin", "Site");
+
+		log.Split('\n').Count(line => line.Contains("Site")).Should().Be(1, log);
+		log.Split('\n').Should().NotContain(line => line.Contains("Twin") && line.Contains("Warning"), log);
+		using var source = PresentationDocument.Open(template, false);
+		using var made = PresentationDocument.Open(output, false);
+		var expected = Meaning(Slides(source)[0]);
+		foreach (var slide in Slides(made))
+		{
+			var actual = Meaning(slide);
+			Shape(actual, "Site").Should().Be(Shape(expected, "Site"));
+			var twins = Shapes(actual).Where(shape => NameOf(shape) == "Twin").ToList();
+			var before = Shapes(expected).Where(shape => NameOf(shape) == "Twin").ToList();
+			twins[0].ToString().Should().Be(before[0].ToString());
+			Embedded(twins[1]).Should().NotBe(Embedded(before[1]));
+		}
+	}
+
+	private static string Embedded(XElement shape)
+	{
+		return (string)shape.Descendants(A + "blip").Single().Attribute(XNamespace.Get(Relationship) + "embed")!;
+	}
+
 	#region Run
 
-	private async Task<string> RunAsync(string template)
+	private async Task<(string Output, string Log)> RunAsync(string template, params string[] pictured)
 	{
 		var photo = Path.Combine(_files.Root, "photo.png");
 		using (var black = NetVips.Image.Black(60, 40, 3))
@@ -151,16 +183,18 @@ public sealed class SlideKeptTests : IDisposable
 			TextInstructions = [new TextInstruction(new HashSet<string> { "name" }, [new ColumnIdentifier("name")])],
 			ImageInstructions =
 			[
-				new ImageInstruction(new HashSet<ShapeIdentifier> { new("Photo") }, [new ColumnIdentifier("photo")],
-					new ImageEditInstruction([new AnchorOption { Type = AnchorType.Image }]))
+				.. pictured.Select(shape => new ImageInstruction(new HashSet<ShapeIdentifier> { new(shape) },
+					[new ColumnIdentifier("photo")],
+					new ImageEditInstruction([new AnchorOption { Type = AnchorType.Image }])))
 			],
 			FillNotes = true,
 			AllowLocalPaths = true
 		};
 		var workflow = await harness.StartAsync([spec]);
 		await harness.IdleAsync();
-		workflow.Status.Should().Be(Status.Complete, harness.ReadLog(workflow.Name));
-		return output;
+		var log = harness.ReadLog(workflow.Name);
+		workflow.Status.Should().Be(Status.Complete, log);
+		return (output, log);
 	}
 
 	#endregion
@@ -256,7 +290,7 @@ public sealed class SlideKeptTests : IDisposable
 
 	#region Template
 
-	private string Template()
+	private string Template(string extra = "")
 	{
 		var path = _files.Copy("Layouts.pptx", "rich.pptx");
 		using var file = PresentationDocument.Open(path, true);
@@ -285,7 +319,7 @@ public sealed class SlideKeptTests : IDisposable
 			$"""<dgm:styleDef xmlns:dgm="{dgm}"><dgm:styleLbl name="node0"/></dgm:styleDef>""");
 		Feed(slide.AddNewPart<DiagramColorsPart>("rIdColors"), $"""<dgm:colorsDef xmlns:dgm="{dgm}"/>""");
 
-		Feed(slide, SlideXml());
+		Feed(slide, SlideXml().Replace("</p:spTree>", extra + "</p:spTree>"));
 		var notes = slide.NotesSlidePart!;
 		Feed(notes, Read(notes).Replace("Say " + Braced("speech") + " to", "Note"));
 		return path;

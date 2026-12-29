@@ -100,6 +100,9 @@ internal sealed class SlideSplit
 	public void Write(Stream target, P.Slide filled)
 	{
 		var shapes = filled.CommonSlideData!.ShapeTree!.ChildElements;
+		if (shapes.Count != _fixed.Length - 1)
+			throw new InvalidOperationException(
+				$"The slide has {shapes.Count} filled shapes, its template {_fixed.Length - 1}.");
 		using var buffer = new MemoryStream();
 		// The shapes are written inside a root that declares what the slide declares, so they do not declare it again.
 		using var writer = Writer(buffer);

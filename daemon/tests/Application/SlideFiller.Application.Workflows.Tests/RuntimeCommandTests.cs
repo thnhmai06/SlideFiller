@@ -46,6 +46,24 @@ public sealed class RuntimeCommandTests
 			.BeEquivalentTo([Status.Running, Status.Running, Status.Pending]);
 	}
 
+	/// <summary>The runtime says it is quiet once no job is at work, and not while another still is.</summary>
+	[Fact]
+	public async Task Pause_LastJobAtWork_RaisesQuietOnlyThen()
+	{
+		var host = new Host();
+		var run = await host.Start("A", "B");
+		var quiet = 0;
+		host.Runtime.Quiet += () => Interlocked.Increment(ref quiet);
+
+		host.Pause(run, "A");
+		await host.Becomes(run["A"], Status.Paused);
+		quiet.Should().Be(0);
+		host.Pause(run, "B");
+		await host.Runtime.WaitIdleAsync();
+
+		quiet.Should().Be(1);
+	}
+
 	/// <summary>Every command on a job of every status.</summary>
 	[Theory]
 	[InlineData(Status.Pending, "pause", Outcome.Accepted)]

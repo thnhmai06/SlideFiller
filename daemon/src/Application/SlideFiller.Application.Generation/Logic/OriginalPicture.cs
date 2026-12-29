@@ -146,3 +146,9 @@ internal static class OriginalPicture
 		}
 	}
 }
+
+/// <summary>A cut picture that waits in the working folder for its slide.</summary>
+/// <param name="Path">Where it waits.</param>
+/// <param name="Name">The name its slide links it under.</param>
+/// <param name="Area">The area of it that is shown.</param>
+internal sealed record StagedPicture(string Path, string Name, RectangleF Area);

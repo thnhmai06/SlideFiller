@@ -31,14 +31,18 @@ internal sealed class TemplateSample : ITemplateSample
 	private readonly Dictionary<int, (int Position, SlideSplit? Split)> _slides;
 
 	private TemplateSample(byte[] package, PresentationIdentifier identifier, ITemplateEngine templateEngine,
-		int slideCount, Dictionary<int, (int, SlideSplit?)> slides)
+		string version, int slideCount, Dictionary<int, (int, SlideSplit?)> slides)
 	{
+		Version = version;
 		_package = package;
 		_identifier = identifier;
 		_templateEngine = templateEngine;
 		SlideCount = slideCount;
 		_slides = slides;
 	}
+
+	/// <inheritdoc />
+	public string Version { get; }
 
 	/// <inheritdoc />
 	public int SlideCount { get; }
@@ -72,7 +76,7 @@ internal sealed class TemplateSample : ITemplateSample
 	}
 
 	/// <summary>Takes the sample out of a presentation, which is changed by it.</summary>
-	public static TemplateSample Take(OpenXmlPresentation presentation, IReadOnlyCollection<int> slides,
+	public static TemplateSample Take(OpenXmlPresentation presentation, string version, IReadOnlyCollection<int> slides,
 		ITemplateEngine templateEngine)
 	{
 		var count = presentation.SlideCount;
@@ -87,6 +91,6 @@ internal sealed class TemplateSample : ITemplateSample
 
 		using var package = new MemoryStream();
 		presentation.Save(package);
-		return new TemplateSample(package.ToArray(), presentation.Identifier, templateEngine, count, taken);
+		return new TemplateSample(package.ToArray(), presentation.Identifier, templateEngine, version, count, taken);
 	}
 }

@@ -67,6 +67,16 @@ internal sealed class OpenXmlPresentation(
 
 	public override int SlideCount => _count ??= SlideIds.Elements<P.SlideId>().Count();
 
+	protected override void Release(ReadOnlySlide slide)
+	{
+		var part = ((OpenXmlSlide)slide).Core;
+		// Unloading a tree drops what was changed in it.
+		if (part.OpenXmlPackage.FileOpenAccess != FileAccess.Read) return;
+
+		foreach (var read in OpenXmlSlide.WrittenParts(part).Append(part).Where(read => read.IsRootElementLoaded))
+			read.UnloadRootElement();
+	}
+
 	public override IEnumerable<Slide> Slides
 	{
 		get
@@ -145,12 +155,32 @@ internal sealed class OpenXmlPresentation(
 		_packAt = SlideCount + Math.Max(SlidesPerPack, SlideCount / 4);
 	}
 
-	public override bool Accepts(ReadOnlySlide slide)
+	public override void RemoveSlideAt(int index)
 	{
-		return _copier.CanCopy(((OpenXmlSlide)slide).Core);
+		var media = Remove(index);
+		// Unlike other parts, media stays in the file when nothing refers to it any more.
+		foreach (var unused in media.Where(part => !part.GetDataPartReferenceRelationships().Any()))
+			document.DeletePart(unused);
 	}
 
-	public override void RemoveSlideAt(int index)
+	/// <summary>
+	///     Takes the last slide out as zip entries. Its media stays, because the next copy shows the same.
+	/// </summary>
+	internal void TakeLast(SlideHarvest harvest, int number, Action<HarvestedSlide> keep)
+	{
+		var index = SlideCount - 1;
+		var slide = SlidePartAt(index);
+		Action<Stream>? write = null;
+		if (_unwritten is var (part, split) && part == slide) write = target => split.Write(target, part.Slide!);
+		keep(harvest.Take(slide, number, write));
+		// Deleting a part does not let its tree go.
+		foreach (var held in slide.Parts.Select(pair => pair.OpenXmlPart).Where(held => held is not SlideLayoutPart)
+			         .Append(slide))
+			held.UnloadRootElement();
+		Remove(index);
+	}
+
+	private List<DataPart> Remove(int index)
 	{
 		var id = SlideIds.Elements<P.SlideId>().ElementAt(index);
 		var slide = Part.GetPartById(id.RelationshipId!);
@@ -172,10 +202,7 @@ internal sealed class OpenXmlPresentation(
 		if (SlideCount == 0)
 			Part.DeleteParts(Part.Parts.Select(pair => pair.OpenXmlPart)
 				.Where(part => part is CommentAuthorsPart or PowerPointAuthorsPart).ToList());
-
-		// Unlike other parts, media stays in the file when nothing refers to it any more.
-		foreach (var unused in media.Where(part => !part.GetDataPartReferenceRelationships().Any()))
-			document.DeletePart(unused);
+		return media;
 	}
 
 	#endregion

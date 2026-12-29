@@ -633,6 +633,142 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 
 	#endregion
 
+	#region Waiting slides
+
+	private static string SpoolOf(WorkflowTestHarness.SteppedStore saves)
+	{
+		return Path.Combine(saves.Folder, "slides.tmp");
+	}
+
+	/// <summary>
+	///     A process that dies before or after a finished slide is set aside, or before or after a save, gives each record
+	///     once and in order when it goes on.
+	/// </summary>
+	/// <param name="point">Where the process dies.</param>
+	/// <param name="number">The slide or the save it dies at.</param>
+	[Theory]
+	[InlineData("beforeKeep", 1)]
+	[InlineData("afterKeep", 1)]
+	[InlineData("beforeKeep", 6)]
+	[InlineData("afterKeep", 6)]
+	[InlineData("afterKeep", 12)]
+	[InlineData("beforeSave", 1)]
+	[InlineData("beforeSave", 2)]
+	[InlineData("afterSave", 2)]
+	[InlineData("beforeSave", 3)]
+	public async Task Resume_DiedAroundASlideOrASave_GivesEveryRecordOnce(string point, int number)
+	{
+		var (first, id) = await CrashAsync(saves =>
+		{
+			Action<int> die = at =>
+			{
+				if (at == number) throw new CrashException();
+			};
+			if (point == "beforeKeep") saves.BeforeKeep = die;
+			else if (point == "afterKeep") saves.AfterKeep = die;
+			else if (point == "beforeSave") saves.Before = die;
+			else saves.After = die;
+		}, 4);
+		await using var _ = first;
+
+		var (second, job) = await ResumeAsync(first, id);
+		await using var __ = second;
+
+		await ShouldHaveResult(second, job, Names(1, 12));
+	}
+
+	/// <summary>
+	///     After a crash the number of slides shown includes those that wait, the stored one does not, and a spool that
+	///     was cut off or damaged loses only its slides from there on.
+	/// </summary>
+	/// <param name="damage">What happens to the spool after the process died.</param>
+	/// <param name="shown">The slides shown at start-up.</param>
+	[Theory]
+	[InlineData("none", 7)]
+	[InlineData("cut", 6)]
+	[InlineData("flipped", 4)]
+	public async Task Recover_SlidesWaiting_ShowsThemAndGoesOnAfterTheWholeOnes(string damage, int shown)
+	{
+		var (first, id) = await CrashAsync(saves => saves.AfterKeep = at =>
+		{
+			if (at == 7) throw new CrashException();
+		}, 4);
+		await using var _ = first;
+		StateOf(first, id).Saved.Should().Be(4);
+		var spool = SpoolOf(first.Saves);
+		var bytes = await File.ReadAllBytesAsync(spool, Ct);
+		if (damage == "cut") await File.WriteAllBytesAsync(spool, bytes[..^5], Ct);
+		if (damage == "flipped")
+		{
+			// In the first record after the header, which is that of slide 5.
+			var header = 8 + BitConverter.ToInt32(bytes);
+			bytes[header + 20] ^= 1;
+			await File.WriteAllBytesAsync(spool, bytes, Ct);
+		}
+
+		var harness = WorkflowTestHarness.OpenRecoveredOn(first);
+		await using var __ = harness;
+		harness.Events.Paced = false;
+		await harness.Runtime.RecoverAsync(Ct);
+		var job = ((GenerationRun)harness.Find(id)!).Worksheets[0];
+
+		job.Shown.Current.Should().Be(shown);
+		StateOf(harness, id).Saved.Should().Be(4);
+		await ResumeAsync(harness, job);
+		await ShouldHaveResult(harness, job, Names(1, 12));
+	}
+
+	/// <summary>Slides that wait from before an edit of the user to the file are made again.</summary>
+	[Fact]
+	public async Task Resume_SlideRemovedByTheUserWhileSlidesWait_MakesThemAgain()
+	{
+		var (first, id) = await CrashAsync(saves => saves.AfterKeep = at =>
+		{
+			if (at == 6) throw new CrashException();
+		}, 4);
+		await using var _ = first;
+		using (var presentation = await first.OpenForEditAsync(_files.Output))
+		{
+			presentation.RemoveSlideAt(3);
+			presentation.Save();
+		}
+
+		var (second, job) = await ResumeAsync(first, id);
+		await using var __ = second;
+
+		await ShouldHaveResult(second, job, Names(1, 12));
+	}
+
+	/// <summary>A process that dies after a save, before the spool was emptied, adds no slide twice.</summary>
+	[Fact]
+	public async Task Resume_SpoolLeftAfterItsSave_AddsNothingTwice()
+	{
+		var path = string.Empty;
+		byte[] spool = [];
+		var (first, id) = await CrashAsync(saves =>
+		{
+			saves.Before = at =>
+			{
+				if (at == 2) spool = File.ReadAllBytes(path = SpoolOf(saves));
+			};
+			saves.After = at =>
+			{
+				if (at != 2) return;
+				File.WriteAllBytes(path, spool);
+				throw new CrashException();
+			};
+		}, 4);
+		await using var _ = first;
+		spool.Should().NotBeEmpty();
+
+		var (second, job) = await ResumeAsync(first, id);
+		await using var __ = second;
+
+		await ShouldHaveResult(second, job, Names(1, 12));
+	}
+
+	#endregion
+
 	#region Helpers
 
 	private static ImageInstruction[] Pictures(params string[] columns)

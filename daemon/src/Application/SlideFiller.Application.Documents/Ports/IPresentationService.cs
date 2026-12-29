@@ -67,6 +67,9 @@ public interface IPresentationService
 /// </summary>
 public interface ITemplateSample : IDisposable
 {
+	/// <summary>Differs when the file the sample was taken of differs.</summary>
+	string Version { get; }
+
 	/// <summary>The number of slides of the template.</summary>
 	int SlideCount { get; }
 

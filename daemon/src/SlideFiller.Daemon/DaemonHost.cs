@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Settings.Ports;
@@ -43,6 +44,7 @@ internal static class DaemonHost
 		var runtime = services.GetRequiredService<Runtime>();
 		var server = services.GetRequiredService<DaemonServer>();
 		var time = services.GetRequiredService<TimeProvider>();
+		runtime.Quiet += () => _ = Task.Run(() => GiveBack(runtime));
 
 		await services.GetRequiredService<ISettingManager>().Load().ConfigureAwait(false);
 		if (await runtime.RecoverAsync(stop).ConfigureAwait(false)) runtime.DeleteOrphans();
@@ -90,5 +92,14 @@ internal static class DaemonHost
 				log.Detach();
 			}
 		}
+	}
+
+	// A daemon that has nothing to do would otherwise keep what its runs needed. Never while a run works.
+	private static void GiveBack(Runtime runtime)
+	{
+		if (!runtime.WaitIdleAsync().IsCompleted) return;
+
+		GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+		GC.Collect(2, GCCollectionMode.Aggressive, true, true);
 	}
 }

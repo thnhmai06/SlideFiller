@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Security.Cryptography;
 using DocumentFormat.OpenXml.Packaging;
 using SlideFiller.Application.Documents.Ports;
 using SlideFiller.Domain.Documents.Presentations;
@@ -80,8 +81,11 @@ internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine,
 
 		// Slides are taken out of it, so it needs a stream that can grow.
 		var content = new MemoryStream();
+		string version;
 		using (file)
 		{
+			version = Convert.ToHexStringLower(SHA256.HashData(file));
+			file.Position = 0;
 			file.CopyTo(content);
 		}
 
@@ -91,7 +95,7 @@ internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine,
 		try
 		{
 			using var presentation = (OpenXmlPresentation)loaded;
-			return TemplateSample.Take(presentation, slides, templateEngine);
+			return TemplateSample.Take(presentation, version, slides, templateEngine);
 		}
 		// The parts are only parsed when they are read.
 		catch (Exception ex) when (IsDamage(ex))

@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 /*
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
@@ -75,6 +76,34 @@ public sealed class SlideCopyIntegrationTests : IDisposable
 		using var file = PresentationDocument.Open(output, false);
 		file.PresentationPart!.SlideParts.Should().HaveCount(7);
 		Errors(file).Except(Errors(template)).Should().BeEmpty("only the errors of the template itself may remain");
+	}
+
+	/// <summary>A slide that has no shape tree to split is copied as a whole.</summary>
+	[Fact]
+	public async Task SampleTemplate_SlideWithoutAShapeTree_IsCopiedWhole()
+	{
+		var template = Template("Layouts.pptx", file =>
+		{
+			var slide = Slides(file)[0];
+			slide.Slide = new P.Slide(new P.CommonSlideData { Name = "Bare" }, new P.Transition(new P.FadeTransition()));
+		});
+		using var sample = (await _service.SampleTemplateAsync(new PresentationIdentifier(template), [1], Ct)).Require();
+		var output = Path.Combine(_folder, "whole.pptx");
+
+		using (var reading = sample.OpenSlide(1))
+		using (var presentation = sample.CreatePresentation())
+		{
+			reading.Slide.Shapes.Should().BeEmpty();
+			presentation.AddSlide(reading.Slide);
+			presentation.AddSlide(reading.Slide);
+			presentation.Save(output);
+		}
+
+		using var made = PresentationDocument.Open(output, false);
+		using var source = PresentationDocument.Open(template, false);
+		Slides(made).Should().HaveCount(2).And.OnlyContain(slide =>
+			slide.Slide!.OuterXml == Slides(source)[0].Slide!.OuterXml);
+		Errors(made).Except(Errors(source)).Should().BeEmpty();
 	}
 
 	/// <summary>Each copy has its own chart and notes, keeps links to the web and loses links to other slides.</summary>
@@ -360,6 +389,112 @@ public sealed class SlideCopyIntegrationTests : IDisposable
 		}
 	}
 
+	/// <summary>
+	///     A picture that a slide shares with its layout or master stays where they look for it, and every part of a saved
+	///     file finds what it names, after a first save and after a second.
+	/// </summary>
+	/// <param name="shared">What holds the picture of the slide too.</param>
+	[Theory]
+	[InlineData("layout")]
+	[InlineData("master")]
+	[InlineData("nothing")]
+	public async Task Keep_SavedTwice_EveryRelationshipFindsItsPart(string shared)
+	{
+		byte[] picture = [];
+		var template = Template("Layouts.pptx", file =>
+		{
+			var slide = Slides(file)[0];
+			var image = slide.ImageParts.First();
+			using (var content = image.GetStream())
+			{
+				var bytes = new MemoryStream();
+				content.CopyTo(bytes);
+				picture = bytes.ToArray();
+			}
+
+			if (shared == "layout") slide.SlideLayoutPart!.AddPart(image, "rShared");
+			if (shared == "master") slide.SlideLayoutPart!.SlideMasterPart!.AddPart(image, "rShared");
+			var media = file.CreateMediaDataPart("video/mp4", ".mp4");
+			media.FeedData(new MemoryStream([1, 2, 3]));
+			slide.AddVideoReferenceRelationship(media, "rVideo");
+			slide.AddMediaReferenceRelationship(media, "rMedia");
+			if (shared == "layout") slide.SlideLayoutPart!.AddVideoReferenceRelationship(media, "rSharedVideo");
+			if (shared == "master")
+				slide.SlideLayoutPart!.SlideMasterPart!.AddVideoReferenceRelationship(media, "rSharedVideo");
+			slide.AddNewPart<DiagramDataPart>("rDiagram").FeedData(new MemoryStream(
+				"<dgm:dataModel xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\"><dgm:ptLst/></dgm:dataModel>"u8
+					.ToArray()));
+		});
+		var output = Path.Combine(_folder, "kept.pptx");
+		using (var source = (await _service.OpenPresentationAsync(new PresentationIdentifier(template), Ct)).Require())
+		using (var working = (await _service.OpenPresentationAsync(new PresentationIdentifier(template), Ct)).Require())
+		{
+			while (working.SlideCount > 0) working.RemoveSlideAt(working.SlideCount - 1);
+			for (var save = 0; save < 2; save++)
+			{
+				using (var file = new PresentationStore().Open(new PresentationPaths(output, _folder)))
+				{
+					if (file.Exists) file.Read().Should().BeNull();
+					file.TakeOver(string.Empty);
+					if (!file.Exists) file.Replace();
+					foreach (var slide in source.Slides)
+					{
+						working.AddSlide(slide);
+						file.Keep(working, 0);
+					}
+
+					file.Save(working);
+				}
+
+				ShouldResolve(output);
+			}
+		}
+
+		using var made = PresentationDocument.Open(output, false);
+		using var original = PresentationDocument.Open(template, false);
+		Errors(made).Except(Errors(original)).Should().BeEmpty();
+		Slides(made).SelectMany(slide => slide.ChartParts).Should().NotBeEmpty();
+		Slides(made).Select(slide => slide.NotesSlidePart).Should().Contain(notes => notes != null);
+		Slides(made).SelectMany(slide => slide.Parts).Select(pair => pair.OpenXmlPart).OfType<DiagramDataPart>()
+			.Should().HaveCount(2);
+		var holders = new List<OpenXmlPart> { Slides(made)[0] };
+		if (shared == "layout") holders.Add(Slides(made)[0].SlideLayoutPart!);
+		if (shared == "master") holders.Add(Slides(made)[0].SlideLayoutPart!.SlideMasterPart!);
+		foreach (var holder in holders)
+		{
+			holder.Parts.Select(pair => pair.OpenXmlPart).OfType<ImagePart>().Should().Contain(image => Has(image, picture));
+		}
+	}
+
+	private static bool Has(ImagePart image, byte[] content)
+	{
+		using var stream = image.GetStream();
+		var bytes = new MemoryStream();
+		stream.CopyTo(bytes);
+		return bytes.ToArray().SequenceEqual(content);
+	}
+
+	// Every internal target of every relationships part of the package is an entry of it.
+	private static void ShouldResolve(string path)
+	{
+		using var zip = ZipFile.OpenRead(path);
+		var names = zip.Entries.Select(entry => entry.FullName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+		var missing = new List<string>();
+		foreach (var entry in zip.Entries.Where(entry => entry.FullName.EndsWith(".rels", StringComparison.Ordinal)))
+		{
+			var folder = entry.FullName[..entry.FullName.LastIndexOf("_rels/", StringComparison.Ordinal)];
+			using var content = entry.Open();
+			missing.AddRange(XDocument.Load(content).Root!.Elements()
+				.Where(link => (string?)link.Attribute("TargetMode") != "External")
+				.Select(link => new Uri(new Uri("http://zip/" + folder), (string)link.Attribute("Target")!))
+				.Select(uri => uri.AbsolutePath.TrimStart('/'))
+				.Where(target => target != "NULL" && !names.Contains(target))
+				.Select(target => $"{entry.FullName} -> {target}"));
+		}
+
+		missing.Should().BeEmpty();
+	}
+
 	#region Helpers
 
 	/// <summary>Copies a fixture, optionally changing it, and opens it for the rest of the test.</summary>
@@ -407,10 +542,18 @@ public sealed class SlideCopyIntegrationTests : IDisposable
 	private string Join(string light)
 	{
 		var joined = Path.Combine(_folder, "joined.pptx");
-		using var presentation = _service.OpenPresentationAsync(new PresentationIdentifier(light), Ct).Result.Require();
-		using var file = new PresentationStore(new MustacheEngine()).Open(new PresentationPaths(joined, _folder));
+		using var source = _service.OpenPresentationAsync(new PresentationIdentifier(light), Ct).Result.Require();
+		using var working = _service.OpenPresentationAsync(new PresentationIdentifier(light), Ct).Result.Require();
+		while (working.SlideCount > 0) working.RemoveSlideAt(working.SlideCount - 1);
+		using var file = new PresentationStore().Open(new PresentationPaths(joined, _folder));
 		file.Replace();
-		file.Save(presentation);
+		foreach (var slide in source.Slides)
+		{
+			working.AddSlide(slide);
+			file.Keep(working, 0);
+		}
+
+		file.Save(working);
 		return joined;
 	}
 

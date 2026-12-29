@@ -34,8 +34,12 @@ The input of a run (`GenerationInput`) is stored with it, so later changes to a 
 
 ## Where a job goes on
 
-`WorksheetJob` counts the slides in its presentation and goes on after them. The first chosen row is slide 1, and nothing
+`WorksheetJob` counts the slides in its presentation, then takes over the whole slides of its spool
+([presentation files](presentation-files.md)), and goes on after them. The first chosen row is slide 1, and nothing
 checks this. The count of the file is right, not the stored number.
+
+After a crash the daemon shows the stored number plus the slides that wait in the spool. The stored number stays as it
+is, and going on corrects what is shown.
 
 | Saved state | What exists | What the job does |
 |---|---|---|
@@ -51,7 +55,7 @@ checks this. The count of the file is right, not the stored number.
 before the first save, while the undo record already says that there was no file.
 
 A file the user edited in PowerPoint during a pause is taken as it is. Only what a new slide needs is checked
-(`Presentation.Accepts`): without its layout the job fails with `Template.Changed`.
+(`IPresentationFile.Accepts`): without its layout the job fails with `Template.Changed`.
 
 It goes on **from a position, not from content**. The workbook and the template are read as they are now (the template
 again only once no job of the run is at work), and positions
@@ -73,25 +77,24 @@ than a rule that fits in one sentence.
 - **Working folder.** `{WorkingRoot}/{run}/{template}/{workbook}/{worksheet}`, each level `Naming.FolderName`; where two
   worksheets of a run give the same folder, the later one is numbered. It holds the pictures that wait for a save,
   `{SHA-256 of the bytes}.png` or `.jpg`, and `save.undo` while a save is under way. A picture is written to a temporary file and
-  renamed, and equal pictures are one file. The job empties the folder when it starts: what waited there belongs to slides
-  that are made again.
+  renamed, and equal pictures are one file. `slides.tmp` holds the finished slides that wait. A job that takes none of
+  them over empties the folder when it starts.
 - **Holding the file.** `IPresentationStore.Open` keeps the presentation, or the older result, open without sharing until
   the job stops. A file another program holds is `Presentation.Locked`. When a write fails and the save folder is gone or
   cannot be written to, the problem is `Presentation.FolderNotWritable`.
 - **What stays.** Pause, stop, failure and crash keep the slides that are saved. A pause, a stop and giving the place up save
   the finished ones first. Stop and delete remove the working folder (`DiscardAsync`) and never the presentation. The folder of the
   run goes with its cache when the run is over or deleted, and a new run starts with both folders of its name empty.
-- **Memory.** 90 rows with 6 MP photos and a face crop peak at about 650 MB, 20 worksheets with 1,000 rows of text at
-  about 700 MB before finished slides were compressed in memory (`OpenXmlPresentation.Pack`). They stay there until their
-  worksheet is done, so a run still grows with its rows: 5 worksheets with 1,500 rows of text each took 830 MB and take 570.
-  `System.GC.ConserveMemory` = 6 took
-  a tenth to a fifth off both and cost no time. The concurrent collector stays on: without it a run of text alone took a
-  fifth less time, but one with a picture on every slide, which is what the app is for, a tenth more.
+- **Memory.** A finished slide is packed into the spool at once, so memory does not grow with the slides of a
+  worksheet, apart from the directory of the file. When no job is at work any more, the daemon gives memory back to the
+  system with one aggressive collection (`Runtime.Quiet`). `System.GC.ConserveMemory` = 6 took a tenth to a fifth off the peak
+  and cost no time. The concurrent collector stays on: without it a run of text alone took a fifth less time, but one
+  with a picture on every slide, which is what the app is for, a tenth more.
 - **A full disk** fails the worksheet with `Daemon.DiskFull` (`DiskFullProblem.Caused` reads the `HResult`). What is
   durable stays, and a resume goes on.
 - **The database is never ahead of the file.** `SaveAsync` runs only after a save. The warnings are stored before it
   (`StoreAsync`), so a crash in between loses none; those of slides the file does not have are dropped on resume.
-- **When it saves.** A save goes through all slides in memory, so its cost still grows with their number. `SaveClock` waits 20 times
+- **When it saves.** A save rewrites the slide list and the directory, so its cost still grows with the slides. `SaveClock` waits 20 times
   as long as the last save took, at least 30 seconds and at most 5 minutes. A pause, a stop, giving the place up and the end save at
   once, and so does a slide that has to wait for a lost network.
 - **One slide at a time**: wait for its pictures, copy the template slide, fill the text (`TextComposer`, on every `TextBox` of the slide, and on
@@ -110,8 +113,10 @@ than a rule that fits in one sentence.
   gets "Ảnh cũ" and no warning. When no column works, blank ones included, that is one warning per picture (`ItemMissing`),
   also when the fallback took its place. A picture never fails a slide. Only a folder of the app that cannot be written
   stops the worksheet (`Daemon.DiskFull`, `Daemon.NotWritable`).
-- **Pictures ahead** (`PictureQueue`). While a slide is made, the pictures of the next 3 rows are fetched and cropped, at
-  most 8 at once in a worksheet. The slides take them in order. All worksheets together work on half as many pictures at a
+- **Pictures ahead** (`PictureQueue`). While a slide is made, the pictures of the next 3 rows are downloaded and those of
+  the next row are cropped, at most 8 at once in a worksheet. A cropped picture is written to the working folder at once,
+  under a temporary name that no save deletes, and takes the name of its hash when its slide is made. The slides take them
+  in order. All worksheets together work on half as many pictures at a
   time as the processor has cores, so the user can go on working. Cutting and encoding is most of the time of a run
   with pictures. A stage is told only for the row at work.
 - **Log and warnings.** The user set up a text or a picture and expects it on the slide, so a warning means: the result is

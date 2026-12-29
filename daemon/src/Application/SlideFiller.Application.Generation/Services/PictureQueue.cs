@@ -14,6 +14,7 @@
 
 using System.Drawing;
 using Microsoft.Extensions.Logging;
+using SlideFiller.Application.Generation.Logic;
 using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Logging.Ports;
 using SlideFiller.Domain.Documents.Workbooks;
@@ -46,9 +47,11 @@ internal sealed class PictureQueue(
 	int rowsAhead,
 	Func<int, ILog> logOf,
 	Action<int, RowStage> report,
+	Func<SlidePicture, StagedPicture> stage,
+	Action<StagedPicture> drop,
 	CancellationToken ct) : IAsyncDisposable
 {
-	// Finished pictures wait in memory.
+	// Those at work hold a decoded picture each.
 	private const int MaxPictures = 8;
 
 	private readonly Queue<Search> _searches = new();
@@ -60,7 +63,16 @@ internal sealed class PictureQueue(
 	public required IReadOnlyList<PictureFrame> Frames { get; init; }
 
 	/// <summary>Gets the picture of the next frame.</summary>
-	public async Task<PickedPicture> NextAsync()
+	private Task _next = Task.CompletedTask;
+
+	public Task<PickedPicture> NextAsync()
+	{
+		var next = TakeAsync();
+		_next = next;
+		return next;
+	}
+
+	private async Task<PickedPicture> TakeAsync()
 	{
 		var frames = Frames;
 		var last = Math.Min((_taken / frames.Count) + rowsAhead, rows.Count - first - 1);
@@ -81,17 +93,29 @@ internal sealed class PictureQueue(
 	public async ValueTask DisposeAsync()
 	{
 		await _stop.CancelAsync().ConfigureAwait(false);
+		// A save that failed can leave one waited for, which still changes the queue.
+		await _next.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 		await Task.WhenAll(_searches.Select(search => (Task)search.Picked))
 			.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+		// Their slides are not made now.
+		foreach (var search in _searches)
+			if (search.Picked.IsCompletedSuccessfully && search.Picked.Result.Staged is { } staged)
+				drop(staged);
 		_stop.Dispose();
 	}
 
 	private Search Start(int row, PictureFrame frame)
 	{
 		var log = logOf(row);
-		var search = new Search(stage => report(row, stage), log);
-		search.Picked = Task.Run(() => picker.PickAsync(frame.Instruction, rows[row], frame.Size,
-			new LogItem(LogItemKind.Image, frame.Name), search.Tell, search.Enter, log, _stop.Token), _stop.Token);
+		var search = new Search(at => report(row, at), log);
+		search.Picked = Task.Run(async () =>
+		{
+			var picked = await picker.PickAsync(frame.Instruction, rows[row], frame.Size,
+					new LogItem(LogItemKind.Image, frame.Name), search.Tell, search.Enter, log, _stop.Token)
+				.ConfigureAwait(false);
+			// Only its file waits for the slide.
+			return picked.Image is { } image ? picked with { Image = null, Staged = stage(image) } : picked;
+		}, _stop.Token);
 		return search;
 	}
 

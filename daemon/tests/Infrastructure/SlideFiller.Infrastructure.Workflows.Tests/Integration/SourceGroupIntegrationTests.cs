@@ -172,6 +172,8 @@ public sealed class SourceGroupIntegrationTests
 
 	private sealed class CountedSample(ITemplateSample real, Tally tally) : ITemplateSample
 	{
+		public string Version => real.Version;
+
 		public int SlideCount => real.SlideCount;
 
 		public SlideReading OpenSlide(int slide)

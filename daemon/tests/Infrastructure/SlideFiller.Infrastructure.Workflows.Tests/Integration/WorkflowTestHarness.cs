@@ -126,7 +126,7 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 		services.AddCloudServices();
 		services.AddCloudApplication();
 		services.AddDocumentServices();
-		Saves = new SteppedStore(new PresentationStore(new MustacheEngine()));
+		Saves = new SteppedStore(new PresentationStore());
 		services.AddSingleton<IPresentationStore>(Saves);
 		services.AddGenerationServices();
 		services.AddGenerationApplication();
@@ -466,6 +466,16 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 	internal sealed class SteppedStore(IPresentationStore real) : IPresentationStore
 	{
 		private int _saves;
+		private int _keeps;
+
+		/// <summary>The working folder of the last file that was opened.</summary>
+		public string Folder { get; private set; } = string.Empty;
+
+		/// <summary>Runs inside the job before a finished slide is set aside, with its number.</summary>
+		public Action<int>? BeforeKeep { get; set; }
+
+		/// <summary>Runs inside the job after a finished slide was set aside, with its number.</summary>
+		public Action<int>? AfterKeep { get; set; }
 
 		/// <summary>Runs inside the job before a save, with its number; throwing keeps it from happening.</summary>
 		public Action<int>? Before { get; set; }
@@ -478,8 +488,14 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 			return real.Recover(paths);
 		}
 
+		public int Count(PresentationPaths paths, bool hasFile)
+		{
+			return real.Count(paths, hasFile);
+		}
+
 		public IPresentationFile Open(PresentationPaths paths)
 		{
+			Folder = paths.Folder;
 			return new Stepped(real.Open(paths), this);
 		}
 
@@ -487,9 +503,29 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 		{
 			public bool Exists => real.Exists;
 
-			public Result<Presentation> Read()
+			public int SlideCount => real.SlideCount;
+
+			public Problem? Read()
 			{
 				return real.Read();
+			}
+
+			public bool Accepts(ReadOnlySlide slide)
+			{
+				return real.Accepts(slide);
+			}
+
+			public IReadOnlyList<int> TakeOver(string key)
+			{
+				return real.TakeOver(key);
+			}
+
+			public void Keep(Presentation presentation, int warnings)
+			{
+				var number = Interlocked.Increment(ref owner._keeps);
+				owner.BeforeKeep?.Invoke(number);
+				real.Keep(presentation, warnings);
+				owner.AfterKeep?.Invoke(number);
 			}
 
 			public void Replace()

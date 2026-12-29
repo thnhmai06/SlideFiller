@@ -29,26 +29,43 @@ internal sealed record WorksheetFiles(string Result, string Folder)
 	public PresentationPaths Paths => new(Result, Folder);
 
 	/// <summary>
-	///     Writes a picture into the working folder under the hash of its bytes, so equal pictures are stored once.
+	///     Writes a picture at once, under a name no save deletes, so it does not wait in memory for its slide. A save
+	///     may delete an equal one before that slide is made.
 	/// </summary>
-	/// <param name="files">The file system.</param>
-	/// <param name="picture">The content of the file.</param>
-	/// <param name="extension">Its extension, <c>.png</c> or <c>.jpg</c>.</param>
-	/// <returns>The file name of the picture.</returns>
-	public string Store(IFileStore files, MemoryStream picture, string extension)
+	/// <returns>The file, for <see cref="Keep" />.</returns>
+	public StagedPicture Stage(IFileStore files, SlidePicture picture)
 	{
-		ReadOnlySpan<byte> content = picture.TryGetBuffer(out var buffer) ? buffer : picture.ToArray();
-		var name = Convert.ToHexStringLower(SHA256.HashData(content)) + extension;
-		var path = Path.Combine(Folder, name);
-		if (files.FileExists(path)) return name;
-
-		using (var file = files.CreateFile(path + ".tmp"))
+		var content = picture.Content;
+		ReadOnlySpan<byte> bytes = content.TryGetBuffer(out var buffer) ? buffer : content.ToArray();
+		var name = Convert.ToHexStringLower(SHA256.HashData(bytes)) + picture.Extension;
+		var staged = Path.Combine(Folder, $"{Guid.NewGuid():N}{picture.Extension}.tmp");
+		using (var file = files.CreateFile(staged))
 		{
-			file.Write(content);
+			file.Write(bytes);
 		}
 
-		files.MoveFile(path + ".tmp", path, true);
-		return name;
+		return new StagedPicture(staged, name, picture.Area);
+	}
+
+	/// <summary>Deletes a staged picture that no slide will link. One that stays goes with the folder.</summary>
+	public void Drop(IFileStore files, StagedPicture picture)
+	{
+		try
+		{
+			files.DeleteFile(picture.Path);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			// The folder is deleted when the worksheet is done.
+		}
+	}
+
+	/// <summary>Gives a staged picture the name its slide links: equal pictures are one file.</summary>
+	/// <returns>The name.</returns>
+	public string Keep(IFileStore files, StagedPicture picture)
+	{
+		files.MoveFile(picture.Path, Path.Combine(Folder, picture.Name), true);
+		return picture.Name;
 	}
 
 	/// <summary>

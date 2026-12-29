@@ -32,7 +32,7 @@ namespace SlideFiller.Application.Generation.Services;
 /// <summary>The picture one image instruction gives for one row.</summary>
 /// <param name="Image">The picture for the slide, or <see langword="null" /> when the template keeps its own.</param>
 /// <param name="Column">The column the picture came from, or <see langword="null" /> without one.</param>
-internal readonly record struct PickedPicture(SlidePicture? Image, string? Column);
+internal readonly record struct PickedPicture(SlidePicture? Image, string? Column, StagedPicture? Staged = null);
 
 /// <summary>Picks a picture: the columns in order, then the fallback.</summary>
 internal sealed class PicturePicker(
