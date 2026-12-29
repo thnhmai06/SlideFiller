@@ -10,6 +10,10 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- A value takes the format of the first letter of the placeholder's name. Before, a placeholder with several formats shared them
+  out over the value, and the format of the braces counted too.
+- A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The
+  log still warns of it.
 - **Report a bug** opens a form with your version and system filled in.
 - **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays
   on if you changed a setting under **Appearance** in an earlier version.

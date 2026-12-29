@@ -22,7 +22,7 @@ File có thể có nhiều slide. Bạn chọn slide cần chép trong ứng d�
 
 ## Placeholder văn bản {#text-placeholders}
 
-Định dạng placeholder như chữ thường. Dữ liệu điền vào sẽ giữ font, cỡ và màu chữ đó.
+Định dạng placeholder như chữ thường. Dữ liệu điền vào sẽ lấy font, cỡ và màu của chữ cái đầu tiên trong tên. Định dạng của dấu ngoặc không ảnh hưởng.
 
 Nên đặt tên placeholder giống tên cột cho dễ nhớ, nhưng không bắt buộc. Bạn gắn chúng với nhau ở [bước 3](placeholders.md).
 

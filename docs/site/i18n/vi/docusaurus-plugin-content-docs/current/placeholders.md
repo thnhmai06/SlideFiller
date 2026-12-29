@@ -41,7 +41,7 @@ Thường thì một cột là đủ. Nếu gắn nhiều cột, cột đầu ti
 |---|---|
 | Có cột chứa nội dung | Hiện nội dung đó |
 | Mọi cột đã gắn đều trống ở hàng này | Để trống. Hàng này có một [cảnh báo](errors.md#texts-missing), trừ khi tên đó chỉ dùng trong [khối](prepare-template.md#placeholder-syntax) và slide không bị thiếu chỗ nào |
-| Chưa gắn cột nào | Giữ nguyên placeholder như bạn viết, kèm một [cảnh báo](errors.md#placeholder-unbound) cho file đó. Riêng khối mang tên này có thể biến mất |
+| Chưa gắn cột nào | Để trống, kèm một [cảnh báo](errors.md#placeholder-unbound) cho file đó |
 
 Điều kiện, danh sách và trường của giá trị JSON được viết ngay trong mẫu. Xem [Cú pháp placeholder](prepare-template.md#placeholder-syntax).
 
@@ -49,6 +49,6 @@ Thường thì một cột là đủ. Nếu gắn nhiều cột, cột đầu ti
 
 | Thông báo | Cách xử lý |
 |---|---|
-| Chưa gắn cột vào placeholder | Thêm một cột, hoặc cứ để vậy nếu muốn giữ dấu ngoặc trên slide |
+| Chưa gắn cột vào placeholder | Thêm một cột, hoặc cứ để vậy nếu muốn chỗ đó trống |
 | Không worksheet nào đã chọn có cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng worksheet ở bước 2. Nếu không, chữ sẽ để trống |
 | Slide mẫu không còn placeholder này | Placeholder đã bị đổi tên hoặc xóa trong PowerPoint. Chọn cái mới ở **Chuyển sang placeholder khác…**, hoặc bấm **Bỏ quy tắc** |

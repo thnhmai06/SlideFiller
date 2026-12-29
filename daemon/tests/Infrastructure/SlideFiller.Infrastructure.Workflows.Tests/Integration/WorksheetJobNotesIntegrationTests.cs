@@ -41,7 +41,7 @@ public sealed class WorksheetJobNotesIntegrationTests
 			.ToList();
 		rows.Should().HaveCount(2);
 		rows.Select(row => row.Notes!.DisplayText).Should().OnlyHaveUniqueItems()
-			.And.Equal(rows.Select(row => row.Title.Replace("Hello ", "Say {{speech}} to ")));
+			.And.Equal(rows.Select(row => row.Title.Replace("Hello ", "Say  to ")));
 	}
 
 	/// <summary>The log says once, not once per row, what the generated slides lack.</summary>
