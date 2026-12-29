@@ -23,26 +23,34 @@ export async function openDeck(bytes: ArrayBuffer): Promise<OpenDeck> {
       if (!data) throw new Error(`no slide ${slide}`);
       // Without `onNavigate` a shape does nothing when clicked, and nothing is fetched from outside the file.
       const handle = library.renderSlide(presentation, data, { externalMedia: "block" });
-      const { element } = handle;
-      // Links in texts are real ones: they must not lead anywhere.
-      for (const link of element.querySelectorAll("a")) link.removeAttribute("href");
-      element.style.transformOrigin = "0 0";
-      // A tree of its own keeps the styles of the app and of the slide apart, and `all` stops what is inherited.
-      const root = into.shadowRoot ?? into.attachShadow({ mode: "open" });
-      const sheet = document.createElement("div");
-      sheet.style.cssText = "all: initial; display: block";
-      sheet.append(element);
-      root.replaceChildren(sheet);
-      const size = new ResizeObserver(() => {
-        element.style.transform = `scale(${into.clientWidth / width})`;
-      });
-      size.observe(into);
-      element.style.transform = `scale(${into.clientWidth / width})`;
-      return () => {
-        size.disconnect();
+      let size: ResizeObserver | undefined;
+      // Also when the rest of the drawing fails, or the blob addresses of the pictures stay.
+      const clear = () => {
+        size?.disconnect();
         handle.dispose();
-        root.replaceChildren();
+        into.shadowRoot?.replaceChildren();
       };
+      try {
+        const { element } = handle;
+        // Links in texts are real ones: they must not lead anywhere.
+        for (const link of element.querySelectorAll("a")) link.removeAttribute("href");
+        element.style.transformOrigin = "0 0";
+        // A tree of its own keeps the styles of the app and of the slide apart, and `all` stops what is inherited.
+        const root = into.shadowRoot ?? into.attachShadow({ mode: "open" });
+        const sheet = document.createElement("div");
+        sheet.style.cssText = "all: initial; display: block";
+        sheet.append(element);
+        root.replaceChildren(sheet);
+        size = new ResizeObserver(() => {
+          element.style.transform = `scale(${into.clientWidth / width})`;
+        });
+        size.observe(into);
+        element.style.transform = `scale(${into.clientWidth / width})`;
+      } catch (error) {
+        clear();
+        throw error;
+      }
+      return clear;
     },
   };
 }
