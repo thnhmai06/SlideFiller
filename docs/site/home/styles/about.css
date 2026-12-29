@@ -138,7 +138,7 @@
   color: var(--soft);
 }
 /* The initials show until the picture is there, and when it does not come. */
-.face {
+.credit .face {
   position: relative;
   display: grid;
   place-items: center;
@@ -152,7 +152,7 @@
   font-size: 17px;
   font-weight: 600;
 }
-.face > img {
+.credit .face > img {
   position: absolute;
   inset: 0;
   width: 100%;
