@@ -7,9 +7,9 @@ use std::{
     time::UNIX_EPOCH,
 };
 
-use crate::{archive, shell};
+use crate::shell;
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow, async_runtime::spawn_blocking, ipc::Response};
+use tauri::{AppHandle, WebviewWindow, async_runtime::spawn_blocking};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tauri_plugin_opener::OpenerExt;
 use zip::{ZipWriter, write::SimpleFileOptions};
@@ -22,9 +22,6 @@ pub const LOG_CAP: u64 = 4 * 1024 * 1024;
 /// The presentations that can be a template.
 const TEMPLATES: [&str; 3] = ["pptx", "potx", "ppsx"];
 const WORKBOOKS: [&str; 6] = ["xls", "xlsx", "xltx", "xlsb", "csv", "tsv"];
-
-/// The largest template that is read for its slides, far above any real one.
-pub const TEMPLATE_CAP: u64 = 512 * 1024 * 1024;
 
 /// What the page needs to know of the machine.
 #[derive(Serialize)]
@@ -72,23 +69,18 @@ fn is_one_of(path: &Path, extensions: &[&str]) -> bool {
     })
 }
 
-/// The bytes of a template, refused unless it is a presentation that is there and unpacks to what it says. The page
-/// asks with any path it likes, so the real path is judged too: a link with the name of a presentation may lead
-/// anywhere.
-pub fn template(path: &Path) -> io::Result<Vec<u8>> {
+/// Refuses a template the app may not open: it has to be a presentation that is there. The page asks with any path it
+/// likes, so the real path is judged too: a link with the name of a presentation may lead anywhere.
+pub fn template(path: &Path) -> io::Result<()> {
     let refused = || io::Error::from(io::ErrorKind::PermissionDenied);
     if !path.is_absolute() || !is_one_of(path, &TEMPLATES) {
         return Err(refused());
     }
     let real = path.canonicalize()?;
-    // Asked before opening: opening a pipe would wait for someone to write into it.
-    let metadata = fs::metadata(&real)?;
-    if !is_one_of(&real, &TEMPLATES) || !metadata.is_file() || metadata.len() > TEMPLATE_CAP {
+    if !is_one_of(&real, &TEMPLATES) || !fs::metadata(&real)?.is_file() {
         return Err(refused());
     }
-    let bytes = fs::read(real)?;
-    archive::check(&bytes)?;
-    Ok(bytes)
+    Ok(())
 }
 
 /// The whole lines of a log from the byte `from` on, or from the start when the log is shorter than that.
@@ -242,15 +234,6 @@ pub async fn pick_folder(
         text(dialog.blocking_pick_folder())
     })
     .await
-}
-
-/// [`template`] for the page, as bytes and not as a list of numbers.
-#[tauri::command]
-pub async fn read_template(path: PathBuf) -> Result<Response, String> {
-    blocking(move || template(&path))
-        .await?
-        .map(Response::new)
-        .map_err(|error| error.to_string())
 }
 
 /// Asks where to put the packed logs and makes the file. Nothing: the user chose no place.

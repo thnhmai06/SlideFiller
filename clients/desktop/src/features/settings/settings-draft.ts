@@ -58,6 +58,13 @@ export function changedElsewhere({ edits, base }: Draft, saved: Values): boolean
   return Object.keys(saved).some((key) => saved[key] !== base[key] && saved[key] !== edits[key]);
 }
 
+/** The draft as the daemon will store it: it takes a blank font as Arial, and the draft must match to be over. */
+export function ready(draft: Draft): Draft {
+  const font = draft.edits["preview.fallbackFont"];
+  if (typeof font !== "string" || font.trim()) return draft;
+  return { ...draft, edits: { ...draft.edits, "preview.fallbackFont": "Arial" } };
+}
+
 export function toDefaults(saved: Values, defaults: Values): Values {
   return Object.fromEntries(Object.entries(defaults).filter(([key, value]) => saved[key] !== value));
 }

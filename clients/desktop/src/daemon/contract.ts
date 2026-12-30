@@ -132,6 +132,7 @@ export type Settings = {
     /** 0: unlimited. */
     maxBytesPerSecond: number;
   };
+  preview: { fallbackFont: string; maxConcurrentPreviews: number };
   update: { autoUpdate: boolean };
 };
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
