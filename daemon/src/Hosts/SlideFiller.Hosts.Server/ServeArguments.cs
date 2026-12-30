@@ -31,7 +31,7 @@ internal readonly record struct ServeArguments(string? Pipe, bool Detached)
 				case "--detached":
 					detached = true;
 					break;
-				case "--pipe" when i + 1 < args.Length:
+				case "--pipe" when i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal):
 					pipe = args[++i];
 					break;
 				case var option when option.StartsWith("--pipe=", StringComparison.Ordinal):

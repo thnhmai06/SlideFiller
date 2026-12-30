@@ -483,9 +483,17 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 		/// <summary>Runs inside the job after a save, with its number.</summary>
 		public Action<int>? After { get; set; }
 
+		/// <summary>
+		///     Whether the drive of the presentation is gone. The file that is open when it goes is left as a save cut off
+		///     leaves it, and nothing can be undone until it is back.
+		/// </summary>
+		public bool Away { get; set; }
+
+		private bool _isCut;
+
 		public bool Recover(PresentationPaths paths)
 		{
-			return real.Recover(paths);
+			return Away ? !File.Exists(Path.Combine(paths.Folder, "save.undo")) : real.Recover(paths);
 		}
 
 		public int Count(PresentationPaths paths, bool hasFile)
@@ -496,10 +504,21 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 		public IPresentationFile Open(PresentationPaths paths)
 		{
 			Folder = paths.Folder;
-			return new Stepped(real.Open(paths), this);
+			return new Stepped(real.Open(paths), this, paths);
 		}
 
-		private sealed class Stepped(IPresentationFile real, SteppedStore owner) : IPresentationFile
+		// A folder with an open file cannot be moved on Windows, so what a lost drive leaves behind is made by hand.
+		private void Cut(PresentationPaths paths)
+		{
+			using var file = File.Open(paths.Presentation, FileMode.Open, FileAccess.ReadWrite);
+			var half = file.Length / 2;
+			new SaveUndo(Path.Combine(paths.Folder, "save.undo")).Write(file, half);
+			file.SetLength(half);
+			_isCut = true;
+		}
+
+		private sealed class Stepped(IPresentationFile real, SteppedStore owner, PresentationPaths paths)
+			: IPresentationFile
 		{
 			public bool Exists => real.Exists;
 
@@ -544,6 +563,7 @@ internal sealed class WorkflowTestHarness : IAsyncDisposable
 			public void Dispose()
 			{
 				real.Dispose();
+				if (owner.Away && !owner._isCut) owner.Cut(paths);
 			}
 		}
 	}

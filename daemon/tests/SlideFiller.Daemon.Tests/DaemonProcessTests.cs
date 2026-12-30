@@ -22,6 +22,7 @@ using System.Diagnostics;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Client;
+using Point = SlideFiller.Protocol.Contract.Point;
 using SlideFiller.Infrastructure.Logging.Tests;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
@@ -214,6 +215,41 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 		await using var next = await DaemonClient.ConnectAsync(_pipe, Timeout);
 		var listed = await next.ListRunsAsync().WaitAsync(Timeout);
 		listed.Runs.Should().ContainSingle().Which.Status.Should().Be(Status.Paused);
+	}
+
+	/// <summary>
+	///     A library that loads while a read of standard input is pending does not hang the daemon. On Windows one with a
+	///     static C runtime asks for the type of the standard handles as it loads; the face detector is such a library, and
+	///     the first crop around a face loads it.
+	/// </summary>
+	[Fact]
+	public async Task Stdin_HeldOpen_DoesNotHangTheFirstFaceCrop()
+	{
+		var picture = Path.Combine(AppContext.BaseDirectory, "fixtures", "pictures", "drawing.bmp");
+		var workbook = InUser("Grades.csv");
+		WriteFile(workbook, $"Provider,Photo\nAlpha,\"{picture}\"\n");
+		Directory.CreateDirectory(InUser("out"));
+		var template = Path.Combine(AppContext.BaseDirectory, "fixtures", "data", "Template.pptx");
+		await StartListeningDaemonAsync();
+		await using var client = await DaemonClient.ConnectAsync(_pipe, Timeout);
+		await client.RunAsync(new Contract.GenerationRequest("Faces", InUser("out"), Contract.ResultType.Pptx, true,
+			new Contract.Recipe([
+				new Contract.Mapping([new Contract.SheetSource(new Contract.WorkbookFile(workbook), "Grades")],
+					new Contract.TemplateSlide(template, 1), [],
+					[new Contract.ImageMapping(["Picture 7"], ["Photo"],
+						[new Contract.AnchorCrop(new Point(0.5f, 0.5f), new Point(0.5f, 0.5f), AnchorType.Face)])], false)
+			]))).WaitAsync(Timeout);
+
+		var clock = Stopwatch.StartNew();
+		Status status;
+		while (!(status = (await client.ListRunsAsync().WaitAsync(Timeout)).Runs.Single().Status).IsOver)
+		{
+			clock.Elapsed.Should().BeLessThan(Timeout,
+				"the run that crops around a face has to end while standard input is held open");
+			await Task.Delay(100, TestContext.Current.CancellationToken);
+		}
+
+		status.Should().Be(Status.Complete);
 	}
 
 	/// <summary>

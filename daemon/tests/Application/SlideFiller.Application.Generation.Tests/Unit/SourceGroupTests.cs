@@ -77,6 +77,22 @@ public sealed class SourceGroupTests
 		_opened.Should().OnlyContain(file => file.Disposals == 1);
 	}
 
+	/// <summary>A worksheet that left and runs again keeps the file until it is through again.</summary>
+	[Fact]
+	public async Task Leave_OtherRunsAgain_KeepsTheFileForIt()
+	{
+		var group = Group();
+		var first = new object();
+		_worksheets[first] = Status.Running;
+		_worksheets[_other] = Status.Running;
+		(await EnterAsync(group, first)).Dispose();
+
+		group.Expect(first);
+		(await EnterAsync(group, _other)).Dispose();
+
+		_opened.Should().Contain(file => file.Disposals == 0);
+	}
+
 	/// <summary>The last worksheet releases the file.</summary>
 	[Fact]
 	public async Task Leave_LastOne_ReleasesTheFile()

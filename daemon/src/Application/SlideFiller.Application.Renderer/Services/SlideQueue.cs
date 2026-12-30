@@ -67,7 +67,6 @@ public sealed class SlideQueue : IDisposable
 		lock (_gate)
 		{
 			if (_closed) return;
-			_drew = false;
 			_rest.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
 
 			var place = 0;
@@ -96,6 +95,8 @@ public sealed class SlideQueue : IDisposable
 			}
 
 			Dispatch();
+			// Nothing may be left to draw: what was drawn before is still given back.
+			StartRest();
 		}
 	}
 

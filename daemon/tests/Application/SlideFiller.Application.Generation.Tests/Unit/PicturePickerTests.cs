@@ -32,6 +32,8 @@ using SlideFiller.Domain.Images;
 using SlideFiller.Domain.Images.Cropping;
 using SlideFiller.Domain.Settings;
 using SlideFiller.Infrastructure.Storage.Services;
+using SlideFiller.Domain.Generation.Jobs;
+using SlideFiller.Domain.Cloud;
 using Xunit;
 using Image = SlideFiller.Domain.Images.Image;
 
@@ -50,6 +52,7 @@ public sealed class PicturePickerTests : IDisposable
 	private readonly ICropper _cropper = Substitute.For<ICropper>();
 	private readonly string _folder = Directory.CreateTempSubdirectory("slidefiller-picker-").FullName;
 	private readonly Image _image = Substitute.For<Image>();
+	private readonly List<RowStage> _stages = [];
 	private readonly IImageLoader _loader = Substitute.For<IImageLoader>();
 	private readonly List<ItemContent> _steps = [];
 
@@ -78,6 +81,27 @@ public sealed class PicturePickerTests : IDisposable
 	{
 		_cache.Dispose();
 		Directory.Delete(_folder, true);
+	}
+
+	/// <summary>A link that is already there is no download, so the row is not told as downloading.</summary>
+	[Fact]
+	public async Task PickAsync_LinkAlreadyThere_ReportsNoDownload()
+	{
+		_cloud.InspectAsync(Arg.Any<Uri>(), Arg.Any<HttpClient>(), Arg.Any<CancellationToken>())
+			.Returns(call => new ContentInformation((Uri)call[0]!, "image/png", 8));
+		_cloud.DownloadToFileAsync(Arg.Any<Uri>(), Arg.Any<string>(), Arg.Any<long>(), Arg.Any<HttpClient>(),
+				Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>())
+			.Returns(call => File.WriteAllBytesAsync((string)call[1]!, [1]));
+		_loader.TryGetMetadata(Arg.Any<string>(), out Arg.Any<ImageMetadata>()!).Returns(true);
+		await PickAsync(["example.com/a.png"]);
+		_stages.Should().Contain(RowStage.Downloading);
+		_stages.Clear();
+		_steps.Clear();
+
+		await PickAsync(["example.com/a.png"]);
+
+		_steps.Should().Contain(new ItemReused(Item));
+		_stages.Should().NotContain(RowStage.Downloading);
 	}
 
 	/// <summary>A blank column is skipped, and the next one gives the picture.</summary>
@@ -291,7 +315,7 @@ public sealed class PicturePickerTests : IDisposable
 		var instruction = new ImageInstruction(new HashSet<ShapeIdentifier>(), columns,
 			new ImageEditInstruction([First, Second]), fallback);
 		var picker = new PicturePicker(new LocalFileStore(), _loader, _cropper, _cache, allowLocalPaths);
-		return picker.PickAsync(instruction, row, new Size(10, 10), Item, _steps.Add, _ => { }, Substitute.For<ILog>(),
+		return picker.PickAsync(instruction, row, new Size(10, 10), Item, _steps.Add, _stages.Add, Substitute.For<ILog>(),
 			TestContext.Current.CancellationToken);
 	}
 }

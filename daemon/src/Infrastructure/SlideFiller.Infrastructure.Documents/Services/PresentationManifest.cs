@@ -39,6 +39,9 @@ internal sealed class PresentationManifest
 	private readonly XDocument _types;
 	private HashSet<string>? _ids;
 	private uint _slideId;
+	// Kept and found once, so that adding a slide does not walk all of them.
+	private readonly XElement? _section;
+	private int _count;
 
 	private PresentationManifest(string name, XDocument presentation, XDocument relationships, XDocument types)
 	{
@@ -46,6 +49,9 @@ internal sealed class PresentationManifest
 		_presentation = presentation;
 		_relationships = relationships;
 		_types = types;
+		_count = SlideIds.Count();
+		_section = presentation.Root?.Element(P + "extLst")?.Descendants(P14 + "section").LastOrDefault()
+			?.Element(P14 + "sldIdLst");
 	}
 
 	/// <summary>The entry of the slide list.</summary>
@@ -55,7 +61,7 @@ internal sealed class PresentationManifest
 
 	private IEnumerable<XElement> SlideIds => _presentation.Root!.Element(P + "sldIdLst")?.Elements(P + "sldId") ?? [];
 
-	public int SlideCount => SlideIds.Count();
+	public int SlideCount => _count;
 
 	/// <summary>Reads the manifest of a package, and gives the CRC of its slide list.</summary>
 	/// <exception cref="InvalidDataException">The package is no presentation.</exception>
@@ -129,10 +135,10 @@ internal sealed class PresentationManifest
 			_slideId = SlideIds.Select(slide => (uint)slide.Attribute("id")!).Append(255U).Max();
 		var slideId = ++_slideId;
 		list.Add(new XElement(P + "sldId", new XAttribute("id", slideId), new XAttribute(R + "id", id)));
+		_count++;
 
 		// Once a presentation has sections, every slide belongs to one.
-		root.Element(P + "extLst")?.Descendants(P14 + "section").LastOrDefault()?.Element(P14 + "sldIdLst")
-			?.Add(new XElement(P14 + "sldId", new XAttribute("id", slideId)));
+		_section?.Add(new XElement(P14 + "sldId", new XAttribute("id", slideId)));
 	}
 
 	/// <summary>Says of which type an entry is.</summary>

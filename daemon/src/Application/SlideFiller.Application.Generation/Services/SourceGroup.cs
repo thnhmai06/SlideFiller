@@ -115,6 +115,15 @@ internal sealed class SourceGroup<TFile>(
 		return null;
 	}
 
+	/// <summary>Counts on a worksheet again, for one that left and runs anew.</summary>
+	public void Expect(object worksheet)
+	{
+		lock (_lock)
+		{
+			_served.Remove(worksheet);
+		}
+	}
+
 	/// <summary>Gives the file back when no worksheet uses it or is still to use it.</summary>
 	public void Sweep()
 	{

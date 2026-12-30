@@ -131,6 +131,8 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 	{
 		// Held until the worksheet stops, so a program that has it open is noticed before any work is done and none can
 		// write to it meanwhile.
+		// One that runs anew comes for its files again.
+		((GenerationRun)Workflow).Expect(this);
 		_writing = Plan.PresentationPath;
 		Undo();
 		if (IsCutOff) return new PresentationProblem.FolderNotWritable(SaveFolder);
@@ -615,9 +617,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		ahead.Begin(row);
 		await images.Prefetch(url, step =>
 		{
-			// One that was already there is no work.
-			if (step is not (DownloadStep.Finished or DownloadStep.Reused))
-				ahead.Enter(row, step.Stage);
+			if (step.IsWork) ahead.Enter(row, step.Stage);
 		}).ConfigureAwait(false);
 		ahead.End(row);
 	}
