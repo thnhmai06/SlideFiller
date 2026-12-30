@@ -18,6 +18,8 @@ These limits were checked in the code and are accepted for now. Open an issue be
 - The slide preview does not draw a SmartArt graphic of a file the daemon made: the Open XML SDK writes absolute part names,
   and Syncfusion looks for relative ones. Both are allowed by the format, and templates from PowerPoint are drawn.
 - A preview picture has one size, so it is blurred when zoomed beyond it.
+- A template with a broken picture of a few bytes can make Syncfusion loop without an end while it draws: that slide keeps
+  loading and its renderer keeps a processor busy until it is closed. A thread cannot be stopped from outside.
 - A preview that failed, also of a file that another program held locked, is not tried again until no box has the file or
   the fallback font changes.
 - A name used both as `{{{v}}}` and as a section `{{#v}}` in one text box can still print the name of a .NET type.
