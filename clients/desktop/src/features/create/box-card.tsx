@@ -22,7 +22,7 @@ import {
   twinNames,
   usable,
 } from "./draft";
-import { useBox, useDraft, useDraftState, useEntries } from "./draft-context";
+import { useBox, useDraft, useDraftState, useEntries, useLocked } from "./draft-context";
 import { repeatedBoxes } from "./draft-store";
 import { PictureStep, pictureSummary } from "./picture-step";
 import { PreflightStep } from "./preflight-step";
@@ -98,6 +98,7 @@ function Card({ box, onAsk, onCopy }: CardProps & { box: Box }) {
   const repeated = useDraftState((state) => repeatedBoxes(state, machine.os).has(id));
 
   const view = viewOf(draft);
+  const locked = useLocked();
   const blocks = countBox(box, entries, "block") + (repeated ? 1 : 0);
   const warnings = countBox(box, entries, "warn");
   const name = boxName(box, words);
@@ -171,7 +172,7 @@ function Card({ box, onAsk, onCopy }: CardProps & { box: Box }) {
             className="sg-btn--sm"
             aria-label={text.copy}
             title={text.copy}
-            disabled={alone || !usable(box) || !hasSettings(box)}
+            disabled={locked || alone || !usable(box) || !hasSettings(box)}
             onClick={() => onCopy(id)}
           >
             <Icon name="copy" size={16} />
@@ -180,6 +181,7 @@ function Card({ box, onAsk, onCopy }: CardProps & { box: Box }) {
             className="sg-btn--sm kit-destroy kit-destroy--head"
             aria-label={text.remove(name)}
             title={text.remove(name)}
+            disabled={locked}
             onClick={remove}
           >
             <Icon name="delete" size={16} />

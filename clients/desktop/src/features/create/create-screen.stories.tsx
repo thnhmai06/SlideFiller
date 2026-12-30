@@ -289,6 +289,80 @@ export const ReadyToRun: Story = {
   },
 };
 
+let answer: { reject: (error: Error) => void };
+/** The daemon takes its time with the run. */
+const slowDaemon = (services: Services) => {
+  app = services;
+  const send = services.client.send.bind(services.client);
+  services.client.send = ((method: string, body: never) =>
+    method === "generation.run"
+      ? new Promise((_, reject) => {
+          answer = { reject };
+        })
+      : send(method as never, body)) as typeof services.client.send;
+};
+
+const isUsable = (control: HTMLElement) => !control.matches(":disabled, [aria-disabled='true']");
+
+/** Between the press of Run and the answer: everything can be looked at, nothing changed. */
+export const Sending: Story = {
+  decorators: [
+    withServices({
+      replies: answers,
+      draft: remember(...two()),
+      prepare: slowDaemon,
+      files: {
+        onDrop: (listener) => {
+          dropped = listener;
+          return () => {};
+        },
+      },
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = within(document.body);
+    const run = await canvas.findByRole("button", { name: "Run" });
+    await waitFor(() => expect(run).toBeEnabled(), { timeout: 3000 });
+    const name = canvas.getByRole("textbox", { name: "Run name" });
+    const send = async () => {
+      await userEvent.keyboard("{Control>}{Enter}{/Control}");
+      await userEvent.click(await dialog.findByRole("button", { name: "Replace" }));
+      await waitFor(() => expect(answer).toBeDefined(), { timeout: 3000 });
+    };
+    const refuse = () => answer.reject(new ProblemError({ type: "Daemon.Failed", message: "m" } as Problem));
+
+    // What had the focus loses it while it is disabled, and gets it back.
+    await userEvent.click(name);
+    await send();
+    await expect(name).toBeDisabled();
+    refuse();
+    await waitFor(() => expect(name).toHaveFocus());
+
+    answer = undefined as never;
+    await send();
+
+    await expect(canvas.getByRole("button", { name: "Clear all" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Add template file" })).toBeDisabled();
+    dropped.dropped(["/data/C.pptx"]);
+    await openBox(canvas, /A\.pptx.*presentation/);
+    for (const step of [/^1\s*Template/, /^2\s*Data/, /^3\s*Replace Text/, /^4\s*Replace Pictures/]) {
+      await openStep(canvas, step);
+      await expect(canvas.queryAllByRole("button", { name: /^Remove|Add workbook|^Copy to/ }).filter(isUsable)).toEqual(
+        [],
+      );
+      for (const control of canvasElement.querySelectorAll<HTMLElement>(".kit-steps input:not([type='search'])"))
+        await expect(control).toBeDisabled();
+    }
+    await expect(canvas.getByText("Template slides (02):")).toBeVisible();
+
+    refuse();
+    await waitFor(() => expect(name).toBeEnabled());
+    await expect(canvas.getByRole("button", { name: "Add template file" })).toBeEnabled();
+    await expect(name).toHaveValue("A");
+  },
+};
+
 /** One file is locked, one is gone. */
 export const Unread: Story = {
   decorators: [

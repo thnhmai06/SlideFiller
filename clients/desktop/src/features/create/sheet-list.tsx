@@ -31,6 +31,7 @@ import {
   usedColumns,
 } from "./draft";
 import { useBox, useDraft } from "./draft-context";
+import { Frozen } from "./frozen";
 import { toFile, toFilter } from "./request";
 
 /** A list longer than this scrolls in its own area, so the steps below stay in reach. */
@@ -63,36 +64,40 @@ export function SheetList({ box, book }: { box: Box; book: Book }) {
     <>
       {hasSeparator(book) ? (
         <Field label={text.separator}>
-          <Dropdown
-            label={text.separator}
-            placeholder={text.separators.auto}
-            value={book.separator}
-            onChange={(separator) => void draft.setSeparator(book.path, separator)}
-            options={[
-              { value: "", label: text.separators.auto },
-              { value: ",", label: text.separators.comma },
-              { value: ";", label: text.separators.semicolon },
-              { value: "\t", label: text.separators.tab },
-              { value: "|", label: text.separators.pipe },
-            ]}
-          />
+          <Frozen>
+            <Dropdown
+              label={text.separator}
+              placeholder={text.separators.auto}
+              value={book.separator}
+              onChange={(separator) => void draft.setSeparator(book.path, separator)}
+              options={[
+                { value: "", label: text.separators.auto },
+                { value: ",", label: text.separators.comma },
+                { value: ";", label: text.separators.semicolon },
+                { value: "\t", label: text.separators.tab },
+                { value: "|", label: text.separators.pipe },
+              ]}
+            />
+          </Frozen>
         </Field>
       ) : null}
       {book.sheets.length ? (
         <div className="kit-selectall">
-          <Checkbox
-            checked={all}
-            disabled={!listed.length}
-            mixed={!all && listed.some((sheet) => sheet.included)}
-            onChange={() =>
-              draft.changeBook(box.id, book.path, (now) => ({
-                ...now,
-                sheets: now.sheets.map((sheet) => (names.has(sheet.name) ? { ...sheet, included: !all } : sheet)),
-              }))
-            }
-          >
-            {query.trim() ? text.selectFound(listed.length) : text.selectAll}
-          </Checkbox>
+          <Frozen>
+            <Checkbox
+              checked={all}
+              disabled={!listed.length}
+              mixed={!all && listed.some((sheet) => sheet.included)}
+              onChange={() =>
+                draft.changeBook(box.id, book.path, (now) => ({
+                  ...now,
+                  sheets: now.sheets.map((sheet) => (names.has(sheet.name) ? { ...sheet, included: !all } : sheet)),
+                }))
+              }
+            >
+              {query.trim() ? text.selectFound(listed.length) : text.selectAll}
+            </Checkbox>
+          </Frozen>
           <SearchField label={text.search} clearLabel={words.common.clearSearch} value={query} onChange={setQuery} />
         </div>
       ) : null}
@@ -184,16 +189,22 @@ function DrawnRow(props: RowProps) {
       style={many ? { contentVisibility: "auto", containIntrinsicSize: "auto 80px" } : undefined}
     >
       <div className="kit-sheet__head" ref={ref}>
-        <Checkbox checked={sheet.included} onChange={(included) => edit({ included })} label={text.include(sheet.name)}>
-          <span className="mono">
-            <strong>{sheet.name}</strong>
+        <Frozen>
+          <Checkbox
+            checked={sheet.included}
+            onChange={(included) => edit({ included })}
+            label={text.include(sheet.name)}
+          >
+            <span className="mono">
+              <strong>{sheet.name}</strong>
+            </span>
+          </Checkbox>
+          <span className="muted small">{text.rows(sheet.rows)}</span>
+          <FilterEditor sheet={sheet} onChange={(filter) => edit({ filter })} />
+          <span className={bad ? "kit-sheet__n is-bad" : "kit-sheet__n"} data-issue={bad ? "block" : undefined}>
+            {bad ? text.badFilter : sheet.included && count ? text.slides(count) : text.skipped}
           </span>
-        </Checkbox>
-        <span className="muted small">{text.rows(sheet.rows)}</span>
-        <FilterEditor sheet={sheet} onChange={(filter) => edit({ filter })} />
-        <span className={bad ? "kit-sheet__n is-bad" : "kit-sheet__n"} data-issue={bad ? "block" : undefined}>
-          {bad ? text.badFilter : sheet.included && count ? text.slides(count) : text.skipped}
-        </span>
+        </Frozen>
       </div>
       {shown ? (
         <div className="kit-sheet__more">

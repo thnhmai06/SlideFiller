@@ -10,6 +10,7 @@ import { WHOLE_ONLY } from "@/components/ui/whole-only";
 import type { SlideSummary } from "@/daemon/contract";
 import { formatCount, formatNumber } from "@/lib/format";
 import { useWords } from "@/services/services";
+import { useDraft, useLocked } from "./draft-context";
 import { usePeekZoom } from "./peek-zoom";
 import { useInView, useSlidePreview } from "./slide-previews";
 import { framesOf, ShapeList, SlideStage, slideRatio } from "./slide-stage";
@@ -32,10 +33,22 @@ type ThumbProps = {
   selected: boolean;
   /** Another box has it. */
   taken: boolean;
+  /** The chosen one still opens the preview; no other can be chosen. */
+  locked: boolean;
   onSelect: (slide: number) => void;
 };
 /** Asks for its picture while it is in view. */
-const Thumb = memo(function Thumb({ path, modified, slide, index, total, selected, taken, onSelect }: ThumbProps) {
+const Thumb = memo(function Thumb({
+  path,
+  modified,
+  slide,
+  index,
+  total,
+  selected,
+  taken,
+  locked,
+  onSelect,
+}: ThumbProps) {
   const words = useWords().rules.template;
   const [ref, seen] = useInView();
   const [picture, failed] = useSlidePreview({ path, modified }, total, index, seen);
@@ -54,6 +67,7 @@ const Thumb = memo(function Thumb({ path, modified, slide, index, total, selecte
       title={selected ? words.previewThis : undefined}
       note={taken && !selected ? words.taken : undefined}
       onSelect={() => onSelect(index)}
+      aria-disabled={!selected && (locked || taken) ? true : undefined}
     />
   );
 });
@@ -79,6 +93,8 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
   const [text, setText] = useState(String(chosen || ""));
   const [of, setOf] = useState(chosen);
   const [peek, setPeek] = useState(false);
+  const locked = useLocked();
+  const draft = useDraft();
   if (of !== chosen) {
     setOf(chosen);
     setText(String(chosen || ""));
@@ -117,12 +133,16 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
 
   const latest = useRef({ chosen, taken, onSelect });
   latest.current = { chosen, taken, onSelect };
-  const press = useCallback((slide: number) => {
-    if (slide === latest.current.chosen) return setPeek(true);
-    if (latest.current.taken.has(slide)) return;
-    clicked.current = true;
-    latest.current.onSelect(slide);
-  }, []);
+  const press = useCallback(
+    (slide: number) => {
+      if (slide === latest.current.chosen) return setPeek(true);
+      // Read from the store, so the thumbnails need not be drawn anew with another function.
+      if (draft.store.getState().locked || latest.current.taken.has(slide)) return;
+      clicked.current = true;
+      latest.current.onSelect(slide);
+    },
+    [draft],
+  );
 
   return (
     <>
@@ -134,6 +154,7 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
           type="number"
           min={1}
           max={total}
+          disabled={locked}
           aria-label={words.number}
           aria-invalid={text ? !typed || used : !!chosen}
           value={text}
@@ -166,6 +187,7 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
             total={total}
             selected={chosen === index + 1}
             taken={taken.has(index + 1)}
+            locked={locked}
             onSelect={press}
           />
         ))}
@@ -217,6 +239,7 @@ function SlidePeek({
   onSelect,
   onClose,
 }: PickerProps & { onClose: () => void }) {
+  const locked = useLocked();
   const words = useWords();
   const total = slides.length;
   const [at, setAt] = useState(Math.max(1, Math.min(chosen, total)));
@@ -414,7 +437,7 @@ function SlidePeek({
                 <Icon name="zoom-in" size={16} />
               </Button>
             </span>
-            <Button variant="primary" disabled={at === chosen || taken.has(at)} onClick={() => onSelect(at)}>
+            <Button variant="primary" disabled={locked || at === chosen || taken.has(at)} onClick={() => onSelect(at)}>
               {at === chosen ? texts.used : taken.has(at) ? words.rules.template.taken : texts.use}
             </Button>
             <span className="kit-peek__pages">

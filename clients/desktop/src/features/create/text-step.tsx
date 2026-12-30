@@ -9,6 +9,7 @@ import type { Words } from "@/i18n/en";
 import { useWords } from "@/services/services";
 import { type Box, columnsOf, isSet, lacksAll, slideOf, type TextRule, textsOf, usable } from "./draft";
 import { useDraft } from "./draft-context";
+import { Frozen } from "./frozen";
 import { ColumnsInput, focusNext, GoneRule, RuleIntro } from "./rule-parts";
 
 /** How many rules fit before the list scrolls; a rule is taller than a worksheet row. */
@@ -118,12 +119,14 @@ export function TextStep({ box }: { box: Box }) {
 
   const notes = slide.notePlaceholders.length ? (
     <span className="kit-notes">
-      <Checkbox
-        checked={box.fillNotes}
-        onChange={(fillNotes) => draft.changeBox(box.id, (now) => ({ ...now, fillNotes }))}
-      >
-        {words.notes}
-      </Checkbox>
+      <Frozen>
+        <Checkbox
+          checked={box.fillNotes}
+          onChange={(fillNotes) => draft.changeBox(box.id, (now) => ({ ...now, fillNotes }))}
+        >
+          {words.notes}
+        </Checkbox>
+      </Frozen>
       <Tip text={words.notesTip} />
     </span>
   ) : null;
@@ -174,9 +177,11 @@ export function TextStep({ box }: { box: Box }) {
         aria-label={words.list}
       >
         {!listed.size ? <p className="small muted">{words.noMatch}</p> : null}
-        {group(false)}
-        {[...listed].some((rule) => rule.note) ? <strong className="kit-sec">{words.inNotes}</strong> : null}
-        {group(true)}
+        <Frozen>
+          {group(false)}
+          {[...listed].some((rule) => rule.note) ? <strong className="kit-sec">{words.inNotes}</strong> : null}
+          {group(true)}
+        </Frozen>
       </section>
     </div>
   );

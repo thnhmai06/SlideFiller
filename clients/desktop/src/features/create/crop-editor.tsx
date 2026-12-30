@@ -12,6 +12,8 @@ import { formatPercent } from "@/lib/format";
 import { useServices, useWords } from "@/services/services";
 import { homePivot, retarget } from "./crops";
 import { NEW_CROP } from "./draft";
+import { useLocked } from "./draft-context";
+import { Frozen } from "./frozen";
 
 type Anchor = Extract<Crop, { type: "Anchor" }>;
 type Marked = Exclude<AnchorType, "Image">;
@@ -119,6 +121,7 @@ function PointFrame({
   label: string;
   children: ReactNode;
 }) {
+  const locked = useLocked();
   const words = useWords().rules.crop;
   const snap = (value: number) => round(within(SNAPS.find((line) => Math.abs(line - value) < 0.03) ?? value));
   const point = (event: React.PointerEvent) => {
@@ -147,6 +150,7 @@ function PointFrame({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrow keys move the point
         tabIndex={0}
         role="application"
+        aria-disabled={locked || undefined}
         aria-label={words.point(label, formatPercent(x), formatPercent(y))}
         onKeyDown={(event) => {
           const step = STEPS[event.key];
@@ -390,6 +394,7 @@ const WIDE = { gridColumn: "2 / -1" };
 
 /** What one crop follows, its numbers and what it looks like. */
 function CropBody({ crop, ratio, onChange }: { crop: Crop; ratio: number; onChange: (crop: Crop) => void }) {
+  const locked = useLocked();
   const words = useWords().rules.crop;
   const anchor = (target: AnchorType) => onChange(retarget(crop, "Anchor", target));
   const region = (target: InterestType) => onChange(retarget(crop, "Interest", target));
@@ -512,6 +517,7 @@ function CropBody({ crop, ratio, onChange }: { crop: Crop; ratio: number; onChan
               width="180"
               height="216"
               role="group"
+              aria-disabled={locked || undefined}
               aria-label={words.part}
             >
               <FaceArt
@@ -553,6 +559,7 @@ function CropRow({
   onRemove: () => void;
 }) {
   const words = useWords().rules.crop;
+  const locked = useLocked();
   const [shown, ref] = useRoll<HTMLDivElement>(open, ".kit-roi", ".kit-roi__body", true);
   return (
     <div ref={ref} className={classNames("kit-roi", dragged && "is-dragging")} data-crop="">
@@ -583,11 +590,15 @@ function CropRow({
           </span>
           <span className="kit-roi__name">{cropName(words, crop)}</span>
         </button>
-        <IconButton size={28} label={words.remove} disabled={count === 1} onClick={onRemove}>
+        <IconButton size={28} label={words.remove} disabled={locked || count === 1} onClick={onRemove}>
           <Icon name="dismiss" size={14} />
         </IconButton>
       </div>
-      {shown ? <CropBody crop={crop} ratio={ratio} onChange={onChange} /> : null}
+      {shown ? (
+        <Frozen>
+          <CropBody crop={crop} ratio={ratio} onChange={onChange} />
+        </Frozen>
+      ) : null}
     </div>
   );
 }
@@ -609,7 +620,10 @@ export function CropList({
   const words = useWords().rules.crop;
   const [open, setOpen] = useState<number[]>([]);
   const list = useRef<HTMLDivElement>(null);
+  const locked = useLocked();
   const move = (from: number, to: number) => {
+    // The open rows must not move when the order cannot.
+    if (locked) return;
     onChange((now) => moveItem(now, from, to));
     setOpen((now) => now.map((index) => movedIndex(index, from, to)));
   };
@@ -628,7 +642,7 @@ export function CropList({
           count={crops.length}
           open={open.includes(index)}
           dragged={dragged === index}
-          onGrab={grab(index)}
+          onGrab={locked ? () => {} : grab(index)}
           onToggle={() =>
             setOpen((now) => (now.includes(index) ? now.filter((other) => other !== index) : [...now, index]))
           }
@@ -646,20 +660,22 @@ export function CropList({
           }}
         />
       ))}
-      <Dropdown
-        value=""
-        label={words.add}
-        placeholder={words.add}
-        options={[
-          { value: "anchor", label: words.addKinds.anchor },
-          { value: "region", label: words.addKinds.region },
-        ]}
-        onChange={(kind) => {
-          setOpen((now) => [...now, crops.length]);
-          onChange((now) => [...now, NEW_CROP[kind as keyof typeof NEW_CROP]]);
-        }}
-        style={{ width: 200 }}
-      />
+      <Frozen>
+        <Dropdown
+          value=""
+          label={words.add}
+          placeholder={words.add}
+          options={[
+            { value: "anchor", label: words.addKinds.anchor },
+            { value: "region", label: words.addKinds.region },
+          ]}
+          onChange={(kind) => {
+            setOpen((now) => [...now, crops.length]);
+            onChange((now) => [...now, NEW_CROP[kind as keyof typeof NEW_CROP]]);
+          }}
+          style={{ width: 200 }}
+        />
+      </Frozen>
     </div>
   );
 }

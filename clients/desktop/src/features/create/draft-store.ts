@@ -29,9 +29,13 @@ import { type Place, toFile, toRequest } from "./request";
 
 /** The last answer of `generation.check`. It can be older than the last edit. */
 export type Preflight = { problems: Problem[]; entries: ReadonlyMap<string, Entry[]> };
-export type DraftState = { draft: Draft; preflight: Preflight };
+/** `locked`: a run is being started, and the user cannot change the draft. */
+export type DraftState = { draft: Draft; preflight: Preflight; locked: boolean };
 
 type Needs = { client: DaemonClient; mirror: StoreApi<Mirror>; files: Files; machine: Machine; draft: KeptDraft };
+
+/** What the numbers of the draft are told from. */
+type Answered = Pick<DraftState, "draft" | "preflight">;
 
 const NO_PREFLIGHT: Preflight = { problems: [], entries: new Map() };
 const CHECK_DELAY = 300;
@@ -45,7 +49,11 @@ export type DraftStore = ReturnType<typeof createDraftStore>;
 export function createDraftStore({ client, mirror, files, machine, draft: file }: Needs) {
   const { os } = machine;
   const blank = emptyDraft();
-  const store = createStore<DraftState>(() => ({ draft: restore(file.kept, blank), preflight: NO_PREFLIGHT }));
+  const store = createStore<DraftState>(() => ({
+    draft: restore(file.kept, blank),
+    preflight: NO_PREFLIGHT,
+    locked: false,
+  }));
   const inTurn = limit(READS_AT_ONCE);
   const same = (a: string, b: string) => pathKey(os, a) === pathKey(os, b);
   const boxes = () => store.getState().draft.boxes;
@@ -235,6 +243,17 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     }, CHECK_DELAY);
   };
 
+  /** How often the user edited the draft. What the files say does not count. */
+  let edits = 0;
+  /** What the user can do to the draft. Nothing of it happens while it is locked. */
+  const unlessLocked =
+    <A extends unknown[], R>(action: (...args: A) => R, refused: R) =>
+    (...args: A): R => {
+      if (store.getState().locked) return refused;
+      edits++;
+      return action(...args);
+    };
+
   /**
    * Starts the run and empties the draft. `confirm` is asked when presentations would be replaced. Returns the name of
    * the run, or `null` when nothing was started; the draft then says why. The run is sent once `shown` lets it: waiting
@@ -246,10 +265,13 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
   ): Promise<Name | null> {
     if (starting) return null;
     starting = true;
+    // What is sent is what the user sees until the daemon has answered. File reads still arrive.
+    store.setState({ locked: true });
     try {
       return await tryStart(confirm, shown);
     } finally {
       starting = false;
+      store.setState({ locked: false });
     }
   }
   let starting = false;
@@ -278,8 +300,13 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
         accept(error.problem, places);
         return null;
       }
-      // Whether it started is unknown. Asking again could start it twice, so the list of runs has to tell.
-      if (!(error instanceof ConnectionLost) || !(await appears(request.name))) throw error;
+      if (!(error instanceof ConnectionLost)) throw error;
+      // Whether it started is unknown. Asking again could start it twice, so the list of runs has to tell. The daemon
+      // may be long in coming back, so the draft is not locked meanwhile, and what is edited then is kept.
+      const before = edits;
+      store.setState({ locked: false });
+      if (!(await appears(request.name))) throw error;
+      if (edits !== before) return request.name;
     }
     clear(false);
     return request.name;
@@ -392,45 +419,54 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
 
   return {
     store,
-    change,
-    changeBox,
-    changeBook: (id: string, path: string, edit: (book: Book) => Book) =>
-      changeBox(id, (box) => ({ ...box, books: box.books.map((book) => (book.path === path ? edit(book) : book)) })),
-    addBox,
-    removeBox: (id: string) => change((draft) => ({ ...draft, boxes: draft.boxes.filter((box) => box.id !== id) })),
-    addBooks,
-    replaceBook,
-    removeBook: (id: string, path: string) =>
-      changeBox(id, (box) => ({ ...box, books: box.books.filter((book) => book.path !== path) })),
-    readBook,
-    setSeparator: (path: string, separator: string) => {
+    change: unlessLocked(change, undefined),
+    changeBox: unlessLocked(changeBox, undefined),
+    changeBook: unlessLocked(
+      (id: string, path: string, edit: (book: Book) => Book) =>
+        changeBox(id, (box) => ({ ...box, books: box.books.map((book) => (book.path === path ? edit(book) : book)) })),
+      undefined,
+    ),
+    addBox: unlessLocked(addBox, null),
+    removeBox: unlessLocked(
+      (id: string) => change((draft) => ({ ...draft, boxes: draft.boxes.filter((box) => box.id !== id) })),
+      undefined,
+    ),
+    addBooks: unlessLocked(addBooks, { known: 0, wrong: [] }),
+    replaceBook: unlessLocked(replaceBook, undefined),
+    removeBook: unlessLocked(
+      (id: string, path: string) =>
+        changeBox(id, (box) => ({ ...box, books: box.books.filter((book) => book.path !== path) })),
+      undefined,
+    ),
+    readBook: unlessLocked(readBook, Promise.resolve()),
+    setSeparator: unlessLocked((path: string, separator: string) => {
       changeFile(path, (book) => ({ ...book, separator }));
       return readBook(path);
-    },
+    }, Promise.resolve()),
     /** Returns whether the password opened the file. */
-    unlock: async (path: string, password: string) => {
+    unlock: unlessLocked(async (path: string, password: string) => {
       changeFile(path, (book) => ({ ...book, password }));
       await readBook(path, true);
       const book = loaded(path);
       return !!book && !isLocked(book);
-    },
-    setTemplate,
+    }, Promise.resolve(false)),
+    setTemplate: unlessLocked(setTemplate, false),
     takenSlides: (id: string) => {
       const box = boxOf(id);
       return box ? takenSlides(id, box.template.path) : new Set<number>();
     },
     /** Reads a template again after it could not be used. */
-    retryTemplate: (path: string) => {
+    retryTemplate: unlessLocked((path: string) => {
       changeBoxes((box) =>
         same(box.template.path, path) ? { ...box, template: { ...box.template, file: null, restored: true } } : box,
       );
       void readTemplate(path);
-    },
-    copyTo: (from: string, to: ReadonlySet<string>) => {
+    }, undefined),
+    copyTo: unlessLocked((from: string, to: ReadonlySet<string>) => {
       const source = boxOf(from);
       if (source) changeBoxes((box) => (to.has(box.id) ? copyBox(source, box) : box));
-    },
-    clear,
+    }, undefined),
+    clear: unlessLocked(clear, undefined),
     refresh,
     start,
     nameNow,
@@ -439,7 +475,7 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
 }
 
 /** The numbers of the footer, and whether the run can start. `name` is the name the run gets. */
-export function totals({ draft, preflight }: DraftState, name: string, os: Machine["os"]) {
+export function totals({ draft, preflight }: Answered, name: string, os: Machine["os"]) {
   let presentations = 0;
   let warnings = 0;
   const { noName, nameTaken, folderRefused } = runProblems({ draft, preflight }, name);
@@ -463,7 +499,7 @@ export function totals({ draft, preflight }: DraftState, name: string, os: Machi
 
 const NO_BOXES: ReadonlySet<string> = new Set();
 /** The boxes whose template slide the daemon found in two of them. One that was changed since no longer counts. */
-export function repeatedBoxes({ draft, preflight }: DraftState, os: Machine["os"]): ReadonlySet<string> {
+export function repeatedBoxes({ draft, preflight }: Answered, os: Machine["os"]): ReadonlySet<string> {
   const key = (path: string, slide: number) => `${slide} ${pathKey(os, path)}`;
   const told = new Set(
     preflight.problems.flatMap((p) => (p.type === "Generation.TemplateRepeated" ? [key(p.path, p.slide)] : [])),
@@ -478,7 +514,7 @@ export function repeatedBoxes({ draft, preflight }: DraftState, os: Machine["os"
 }
 
 /** What is wrong with the run as a whole. The daemon says so; a name that was changed since no longer counts. */
-export function runProblems({ draft, preflight }: DraftState, name: string) {
+export function runProblems({ draft, preflight }: Answered, name: string) {
   const noName = draft.boxes.length > 0 && !name;
   const nameTaken = preflight.problems.some(
     (p) => p.type === "Generation.NameTaken" && nameKey(p.name) === nameKey(name),
