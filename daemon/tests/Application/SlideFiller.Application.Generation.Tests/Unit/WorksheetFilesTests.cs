@@ -56,7 +56,7 @@ public sealed class WorksheetFilesTests
 
 	/// <summary>Equal pictures are one file, named by the hash of its bytes.</summary>
 	[Fact]
-	public void Store_EqualPictures_AreOneFileNamedByTheirHash()
+	public void Keep_EqualStagedPictures_EachBecomesTheFileNamedByTheirHash()
 	{
 		var folder = Directory.CreateTempSubdirectory();
 		try
@@ -64,8 +64,14 @@ public sealed class WorksheetFilesTests
 			var output = OutputIn(folder);
 			byte[] png = [0x89, 0x50, 1, 2];
 
-			var first = output.Store(new LocalFileStore(), new MemoryStream(png), ".png");
-			var second = output.Store(new LocalFileStore(), new MemoryStream(png), ".png");
+			var files = new LocalFileStore();
+			var picture = new SlidePicture(new MemoryStream(png), ".png", SlidePicture.Whole);
+
+			var (one, other) = (output.Stage(files, picture), output.Stage(files, picture));
+			var first = output.Keep(files, one);
+			// A save deletes what it took; the second still waits.
+			File.Delete(Path.Combine(output.Folder, first));
+			var second = output.Keep(files, other);
 
 			first.Should().Be(Convert.ToHexStringLower(SHA256.HashData(png)) + ".png").And.Be(second);
 			Directory.GetFiles(output.Folder).Should().ContainSingle();

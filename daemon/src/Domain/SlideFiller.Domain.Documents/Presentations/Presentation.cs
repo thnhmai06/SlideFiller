@@ -38,10 +38,20 @@ public abstract class ReadOnlyPresentation : IDisposable
 	/// <summary>Describes the presentation and its slides.</summary>
 	public PresentationSummary Summarize()
 	{
-		var slides = Slides
-			.Select((slide, index) => slide.Summarize() with { Slide = index + 1 })
-			.ToList();
+		var slides = new List<SlideSummary>();
+		foreach (var slide in Slides)
+		{
+			slides.Add(slide.Summarize() with { Slide = slides.Count + 1 });
+			Release(slide);
+		}
+
 		return new PresentationSummary(slides);
+	}
+
+	/// <summary>Lets go of what reading a slide loaded, which can be many times the size of its file.</summary>
+	/// <param name="slide">A slide that is not needed any more.</param>
+	protected virtual void Release(ReadOnlySlide slide)
+	{
 	}
 }
 
@@ -62,10 +72,6 @@ public abstract class Presentation : ReadOnlyPresentation
 	///     <see cref="Slide" /> obtained for one of them earlier can no longer change it.
 	/// </summary>
 	public abstract Slide AddSlide(ReadOnlySlide slide);
-
-	/// <summary>Whether this presentation has everything a copy of the slide needs, such as its layout.</summary>
-	/// <param name="slide">A slide of another presentation.</param>
-	public abstract bool Accepts(ReadOnlySlide slide);
 
 	/// <summary>Removes the write protection of the document.</summary>
 	public abstract void RemoveWriteProtection();

@@ -29,21 +29,17 @@ internal sealed partial class LinkedPictures
 	/// <summary>More bytes than any marker has: the longest names a SHA-512 in hex.</summary>
 	public const int Longest = 150;
 
-	/// <summary>What the marker of a picture names that is already in the file, under the name of that very entry.</summary>
-	public const string Saved = "saved";
-
 	private readonly Dictionary<string, ImagePart> _parts = [];
 
 	/// <summary>Gets the content of the part that stands for a picture.</summary>
-	/// <param name="picture">The file name of the picture, or <see cref="Saved" />.</param>
+	/// <param name="picture">The file name of the picture.</param>
 	public static byte[] Mark(string picture)
 	{
 		return Encoding.ASCII.GetBytes(Prefix + picture);
 	}
 
 	/// <summary>
-	///     Gets the picture a marker names, which may be <see cref="Saved" />, or <see langword="null" /> when the content
-	///     is not a marker.
+	///     Gets the picture a marker names, or <see langword="null" /> when the content is not a marker.
 	/// </summary>
 	/// <param name="content">The content of a part.</param>
 	public static string? Read(Stream content)
@@ -54,7 +50,7 @@ internal sealed partial class LinkedPictures
 		if (!text.StartsWith(Prefix, StringComparison.Ordinal)) return null;
 
 		var picture = text[Prefix.Length..];
-		return picture == Saved || IsName(picture) ? picture : null;
+		return IsName(picture) ? picture : null;
 	}
 
 	/// <summary>Gives <paramref name="owner" /> the part of a picture and returns the id it has there.</summary>

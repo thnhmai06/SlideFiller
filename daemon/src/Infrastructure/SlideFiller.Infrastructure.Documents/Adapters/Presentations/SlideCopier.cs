@@ -43,18 +43,18 @@ internal sealed class SlideCopier(PresentationDocument target)
 		var copy = Presentation.AddNewPart<SlidePart>();
 		CopyRelationships(source, copy, copy);
 		copy.Slide = (P.Slide)source.Slide!.CloneNode(true);
-		foreach (var link in FindSlideLinks(source, copy.Slide)) link.Remove();
-		foreach (var comments in copy.Slide.Descendants<P.SlideExtension>()
-			         .Where(extension => extension.Uri?.Value == CommentsExtension).ToList()) comments.Remove();
+		Strip(source, copy.Slide);
 		return copy;
 	}
 
-	/// <summary>Whether the target has the layout, and the notes master, that the slide needs.</summary>
-	public bool CanCopy(SlidePart source)
+	/// <summary>Removes from the XML of a slide what a copy of it leaves out.</summary>
+	/// <param name="source">The slide the XML is of.</param>
+	/// <param name="root">The XML, of the slide or of a copy.</param>
+	public static void Strip(SlidePart source, P.Slide root)
 	{
-		return source.SlideLayoutPart is { } layout && Layout(layout.Uri) is not null
-		                                            && (source.NotesSlidePart?.NotesMasterPart is null
-		                                                || Presentation.NotesMasterPart is not null);
+		foreach (var link in FindSlideLinks(source, root)) link.Remove();
+		foreach (var comments in root.Descendants<P.SlideExtension>()
+			         .Where(extension => extension.Uri?.Value == CommentsExtension).ToList()) comments.Remove();
 	}
 
 	/// <summary>Names what <see cref="Copy" /> leaves out of a slide and its reader would miss.</summary>

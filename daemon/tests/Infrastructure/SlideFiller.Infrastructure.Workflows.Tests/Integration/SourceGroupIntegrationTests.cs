@@ -149,12 +149,18 @@ public sealed class SourceGroupIntegrationTests
 			return real.OpenPresentationAsync(identifier, ct);
 		}
 
-		public async Task<Result<ReadOnlyPresentation>> OpenPresentationReadOnlyAsync(PresentationIdentifier identifier,
+		public Task<Result<ReadOnlyPresentation>> OpenPresentationReadOnlyAsync(PresentationIdentifier identifier,
 			CancellationToken ct = default)
 		{
-			var presentation = (await real.OpenPresentationReadOnlyAsync(identifier, ct)).Require();
+			return real.OpenPresentationReadOnlyAsync(identifier, ct);
+		}
+
+		public async Task<Result<ITemplateSample>> SampleTemplateAsync(PresentationIdentifier identifier,
+			IReadOnlyCollection<int> slides, CancellationToken ct = default)
+		{
+			var sample = (await real.SampleTemplateAsync(identifier, slides, ct)).Require();
 			tally.Opened();
-			return new CountedPresentation(presentation, tally);
+			return new CountedSample(sample, tally);
 		}
 
 		public Task<Result<PresentationSummary>> SummarizePresentationAsync(PresentationIdentifier identifier,
@@ -164,17 +170,23 @@ public sealed class SourceGroupIntegrationTests
 		}
 	}
 
-	private sealed class CountedPresentation(ReadOnlyPresentation real, Tally tally) : ReadOnlyPresentation
+	private sealed class CountedSample(ITemplateSample real, Tally tally) : ITemplateSample
 	{
-		public override PresentationIdentifier Identifier => real.Identifier;
+		public string Version => real.Version;
 
-		public override int SlideCount => real.SlideCount;
+		public int SlideCount => real.SlideCount;
 
-		public override bool IsWriteProtected => real.IsWriteProtected;
+		public SlideReading OpenSlide(int slide)
+		{
+			return real.OpenSlide(slide);
+		}
 
-		protected override IEnumerable<ReadOnlySlide> ReadOnlySlides => real.Slides;
+		public Presentation CreatePresentation()
+		{
+			return real.CreatePresentation();
+		}
 
-		public override void Dispose()
+		public void Dispose()
 		{
 			real.Dispose();
 			tally.Closed();

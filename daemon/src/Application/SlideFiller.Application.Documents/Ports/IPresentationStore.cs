@@ -30,6 +30,11 @@ public interface IPresentationStore
 	/// <exception cref="UnauthorizedAccessException">The file cannot be written to.</exception>
 	bool Recover(PresentationPaths paths);
 
+	/// <summary>Counts the finished slides that wait beside the file of a presentation and fit it, cheaply.</summary>
+	/// <param name="paths">The files of the presentation.</param>
+	/// <param name="hasFile">Whether the file is the one being made, and not an older result.</param>
+	int Count(PresentationPaths paths, bool hasFile);
+
 	/// <summary>
 	///     Keeps a presentation to this process until the result is disposed, after <see cref="Recover" />. The file does
 	///     not have to exist.
@@ -49,9 +54,25 @@ public interface IPresentationFile : IDisposable
 	/// <summary>Gets whether there is a file with anything in it.</summary>
 	bool Exists { get; }
 
-	/// <summary>Reads the presentation without its saved pictures, which stay where they are when it is saved.</summary>
-	/// <returns>The presentation, or a <see cref="TemplateProblem" /> about the file when it cannot be read.</returns>
-	Result<Presentation> Read();
+	/// <summary>Reads what names the slides of the file, and none of the slides.</summary>
+	/// <returns>A <see cref="TemplateProblem" /> about the file when it cannot be read.</returns>
+	Problem? Read();
+
+	/// <summary>Gets the slides the file had when it was last read or saved.</summary>
+	int SlideCount { get; }
+
+	/// <summary>Whether the file has everything a copy of the slide needs, such as its layout. After <see cref="Read" />.</summary>
+	/// <param name="slide">A slide of a template sample.</param>
+	bool Accepts(ReadOnlySlide slide);
+
+	/// <summary>
+	///     Takes over the finished slides that waited for a save when the process died. They are dropped when they were
+	///     not made for this run, or do not fit the file, and so are those from the first that is cut off, damaged or
+	///     misses a picture. Call it after <see cref="Read" />, and without it when the file is not the one being made.
+	/// </summary>
+	/// <param name="key">What the slides are made from: the template version, the recipe and the row selection.</param>
+	/// <returns>The number of warnings of each slide that waits.</returns>
+	IReadOnlyList<int> TakeOver(string key);
 
 	/// <summary>Empties the file, or creates it with its folder, for a first save. An older file is lost.</summary>
 	/// <exception cref="IOException">The file cannot be created.</exception>
@@ -59,10 +80,18 @@ public interface IPresentationFile : IDisposable
 	void Replace();
 
 	/// <summary>
-	///     Adds what is new in the presentation, with the pictures it names, and deletes those pictures from their folder
-	///     once they are durable.
+	///     Packs the last slide of the presentation, keeps it beside the file until the next save, and takes it out of the
+	///     presentation.
 	/// </summary>
-	/// <param name="presentation">What <see cref="Read" /> gave, or any other one after <see cref="Replace" />.</param>
+	/// <param name="presentation">The presentation the slide was added to.</param>
+	/// <param name="warnings">The warnings of its row, given back by <see cref="TakeOver" />.</param>
+	/// <exception cref="IOException">The slide cannot be written.</exception>
+	void Keep(Presentation presentation, int warnings);
+
+	/// <summary>
+	///     Adds the slides that wait to the file, with the pictures they name, and deletes those once they are durable.
+	/// </summary>
+	/// <param name="presentation">What a new file starts as; it has no slides.</param>
 	/// <exception cref="IOException">The file cannot be written.</exception>
 	/// <exception cref="InvalidDataException">A picture is not what its name, the SHA-256 of its bytes, says.</exception>
 	void Save(Presentation presentation);

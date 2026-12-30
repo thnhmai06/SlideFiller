@@ -21,17 +21,36 @@ namespace SlideFiller.Application.Generation.Services;
 /// <param name="worksheets">The worksheets that read this file, as they stand now.</param>
 /// <param name="open">Opens the file; each call gives a use of its own, which disposing gives back.</param>
 /// <param name="left">What to do once a worksheet has left; <see cref="Sweep" /> when not given.</param>
+/// <param name="isKept">
+///     Whether the file is opened once and all later worksheets use it as it was then, until the group gives it back.
+/// </param>
 internal sealed class SourceGroup<TFile>(
 	Func<IEnumerable<(object Worksheet, Status Status)>> worksheets,
 	Func<CancellationToken, Task<Result<TFile>>> open,
-	Action? left = null) where TFile : class, IDisposable
+	Action? left = null,
+	bool isKept = false) where TFile : class, IDisposable
 {
 	private readonly Lock _lock = new();
+
+	// One opening at a time, so a kept file is made once.
+	private readonly SemaphoreSlim _opening = new(1, 1);
 
 	// Those that are through with the file, some of which are still told as running.
 	private readonly HashSet<object> _served = [];
 	private TFile? _file;
 	private int _users;
+
+	/// <summary>The file, for a worksheet that has entered.</summary>
+	public TFile File
+	{
+		get
+		{
+			lock (_lock)
+			{
+				return _file ?? throw new InvalidOperationException("No worksheet holds the file.");
+			}
+		}
+	}
 
 	/// <summary>Takes a worksheet in until the returned use is disposed, and holds the file as it is now.</summary>
 	public async Task<Result<SourceUse>> EnterAsync(object worksheet, CancellationToken ct)
@@ -46,16 +65,24 @@ internal sealed class SourceGroup<TFile>(
 		var isEntered = false;
 		try
 		{
-			if (!(await open(ct).ConfigureAwait(false)).TryGet(out var file, out var problem)) return problem;
-
-			// The new use comes before the old one goes, so an unchanged file is not loaded again.
-			TFile? old;
-			lock (_lock)
+			if (isKept)
 			{
-				(old, _file) = (_file, file);
+				await _opening.WaitAsync(ct).ConfigureAwait(false);
+				try
+				{
+					if (IsOpen() || await OpenAsync(ct).ConfigureAwait(false) is not { } failure) isEntered = true;
+					else return failure;
+				}
+				finally
+				{
+					_opening.Release();
+				}
+
+				return use;
 			}
 
-			old?.Dispose();
+			if (await OpenAsync(ct).ConfigureAwait(false) is { } problem) return problem;
+
 			isEntered = true;
 			return use;
 		}
@@ -63,6 +90,29 @@ internal sealed class SourceGroup<TFile>(
 		{
 			if (!isEntered) use.Dispose();
 		}
+	}
+
+	private bool IsOpen()
+	{
+		lock (_lock)
+		{
+			return _file != null;
+		}
+	}
+
+	private async Task<Problem?> OpenAsync(CancellationToken ct)
+	{
+		if (!(await open(ct).ConfigureAwait(false)).TryGet(out var file, out var problem)) return problem;
+
+		// The new use comes before the old one goes, so an unchanged file is not loaded again.
+		TFile? old;
+		lock (_lock)
+		{
+			(old, _file) = (_file, file);
+		}
+
+		old?.Dispose();
+		return null;
 	}
 
 	/// <summary>Gives the file back when no worksheet uses it or is still to use it.</summary>

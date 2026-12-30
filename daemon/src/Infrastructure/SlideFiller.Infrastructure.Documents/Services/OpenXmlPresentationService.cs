@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Security.Cryptography;
 using DocumentFormat.OpenXml.Packaging;
 using SlideFiller.Application.Documents.Ports;
 using SlideFiller.Domain.Documents.Presentations;
@@ -65,6 +66,42 @@ internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine,
 			{
 				return new TemplateProblem.Corrupt(identifier.Path);
 			}
+		}
+	}
+
+	/// <inheritdoc />
+	public Task<Result<ITemplateSample>> SampleTemplateAsync(PresentationIdentifier identifier,
+		IReadOnlyCollection<int> slides, CancellationToken ct = default)
+	{
+		return Task.Run(() => Sample(identifier, slides), ct);
+	}
+
+	private Result<ITemplateSample> Sample(PresentationIdentifier identifier, IReadOnlyCollection<int> slides)
+	{
+		if (!Read(identifier.Path).TryGet(out var file, out var problem)) return problem;
+
+		// Slides are taken out of it, so it needs a stream that can grow.
+		var content = new MemoryStream();
+		string version;
+		using (file)
+		{
+			version = Convert.ToHexStringLower(SHA256.HashData(file));
+			file.Position = 0;
+			file.CopyTo(content);
+		}
+
+		content.Position = 0;
+		if (!Load(content, identifier, true, templateEngine).TryGet(out var loaded, out problem)) return problem;
+
+		try
+		{
+			using var presentation = (OpenXmlPresentation)loaded;
+			return TemplateSample.Take(presentation, version, slides, templateEngine);
+		}
+		// The parts are only parsed when they are read.
+		catch (Exception ex) when (IsDamage(ex))
+		{
+			return new TemplateProblem.Corrupt(identifier.Path);
 		}
 	}
 

@@ -36,6 +36,7 @@ internal static class ZipDirectory
 {
 	/// <summary>The method of an entry that is stored as it is.</summary>
 	public const ushort Stored = 0;
+	public const ushort Deflated = 8;
 
 	private const int LocalSize = 30;
 	private const int CentralSize = 46;
@@ -100,6 +101,45 @@ internal static class ZipDirectory
 		}
 
 		return Describe(item.Name, item.Method, item.Crc, item.Packed, item.Length, offset);
+	}
+
+	/// <summary>Writes an entry whose content is packed already.</summary>
+	public static ZipItem AddPacked(Stream zip, string name, ushort method, uint crc, long length,
+		ReadOnlySpan<byte> packed)
+	{
+		var offset = zip.Position;
+		WriteLocal(zip, name, method, crc, packed.Length, length);
+		zip.Write(packed);
+		return Describe(name, method, crc, packed.Length, length, offset);
+	}
+
+	/// <summary>Compresses the content of an entry that is <see cref="Deflated" />.</summary>
+	/// <param name="content">The content.</param>
+	public static byte[] Deflate(ReadOnlySpan<byte> content)
+	{
+		using var packed = new MemoryStream();
+		using (var deflate = new DeflateStream(packed, CompressionLevel.Optimal, true))
+		{
+			deflate.Write(content);
+		}
+
+		return packed.ToArray();
+	}
+
+	/// <summary>The CRC-32 of a zip.</summary>
+	public static uint Crc(ReadOnlySpan<byte> content)
+	{
+		return Crc(0, content);
+	}
+
+	/// <summary>Gets the CRC of content that comes in pieces.</summary>
+	/// <param name="before">The CRC of what came before the piece, 0 for the first.</param>
+	/// <param name="piece">The next piece.</param>
+	public static uint Crc(uint before, ReadOnlySpan<byte> piece)
+	{
+		var crc = ~before;
+		foreach (var value in piece) crc = CrcTable[(byte)(crc ^ value)] ^ (crc >> 8);
+		return ~crc;
 	}
 
 	/// <summary>Appends an entry that is stored as it is.</summary>

@@ -43,6 +43,8 @@ internal sealed class OpenXmlPresentation(
 	private int? _count;
 	private uint? _nextId;
 	private int? _packAt;
+	// The copy of a split slide whose XML is not yet written whole.
+	private (SlidePart Part, SlideSplit Split)? _unwritten;
 
 	public override PresentationIdentifier Identifier { get; } = identifier;
 
@@ -65,6 +67,16 @@ internal sealed class OpenXmlPresentation(
 
 	public override int SlideCount => _count ??= SlideIds.Elements<P.SlideId>().Count();
 
+	protected override void Release(ReadOnlySlide slide)
+	{
+		var part = ((OpenXmlSlide)slide).Core;
+		// Unloading a tree drops what was changed in it.
+		if (part.OpenXmlPackage.FileOpenAccess != FileAccess.Read) return;
+
+		foreach (var read in OpenXmlSlide.WrittenParts(part).Append(part).Where(read => read.IsRootElementLoaded))
+			read.UnloadRootElement();
+	}
+
 	public override IEnumerable<Slide> Slides
 	{
 		get
@@ -80,17 +92,45 @@ internal sealed class OpenXmlPresentation(
 		_nextId ??= SlideIds.Elements<P.SlideId>().Select(other => other.Id!.Value + 1).Append(FirstSlideId).Max();
 		var id = _nextId.Value;
 		_nextId++;
+		Complete();
 		if (SlideIds.LastChild is P.SlideId last) Store((SlidePart)Part.GetPartById(last.RelationshipId!));
 		Pack();
 		var count = SlideCount + 1;
-		var copy = _copier.Copy(((OpenXmlSlide)slide).Core);
+		var source = (OpenXmlSlide)slide;
+		var copy = _copier.Copy(source.Core);
 		SlideIds.Append(new P.SlideId { Id = id, RelationshipId = Part.GetIdOfPart(copy) });
 
 		// Once a presentation has sections, every slide belongs to one.
 		Root.PresentationExtensionList?.Descendants<P14.Section>().LastOrDefault()?.SectionSlideIdList
 			?.Append(new P14.SectionSlideIdListEntry { Id = id });
 		_count = count;
-		return new OpenXmlSlide(copy, count, Size, templateEngine, _pictures);
+		if (source.Split is { } split) _unwritten = (copy, split);
+		return new OpenXmlSlide(copy, count, Size, templateEngine, _pictures, source.Split);
+	}
+
+	internal SlidePart SlidePartAt(int position)
+	{
+		return (SlidePart)Part.GetPartById(SlideIds.Elements<P.SlideId>().ElementAt(position).RelationshipId!);
+	}
+
+	/// <summary>The slide at a 0-based position, read as the given number with the given split.</summary>
+	internal Slide SlideAt(int position, int index, SlideSplit? split)
+	{
+		return new OpenXmlSlide(SlidePartAt(position), index, Size, templateEngine, _pictures, split);
+	}
+
+	// Puts the filled shapes of the last copy back among the bytes of its template. The XML is written here as a whole,
+	// and nothing reads it again.
+	private void Complete()
+	{
+		if (_unwritten is not var (part, split)) return;
+
+		_unwritten = null;
+		using var content = new MemoryStream();
+		split.Write(content, part.Slide!);
+		part.UnloadRootElement();
+		content.Position = 0;
+		part.FeedData(content);
 	}
 
 	// The XML tree of a slide takes many times the memory of its text, and a presentation can have thousands of slides.
@@ -115,15 +155,36 @@ internal sealed class OpenXmlPresentation(
 		_packAt = SlideCount + Math.Max(SlidesPerPack, SlideCount / 4);
 	}
 
-	public override bool Accepts(ReadOnlySlide slide)
+	public override void RemoveSlideAt(int index)
 	{
-		return _copier.CanCopy(((OpenXmlSlide)slide).Core);
+		var media = Remove(index);
+		// Unlike other parts, media stays in the file when nothing refers to it any more.
+		foreach (var unused in media.Where(part => !part.GetDataPartReferenceRelationships().Any()))
+			document.DeletePart(unused);
 	}
 
-	public override void RemoveSlideAt(int index)
+	/// <summary>
+	///     Takes the last slide out as zip entries. Its media stays, because the next copy shows the same.
+	/// </summary>
+	internal void TakeLast(SlideHarvest harvest, int number, Action<HarvestedSlide> keep)
+	{
+		var index = SlideCount - 1;
+		var slide = SlidePartAt(index);
+		Action<Stream>? write = null;
+		if (_unwritten is var (part, split) && part == slide) write = target => split.Write(target, part.Slide!);
+		keep(harvest.Take(slide, number, write));
+		// Deleting a part does not let its tree go.
+		foreach (var held in slide.Parts.Select(pair => pair.OpenXmlPart).Where(held => held is not SlideLayoutPart)
+			         .Append(slide))
+			held.UnloadRootElement();
+		Remove(index);
+	}
+
+	private List<DataPart> Remove(int index)
 	{
 		var id = SlideIds.Elements<P.SlideId>().ElementAt(index);
 		var slide = Part.GetPartById(id.RelationshipId!);
+		if (slide == _unwritten?.Part) _unwritten = null;
 		var media = slide.DataPartReferenceRelationships.Select(reference => reference.DataPart).Distinct().ToList();
 
 		foreach (var entry in Root.Descendants<P14.SectionSlideIdListEntry>().Where(e => e.Id! == id.Id!).ToList())
@@ -141,10 +202,7 @@ internal sealed class OpenXmlPresentation(
 		if (SlideCount == 0)
 			Part.DeleteParts(Part.Parts.Select(pair => pair.OpenXmlPart)
 				.Where(part => part is CommentAuthorsPart or PowerPointAuthorsPart).ToList());
-
-		// Unlike other parts, media stays in the file when nothing refers to it any more.
-		foreach (var unused in media.Where(part => !part.GetDataPartReferenceRelationships().Any()))
-			document.DeletePart(unused);
+		return media;
 	}
 
 	#endregion
@@ -179,6 +237,7 @@ internal sealed class OpenXmlPresentation(
 	/// <param name="path">The path; its extension says of which type the presentation is.</param>
 	internal MemoryStream Store(string path)
 	{
+		Complete();
 		SetType(new PresentationIdentifier(path).Type is PresentationType.Ppsx
 			? PresentationDocumentType.Slideshow
 			: PresentationDocumentType.Presentation);
@@ -190,6 +249,7 @@ internal sealed class OpenXmlPresentation(
 	/// <inheritdoc />
 	public override void Save(Stream stream)
 	{
+		Complete();
 		_copier.Release();
 		document.Save();
 		content.WriteTo(stream);

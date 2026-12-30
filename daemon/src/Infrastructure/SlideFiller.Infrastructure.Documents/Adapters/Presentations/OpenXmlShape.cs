@@ -25,7 +25,12 @@ namespace SlideFiller.Infrastructure.Documents.Adapters.Presentations;
 /// <param name="core">The element of the shape.</param>
 /// <param name="owner">The part the element is in, which holds its relationships.</param>
 /// <param name="pictures">The pictures the presentation only names.</param>
-internal sealed class OpenXmlShape(OpenXmlElement core, OpenXmlPart owner, LinkedPictures pictures) : Shape
+/// <param name="kept">Relationships of the part that XML outside its tree names.</param>
+internal sealed class OpenXmlShape(
+	OpenXmlElement core,
+	OpenXmlPart owner,
+	LinkedPictures pictures,
+	IReadOnlySet<string>? kept = null) : Shape
 {
 	public override string Name =>
 		core.FirstChild?.GetFirstChild<P.NonVisualDrawingProperties>()?.Name?.Value ?? string.Empty;
@@ -79,7 +84,7 @@ internal sealed class OpenXmlShape(OpenXmlElement core, OpenXmlPart owner, Linke
 		if (fill.GetFirstChild<A.Stretch>() is { } stretch) stretch.FillRectangle = new A.FillRectangle();
 
 		var used = Relationships.In(owner.RootElement!).ToHashSet();
-		foreach (var id in replaced.Where(id => !used.Contains(id)))
+		foreach (var id in replaced.Where(id => !used.Contains(id) && kept?.Contains(id) != true))
 			if (owner.TryGetPartById(id, out _)) owner.DeletePart(id);
 			else if (owner.ExternalRelationships.Any(link => link.Id == id)) owner.DeleteExternalRelationship(id);
 	}
