@@ -13,7 +13,8 @@ import { useServices, useWords } from "@/services/services";
 import type { Ask } from "./box-card";
 import { openBook, openedBook, useView } from "./create-view";
 import { type Book, type Box, countRows, hasChoices, isLocked, isOpen, isUnread, twinNames } from "./draft";
-import { useDraft, useDraftState } from "./draft-context";
+import { useDraft, useDraftState, useLocked } from "./draft-context";
+import { Frozen } from "./frozen";
 import { PathField } from "./path-field";
 import { SheetList } from "./sheet-list";
 
@@ -50,51 +51,53 @@ function LockPanel({ book }: { book: Book }) {
   const [shown, setShown] = useState(false);
   const [wrong, setWrong] = useState(false);
   return (
-    <form
-      className="kit-lock"
-      data-issue="block"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setWrong(false);
-        void draft.unlock(book.path, password).then((opened) => setWrong(!opened));
-      }}
-    >
-      <strong>{text.title}</strong>
-      <span className="small muted">{text.text}</span>
-      <div className="kit-lock__row">
-        <span className="kit-pw">
-          <Input
-            type={shown ? "text" : "password"}
-            autoComplete="off"
-            aria-label={text.label}
-            placeholder={text.placeholder}
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              setWrong(false);
-            }}
-          />
-          <button
-            type="button"
-            className="kit-pw__btn"
-            aria-label={shown ? text.hide : text.show}
-            title={shown ? text.hide : text.show}
-            aria-pressed={shown}
-            onClick={() => setShown(!shown)}
-          >
-            <Icon name={shown ? "eye-off" : "eye"} size={16} />
-          </button>
-        </span>
-        <Button type="submit" variant="primary" disabled={!password}>
-          {text.unlock}
-        </Button>
-      </div>
-      {wrong ? (
-        <span className="small kit-issues" role="alert">
-          {text.wrong}
-        </span>
-      ) : null}
-    </form>
+    <Frozen>
+      <form
+        className="kit-lock"
+        data-issue="block"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setWrong(false);
+          void draft.unlock(book.path, password).then((opened) => setWrong(!opened));
+        }}
+      >
+        <strong>{text.title}</strong>
+        <span className="small muted">{text.text}</span>
+        <div className="kit-lock__row">
+          <span className="kit-pw">
+            <Input
+              type={shown ? "text" : "password"}
+              autoComplete="off"
+              aria-label={text.label}
+              placeholder={text.placeholder}
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setWrong(false);
+              }}
+            />
+            <button
+              type="button"
+              className="kit-pw__btn"
+              aria-label={shown ? text.hide : text.show}
+              title={shown ? text.hide : text.show}
+              aria-pressed={shown}
+              onClick={() => setShown(!shown)}
+            >
+              <Icon name={shown ? "eye-off" : "eye"} size={16} />
+            </button>
+          </span>
+          <Button type="submit" variant="primary" disabled={!password}>
+            {text.unlock}
+          </Button>
+        </div>
+        {wrong ? (
+          <span className="small kit-issues" role="alert">
+            {text.wrong}
+          </span>
+        ) : null}
+      </form>
+    </Frozen>
   );
 }
 
@@ -125,6 +128,7 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
   const [taken, setTaken] = useState<string | null>(null);
   const open = useView((view) => openedBook(view, box) === path);
   const locked = isLocked(book);
+  const frozen = useLocked();
   const unread = isUnread(book);
   const name = fileName(path);
 
@@ -226,6 +230,7 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
           className="sg-btn--sm kit-destroy kit-destroy--head"
           aria-label={text.remove(name)}
           title={text.remove(name)}
+          disabled={frozen}
           onClick={remove}
         >
           <Icon name="delete" size={16} />
@@ -259,7 +264,7 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
       {unread && !book.reading ? (
         <div className="kit-unread" data-issue="block">
           <Notice tone="danger">{unreadText(words, book)}</Notice>
-          <Button className="sg-btn--sm" onClick={() => void draft.readBook(path)}>
+          <Button className="sg-btn--sm" disabled={frozen} onClick={() => void draft.readBook(path)}>
             <Icon name="arrow-reset" size={14} />
             <span>{text.retry}</span>
           </Button>

@@ -92,7 +92,7 @@
 .sg-btn--danger:hover {
   background: color-mix(in oklch, var(--danger) 84%, black);
 }
-.sg-btn[disabled] {
+.sg-btn:disabled {
   opacity: 0.5;
   pointer-events: none;
 }
@@ -371,7 +371,7 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.sg-iconbtn[disabled] {
+.sg-iconbtn:disabled {
   opacity: 0.5;
   pointer-events: none;
 }
@@ -682,7 +682,7 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.sg-switch[disabled] {
+.sg-switch:disabled {
   opacity: 0.5;
   pointer-events: none;
 }
@@ -788,7 +788,7 @@
   border-color: var(--accent);
   box-shadow: var(--focus-ring);
 }
-.sg-input[disabled] {
+.sg-input:disabled {
   opacity: 0.5;
   pointer-events: none;
 }
@@ -831,7 +831,7 @@
   border-color: var(--accent);
   box-shadow: var(--focus-ring);
 }
-.sg-dropdown__trigger[disabled] {
+.sg-dropdown__trigger:disabled {
   opacity: 0.5;
   pointer-events: none;
 }
@@ -1085,7 +1085,7 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.sg-seg__opt[disabled] {
+.sg-seg__opt:disabled {
   opacity: 0.5;
   pointer-events: none;
 }

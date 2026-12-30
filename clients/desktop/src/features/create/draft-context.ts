@@ -25,6 +25,9 @@ export function useDraftState<T>(select: (state: DraftState) => T): T {
 export const useBox = (id: string): Box | undefined =>
   useDraftState(({ draft }) => draft.boxes.find((box) => box.id === id));
 
+/** Whether a run is being started, when the draft takes no edit. */
+export const useLocked = (): boolean => useDraftState((state) => state.locked);
+
 /** What the daemon says about the worksheets of a box. */
 export const useEntries = (id: string): Entry[] =>
   useDraftState(({ preflight }) => preflight.entries.get(id) ?? NO_ENTRIES);

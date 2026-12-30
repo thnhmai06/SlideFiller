@@ -990,6 +990,10 @@
   padding: 3px 8px;
   width: 72px;
 }
+.kit-num:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .dark .kit-num {
   border-color: var(--border-strong);
 }
@@ -2454,6 +2458,7 @@
   transform: none;
 }
 .kit-create .sg-disc__body > *,
+.kit-create .sg-disc__body > .kit-frozen > *,
 .kit-roi__body > * {
   flex-shrink: 0;
 }
@@ -3869,4 +3874,13 @@
 }
 .kit-preflight__book {
   margin-top: var(--space-1);
+}
+
+/* Controls that edit the draft, while a run is being started. No box of its own, so the layout is as without it. */
+.kit-frozen {
+  display: contents;
+}
+.kit-frozen:disabled :is(.sg-tag, .sg-tags__input, .kit-pw__btn) {
+  opacity: 0.5;
+  cursor: default;
 }

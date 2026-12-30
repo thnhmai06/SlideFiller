@@ -97,6 +97,12 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
     // Ctrl+Enter can come from inside a field: it is left first, so what was typed counts.
     const active = document.activeElement;
     if (active instanceof HTMLElement && active.closest(".kit-create")) active.blur();
+    /* What is disabled while the run is sent loses the focus, and gets it back when nothing was started. */
+    const refocus = () =>
+      setTimeout(() => {
+        const now = document.activeElement;
+        if (active instanceof HTMLElement && (now === document.body || now?.matches(":disabled"))) active.focus();
+      });
     await new Promise((resolve) => setTimeout(resolve));
     if (document.querySelector('[role="dialog"]')) return;
     const wrong = document.querySelector<HTMLElement>('.kit-create [aria-invalid="true"]');
@@ -126,7 +132,9 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
         () => round,
       );
       if (name) navigation.setState({ tab: "progress", target: { run: name } });
+      else refocus();
     } catch (error) {
+      refocus();
       onFail(error instanceof ProblemError ? error.problem : { type: "Daemon.Failed", message: String(error) });
     } finally {
       started.current = false;

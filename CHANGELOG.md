@@ -22,6 +22,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   out over the value, and the format of the braces counted too.
 - A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The
   log still warns of it.
+- After **Run** is clicked, nothing above it can be changed until the run has started or was refused. Sections still open
+  and close, and previews can still be looked at.
 - **User guide** in the app opens the guide itself, at its new address.
 - **Report a bug** opens a form with your version and system filled in.
 - **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays

@@ -23,6 +23,7 @@ import { addBooks, openBoxes, viewOf } from "./create-view";
 import { freeSlide } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { FileMenu } from "./file-menu";
+import { Frozen } from "./frozen";
 import { RunFooter } from "./run-footer";
 import { RunOptions } from "./run-options";
 import { boxName } from "./template-step";
@@ -81,6 +82,7 @@ function Screen() {
 
   /* A template makes a box of its own; workbooks go into the box that is open. */
   const add = (paths: string[]) => {
+    if (draft.store.getState().locked) return;
     const books = paths.filter((path) => isKind(path, "workbook"));
     const wrong = paths.filter((path) => !isKind(path, "workbook") && !isKind(path, "template"));
     const added: string[] = [];
@@ -127,14 +129,14 @@ function Screen() {
   useEffect(
     () =>
       files.onDrop({
-        over: () => setOver(true),
+        over: () => setOver(!draft.store.getState().locked),
         left: () => setOver(false),
         dropped: (paths) => {
           setOver(false);
           dropped(paths);
         },
       }),
-    [files],
+    [files, draft],
   );
 
   /* Files saved while the app was away are read again. */
@@ -177,10 +179,12 @@ function Screen() {
     <div className="kit-createwrap">
       <div className="kit-page kit-create">
         <PageHead icon="add" title={text.title} subtitle={text.subtitle}>
-          <Button className="sg-btn--sm kit-destroy" onClick={() => setClearing(false)}>
-            <Icon name="delete" size={14} />
-            <span>{text.clearAll}</span>
-          </Button>
+          <Frozen>
+            <Button className="sg-btn--sm kit-destroy" onClick={() => setClearing(false)}>
+              <Icon name="delete" size={14} />
+              <span>{text.clearAll}</span>
+            </Button>
+          </Frozen>
         </PageHead>
         <RunOptions />
         <div className="kit-books">
@@ -211,7 +215,11 @@ function Screen() {
             className={over ? "is-over" : undefined}
             label={text.drop}
             hint={text.dropHint}
-            action={<AddTemplate onChoose={(path) => add([path])} onBrowse={() => void pick()} />}
+            action={
+              <Frozen>
+                <AddTemplate onChoose={(path) => add([path])} onBrowse={() => void pick()} />
+              </Frozen>
+            }
           />
           {note ? <Notice tone="info">{note.text}</Notice> : null}
           {failed ? <Notice tone="danger">{problemText(words, failed)}</Notice> : null}
