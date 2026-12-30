@@ -105,4 +105,4 @@ Bạn có thể giới hạn cỡ ảnh và tốc độ tải trong [cài đặt
 
 ## Sự cố mất mạng {#network-loss}
 
-SlideFiller chờ và tự làm tiếp khi có mạng lại. Ứng dụng chỉ bỏ qua một ảnh khi mạng vẫn chạy mà link của ảnh thì không.
+SlideFiller lưu các slide đã làm, chờ, rồi tự làm tiếp khi có mạng lại. Ứng dụng chỉ bỏ qua một ảnh khi mạng vẫn chạy mà link của ảnh thì không.

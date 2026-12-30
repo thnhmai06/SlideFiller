@@ -19,6 +19,7 @@ using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Domain.Documents.Workbooks;
 using SlideFiller.Domain.Workflows.Control;
 using SlideFiller.Domain.Workflows.Workflows;
+using SlideFiller.Domain.Generation.Jobs;
 using SlideFiller.Shared;
 using Job = SlideFiller.Application.Workflows.Services.Job;
 using Workflow = SlideFiller.Application.Workflows.Services.Workflow;
@@ -35,6 +36,8 @@ public sealed class GenerationRun : Workflow
 	private readonly Lock _lock = new();
 	private readonly WorksheetServices _services;
 	private readonly string _working;
+	private readonly Dictionary<WorkbookIdentifier, SourceGroup<Workbook>> _workbooks;
+	private readonly Dictionary<PresentationIdentifier, SourceGroup<ReadOnlyPresentation>> _templates;
 	private readonly HashSet<(string, string?, int, object)> _told = [];
 	private ImageCache? _images;
 
@@ -52,6 +55,14 @@ public sealed class GenerationRun : Workflow
 				Naming.FolderName(output.Name)))]);
 		foreach (var (output, folder) in input.Presentations.Zip(folders))
 			Add(new WorksheetJob(output, Path.Combine(_working, folder), services));
+		_workbooks = input.Presentations.Select(output => output.Source.Workbook).Distinct().ToDictionary(book => book,
+			book => new SourceGroup<Workbook>(() => Reading(plan => plan.Source.Workbook == book),
+				ct => services.Workbooks.OpenWorkbookAsync(book, ct), SweepSources));
+		_templates = input.Presentations.Select(output => output.Template.Presentation).Distinct().ToDictionary(
+			template => template,
+			template => new SourceGroup<ReadOnlyPresentation>(
+				() => Reading(plan => plan.Template.Presentation == template),
+				ct => services.Presentations.OpenPresentationReadOnlyAsync(template, ct), SweepSources));
 	}
 
 	/// <summary>What was requested.</summary>
@@ -75,9 +86,35 @@ public sealed class GenerationRun : Workflow
 		}
 	}
 
+	// The workbook and the template that the worksheets of this run keep open together.
+	internal SourceGroup<Workbook> WorkbookSource(WorksheetJob job)
+	{
+		return _workbooks[job.Plan.Source.Workbook];
+	}
+
+	internal SourceGroup<ReadOnlyPresentation> TemplateSource(WorksheetJob job)
+	{
+		return _templates[job.Plan.Template.Presentation];
+	}
+
+	// A worksheet that was deleted is not among the jobs any more.
+	private IEnumerable<(object, Domain.Workflows.Control.Status)> Reading(Func<PresentationPlan, bool> reads)
+	{
+		return Jobs.Cast<WorksheetJob>().Where(job => reads(job.Plan)).Select(job => ((object)job, job.Status));
+	}
+
+	// Worksheets that were waited for may have been paused, stopped or deleted since their file was last left.
+	private void SweepSources()
+	{
+		foreach (var group in _workbooks.Values) group.Sweep();
+		foreach (var group in _templates.Values) group.Sweep();
+	}
+
 	/// <inheritdoc />
 	public override ValueTask OnIdleAsync(bool over)
 	{
+		foreach (var group in _workbooks.Values) group.Release();
+		foreach (var group in _templates.Values) group.Release();
 		lock (_lock)
 		{
 			_images?.Dispose();

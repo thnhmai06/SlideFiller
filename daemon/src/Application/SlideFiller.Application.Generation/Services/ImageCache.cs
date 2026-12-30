@@ -67,6 +67,9 @@ internal sealed class ImageCache(
 	private readonly NetworkWatch _network = new(cloudClient, httpClientFactory, settingProvider, log);
 	private bool _disposed;
 
+	/// <summary>Completes when the network is gone; it already has while a wait for it is under way.</summary>
+	public Task NetworkLost => _network.Lost;
+
 	/// <summary>
 	///     Cancels the cache's internal token. The folder stays on disk, so a paused run keeps its downloads;
 	///     the run deletes it when it finishes (<see cref="ImageCacheFactory.DeleteFolder" />). Idempotent.

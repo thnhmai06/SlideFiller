@@ -37,6 +37,7 @@ public static class Registration
 		if (!string.IsNullOrWhiteSpace(licenseKey) && licenseKey != "empty")
 			SyncfusionLicenseProvider.RegisterLicense(licenseKey);
 
+		services.AddSingleton<SourceFiles>();
 		services.AddSingleton<IWorkbookService, ExcelWorkbookService>();
 		services.AddSingleton<IPresentationService, OpenXmlPresentationService>();
 		services.AddSingleton<IPresentationStore, PresentationStore>();

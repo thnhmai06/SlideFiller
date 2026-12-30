@@ -105,4 +105,4 @@ You can limit the size of pictures and the speed of downloads in the [settings](
 
 ## Network loss
 
-SlideFiller waits and goes on by itself once the network is back. A picture is only given up when the network works and its link does not.
+SlideFiller saves the slides made so far, waits, and goes on by itself once the network is back. A picture is only given up when the network works and its link does not.

@@ -26,10 +26,10 @@ namespace SlideFiller.Infrastructure.Documents.Services;
 ///     each gets a presentation of its own over them: the SDK parses a part when it is first read, which two jobs cannot do
 ///     at once on one document.
 /// </summary>
-internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine, TimeProvider? time = null)
+internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine, SourceFiles? files = null)
 	: IPresentationService
 {
-	private readonly SharedReads<PresentationIdentifier, byte[]> _reads = new(time ?? TimeProvider.System);
+	private readonly SourceFiles _files = files ?? new SourceFiles();
 
 	/// <inheritdoc />
 	public Task<Result<Presentation>> OpenPresentationAsync(PresentationIdentifier identifier,
@@ -97,40 +97,41 @@ internal sealed class OpenXmlPresentationService(ITemplateEngine templateEngine,
 	private async Task<Result<Presentation>> OpenAsync(PresentationIdentifier identifier, bool isEditable,
 		CancellationToken ct)
 	{
-		var read = await _reads.GetAsync(identifier, identifier.Path, () => ReadBytes(identifier.Path), ct)
-			.ConfigureAwait(false);
-		if (!read.TryGet(out var bytes, out var problem)) return problem;
+		var opened = await TemplateFile.OpenAsync(_files, identifier, ct).ConfigureAwait(false);
+		if (!opened.TryGet(out var template, out var problem)) return problem;
 
-		// A presentation that is edited grows and is written into its own copy.
-		var content = isEditable ? new MemoryStream() : new MemoryStream(bytes, 0, bytes.Length, false, true);
-		if (isEditable)
+		var isUsed = false;
+		try
 		{
-			content.Write(bytes);
-			content.Position = 0;
-		}
+			var content = template.File.Read();
+			// A presentation that is edited grows and is written into its own copy.
+			if (isEditable)
+			{
+				var copy = new MemoryStream();
+				content.CopyTo(copy);
+				copy.Position = 0;
+				return Load(copy, identifier, true, templateEngine);
+			}
 
-		return Load(content, identifier, isEditable, templateEngine);
+			var loaded = Load(content, identifier, false, templateEngine, template);
+			isUsed = loaded.TryGet(out _, out _);
+			return loaded;
+		}
+		finally
+		{
+			if (!isUsed) template.Dispose();
+		}
 	}
 
-	private static Result<byte[]> ReadBytes(string path)
-	{
-		if (!Read(path).TryGet(out var content, out var problem)) return problem;
-
-		using (content)
-		{
-			return content.ToArray();
-		}
-	}
-
-	/// <summary>Opens a presentation from its bytes, or says that they are none.</summary>
+	/// <summary>Opens a presentation from its bytes, or says that they are none. It ends <paramref name="use" /> with it.</summary>
 	internal static Result<Presentation> Load(MemoryStream content, PresentationIdentifier identifier, bool isEditable,
-		ITemplateEngine templateEngine)
+		ITemplateEngine templateEngine, IDisposable? use = null)
 	{
 		try
 		{
 			var document = PresentationDocument.Open(content, isEditable, new OpenSettings { AutoSave = false });
 			if (document.PresentationPart?.Presentation is not null)
-				return new OpenXmlPresentation(document, content, identifier, templateEngine);
+				return new OpenXmlPresentation(document, content, identifier, templateEngine, use);
 		}
 		catch (Exception ex) when (IsDamage(ex))
 		{

@@ -225,6 +225,38 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 		job.Warnings.Should().Be(JobFiles.Unbound + 12);
 	}
 
+	/// <summary>A slide that waits for a lost network has the ones before it saved at once, and the run goes on when it is back.</summary>
+	[Fact]
+	public async Task Run_NetworkIsLost_SavesWhatIsMadeBeforeItWaits()
+	{
+		var isGone = true;
+		var cloud = Substitute.For<ICloudClient>();
+		cloud.InspectAsync(Arg.Any<Uri>(), Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>())
+			.Returns(call => Task.FromException<ContentInformation>(
+				Volatile.Read(ref isGone) && call.ArgAt<Uri>(0).AbsoluteUri.EndsWith("rec-4")
+					? new HttpRequestException("no answer")
+					: new HttpRequestException("gone", null, HttpStatusCode.NotFound)));
+		var clients = Substitute.For<IHttpClientFactory>();
+		clients.CreateClient(Arg.Any<string>()).Returns(_ => new HttpClient(new NoNetwork()));
+		_files.Records(Names(1, 12).Select(name => $"http://example.com/{name}"));
+		await using var harness = Harness(services =>
+		{
+			services.AddSingleton(cloud);
+			services.AddSingleton(clients);
+		});
+		harness.Events.SavesAfter = _ => false;
+
+		var workflow = await harness.StartAsync([_files.Plan(images: Pictures("Provider"))]);
+		var job = workflow.Worksheets[0];
+		await WorkflowTestHarness.WaitUntilAsync(() => job.State.Saved == 3, TimeSpan.FromSeconds(60),
+			"the slides before the wait are saved", Ct);
+
+		job.Status.Should().Be(Status.Running);
+		Volatile.Write(ref isGone, false);
+		await harness.IdleAsync();
+		await ShouldHaveResult(harness, job, Names(1, 12));
+	}
+
 	/// <summary>A row added at the top moves the records, so one of them is made twice.</summary>
 	[Fact]
 	public async Task Resume_RowInsertedAtTheTop_MakesARecordTwice()
@@ -707,4 +739,13 @@ public sealed class WorksheetJobRecoveryTests : IDisposable
 	}
 
 	#endregion
+
+	// No server answers.
+	private sealed class NoNetwork : HttpMessageHandler
+	{
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+		{
+			return Task.FromException<HttpResponseMessage>(new HttpRequestException("no answer"));
+		}
+	}
 }

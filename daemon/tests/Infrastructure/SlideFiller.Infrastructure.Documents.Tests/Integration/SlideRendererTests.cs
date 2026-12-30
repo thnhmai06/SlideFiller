@@ -31,6 +31,7 @@ public sealed class SlideRendererTests : IDisposable
 	private readonly PresentationIdentifier _presentation =
 		new(Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.pptx"));
 
+	private readonly SourceFiles _files = new();
 	private readonly SfSlideRenderer _renderer;
 	private readonly ISettingProvider _settings = Substitute.For<ISettingProvider>();
 
@@ -41,7 +42,7 @@ public sealed class SlideRendererTests : IDisposable
 		new ServiceCollection().AddDocumentServices();
 		File.Copy(Path.Combine("fixtures", "data", "Template.pptx"), _presentation.Path);
 		_settings.Current.Returns(new Setting());
-		_renderer = new SfSlideRenderer(_settings, NullLogger<SfSlideRenderer>.Instance);
+		_renderer = new SfSlideRenderer(_settings, _files, NullLogger<SfSlideRenderer>.Instance);
 	}
 
 	private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -99,6 +100,27 @@ public sealed class SlideRendererTests : IDisposable
 		var second = (await _renderer.RenderAsync(_presentation, [new SlideIdentifier(1)], Ct)).Require();
 
 		second.Single().Path.Should().NotBe(first.Single().Path);
+	}
+
+	/// <summary>Requests that share the open file all get their picture, whichever thread each comes from.</summary>
+	[Fact]
+	public async Task RenderAsync_RequestsFromOtherThreads_DrawFromTheOpenFile()
+	{
+		// Open all the time, as while another request is on its way.
+		using var template = (await TemplateFile.OpenAsync(_files, _presentation, Ct)).Require();
+
+		for (var round = 0; round < 3; round++)
+		{
+			var previews = await Task.WhenAll(new[] { 1, 2 }.Select(slide => Task.Factory.StartNew(
+				() => _renderer.RenderAsync(_presentation, [new SlideIdentifier(slide)], Ct).GetAwaiter().GetResult(), Ct,
+				TaskCreationOptions.LongRunning, TaskScheduler.Default)));
+
+			foreach (var preview in previews.Select(answer => answer.Require().Single()))
+			{
+				preview.Error.Should().BeNull();
+				File.Delete(preview.Path!);
+			}
+		}
 	}
 
 	/// <summary>A missing presentation fails the whole request.</summary>
