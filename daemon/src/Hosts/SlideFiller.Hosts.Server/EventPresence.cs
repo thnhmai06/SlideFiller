@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: EventPresence.cs
  *
  * This file is part of this solution.
@@ -15,7 +15,7 @@
 using Mediator;
 using SlideFiller.Application.Workflows.Messages;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>
 ///     Does nothing. Mediator hands a notification to the <see cref="BroadcastPublisher" /> only when it has at least one

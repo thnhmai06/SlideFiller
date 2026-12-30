@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: EventRelay.cs
  *
  * This file is part of this solution.
@@ -18,7 +18,7 @@ using Settings = SlideFiller.Protocol.Contract.Settings;
 using SystemLine = SlideFiller.Application.Logging.Models.SystemLine;
 using UpdateState = SlideFiller.Protocol.Contract.UpdateState;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Turns each event of the daemon into what the clients are told.</summary>
 internal sealed class EventRelay

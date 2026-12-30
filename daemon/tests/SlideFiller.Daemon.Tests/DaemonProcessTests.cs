@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using SlideFiller.Hosts.Server;
 using System.Net;
 using System.Net.Sockets;
 using Contract = SlideFiller.Protocol.Contract;
@@ -99,7 +100,7 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 			RedirectStandardError = true,
 			RedirectStandardOutput = true
 		};
-		info.ArgumentList.Add(typeof(SingleInstanceLock).Assembly.Location);
+		info.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "SlideFiller.Daemon.dll"));
 		info.ArgumentList.Add("--pipe");
 		info.ArgumentList.Add(_pipe);
 		foreach (var option in options) info.ArgumentList.Add(option);

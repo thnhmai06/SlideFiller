@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: DocumentRoutes.cs
  *
  * This file is part of this solution.
@@ -18,7 +18,7 @@ using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Domain.Documents.Workbooks;
 using SlideFiller.Protocol.Contract;
 
-namespace SlideFiller.Daemon.Server.Routes;
+namespace SlideFiller.Hosts.Server.Routes;
 
 /// <summary>The requests that read documents for the form.</summary>
 internal static class DocumentRoutes

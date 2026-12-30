@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: DaemonServer.cs
  *
  * This file is part of this solution.
@@ -15,7 +15,7 @@
 using System.IO.Pipes;
 using Microsoft.Extensions.Logging;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Accepts clients on the pipe and serves each one on its own session.</summary>
 internal sealed class DaemonServer

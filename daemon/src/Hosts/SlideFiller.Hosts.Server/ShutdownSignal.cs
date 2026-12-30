@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: ShutdownSignal.cs
  *
  * This file is part of this solution.
@@ -12,7 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Lets a client's request ask the daemon to stop; the daemon's run observes <see cref="Token" />.</summary>
 internal sealed class ShutdownSignal

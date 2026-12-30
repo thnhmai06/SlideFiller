@@ -16,6 +16,7 @@
 	</Folder>
 	<Folder Name="/Sources/Hosts/">
 		<Project Path="src/Hosts/SlideFiller.Hosts.Renderer/SlideFiller.Hosts.Renderer.csproj"/>
+		<Project Path="src/Hosts/SlideFiller.Hosts.Server/SlideFiller.Hosts.Server.csproj"/>
 	</Folder>
 	<Folder Name="/Sources/Application/">
 		<Project Path="src/Application/SlideFiller.Application.Renderer/SlideFiller.Application.Renderer.csproj"/>

@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: ClientSessions.cs
  *
  * This file is part of this solution.
@@ -16,7 +16,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using SlideFiller.Protocol.Contract;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>The clients connected right now.</summary>
 internal sealed class ClientSessions

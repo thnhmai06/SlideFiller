@@ -17,7 +17,7 @@ using System.IO.Pipes;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Protocol.Contract;
-using SlideFiller.Daemon.Server;
+using SlideFiller.Hosts.Server;
 using Xunit;
 
 namespace SlideFiller.Daemon.Tests.Server;

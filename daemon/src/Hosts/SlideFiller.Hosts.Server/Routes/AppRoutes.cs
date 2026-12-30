@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: AppRoutes.cs
  *
  * This file is part of this solution.
@@ -20,7 +20,7 @@ using SlideFiller.Protocol.Contract;
 using Settings = SlideFiller.Protocol.Contract.Settings;
 using UpdateState = SlideFiller.Protocol.Contract.UpdateState;
 
-namespace SlideFiller.Daemon.Server.Routes;
+namespace SlideFiller.Hosts.Server.Routes;
 
 /// <summary>The requests about the settings, the updates and the daemon itself.</summary>
 internal static class AppRoutes

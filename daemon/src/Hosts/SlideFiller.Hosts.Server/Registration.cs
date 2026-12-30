@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: Registration.cs
  *
  * This file is part of this solution.
@@ -22,11 +22,11 @@ using SlideFiller.Application.Settings.Ports;
 using SlideFiller.Application.Storage.Ports;
 using SlideFiller.Application.Updates.Services;
 using SlideFiller.Protocol.Contract;
-using SlideFiller.Daemon.Server.Routes;
+using SlideFiller.Hosts.Server.Routes;
 using Settings = SlideFiller.Protocol.Contract.Settings;
 using UpdateState = SlideFiller.Protocol.Contract.UpdateState;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Registers the daemon.</summary>
 internal static class Registration

@@ -135,7 +135,7 @@ public sealed class LayerRuleTests
 	public void Protocol_IsReferencedOnlyByTheHostAndTheClient()
 	{
 		Projects.Where(p => p.References.Contains("SlideFiller.Protocol")).Select(p => p.Name)
-			.Should().BeEquivalentTo("SlideFiller.Daemon", "SlideFiller.Client", "SlideFiller.Hosts.Renderer");
+			.Should().BeEquivalentTo("SlideFiller.Client", "SlideFiller.Hosts.Renderer", "SlideFiller.Hosts.Server");
 	}
 
 	/// <summary>A workflow knows nothing about the business it runs.</summary>
@@ -152,16 +152,40 @@ public sealed class LayerRuleTests
 	}
 
 	/// <summary>
-	///     The daemon server in the exe sits on Application and the protocol; only the composition root brings
+	///     The server host sits on Application and the protocol; only its start and its composition root bring
 	///     Infrastructure.
 	/// </summary>
 	[Fact]
 	public void Server_DoesNotUseInfrastructure()
 	{
-		var files = Directory.EnumerateFiles(Path.Combine(SolutionRoot(), "src", "SlideFiller.Daemon", "Server"), "*.cs",
-			SearchOption.AllDirectories).ToList();
+		var folder = Path.Combine(SolutionRoot(), "src", "Hosts", "SlideFiller.Hosts.Server");
+		var files = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
+			.Where(f => !Path.GetRelativePath(folder, f).StartsWith("obj", StringComparison.Ordinal) &&
+			            Path.GetFileName(f) is not ("ServerHost.cs" or "Composition.cs")).ToList();
 		files.Should().NotBeEmpty();
 		files.Where(f => File.ReadAllText(f).Contains("SlideFiller.Infrastructure")).Should().BeEmpty();
+	}
+
+	/// <summary>A host is a way into the program: only the exe knows one, so no host knows another.</summary>
+	[Fact]
+	public void Hosts_AreReferencedOnlyByTheExe()
+	{
+		var edges = Projects.SelectMany(p => p.References
+			.Where(r => r.StartsWith("SlideFiller.Hosts.", StringComparison.Ordinal))
+			.Select(r => $"{p.Name} -> {r}"));
+
+		edges.Should().BeEquivalentTo(
+			"SlideFiller.Daemon -> SlideFiller.Hosts.Renderer",
+			"SlideFiller.Daemon -> SlideFiller.Hosts.Server");
+	}
+
+	/// <summary>The daemon does not draw: its host references no project of the renderer.</summary>
+	[Fact]
+	public void ServerHost_ReferencesNoRenderer()
+	{
+		var server = Projects.Single(p => p.Name == "SlideFiller.Hosts.Server");
+
+		server.References.Where(r => r.EndsWith(".Renderer", StringComparison.Ordinal)).Should().BeEmpty();
 	}
 
 	/// <summary>Syncfusion and SkiaSharp stay in the renderer's Infrastructure.</summary>

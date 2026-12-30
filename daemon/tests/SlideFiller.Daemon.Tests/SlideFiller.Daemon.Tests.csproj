@@ -34,6 +34,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\SlideFiller.Shared\SlideFiller.Shared.csproj"/>
 		<ProjectReference Include="..\..\src\SlideFiller.Daemon\SlideFiller.Daemon.csproj"/>
+		<ProjectReference Include="..\..\src\Hosts\SlideFiller.Hosts.Server\SlideFiller.Hosts.Server.csproj"/>
 		<ProjectReference Include="..\..\src\SlideFiller.Client\SlideFiller.Client.csproj"/>
 		<ProjectReference Include="..\..\src\SlideFiller.Protocol\SlideFiller.Protocol.csproj"/>
 		<ProjectReference Include="..\..\src\Application\SlideFiller.Application.Documents\SlideFiller.Application.Documents.csproj"/>

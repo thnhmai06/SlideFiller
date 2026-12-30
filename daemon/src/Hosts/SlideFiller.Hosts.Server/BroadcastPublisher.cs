@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: BroadcastPublisher.cs
  *
  * This file is part of this solution.
@@ -17,7 +17,7 @@ using Mediator;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Workflows.Messages;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>
 ///     Delivers an event to the clients and then to the local handlers. It only queues work: publishing never waits for

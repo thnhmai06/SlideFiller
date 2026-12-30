@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: SystemLogs.cs
  *
  * This file is part of this solution.
@@ -12,7 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-namespace SlideFiller.Daemon;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>The log files the daemon leaves in <c>Logs/System</c>, one per run.</summary>
 internal static class SystemLogs

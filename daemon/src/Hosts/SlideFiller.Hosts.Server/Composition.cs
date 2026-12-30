@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: Composition.cs
  *
  * This file is part of this solution.
@@ -33,9 +33,8 @@ using SlideFiller.Infrastructure.Settings;
 using SlideFiller.Infrastructure.Storage;
 using SlideFiller.Infrastructure.Updates;
 using SlideFiller.Infrastructure.Workflows;
-using SlideFiller.Daemon.Server;
 
-namespace SlideFiller.Daemon;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Wires every module's Application and Infrastructure services into the container.</summary>
 internal static class Composition

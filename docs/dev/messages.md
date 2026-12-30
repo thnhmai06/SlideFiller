@@ -9,7 +9,7 @@ On the wire there are other types, defined in `SlideFiller.Protocol/Contract`. [
 14 events. Names are `module.action`, or `module.object.action` when a module has several objects, written by hand in
 `MessageCatalog` and never derived from a type name.
 
-`Server/` connects the two:
+`Hosts.Server` connects the two:
 
 - **`Router`** and `Routes/` turn a wire request into a Mediator request and its answer back. Translation happens before
   the work starts, and an `ArgumentException` in it (a path that is not absolute, an extension that is not accepted) is

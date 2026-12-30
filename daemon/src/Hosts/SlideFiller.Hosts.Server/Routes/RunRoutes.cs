@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: RunRoutes.cs
  *
  * This file is part of this solution.
@@ -19,7 +19,7 @@ using SlideFiller.Domain.Workflows.Jobs;
 using SlideFiller.Protocol.Contract;
 using Told = SlideFiller.Domain.Workflows.Jobs;
 
-namespace SlideFiller.Daemon.Server.Routes;
+namespace SlideFiller.Hosts.Server.Routes;
 
 /// <summary>The requests about runs and their worksheets.</summary>
 internal static class RunRoutes

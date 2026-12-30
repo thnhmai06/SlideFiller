@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: GenerationShapes.cs
  *
  * This file is part of this solution.
@@ -19,7 +19,7 @@ using SlideFiller.Application.Workflows.Services;
 using SlideFiller.Domain.Workflows.Workflows;
 using SlideFiller.Shared;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Tells the board where the worksheets of a generation run belong.</summary>
 internal static class GenerationShapes

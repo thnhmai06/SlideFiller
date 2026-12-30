@@ -19,7 +19,7 @@ using SlideFiller.Domain.Workflows.Jobs;
 using SlideFiller.Domain.Workflows.Workflows;
 using SlideFiller.Domain.Generation.Jobs;
 using SlideFiller.Protocol.Contract;
-using SlideFiller.Daemon.Server;
+using SlideFiller.Hosts.Server;
 using Xunit;
 using Told = SlideFiller.Application.Workflows.Messages;
 using WorksheetRef = SlideFiller.Protocol.Contract.WorksheetRef;

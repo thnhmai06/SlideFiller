@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: DaemonHost.cs
  *
  * This file is part of this solution.
@@ -18,9 +18,8 @@ using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Settings.Ports;
 using SlideFiller.Application.Updates.Services;
 using SlideFiller.Application.Workflows.Services;
-using SlideFiller.Daemon.Server;
 
-namespace SlideFiller.Daemon;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>The life of the daemon: start, serve, stop.</summary>
 internal static class DaemonHost

@@ -35,7 +35,7 @@ using SlideFiller.Domain.Workflows.Workflows;
 using Workflow = SlideFiller.Application.Workflows.Services.Workflow;
 using SlideFiller.Infrastructure.Logging.Adapters;
 using SlideFiller.Infrastructure.Logging.Tests;
-using SlideFiller.Daemon.Server;
+using SlideFiller.Hosts.Server;
 using ILogger = Serilog.ILogger;
 
 namespace SlideFiller.Daemon.Tests.Server;
