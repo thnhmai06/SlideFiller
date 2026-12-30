@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { classNames } from "@/components/ui/class-names";
 import { SlideCanvas, type SlideShape } from "@/components/ui/slide-canvas";
 
@@ -7,7 +7,7 @@ export type SlideThumbProps = Omit<ComponentProps<"button">, "children" | "onSel
   /** The accessible name of the picture, such as the slide and its number. */
   label: string;
   shapes: SlideShape[];
-  picture?: ReactNode;
+  picture?: string;
   loading?: boolean;
   failed?: string;
   selected?: boolean;

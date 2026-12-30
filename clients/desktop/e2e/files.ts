@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Page } from "@playwright/test";
+import { startRenderer } from "./daemon";
 
 /** Does in Node what `src-tauri/src/files.rs` and the dialogs do in the app. */
 export class TestFiles {
@@ -9,6 +10,7 @@ export class TestFiles {
   /** What was opened or shown. */
   readonly opened: { how: "open" | "reveal"; path: string }[] = [];
   private readonly answers: unknown[] = [];
+  private readonly renderers = new Map<number, ReturnType<typeof startRenderer>>();
 
   constructor(
     private readonly page: Page,
@@ -35,16 +37,30 @@ export class TestFiles {
     await this.page.exposeFunction("bridgeFiles", (call: keyof TestFiles["calls"], ...args: never[]) =>
       (this.calls[call] as (...args: never[]) => unknown)(...args),
     );
-    // As the Rust command: a presentation that is there, and nothing else.
-    await this.page.route("**/__template?*", (route) => {
+    await this.page.route("**/__preview?*", (route) => {
       const path = new URL(route.request().url()).searchParams.get("path") ?? "";
-      return /\.(pptx|potx|ppsx)$/i.test(path) && existsSync(path)
-        ? route.fulfill({ path, contentType: "application/octet-stream" })
+      return this.inside("Previews", path)
+        ? route.fulfill({ path, contentType: "image/png" })
         : route.fulfill({ status: 403 });
+    });
+    this.page.once("close", () => {
+      for (const renderer of this.renderers.values()) renderer.kill();
     });
   }
 
   private readonly calls = {
+    // As the Rust commands: only for a presentation that is there.
+    startRenderer: (id: number, path: string) => {
+      const tell = (line: string | null) =>
+        void this.page.evaluate(([id, line]) => window.bridgeRendered?.(id, line), [id, line] as const).catch(() => {}); // the page is closed
+      if (!/\.(pptx|potx|ppsx)$/i.test(path) || !existsSync(path)) return tell(null);
+      this.renderers.set(
+        id,
+        startRenderer(this.user, path, tell, () => tell(null)),
+      );
+    },
+    writeRenderer: (id: number, line: string) => this.renderers.get(id)?.write(line),
+    endRenderer: (id: number) => this.renderers.get(id)?.end(),
     machine: () => ({ os: "linux", tray: true }),
     pick: () => this.answers.shift() ?? [],
     pickFolder: () => this.answers.shift() ?? null,

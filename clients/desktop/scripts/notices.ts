@@ -61,7 +61,7 @@ const read = (path: string) =>
 
 function textsIn(folder: string): string[] {
   return readdirSync(folder)
-    .filter((file) => /^(un)?licen[cs]e|^(copying|copyright|notice|third[-_]?party)/i.test(file))
+    .filter((file) => /^(un)?licen[cs]e|^(copying|copyright|notice|third-?party)/i.test(file))
     .map((file) => join(folder, file))
     .filter((path) => statSync(path).isFile())
     .map(read);

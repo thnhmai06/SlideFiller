@@ -13,12 +13,13 @@ These limits were checked in the code and are accepted for now. Open an issue be
 - The names of the series and categories of a chart come from its data sheet and are not filled. The newer chart types
   (waterfall, treemap, funnel and the like) are copied as they are, titles included.
 - A filled SmartArt graphic keeps the text sizes and the layout of the template until someone edits it in PowerPoint.
-- The slide preview is drawn by `@aiden0z/pptx-renderer`, not by PowerPoint: line breaks and shrunk text can differ, a font
-  the machine lacks is replaced by the web view's choice, and EMF and WMF pictures are only partly drawn.
-- A template over 512 MB, or one that unpacks to more than the limits of `pptx-deck.ts`, has no preview.
-- The pixel size of a picture in a template is not limited. A file of a few kilobytes with a 16000 × 16000 PNG makes the web
-  view of Linux decode more than 3 GB when the slide is shown; at 30000 × 30000 it shows a broken picture instead.
-- `read_template` reads any presentation the page names, not only the files the user picked.
+- The slide preview is drawn by Syncfusion in the renderer, not by PowerPoint: a font the machine lacks is replaced by the
+  fallback font or by one Syncfusion picks, so line breaks and shrunk text can differ.
+- The slide preview does not draw a SmartArt graphic of a file the daemon made: the Open XML SDK writes absolute part names,
+  and Syncfusion looks for relative ones. Both are allowed by the format, and templates from PowerPoint are drawn.
+- A preview picture has one size, so it is blurred when zoomed beyond it.
+- A preview that failed, also of a file that another program held locked, is not tried again until no box has the file or
+  the fallback font changes.
 - A name used both as `{{{v}}}` and as a section `{{#v}}` in one text box can still print the name of a .NET type.
 - A dot in the name of a placeholder reads a property: `{{{S.T.T}}}` is offered as `S`. A column header with dots needs a
   placeholder without them.
