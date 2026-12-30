@@ -30,5 +30,12 @@ public sealed partial record Setting
 			get;
 			init => field = string.IsNullOrWhiteSpace(value) ? "Arial" : value;
 		} = "Arial";
+
+		/// <summary>Gets how many slides of one template are drawn at once. Zero counts as one.</summary>
+		public uint MaxConcurrentPreviews
+		{
+			get;
+			init => field = Math.Max(value, 1);
+		} = 2;
 	}
 }

@@ -1,9 +1,11 @@
-import type { DropListener, PipeListener, Platform, Shell, ShellListener } from "@/platform/platform";
+import type { DropListener, PipeListener, Platform, RendererListener, Shell, ShellListener } from "@/platform/platform";
 
 declare global {
   interface Window {
     bridge?: PipeListener;
     bridgeDrop?: DropListener;
+    /** A line of a renderer, `null` when it has ended. */
+    bridgeRendered?: (id: number, line: string | null) => void;
     /** What the app asked of the system, newest last, and the way to do what a user does there. */
     shellCalls: [string, ...unknown[]][];
     shellListener?: ShellListener;
@@ -16,6 +18,12 @@ declare global {
 }
 
 window.shellCalls = [];
+const renderers = new Map<number, RendererListener>();
+let started = 0;
+window.bridgeRendered = (id, line) => {
+  if (line === null) renderers.get(id)?.ended();
+  else renderers.get(id)?.line(line);
+};
 const told =
   (call: keyof Shell) =>
   async (...args: unknown[]) =>
@@ -48,11 +56,19 @@ export const tauriPlatform: Platform = {
   files: {
     pick: (ask) => window.bridgeFiles("pick", ask),
     pickFolder: (ask) => window.bridgeFiles("pickFolder", ask),
-    savePreview: (preview, name) => window.bridgeFiles("savePreview", preview, name),
     exportLogs: (name) => window.bridgeFiles("exportLogs", name),
     modified: (paths) => window.bridgeFiles("modified", paths),
     open: (path) => window.bridgeFiles("open", path),
     reveal: (path) => window.bridgeFiles("reveal", path),
+    renderer(path, listener) {
+      const id = ++started;
+      renderers.set(id, listener);
+      let last: Promise<unknown> = window.bridgeFiles("startRenderer", id, path);
+      const send = (call: string, ...args: unknown[]) => {
+        last = last.then(() => window.bridgeFiles(call, id, ...args));
+      };
+      return { write: (line) => send("writeRenderer", line), end: () => send("endRenderer") };
+    },
     previewUrl: (path) => `/__preview?path=${encodeURIComponent(path)}`,
     readLog: (path, from) => window.bridgeFiles("readLog", path, from),
     onDrop(listener) {

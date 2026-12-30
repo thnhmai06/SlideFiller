@@ -5,10 +5,12 @@ import { StepHost, slide, stepServices } from "./step-story";
 import { TemplateStep } from "./template-step";
 
 const some = stepServices();
+const renderers = { started: 0 };
+const drawing = stepServices({ draws: "pictures", onStart: () => renderers.started++ });
+const broken = stepServices({ draws: "nothing" });
 const vietnamese = stepServices({ language: "vi" });
-const many = stepServices({ slides: Array.from({ length: 300 }, (_, index) => slide(index + 1)) });
+const many = stepServices({ draws: "pictures", slides: Array.from({ length: 300 }, (_, index) => slide(index + 1)) });
 const empty = stepServices({ slides: [] });
-
 const meta = {
   component: StepHost,
   args: { step: TemplateStep },
@@ -70,18 +72,96 @@ export const Preview: Story = {
     await userEvent.click(chip);
     await expect(chip).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(dialog.getByRole("button", { name: "Zoom in" }));
-    await expect(dialog.getByTitle("Fit to the frame (0)")).toHaveTextContent("125%");
+    await expect(dialog.getByRole("button", { name: "Zoom level: 125%" })).toBeVisible();
   },
 };
 
-/** Only the thumbnails in view ask for their pictures. */
+/** A file that cannot be drawn says so where the slide would be, in the strip and in the preview. */
+export const Undrawable: Story = {
+  decorators: [broken.decorator],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("img", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
+    await userEvent.click(canvas.getByRole("button", { name: "Preview" }));
+    const dialog = within(await canvas.findByRole("dialog", { name: "Preview" }));
+    await expect(await dialog.findByRole("group", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
+  },
+};
+
+/** The pictures of a renderer: in the strip, then in the preview, where they are zoomed. */
+export const DrawnSlide: Story = {
+  decorators: [drawing.decorator],
+  beforeEach: () => {
+    renderers.started = 0;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const drawn = (inside: Element) => inside.querySelectorAll("img.sg-canvas__picture");
+    const strip = await canvas.findByRole("group", { name: "Choose a slide of the template" });
+    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0));
+
+    await userEvent.click(canvas.getByRole("button", { name: "Preview" }));
+    const element = await canvas.findByRole("dialog", { name: "Preview" });
+    const dialog = within(element);
+    await waitFor(() => expect(drawn(element)).toHaveLength(1));
+
+    const view = dialog.getByRole("region", { name: "Slide picture" });
+    const frame = view.firstElementChild as HTMLElement;
+    const fitted = frame.offsetWidth;
+    const shows = (percent: string) =>
+      waitFor(() => expect(dialog.getByRole("button", { name: `Zoom level: ${percent}` })).toBeVisible());
+    const wide = (times: number) => waitFor(() => expect(Math.abs(frame.offsetWidth - fitted * times)).toBeLessThan(2));
+
+    await userEvent.click(dialog.getByRole("button", { name: "Zoom level: 100%" }));
+    await userEvent.click(await dialog.findByRole("menuitem", { name: "300%" }));
+    await shows("300%");
+    await wide(3);
+    await userEvent.keyboard("-");
+    await shows("275%");
+    await userEvent.keyboard("0");
+    await shows("100%");
+
+    // A double click goes to 200 % around the pointer and back.
+    await userEvent.dblClick(view);
+    await shows("200%");
+    await wide(2);
+    await userEvent.dblClick(view);
+    await shows("100%");
+
+    // The wheel stretches first and draws sharp once it rests, with the point under the pointer staying there.
+    const at = () => frame.getBoundingClientRect();
+    const before = at();
+    const point = { x: before.left + before.width / 4, y: before.top + before.height / 4 };
+    for (let turn = 0; turn < 3; turn++)
+      view.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: -200, clientX: point.x, clientY: point.y, bubbles: true, cancelable: true }),
+      );
+    await expect((frame.firstElementChild as HTMLElement).style.transform).toContain("scale");
+    await shows("212%");
+    await expect((frame.firstElementChild as HTMLElement).style.transform).toBe("");
+    await expect(Math.abs((point.x - at().left) / at().width - 0.25)).toBeLessThan(0.02);
+
+    // Another slide starts fitted.
+    await userEvent.click(dialog.getByRole("button", { name: "Next slide" }));
+    await shows("100%");
+    await waitFor(() => expect(drawn(element)).toHaveLength(1));
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0));
+    // Every slide has its picture, and the strip and the preview shared one renderer.
+    await expect(renderers.started).toBe(1);
+  },
+};
+
+/** Only the thumbnails in view and three on each side have pictures. */
 export const ThreeHundredSlides: Story = {
   decorators: [many.decorator],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole("button", { name: /Slide 300/ });
-    await waitFor(() => expect(many.previews).toContain(1));
-    await expect(many.previews.length).toBeLessThan(40);
+    const pictures = () => canvasElement.querySelectorAll("img.sg-canvas__picture").length;
+    await waitFor(() => expect(pictures()).toBeGreaterThan(0));
+    await expect(pictures()).toBeLessThan(40);
   },
 };
 

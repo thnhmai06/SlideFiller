@@ -3,6 +3,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
+import { startRenderer } from "./daemon";
 import { expect, test } from "./test";
 
 const DATA = resolve(import.meta.dirname, "../../../daemon/tests/fixtures/data");
@@ -35,17 +36,21 @@ test("the daemon does all of its work", async ({ daemon }) => {
     expect(encrypted.error).toMatchObject({ data: { type: "Workbook.PasswordRequired" } });
   });
 
-  await test.step("draws the slides of a template", async () => {
-    const path = join(DATA, "Layouts.pptx");
-    const { slides } = await ask<{ slides: { slide: number }[] }>("document.template.summarize", { path });
-    const previews = await ask<{ path: string; error: unknown }[]>("document.template.previewSlides", {
-      path,
-      slides: slides.map(({ slide }) => slide),
+  await test.step("draws a slide of a template", async () => {
+    const drawn = await new Promise<string>((done) => {
+      const renderer = startRenderer(
+        daemon.folder,
+        join(DATA, "Layouts.pptx"),
+        (line) => {
+          done(line);
+          renderer.end();
+        },
+        () => done("the renderer ended early"),
+      );
+      renderer.write(JSON.stringify({ type: "need", slides: [1], first: true }));
     });
-    for (const preview of previews) {
-      expect(preview.error).toBeNull();
-      expect(statSync(preview.path).size).toBeGreaterThan(1000);
-    }
+    expect(JSON.parse(drawn)).toMatchObject({ type: "drawn", slide: 1 });
+    expect(statSync(JSON.parse(drawn).path).size).toBeGreaterThan(1000);
   });
 
   await test.step("keeps a setting", async () => {

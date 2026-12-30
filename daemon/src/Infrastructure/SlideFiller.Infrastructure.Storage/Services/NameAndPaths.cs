@@ -40,8 +40,7 @@ public static class NameAndPaths
 				Application.Name));
 
 	/// <summary>
-	///     Ensures that all required application directories exist on the disk, and drops the slide previews of the
-	///     last run.
+	///     Ensures that all required application directories exist on the disk.
 	/// </summary>
 	public static void InitializeDirectories()
 	{
@@ -51,8 +50,6 @@ public static class NameAndPaths
 		Directory.CreateDirectory(LogsFolder.RunsPath);
 		Directory.CreateDirectory(RunsFolder.CachePath);
 		Directory.CreateDirectory(RunsFolder.WorkingPath);
-		PreviewsFolder.Clear();
-		Directory.CreateDirectory(PreviewsFolder.FolderPath);
 	}
 
 	/// <summary>
@@ -121,30 +118,6 @@ public static class NameAndPaths
 	}
 
 	/// <summary>
-	///     Provides the folder of the rendered slide previews, one sub-directory per presentation version.
-	/// </summary>
-	public static class PreviewsFolder
-	{
-		/// <summary>Gets the folder of the previews.</summary>
-		public static string FolderPath => Path.Combine(UserPath, "Previews");
-
-		/// <summary>
-		///     Deletes every stored preview, best-effort: a preview that cannot be removed is rendered again later.
-		/// </summary>
-		public static void Clear()
-		{
-			try
-			{
-				if (Directory.Exists(FolderPath)) Directory.Delete(FolderPath, true);
-			}
-			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-			{
-				_ = ex;
-			}
-		}
-	}
-
-	/// <summary>
 	///     Provides the path of the settings file.
 	/// </summary>
 	public static class SettingsFolder
@@ -154,5 +127,14 @@ public static class NameAndPaths
 
 		/// <summary>Gets the settings file.</summary>
 		public static string FilePath => Path.Combine(FolderPath, "UserSettings.json");
+	}
+
+	/// <summary>
+	///     Provides the path of the slide previews. The app empties the folder; the daemon never touches it.
+	/// </summary>
+	public static class PreviewsFolder
+	{
+		/// <summary>Gets the folder of the previews.</summary>
+		public static string FolderPath => Path.Combine(UserPath, "Previews");
 	}
 }

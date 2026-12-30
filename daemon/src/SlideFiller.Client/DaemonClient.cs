@@ -204,12 +204,6 @@ public sealed class DaemonClient : IAsyncDisposable
 		return SendAsync<PresentationSummary>("document.template.summarize", new TemplatePath(path), ct);
 	}
 
-	/// <summary>Draws slides of a template.</summary>
-	public Task<IReadOnlyList<SlidePreview>> PreviewSlidesAsync(string path, IReadOnlyList<int> slides, CancellationToken ct = default)
-	{
-		return SendAsync<IReadOnlyList<SlidePreview>>("document.template.previewSlides", new SlidesQuery(path, slides), ct);
-	}
-
 	/// <summary>Gets the settings.</summary>
 	public Task<SettingsSnapshot> GetSettingsAsync(CancellationToken ct = default)
 	{

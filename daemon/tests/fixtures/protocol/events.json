@@ -195,7 +195,8 @@
         "maxBytesPerSecond": 0
       },
       "preview": {
-        "fallbackFont": "Arial"
+        "fallbackFont": "Arial",
+        "maxConcurrentPreviews": 2
       },
       "update": {
         "autoUpdate": true

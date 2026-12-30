@@ -33,9 +33,3 @@ public sealed record PreviewRows(WorkbookIdentifier Workbook, string Worksheet, 
 /// <summary>Describes a presentation: its slides and their shapes.</summary>
 /// <param name="Presentation">The presentation file.</param>
 public sealed record SummarizePresentation(PresentationIdentifier Presentation) : IRequest<PresentationSummary>;
-
-/// <summary>Renders previews of slides of a presentation; returns the picture, or why there is none, for each slide.</summary>
-/// <param name="Presentation">Identifies the presentation.</param>
-/// <param name="Slides">The slides to render.</param>
-public sealed record RenderSlidePreviews(PresentationIdentifier Presentation, IReadOnlyList<SlideIdentifier> Slides)
-	: IRequest<IReadOnlyList<SlidePreview>>;

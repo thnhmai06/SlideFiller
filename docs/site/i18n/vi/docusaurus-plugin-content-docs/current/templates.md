@@ -34,7 +34,7 @@ Nếu bạn lưu mẫu trong PowerPoint khi ứng dụng đang mở, ứng dụn
 
 Slide đã có ở một slide mẫu khác của lượt chạy được ghi **đang sử dụng** và không chọn được.
 
-Khung trên các hình nhỏ cho biết slide có ảnh ở đâu. Slide có hiệu ứng lấp lánh cho tới khi hình của nó sẵn sàng, và để trống nếu ứng dụng không vẽ được.
+Khung trên các hình nhỏ cho biết slide có ảnh ở đâu. Slide có hiệu ứng lấp lánh cho tới khi hình của nó sẵn sàng, và ghi **Không xem trước được** nếu ứng dụng không vẽ được.
 
 Khi bạn chọn slide khác, thiết lập thay thế cho những tên mà slide đó không có được cất đi. Chúng trở lại khi bạn chọn lại slide cũ.
 
@@ -46,10 +46,9 @@ Bấm **Xem trước**, hoặc bấm thêm lần nữa vào slide đang chọn.
 
 | Thành phần | Chức năng | Phím |
 |---|---|---|
-| Hình slide | Lăn chuột để phóng to, thu nhỏ; kéo để di chuyển. Bấm vào ảnh để xem tên | |
-| **Thu nhỏ**, **Phóng to** | Từ 50% đến 300% | <kbd>-</kbd>, <kbd>+</kbd> |
-| Số phần trăm | Đưa slide về vừa khung | <kbd>0</kbd> |
-| **Lưu** | Lưu hình của slide thành file PNG | |
+| Hình slide | Lăn chuột hoặc chụm hai ngón để phóng quanh con trỏ; kéo để di chuyển; bấm đúp để lên 200% rồi về lại. Bấm vào ảnh để xem tên | |
+| **Thu nhỏ**, **Phóng to** | Mỗi nấc 25%, từ nguyên slide (100%) đến 400% | <kbd>-</kbd>, <kbd>+</kbd> |
+| Số phần trăm | Mở các mức **Vừa khung**, 150%, 200%, 300% và 400% | <kbd>0</kbd> là vừa khung |
 | **Chọn làm mẫu** | Dùng slide này để chép. Nút ghi **Đang dùng làm mẫu** khi slide đã được chọn, hoặc **đang sử dụng** khi slide mẫu khác của lượt chạy đã dùng nó | |
 | **Slide trước**, **Slide sau**, ô số | Chuyển sang slide khác mà không chọn nó | <kbd>←</kbd>, <kbd>→</kbd> |
 | **Placeholder văn bản** | Các placeholder tìm thấy trên slide này | |
@@ -57,4 +56,4 @@ Bấm **Xem trước**, hoặc bấm thêm lần nữa vào slide đang chọn.
 
 Nếu thiếu một placeholder trong danh sách, hãy kiểm tra dấu ngoặc của nó trong PowerPoint.
 
-Hình xem trước không do PowerPoint vẽ nên có thể hơi khác. Nếu máy thiếu font, xem [Xem trước](settings.md#preview) trong cài đặt.
+Hình xem trước không do PowerPoint vẽ nên có thể hơi khác, và bị mờ khi bạn phóng to nhiều. Nếu máy thiếu font, xem [Xem trước](settings.md#preview) trong cài đặt.

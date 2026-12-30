@@ -73,7 +73,6 @@ public sealed class SettingPatchTests
 				MaxBytesPerSecond = 5
 			},
 			Performance = new SettingPatch.PerformancePatch { MaxConcurrentWorksheets = 6 },
-			Preview = new SettingPatch.PreviewPatch { FallbackFont = "f" },
 			Update = new SettingPatch.UpdatePatch { AutoUpdate = false }
 		});
 
@@ -90,7 +89,6 @@ public sealed class SettingPatchTests
 				MaxBytesPerSecond = 5
 			},
 			Performance = new Setting.PerformanceSetting { MaxConcurrentWorksheets = 6 },
-			Preview = new Setting.PreviewSetting { FallbackFont = "f" },
 			Update = new Setting.UpdateSetting { AutoUpdate = false }
 		});
 	}
@@ -98,6 +96,7 @@ public sealed class SettingPatchTests
 	/// <summary>Each number is refused just outside its range and accepted on both ends of it.</summary>
 	[Theory]
 	[InlineData("Performance.MaxConcurrentWorksheets", 1L, uint.MaxValue)]
+	[InlineData("Preview.MaxConcurrentPreviews", 1L, uint.MaxValue)]
 	[InlineData("Network.Retry.Timeout", 1L, int.MaxValue)]
 	[InlineData("Network.Retry.MaxRetries", 0L, int.MaxValue)]
 	[InlineData("Network.Retry.MaxRetryDelay", 0L, int.MaxValue)]
@@ -134,6 +133,8 @@ public sealed class SettingPatchTests
 		var retry = new SettingPatch.RetryPatch();
 		return field switch
 		{
+			"Preview.MaxConcurrentPreviews" => new SettingPatch
+				{ Preview = new SettingPatch.PreviewPatch { MaxConcurrentPreviews = value } },
 			"Performance.MaxConcurrentWorksheets" => new SettingPatch
 				{ Performance = new SettingPatch.PerformancePatch { MaxConcurrentWorksheets = value } },
 			"Network.Retry.Timeout" => new SettingPatch { Network = network with { Retry = retry with { Timeout = value } } },

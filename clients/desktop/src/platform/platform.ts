@@ -46,8 +46,6 @@ export interface Files {
   pick(ask: { title: string; kind: string; extensions: string[]; many?: boolean }): Promise<string[]>;
   /** Asks for a folder. `from` is the one shown first. */
   pickFolder(ask: { title: string; from?: string }): Promise<string | null>;
-  /** Asks where to put a copy of a slide preview and makes it. `false`: the user chose no place. */
-  savePreview(preview: string, name: string): Promise<boolean>;
   /** Asks where to put a ZIP file with the logs of the daemon and of every run, and makes it. `null`: no place was chosen. */
   exportLogs(name: string): Promise<string | null>;
   /** When each file was last written, in milliseconds, or `null` when it cannot be reached. */
@@ -56,12 +54,27 @@ export interface Files {
   open(path: string): Promise<void>;
   /** Shows a file in the file manager, or opens the folder when the path is one. */
   reveal(path: string): Promise<void>;
-  /** The address at which the page can show a slide preview. */
+  /** Starts a renderer of a template: it draws the slides it is asked for. Any file but a presentation is refused. */
+  renderer(path: string, listener: RendererListener): Renderer;
+  /** The address at which the page can show a picture of a renderer. */
   previewUrl(path: string): string;
   /** Reads a log from a byte on. `end` is the byte to go on from; a line that is not finished yet is left for then. */
   readLog(path: string, from: number): Promise<{ text: string; end: number }>;
   /** Tells when files are dragged over the window and dropped. Returns what stops it. */
   onDrop(listener: DropListener): () => void;
+}
+
+/** A process that draws the slides of one presentation, told and telling one JSON message a line. */
+export interface Renderer {
+  write(line: string): void;
+  /** Closes its input after what was written. One that does not end then is killed. */
+  end(): void;
+}
+
+export interface RendererListener {
+  line(text: string): void;
+  /** The process is gone, or could not be started. */
+  ended(): void;
 }
 
 export interface DropListener {

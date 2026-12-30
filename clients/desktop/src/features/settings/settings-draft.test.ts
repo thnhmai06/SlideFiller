@@ -10,7 +10,7 @@ const settings: Settings = {
     maxDownloadBytes: 52_428_800,
     maxBytesPerSecond: 0,
   },
-  preview: { fallbackFont: "Arial" },
+  preview: { fallbackFont: "Arial", maxConcurrentPreviews: 2 },
   update: { autoUpdate: true },
 };
 const saved = flatten(settings);

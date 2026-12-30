@@ -68,6 +68,8 @@ Nếu bạn giảm khi đang chạy, những worksheet phải nhường chỗ s�
 
 **Font thay thế** dùng cho những font máy bạn không có, mặc định là Arial. Cài đặt này chỉ ảnh hưởng tới hình xem trước trong ứng dụng. Presentation vẫn giữ font của mẫu.
 
+**Số slide vẽ đồng thời** là số slide của một file được vẽ cùng lúc cho hình xem trước, mặc định là 2. Càng nhiều càng nhanh nhưng tốn thêm bộ nhớ.
+
 ## Chẩn đoán {#diagnostics}
 
 **Thư mục** cho biết SlideFiller lưu cài đặt, lượt chạy, ảnh xem trước và nhật ký ở đâu. Bấm vào đường dẫn để sao chép, hoặc **Mở thư mục** để tới đó.

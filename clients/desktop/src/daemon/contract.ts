@@ -117,7 +117,6 @@ export type SlideSummary = {
   notePlaceholders: string[];
   shapes: ShapeSummary[];
 };
-export type SlidePreview = { slide: number; path: string | null; error: Problem | null };
 
 // #endregion
 
@@ -133,7 +132,7 @@ export type Settings = {
     /** 0: unlimited. */
     maxBytesPerSecond: number;
   };
-  preview: { fallbackFont: string };
+  preview: { fallbackFont: string; maxConcurrentPreviews: number };
   update: { autoUpdate: boolean };
 };
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -330,7 +329,6 @@ type Messages = {
     { total: number; rows: PreviewRow[] },
   ];
   "document.template.summarize": [{ path: string }, { slides: SlideSummary[] }];
-  "document.template.previewSlides": [{ path: string; slides: number[] }, SlidePreview[]];
   "settings.get": [Nothing, { revision: number; settings: Settings }];
   "settings.getDefaults": [Nothing, Settings];
   "settings.update": [DeepPartial<Settings>, Nothing];

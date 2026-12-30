@@ -1,7 +1,7 @@
 # The desktop app
 
 `clients/desktop` is a Tauri 2 app. Its Rust side only does what a web page cannot: it carries the messages of the pipe as
-opaque text, starts the daemon, opens files and dialogs, and draws the tray, the taskbar and the notifications. Everything
+opaque text, starts the daemon and the slide renderers, opens files and dialogs, and draws the tray, the taskbar and the notifications. Everything
 that has a meaning is TypeScript: the contract, the state, the texts and what a notification says. So it can be tested
 without a window.
 
@@ -38,9 +38,27 @@ src/i18n/        en and vi, one file for each feature
   16 ms (`pipe.rs`), because each delivery runs a script in the page and a run sends thousands of messages a second. The
   page shows a change that comes alone at once, and more of them at most every 100 ms (`lib/pace.ts`). What moves all the
   time, such as a progress bar, moves with `transform`: a new width lays the page out in every frame.
-- **Slide previews** are asked for one slide a request, two at a time, so each is shown as soon as it is drawn. A
-  skeleton fills the place of a picture until it arrives. A slide that cannot be drawn stays blank, with only the frames
-  of its picture shapes.
+- **The slides are pictures drawn by renderers.** A renderer is the daemon's program started as
+  `render --file <presentation>`, one for each file and with no limit on their number. It takes one JSON message a line on
+  its input (`need`, `drop`, `close`) and answers on its output (`drawn` with the path of a picture, `failed`). The app
+  starts them, not the daemon.
+- **Rust only carries** (`renderer.rs`): it starts a renderer for a file the app may open, writes lines to it, hands its
+  lines to the page and tells when it ended. The input of a renderer is a pipe that only the app holds, so it ends with the
+  app however the app ends. The app ends them all when the page is loaded again, when it quits and before it restarts for
+  an update, which cannot replace a program that runs; one that does not go in a few seconds is killed.
+- **The page decides what is drawn** (`features/create/slide-previews.ts`). A view says which slide it shows; the slides
+  in view and three on each side are asked for, the one in the preview dialog and those in view first. Only what changed
+  is sent, at most once a frame, and only pictures of that window are in the DOM. A picture known in this session is shown
+  without asking. Nothing is asked for a file that no box has, also while the view of a removed box is still there. A
+  renderer is closed when no box has its file, when the file was saved again, or when every slide has
+  an answer, and after a change of the fallback font or of the number of slides drawn at once, which it reads when it
+  starts. A new font also forgets the pictures.
+- **A slide without a picture says *No preview*.** A slide that failed, a file that cannot be opened and a renderer that
+  ended by itself are not tried again until no box has that file.
+- **The pictures are in `Previews`** of the data folder, which the app empties when it starts, in the one instance that
+  stays. That folder is all the page may load with the asset protocol.
+- **The zoom of the preview** stretches the picture while the wheel or a pinch moves it and sets the real size once it
+  rests (`peek-zoom.ts`). There is one size of picture, so it blurs when zoomed far.
 - **The splash can be skipped at any time**, with a click or any key. The app already runs behind it, and its screens
   show skeletons until the daemon answers.
 - **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer (`busy` of

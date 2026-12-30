@@ -17,7 +17,6 @@ using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Domain.Documents.Workbooks;
 using SlideFiller.Infrastructure.Documents.Services;
 using SlideFiller.Shared;
-using Syncfusion.Presentation;
 using Xunit;
 
 namespace SlideFiller.Infrastructure.Documents.Tests.Integration;
@@ -110,14 +109,9 @@ public sealed class OpenProblemTests : IDisposable
 		await File.WriteAllTextAsync(garbage, "not a presentation", Ct);
 		var held = Copy("Template.pptx");
 		await using var holder = new FileStream(held, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+		// An encrypted package is the same compound file whatever it holds.
 		var locked = Path.Combine(_folder, "secret.pptx");
-		using (var presentation = Syncfusion.Presentation.Presentation.Create())
-		{
-			presentation.Slides.Add(SlideLayoutType.Blank);
-			presentation.Encrypt("secret");
-			await using var file = File.Create(locked);
-			presentation.Save(file);
-		}
+		File.Copy(Path.Combine("fixtures", "data", "formats", "People-protected.xlsx"), locked);
 
 		(await Problem(missing)).Should().Be(new TemplateProblem.NotFound(missing));
 		(await Problem(garbage)).Should().Be(new TemplateProblem.Corrupt(garbage));

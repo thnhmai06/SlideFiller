@@ -53,6 +53,56 @@ public sealed class SettingManagerTests : IDisposable
 			Directory.Delete(_testFilePath + ".tmp");
 	}
 
+	/// <summary>A file written before the previews had a limit loads, and gets the limit of the defaults.</summary>
+	[Fact]
+	public async Task Load_PreviewWithoutLimit_GetsTheDefault()
+	{
+		await File.WriteAllTextAsync(_testFilePath,
+			"""{"Application":{"Preview":{"FallbackFont":"Inter"},"Performance":{"MaxConcurrentWorksheets":7}}}""",
+			TestContext.Current.CancellationToken);
+
+		(await _manager.Load()).Should().BeTrue();
+
+		_manager.Current.Performance.MaxConcurrentWorksheets.Should().Be(7u);
+		_manager.Current.Preview.Should().Be(new Setting.PreviewSetting { FallbackFont = "Inter" });
+	}
+
+	/// <summary>A look at the settings reads what is stored, and a stored zero counts as one.</summary>
+	[Fact]
+	public async Task Peek_StoredSettings_Read()
+	{
+		await File.WriteAllTextAsync(_testFilePath, """{"Application":{"Preview":{"MaxConcurrentPreviews":0}}}""",
+			TestContext.Current.CancellationToken);
+
+		_manager.Peek();
+
+		_manager.Current.Preview.MaxConcurrentPreviews.Should().Be(1u);
+	}
+
+	/// <summary>A look never writes: a broken file stays as it is and gives the defaults.</summary>
+	[Theory]
+	[InlineData("not json")]
+	[InlineData("""{"Application":{"Preview":null}}""")]
+	public async Task Peek_BrokenFile_DefaultsAndFileLeft(string content)
+	{
+		await File.WriteAllTextAsync(_testFilePath, content, TestContext.Current.CancellationToken);
+
+		_manager.Peek();
+
+		_manager.Current.Should().Be(DefaultSetting);
+		(await File.ReadAllTextAsync(_testFilePath, TestContext.Current.CancellationToken)).Should().Be(content);
+	}
+
+	/// <summary>A look at a missing file does not make one.</summary>
+	[Fact]
+	public void Peek_NoFile_DefaultsAndNoFile()
+	{
+		_manager.Peek();
+
+		_manager.Current.Should().Be(DefaultSetting);
+		File.Exists(_testFilePath).Should().BeFalse();
+	}
+
 	#region Update
 
 	private static SettingPatch Jobs(long count)

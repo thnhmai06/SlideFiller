@@ -68,6 +68,8 @@ If you lower it during a run, the worksheets that have to give way save their sl
 
 **Fallback font** replaces fonts your computer does not have, Arial by default. It only affects the previews in the app. The presentations keep the fonts of the template.
 
+**Slides drawn at once** is how many slides of one file the previews draw at the same time, 2 by default. More is faster and needs more memory.
+
 ## Diagnostics
 
 **Folders** shows where SlideFiller keeps its settings, runs, previews and logs. Click the path to copy it, or **Open folder** to go there.

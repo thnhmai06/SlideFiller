@@ -4,6 +4,8 @@ import type { Platform, ShellListener } from "./platform";
 
 type PipeMessage = { type: "opened" } | { type: "received"; messages: string[] } | { type: "closed" };
 
+type RendererMessage = { type: "line"; line: string } | { type: "ended" };
+
 type ShellMessage = { type: keyof ShellListener; id: string };
 
 // Two invokes under way may reach Rust in either order, so each write waits for the one before.
@@ -45,11 +47,24 @@ export const tauriPlatform: Platform = {
   files: {
     pick: ({ many = false, ...ask }) => invoke("pick_files", { ...ask, many }),
     pickFolder: (ask) => invoke("pick_folder", ask),
-    savePreview: (preview, name) => invoke("save_preview", { preview, name }),
     exportLogs: (name) => invoke("export_logs", { name }),
     modified: (paths) => invoke("files_modified", { paths }),
     open: (path) => invoke("open_file", { path }),
     reveal: (path) => invoke("reveal", { path }),
+    renderer(path, listener) {
+      const channel = new Channel<RendererMessage>();
+      channel.onmessage = (message) => (message.type === "line" ? listener.line(message.line) : listener.ended());
+      const id = invoke<number>("renderer_start", { path, channel });
+      // Two invokes under way may reach Rust in either order, so each waits for the one before.
+      let last: Promise<unknown> = id.catch(() => listener.ended());
+      const send = (command: string, more?: object) => {
+        last = last.then(async () => invoke(command, { id: await id, ...more })).catch(() => {});
+      };
+      return {
+        write: (line) => send("renderer_write", { line }),
+        end: () => send("renderer_end"),
+      };
+    },
     previewUrl: (path) => convertFileSrc(path),
     readLog: (path, from) => invoke("log_read", { path, from }),
     onDrop(listener) {

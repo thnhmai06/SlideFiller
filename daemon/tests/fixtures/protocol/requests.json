@@ -216,13 +216,6 @@
   "document.template.summarize": {
     "path": "/in/Template.pptx"
   },
-  "document.template.previewSlides": {
-    "path": "/in/Template.pptx",
-    "slides": [
-      1,
-      3
-    ]
-  },
   "settings.get": {},
   "settings.getDefaults": {},
   "settings.update": {
@@ -246,7 +239,8 @@
       "maxConcurrentWorksheets": 3
     },
     "preview": {
-      "fallbackFont": "Arial"
+      "fallbackFont": "DejaVu Sans",
+      "maxConcurrentPreviews": 3
     },
     "update": {
       "autoUpdate": false

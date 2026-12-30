@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Infrastructure.Documents
+ * Project: SlideFiller.Infrastructure.Storage
  * File: SourceFile.cs
  *
  * This file is part of this solution.
@@ -14,15 +14,16 @@
 
 using SlideFiller.Shared;
 
-namespace SlideFiller.Infrastructure.Documents.Services;
+namespace SlideFiller.Infrastructure.Storage.Services;
 
 /// <summary>Reads a document whole, so that it is not held while it is worked on.</summary>
-internal static class SourceFile
+public static class SourceFile
 {
 	/// <summary>Reads the file at <paramref name="path" />, or says why it cannot be had.</summary>
 	/// <param name="path">The file to read.</param>
 	/// <param name="notFound">The problem of a file that is not there or cannot be reached.</param>
 	/// <param name="locked">The problem of a file that another program holds.</param>
+	/// <returns>The content of the file, or the problem.</returns>
 	public static Result<MemoryStream> Read(string path, Func<Problem> notFound, Func<Problem> locked)
 	{
 		try

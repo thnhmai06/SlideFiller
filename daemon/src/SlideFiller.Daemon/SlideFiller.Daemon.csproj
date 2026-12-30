@@ -76,6 +76,7 @@
 		<ProjectReference Include="..\Domain\SlideFiller.Domain.Documents\SlideFiller.Domain.Documents.csproj"/>
 		<ProjectReference Include="..\Domain\SlideFiller.Domain.Generation\SlideFiller.Domain.Generation.csproj"/>
 		<ProjectReference Include="..\Domain\SlideFiller.Domain.Settings\SlideFiller.Domain.Settings.csproj"/>
+		<ProjectReference Include="..\Hosts\SlideFiller.Hosts.Renderer\SlideFiller.Hosts.Renderer.csproj"/>
 		<ProjectReference Include="..\SlideFiller.Protocol\SlideFiller.Protocol.csproj"/>
 		<ProjectReference Include="..\Application\SlideFiller.Application.Documents\SlideFiller.Application.Documents.csproj"/>
 		<ProjectReference Include="..\Application\SlideFiller.Application.Cloud\SlideFiller.Application.Cloud.csproj"/>

@@ -13,6 +13,7 @@ pub mod linux;
 mod peer;
 pub mod pipe;
 pub mod preferences;
+pub mod renderer;
 pub mod shell;
 #[cfg(windows)]
 pub mod windows;
@@ -65,9 +66,12 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            // The only files the page may load itself. The static scope is empty.
-            let previews = folder::current().join("Previews");
-            app.asset_protocol_scope().allow_directory(previews, true)?;
+            // Only the instance that stays gets here, before its page can start a renderer.
+            if folder::folder_refused().is_none() {
+                // The only files the page may load itself. The static scope is empty.
+                let previews = renderer::empty_previews(folder::current());
+                app.asset_protocol_scope().allow_directory(previews, true)?;
+            }
             shell::set_up(app.handle());
             #[cfg(target_os = "linux")]
             if let (Some(app_image), Some(data)) = (env::var_os("APPIMAGE"), dirs::data_dir()) {
@@ -85,12 +89,16 @@ pub fn run() {
         .on_page_load(|webview, load| {
             if load.event() == PageLoadEvent::Started {
                 webview.state::<shell::Shell>().forget();
+                // The page that owned them is gone.
+                webview.state::<renderer::Renderers>().end_all();
             }
         })
         .on_menu_event(shell::on_menu_event)
         .on_window_event(shell::on_window_event)
         .manage(pipe)
         .manage(daemon::Lock(lock))
+        .manage(renderer::Renderers::default())
+        .manage(renderer::Program(program))
         .manage(shell::Shell::default())
         .invoke_handler(tauri::generate_handler![
             pipe::pipe_open,
@@ -104,12 +112,14 @@ pub fn run() {
             files::machine,
             files::pick_files,
             files::pick_folder,
-            files::save_preview,
             files::export_logs,
             files::files_modified,
             files::open_file,
             files::reveal,
             files::log_read,
+            renderer::renderer_start,
+            renderer::renderer_write,
+            renderer::renderer_end,
             shell::shell_listen,
             shell::shell_title,
             shell::shell_progress,
@@ -124,7 +134,11 @@ pub fn run() {
         .expect("error while building tauri application")
         .run(|app, event| match event {
             // The page has stopped the daemon before, except when the app ends without it: Quit in the Dock of macOS.
-            RunEvent::Exit => app.state::<pipe::Pipe>().stop_daemon(LAST_PATIENCE),
+            RunEvent::Exit => {
+                app.state::<renderer::Renderers>()
+                    .shut_down(renderer::PATIENCE);
+                app.state::<pipe::Pipe>().stop_daemon(LAST_PATIENCE);
+            }
             // A press on the icon in the Dock.
             #[cfg(target_os = "macos")]
             RunEvent::Reopen { .. } => shell::bring_up(app),

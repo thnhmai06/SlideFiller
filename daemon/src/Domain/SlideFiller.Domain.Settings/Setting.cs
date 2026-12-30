@@ -33,7 +33,7 @@ public sealed partial record Setting
 	public PerformanceSetting Performance { get; init; } = new();
 
 	/// <summary>
-	///     Gets the configuration settings related to slide previews.
+	///     Gets the configuration settings related to the slide previews.
 	/// </summary>
 	public PreviewSetting Preview { get; init; } = new();
 
@@ -83,7 +83,12 @@ public sealed partial record Setting
 				MaxConcurrentWorksheets = Number(patch.Performance?.MaxConcurrentWorksheets, Performance.MaxConcurrentWorksheets, 1,
 					$"{nameof(Performance)}.{nameof(Performance.MaxConcurrentWorksheets)}")
 			},
-			Preview = new PreviewSetting { FallbackFont = patch.Preview?.FallbackFont ?? Preview.FallbackFont },
+			Preview = new PreviewSetting
+			{
+				FallbackFont = patch.Preview?.FallbackFont ?? Preview.FallbackFont,
+				MaxConcurrentPreviews = Number(patch.Preview?.MaxConcurrentPreviews, Preview.MaxConcurrentPreviews, 1,
+					$"{nameof(Preview)}.{nameof(Preview.MaxConcurrentPreviews)}")
+			},
 			Update = new UpdateSetting { AutoUpdate = patch.Update?.AutoUpdate ?? Update.AutoUpdate }
 		};
 

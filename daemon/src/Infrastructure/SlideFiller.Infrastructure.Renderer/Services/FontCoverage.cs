@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Infrastructure.Documents
+ * Project: SlideFiller.Infrastructure.Renderer
  * File: FontCoverage.cs
  *
  * This file is part of this solution.
@@ -18,7 +18,7 @@ using System.Xml;
 using SkiaSharp;
 using Syncfusion.Office;
 
-namespace SlideFiller.Infrastructure.Documents.Services;
+namespace SlideFiller.Infrastructure.Renderer.Services;
 
 /// <summary>Tells whether the fonts a presentation names can draw its texts without a fallback font.</summary>
 internal static class FontCoverage

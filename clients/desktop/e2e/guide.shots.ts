@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import type { Page } from "@playwright/test";
 import { en } from "@/i18n/en";
 import { vi } from "@/i18n/vi";
+import { startRenderer } from "./daemon";
 import { drawOverview, type Overview } from "./overview";
 import { expect, test } from "./test";
 
@@ -141,8 +142,9 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       await shot("run-problem", footer);
 
       await step(1, create.steps.template, async () => {
-        await expect(app.locator("img[src*=__preview]").first()).toBeVisible({ timeout: 20_000 });
+        await expect(app.locator(".sg-thumb img.sg-canvas__picture").first()).toBeVisible({ timeout: 20_000 });
         await button(rules.template.preview).click();
+        await expect(app.getByRole("dialog").locator("img.sg-canvas__picture")).toBeVisible({ timeout: 20_000 });
         await shot("preview", app.getByRole("dialog"));
         await app.keyboard.press("Escape");
         await button(rules.template.preview).blur();
@@ -247,10 +249,25 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         await readme("results", 620);
       }
 
-      const draw = async (path: string, slides: number[]) => {
-        const { result } = await daemon.ask("document.template.previewSlides", { path, slides });
-        return (result as { path: string }[]).map((slide) => slide.path);
-      };
+      /** The slides as the app shows them, as picture files. */
+      const draw = (path: string, slides: number[]) =>
+        new Promise<string[]>((done, fail) => {
+          const made: string[] = [];
+          const renderer = startRenderer(
+            daemon.folder,
+            path,
+            (line) => {
+              const message = JSON.parse(line) as { type: string; slide?: number; path?: string };
+              if (message.type !== "drawn") return fail(new Error(line));
+              made[slides.indexOf(message.slide as number)] = message.path as string;
+              if (Object.keys(made).length < slides.length) return;
+              renderer.end();
+              done(made);
+            },
+            () => fail(new Error(`The renderer of ${path} ended early.`)),
+          );
+          renderer.write(JSON.stringify({ type: "need", slides, first: true }));
+        });
       const [drawn] = await draw(join(files.documents, template), [1]);
       await copyFile(drawn, join(folder, "template.png"));
       const made = await draw(join(slides, name, book, `${sheet}.pptx`), [1, 2]);

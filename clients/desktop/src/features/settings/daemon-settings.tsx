@@ -94,6 +94,13 @@ export function Preview({ form }: { form: Form }) {
   return (
     <div className="kit-set__grid">
       <TextSetting form={form} name="preview.fallbackFont" label={text.font} hint={text.fontNote} placeholder="Arial" />
+      <NumberSetting
+        form={form}
+        name="preview.maxConcurrentPreviews"
+        label={text.previewsAtOnce}
+        hint={text.previewsAtOnceNote}
+        min={1}
+      />
     </div>
   );
 }

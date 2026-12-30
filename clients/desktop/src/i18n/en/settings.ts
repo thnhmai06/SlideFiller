@@ -49,6 +49,8 @@ export const settings = {
 
   atOnce: "Worksheets at once",
   atOnceNote: "How many worksheets are processed at the same time. At least 1.",
+  previewsAtOnce: "Slides drawn at once",
+  previewsAtOnceNote: "More is faster and needs more memory. At least 1.",
   font: "Fallback font",
   fontNote: "Replaces fonts that are missing on this computer.",
 

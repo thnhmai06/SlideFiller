@@ -84,11 +84,15 @@ public sealed record SettingPatch
 		public long? MaxConcurrentWorksheets { get; init; }
 	}
 
+
 	/// <summary>A change to <see cref="Setting.PreviewSetting" />.</summary>
 	public sealed record PreviewPatch
 	{
 		/// <summary>See <see cref="Setting.PreviewSetting.FallbackFont" />.</summary>
 		public string? FallbackFont { get; init; }
+
+		/// <summary>See <see cref="Setting.PreviewSetting.MaxConcurrentPreviews" />.</summary>
+		public long? MaxConcurrentPreviews { get; init; }
 	}
 
 	/// <summary>A change to <see cref="Setting.UpdateSetting" />.</summary>

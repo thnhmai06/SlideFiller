@@ -79,6 +79,9 @@ dotnet build SlideFiller.slnx -c Release
 # Run the daemon (headless; stops on Ctrl+C)
 dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve
 
+# Draw the slides of a file (reads lines from stdin)
+dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- render --file <path.pptx>
+
 # Run all tests
 dotnet test SlideFiller.slnx
 
@@ -96,15 +99,12 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
   Release and runs its test projects in parallel (`--report-trx`).
 - Only `main` and pull requests save the caches of cargo: the caches of a repository share 10 GB. NuGet has none, because
   loading it took longer than the restore.
-- **Syncfusion license**: only the slide previews use Syncfusion. The `GenerateLicenseKey` target in
-  `SlideFiller.Infrastructure.Documents.csproj` reads `SYNCFUSION_LICENSE_KEY` from `.env` at the repository root (copy
-  `.env.example`; takes precedence) or from the environment and bakes it (XOR-obfuscated) into a generated
-  `SyncfusionLicense` class that `AddDocumentServices()` registers. A missing key becomes `empty`: previews then carry
-  a trial watermark, and everything else, tests included, works without it.
 - **GitHub Packages**: `SlideFiller.Infrastructure.Images` depends on per-platform
   `SlideFiller.OpenCvSharp4.runtime.*`
   packages hosted at `nuget.pkg.github.com/thnhmai06`. `nuget.config` reads credentials from `%GITHUB_USERNAME%` and
   `%GITHUB_TOKEN%` — set both before restoring.
+- **Syncfusion**: the build puts `SYNCFUSION_LICENSE_KEY` (`.env` of the repository, else the environment)
+  into `SlideFiller.Infrastructure.Renderer`. Without one no license is registered, and previews carry a watermark.
 
 ## Solution Layout
 
@@ -121,6 +121,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   ├── SlideFiller.Shared/         — shared kernel: Sha256, Naming, Geometry, Problem, Result
 │   │   ├── SlideFiller.Protocol/       — every type that crosses the wire (Contract/), MessageCatalog, ProblemNames, ProtocolJson, pipe name
 │   │   ├── SlideFiller.Client/         — DaemonClient: connect to (or start) the daemon, typed requests, events
+│   │   ├── Hosts/Renderer              — the way into `render`: arguments, container, stdin and stdout, no rules
 │   │   ├── Domain/                     — business rules, no I/O
 │   │   │   ├── Cloud, Images, Settings, Updates
 │   │   │   ├── Documents      presentations, workbooks, RowFilter, and the problems both can have
@@ -128,11 +129,13 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   │   └── Workflows      Workflows/ (Workflow, Queue), Jobs/ (Job, Job<TState>), Control/ (Status, Outcome)
 │   │   ├── Application/                — the runtime: live objects, services, ports, messages and handlers
 │   │   │   ├── Cloud, Documents, Images, Logging, Storage, Settings, Updates
+│   │   │   ├── Renderer       SlideQueue: order, cancellation and idle collection of the slide renderer
 │   │   │   ├── Generation     Checker, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
 │   │   │   └── Workflows      Runtime, live Workflow and Job/Job<TState>, store/codec/factory ports
 │   │   ├── Infrastructure/             — implementations of Application ports that depend on a third-party library
-│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble, Syncfusion for previews), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
+│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
 │   │   │   ├── Generation     JSON converters of the stored input
+│   │   │   ├── Renderer       Syncfusion, fonts and the pictures on the disk; the only project with Syncfusion and SkiaSharp
 │   │   │   ├── Workflows      WorkflowsDbContext (+ migrations), WorkflowStore, StateCodec
 │   │   │   └── Persistence    DatabaseMigrator
 │   ├── tests/                          — one test project per source project with logic, mirroring src
@@ -141,7 +144,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   ├── SlideFiller.Daemon.Tests         the exe: composition, in-process daemon, real daemon process
 │   │   └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
 │   └── tools/ApplyCopyright/           — build-time tool (in the slnx, not a module)
-├── .env(.example)                      — Syncfusion license and MCP key, GitHub Packages credentials (`.env` is git-ignored)
+├── .env(.example)                      — GitHub Packages credentials (`.env` is git-ignored)
 ├── docs/                               — `dev/` explains the code (Markdown), `site/` is the website (home page, and the user guide in Docusaurus, en and vi)
 ├── CHANGELOG.md                        — what users notice, per version; the source of the release notes
 ├── assets/                             — logos and other artwork; the app and the daemon only hold links to them (`logo/icons` holds `app-icon.*` and what `bunx tauri icon` makes from `app-icon.svg`). Git on Windows needs the Developer Mode and `core.symlinks` for the links
@@ -174,6 +177,7 @@ the same commit. This file holds only the rules.
 | `Application.Generation`: checker, jobs, texts, pictures, network, recipe | [generation.md](docs/dev/generation.md) |
 | `Infrastructure.Documents`: reading, copying and saving files | [presentation-files.md](docs/dev/presentation-files.md) |
 | `Infrastructure.Images` | [images.md](docs/dev/images.md) |
+| `render`: `Hosts.Renderer`, `Application.Renderer`, `Infrastructure.Renderer` | [architecture.md](docs/dev/architecture.md#the-slide-renderer), [PROTOCOL.md](daemon/PROTOCOL.md#the-slide-renderer) |
 | Logs, database, stored JSON | [storage.md](docs/dev/storage.md) |
 | `clients/desktop` | [desktop-app.md](docs/dev/desktop-app.md) |
 | Packaging, updates, versions | [releases.md](docs/dev/releases.md) |
@@ -224,12 +228,15 @@ trimmed, so work with a new library or file format belongs in `e2e/package.spec.
 
 - Source dependencies point inward: exe → Infrastructure → Application → Domain. Domain references only Domain and
   `SlideFiller.Shared`; Application references only Domain, Application and Shared (plus `Mediator.Abstractions`).
-  Neither references the exe project. The code in `src/SlideFiller.Daemon/Server` uses no `SlideFiller.Infrastructure`
+  Neither references the exe project. A host (`SlideFiller.Hosts.*`) is a way into the program: it composes and
+  translates, and holds no rules. The code in `src/SlideFiller.Daemon/Server` uses no `SlideFiller.Infrastructure`
   namespace: only `Composition` and `Program` wire Infrastructure.
-- `SlideFiller.Protocol` references only Domain and Shared. Only the exe and `SlideFiller.Client` reference it, and the
-  client references nothing else.
+- `SlideFiller.Protocol` references only Domain and Shared. Only the exe, `Hosts.Renderer` and `SlideFiller.Client`
+  reference it, and the client references nothing else.
+- Only `Infrastructure.Renderer` references Syncfusion and SkiaSharp. Outside the renderer projects, the one reference to
+  them is the exe's to `Hosts.Renderer`.
 - The workflow projects of every ring do not reference documents, images or generation.
-- Domain and Application carry no framework or I/O package: no Serilog, Syncfusion, Open XML SDK, ExcelDataReader, NetVips,
+- Domain and Application carry no framework or I/O package: no Serilog, Open XML SDK, ExcelDataReader, NetVips,
   OpenCV, SQLite, EF, Velopack or `System.Text.Json`. File access goes through `IFileStore`; the paths of the user's
   folders through `IWorkspace`; the log of a run through `ILog`.
 - Domain knows nothing of serialization or transport (no JSON attributes, no HTTP wording). Converters and the repair of a
@@ -254,14 +261,16 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 |---|---|
 | Infrastructure.Logging | `AddLoggingServices()` — `IRunLogFactory` |
 | Infrastructure.Storage | `AddStorageServices()` — `IFileStore` (`LocalFileStore`), `IWorkspace` (`AppWorkspace`) |
-| Infrastructure.Settings | `AddSettingsServices()` — `ISettingManager`, `ISettingProvider` |
+| Infrastructure.Settings | `AddSettingsServices()` — `ISettingManager`, `ISettingProvider`; `AddSettingsReader()` — an `ISettingProvider` that never writes, for the renderer |
 | Infrastructure.Cloud | `AddCloudServices()` — the `CloudResolver`s |
-| Infrastructure.Documents | `AddDocumentServices()` — workbooks, presentations, previews, template engine (also registers the Syncfusion license) |
+| Infrastructure.Documents | `AddDocumentServices()` — workbooks, presentations, template engine |
 | Infrastructure.Images | `AddImageServices()` — image loader, face detector, interest cropper |
 | Infrastructure.Generation | `AddGenerationServices()` — the `JsonConverter`s of the stored input |
 | Infrastructure.Workflows | `AddWorkflowServices()` — `IWorkflowStore`, `IStateCodec` |
 | Infrastructure.Updates | `AddUpdateServices()` — `IUpdateSource` (`VelopackSource`) |
 | Application.Workflows | `AddWorkflowRuntime()` — `Runtime` |
+| Infrastructure.Renderer | `AddRendererServices(path)` — `ISlideRenderer` |
+| Application.Renderer | `AddRendererApplication()` — `SlideQueue` |
 | Application.Generation | `AddGenerationApplication()` — `IChecker`, `IGenerator`, `GenerationRunFactory`, image cache, text composer |
 | Application.Images | `AddImageApplication()` — `ICropper`, `IAnchorCropper` |
 | Application.Cloud | `AddCloudApplication()` — `ICloudClient`, `BandwidthLimiter` |
@@ -269,7 +278,8 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 | SlideFiller.Daemon (`Server/`) | `AddDaemon()` — Mediator (handlers), publisher, `RunBoard`, `EventRelay`, `Router`, `DaemonServer` |
 
 Mediator (martinothamar, source generated) lives in the exe with singleton lifetime and resolves every handler eagerly, so
-a handler whose ports are not registered breaks start-up. `SlideFiller.Daemon.Tests` composes the real container with
+a handler whose ports are not registered breaks start-up. The renderer has a container of its own, composed in
+`Hosts.Renderer`. `SlideFiller.Daemon.Tests` composes the real container with
 `ValidateOnBuild` to catch this. A container built by hand (`WorkflowTestHarness`, `DaemonHarness`) must register every
 dependency a new constructor parameter needs: the compiler does not notice a missing one.
 
@@ -378,12 +388,12 @@ answers as `folder`:
 UserPath/                  — per-user, so other users of the machine cannot read or plant files in it (the shared OS
 │                            temp folder is deliberately not used; beside a package it is made with mode 700 on Unix)
 ├── Settings/UserSettings.json   — SettingsFolder; the app keeps DesktopSettings.json and Draft.json there
+├── Previews/                    — PreviewsFolder: the pictures of the renderers. The app empties it; the daemon never touches it
 ├── Runs/                        — RunsFolder
 │   ├── Data.db                  — SQLite: Workflows / Jobs
 │   ├── Cache/{run}/{hash(url)}  — IWorkspace.CacheRoot; ImageCache. Shared by the run's jobs, deleted when the run is
 │   │                              over (`OnIdleAsync`); a paused run keeps it
 │   └── Working/{run}/{template}/{workbook}/{worksheet}/ — IWorkspace.WorkingRoot; waiting pictures and undo record of a worksheet
-├── Previews/{hash(path)}/{ticks}-{hash(font)}/{n}.png   — PreviewsFolder; slide previews, see ISlideRenderer
 ├── Logs/System/                 — LogsFolder.SystemPath (the log of the daemon, one file per run)
 └── Logs/Runs/{run}.log          — LogsFolder.RunsPath (one NDJSON file per run)
 ```

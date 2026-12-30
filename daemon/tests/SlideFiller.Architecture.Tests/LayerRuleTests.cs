@@ -26,9 +26,9 @@ public sealed class LayerRuleTests
 {
 	private static readonly string[] OuterPackages =
 	[
-		"Serilog", "Syncfusion", "DocumentFormat.OpenXml", "ExcelDataReader", "NetVips", "OpenCvSharp",
+		"Serilog", "DocumentFormat.OpenXml", "ExcelDataReader", "NetVips", "OpenCvSharp",
 		"Microsoft.Data.Sqlite", "Dapper", "dbup",
-		"Avalonia", "Microsoft.EntityFrameworkCore", "System.Text.Json"
+		"Avalonia", "Microsoft.EntityFrameworkCore", "System.Text.Json", "Syncfusion", "SkiaSharp"
 	];
 
 	private static readonly Project[] Projects = LoadProjects();
@@ -43,6 +43,7 @@ public sealed class LayerRuleTests
 		["Documents"] = [],
 		["Images"] = [],
 		["Logging"] = [],
+		["Renderer"] = ["Settings"],
 		["Settings"] = ["Workflows"],
 		["Storage"] = [],
 		["Updates"] = ["Settings", "Workflows"],
@@ -129,12 +130,12 @@ public sealed class LayerRuleTests
 		OnlyReferences("SlideFiller.Protocol", "SlideFiller.Domain.", "SlideFiller.Shared").Should().BeEmpty();
 	}
 
-	/// <summary>Inside the daemon only the host knows what goes over the wire.</summary>
+	/// <summary>Only the hosts and the client know what goes over the wire.</summary>
 	[Fact]
 	public void Protocol_IsReferencedOnlyByTheHostAndTheClient()
 	{
 		Projects.Where(p => p.References.Contains("SlideFiller.Protocol")).Select(p => p.Name)
-			.Should().BeEquivalentTo("SlideFiller.Daemon", "SlideFiller.Client");
+			.Should().BeEquivalentTo("SlideFiller.Daemon", "SlideFiller.Client", "SlideFiller.Hosts.Renderer");
 	}
 
 	/// <summary>A workflow knows nothing about the business it runs.</summary>
@@ -161,6 +162,33 @@ public sealed class LayerRuleTests
 			SearchOption.AllDirectories).ToList();
 		files.Should().NotBeEmpty();
 		files.Where(f => File.ReadAllText(f).Contains("SlideFiller.Infrastructure")).Should().BeEmpty();
+	}
+
+	/// <summary>Syncfusion and SkiaSharp stay in the renderer's Infrastructure.</summary>
+	[Fact]
+	public void DrawingPackages_AreOnlyInTheRenderer()
+	{
+		var users = Projects.SelectMany(p => p.Packages
+			.Where(package => package.StartsWith("Syncfusion", StringComparison.Ordinal) ||
+			                  package.StartsWith("SkiaSharp", StringComparison.Ordinal))
+			.Select(package => (p.Name, Package: package.Split('.')[0]))).Distinct();
+
+		// Both being found there shows that the scan sees them at all.
+		users.Should().BeEquivalentTo([
+			("SlideFiller.Infrastructure.Renderer", "Syncfusion"),
+			("SlideFiller.Infrastructure.Renderer", "SkiaSharp")
+		]);
+	}
+
+	/// <summary>The daemon knows nothing of the renderer, but for the exe that hands over to its host.</summary>
+	[Fact]
+	public void Renderer_IsReferencedOnlyByItselfAndTheExe()
+	{
+		var edges = Projects.Where(p => !p.Name.EndsWith(".Renderer", StringComparison.Ordinal))
+			.SelectMany(p => p.References.Where(r => r.EndsWith(".Renderer", StringComparison.Ordinal))
+				.Select(r => $"{p.Name} -> {r}"));
+
+		edges.Should().Equal("SlideFiller.Daemon -> SlideFiller.Hosts.Renderer");
 	}
 
 	private static IEnumerable<string> OnlyReferences(string project, params string[] allowed)

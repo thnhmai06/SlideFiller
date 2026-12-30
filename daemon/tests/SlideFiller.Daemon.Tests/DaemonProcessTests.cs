@@ -114,6 +114,19 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 		return process;
 	}
 
+	/// <summary>The previews belong to the app and the renderers: a start leaves them.</summary>
+	[Fact]
+	public async Task Start_Previews_AreLeft()
+	{
+		var picture = Path.Combine(_user, "Previews", "a", "b", "1.png");
+		Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+		await File.WriteAllTextAsync(picture, "", TestContext.Current.CancellationToken);
+
+		await StartListeningDaemonAsync();
+
+		File.Exists(picture).Should().BeTrue();
+	}
+
 	/// <summary>
 	///     A second daemon on the same pipe must exit quietly with code 0 while the first one keeps running.
 	/// </summary>

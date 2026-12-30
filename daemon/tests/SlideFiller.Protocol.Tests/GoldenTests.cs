@@ -33,6 +33,7 @@ public sealed class GoldenTests
 	[InlineData("log-lines")]
 	[InlineData("row-filters")]
 	[InlineData("crops")]
+	[InlineData("renderer")]
 	public void Json_ReadAndWritten_IsTheExample(string file)
 	{
 		var text = Read(file);
@@ -46,6 +47,20 @@ public sealed class GoldenTests
 
 		var indented = new JsonSerializerOptions(ProtocolJson.Options) { WriteIndented = true, NewLine = "\n" };
 		(written.ToJsonString(indented) + "\n").Should().Be(text);
+	}
+
+	/// <summary>A renderer command without its slides is a line that cannot be read, not one without slides.</summary>
+	[Theory]
+	[InlineData("""{"type":"need"}""")]
+	[InlineData("""{"type":"need","slides":null,"first":true}""")]
+	[InlineData("""{"type":"need","slides":[1]}""")]
+	[InlineData("""{"type":"drop"}""")]
+	[InlineData("""{"type":"drop","slides":null}""")]
+	public void RendererCommand_FieldMissingOrNull_CannotBeRead(string line)
+	{
+		var read = () => JsonSerializer.Deserialize<RendererCommand>(line, ProtocolJson.Options);
+
+		read.Should().Throw<JsonException>();
 	}
 
 	/// <summary>Every name of the catalog and of the tables has an example, and no example is left over.</summary>
@@ -63,7 +78,7 @@ public sealed class GoldenTests
 	[Fact]
 	public void Catalog_HoldsEveryMessage()
 	{
-		MessageCatalog.Requests.Should().HaveCount(25);
+		MessageCatalog.Requests.Should().HaveCount(24);
 		MessageCatalog.Events.Should().HaveCount(16);
 	}
 
@@ -94,6 +109,7 @@ public sealed class GoldenTests
 			"contents" => typeof(LogContent),
 			"log-lines" => name == nameof(LogLine) ? typeof(LogLine) : typeof(SystemLine),
 			"row-filters" => typeof(RowFilter),
+			"renderer" => name is "drawn" or "failed" ? typeof(RendererReply) : typeof(RendererCommand),
 			_ => typeof(Crop)
 		};
 	}

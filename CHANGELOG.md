@@ -22,9 +22,17 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   on if you changed a setting under **Appearance** in an earlier version.
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
 - The lists of **Add workbook** and **Add template file** show the folder of each file.
-- The previews of a template file are drawn faster: the file is opened once instead of once for each slide.
+- Each preview appears as soon as it is drawn, not when all are done, and only the slides you are looking at and the ones next
+  to them are drawn. **Slides drawn at once** in **Settings > Preview** sets how many at a time, 2 by default.
+- A slide that cannot be drawn says *No preview*.
+- The preview zooms from the whole slide up to 400%, also by pinching and double-clicking, and the percentage lists
+  ready-made levels.
 - When the network is lost, the slides made so far are saved at once, before the run waits for the network.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
+
+### Removed
+
+- The **Save** button of the preview, which saved the picture of a slide.
 
 ### Fixed
 

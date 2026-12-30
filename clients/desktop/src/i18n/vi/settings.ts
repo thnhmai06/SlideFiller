@@ -50,6 +50,8 @@ export const settings: typeof en = {
 
   atOnce: "Số worksheet đồng thời",
   atOnceNote: "Số worksheet tối đa xử lý đồng thời. Tối thiểu 1.",
+  previewsAtOnce: "Số slide vẽ đồng thời",
+  previewsAtOnceNote: "Càng nhiều càng nhanh nhưng tốn thêm bộ nhớ. Tối thiểu 1.",
   font: "Font thay thế",
   fontNote: "Font thay thế cho font bị thiếu trên máy.",
 

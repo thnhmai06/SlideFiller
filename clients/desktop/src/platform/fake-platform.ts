@@ -18,11 +18,12 @@ export function fakePlatform(
     files: {
       pick: async () => [],
       pickFolder: async () => null,
-      savePreview: async () => false,
       exportLogs: async () => null,
       modified: async (paths) => paths.map(() => null),
       open: async () => {},
       reveal: async () => {},
+      // Says nothing: the slides stay blank.
+      renderer: () => ({ write: () => {}, end: () => {} }),
       previewUrl: (path) => path,
       readLog: async (_, from) => ({ text: "", end: from }),
       onDrop: () => () => {},

@@ -17,7 +17,6 @@ using SlideFiller.Application.Documents.Messages;
 using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Domain.Documents.Workbooks;
 using SlideFiller.Protocol.Contract;
-using SlidePreview = SlideFiller.Protocol.Contract.SlidePreview;
 
 namespace SlideFiller.Daemon.Server.Routes;
 
@@ -41,16 +40,6 @@ internal static class DocumentRoutes
 		{
 			var message = new SummarizePresentation(Paths.Template(query.Path));
 			return () => sender.Send(message).AsTask();
-		});
-		router.On<SlidesQuery, IReadOnlyList<SlidePreview>>("document.template.previewSlides", query =>
-		{
-			var message = new RenderSlidePreviews(Paths.Template(query.Path),
-				[.. query.Slides.Select(slide => new SlideIdentifier(slide))]);
-			return async () =>
-			[
-				.. (await sender.Send(message).ConfigureAwait(false)).Select(preview => new SlidePreview(preview.Slide,
-					preview.Path, preview.Error is null ? null : ProblemNames.ToWire(preview.Error)))
-			];
 		});
 	}
 }

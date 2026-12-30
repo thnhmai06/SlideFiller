@@ -202,23 +202,6 @@
       }
     ]
   },
-  "document.template.previewSlides": [
-    {
-      "slide": 1,
-      "path": "/cache/1.png",
-      "error": null
-    },
-    {
-      "slide": 3,
-      "path": null,
-      "error": {
-        "type": "Template.InvalidSlide",
-        "message": "m",
-        "path": "/in/Template.pptx",
-        "slide": 3
-      }
-    }
-  ],
   "settings.get": {
     "revision": 1,
     "settings": {
@@ -242,7 +225,8 @@
         "maxBytesPerSecond": 0
       },
       "preview": {
-        "fallbackFont": "Arial"
+        "fallbackFont": "Arial",
+        "maxConcurrentPreviews": 2
       },
       "update": {
         "autoUpdate": true
@@ -270,7 +254,8 @@
       "maxBytesPerSecond": 0
     },
     "preview": {
-      "fallbackFont": "Arial"
+      "fallbackFont": "Arial",
+      "maxConcurrentPreviews": 2
     },
     "update": {
       "autoUpdate": true

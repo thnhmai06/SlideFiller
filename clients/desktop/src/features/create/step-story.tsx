@@ -1,5 +1,6 @@
 import { type ComponentType, useEffect, useState } from "react";
 import type { SlideSummary } from "@/daemon/contract";
+import type { Renderer, RendererListener } from "@/platform/platform";
 import type { Language } from "@/services/preferences";
 import { withServices } from "@/services/story-services";
 import { type Box, isReading, usable } from "./draft";
@@ -18,33 +19,62 @@ export const slide = (index: number, more: Partial<SlideSummary> = {}): SlideSum
   ...more,
 });
 
-const PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="#e4e4e7"/></svg>')}`;
+type Options = {
+  language?: Language;
+  slides?: SlideSummary[];
+  fails?: boolean;
+  /** What the renderer answers. Without it the slides stay blank. */
+  draws?: "pictures" | "nothing";
+  /** Hears of each renderer that is started. */
+  onStart?: () => void;
+};
 
-type Options = { language?: Language; slides?: SlideSummary[]; fails?: boolean };
+const picture = (slide: number) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><text y="6" font-size="6">${slide}</text></svg>`)}`;
 
-/** The services of a step story. `previews` collects the slides whose pictures were asked for. */
-export function stepServices({ language, slides = [slide(1), slide(2), slide(3)], fails }: Options = {}) {
-  const previews: number[] = [];
+/** A renderer that answers at once: with a picture for each slide asked, or that the file cannot be opened. */
+function fakeRenderer(draws: "pictures" | "nothing", onStart?: () => void) {
+  return (_: string, listener: RendererListener): Renderer => {
+    onStart?.();
+    return {
+      write(line) {
+        const message = JSON.parse(line) as { type: string; slides: number[] };
+        if (message.type !== "need") return;
+        const answers =
+          draws === "nothing"
+            ? [{ type: "failed", problem: { type: "Unexpected" } }]
+            : message.slides.map((slide) => ({ type: "drawn", slide, path: picture(slide) }));
+        queueMicrotask(() => {
+          for (const answer of answers) listener.line(JSON.stringify(answer));
+        });
+      },
+      end: () => {},
+    };
+  };
+}
+
+/** The services of a step story. */
+export function stepServices({
+  language,
+  slides = [slide(1), slide(2), slide(3)],
+  fails,
+  draws,
+  onStart,
+}: Options = {}) {
   const decorator = withServices({
     language,
     files: {
       modified: async (paths) => paths.map(() => 1),
       pick: async ({ extensions }) => [extensions.includes("png") ? "/home/user/khung.png" : "/home/user/Mau.pptx"],
+      ...(draws && { renderer: fakeRenderer(draws, onStart) }),
     },
     replies: {
       "document.workbook.summarize": () => ({ sheets: [{ name: "Lop10A", rows: 32, headers: COLUMNS }] }),
       "document.template.summarize": () => (fails ? undefined : { slides }),
-      "document.template.previewSlides": (body: { slides: number[] }) => {
-        previews.push(...body.slides);
-        return body.slides.map((index) => ({ slide: index, path: PICTURE, error: null }));
-      },
       "generation.check": () => ({ problems: [], worksheets: [] }),
     },
-    prepare: () => {
-      previews.length = 0;
-    },
   });
-  return { decorator, previews };
+  return { decorator };
 }
 
 /** Draws one step for a box with a template and a workbook, as the screen does. */

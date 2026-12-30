@@ -1655,10 +1655,16 @@
   scrollbar-width: none;
 }
 .kit-peek__slide {
-  position: relative;
   flex: none;
   margin: auto;
-  width: calc(var(--zoom) * min(100cqw, 100cqh * 16 / 9));
+  width: calc(var(--zoom) * min(100cqw, 100cqh * var(--slide-ratio)));
+}
+/* The zoom menu stands at the foot of the dialog, so it opens upwards. */
+.kit-peek__zoom .sg-dropdown__menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+  right: auto;
+  min-width: 100px;
 }
 .kit-peek__tools {
   display: flex;
@@ -1928,24 +1934,6 @@
   left: 2px;
   width: 5px;
   min-height: 24px;
-}
-.kit-peek__fit {
-  display: grid;
-  place-items: center;
-  min-width: 4ch;
-}
-.kit-peek__fit > * {
-  grid-area: 1 / 1;
-  transition: opacity 0.2s ease;
-}
-.kit-peek__fit > svg,
-.sg-btn:hover .kit-peek__fit > span:first-child,
-.sg-btn:focus-visible .kit-peek__fit > span:first-child {
-  opacity: 0;
-}
-.sg-btn:hover .kit-peek__fit > svg,
-.sg-btn:focus-visible .kit-peek__fit > svg {
-  opacity: 1;
 }
 /* Colour by weight: solid blue is for the one main action; a change is light blue, a removal red on no fill. */
 .sg-btn.sg-btn--tertiary.kit-write {

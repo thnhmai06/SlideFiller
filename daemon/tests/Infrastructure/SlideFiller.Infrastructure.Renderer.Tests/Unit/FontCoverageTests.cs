@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Infrastructure.Documents.Tests
+ * Project: SlideFiller.Infrastructure.Renderer.Tests
  * File: FontCoverageTests.cs
  *
  * This file is part of this solution.
@@ -14,11 +14,11 @@
 
 using System.IO.Compression;
 using FluentAssertions;
-using SlideFiller.Infrastructure.Documents.Services;
+using SlideFiller.Infrastructure.Renderer.Services;
 using Syncfusion.Office;
 using Xunit;
 
-namespace SlideFiller.Infrastructure.Documents.Tests.Unit;
+namespace SlideFiller.Infrastructure.Renderer.Tests.Unit;
 
 /// <summary>Tests for <see cref="FontCoverage" />.</summary>
 public sealed class FontCoverageTests

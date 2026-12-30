@@ -19,9 +19,9 @@ use crate::folder;
 /// How much of a log one call reads, unless a single line is longer.
 pub const LOG_CAP: u64 = 4 * 1024 * 1024;
 
-const OPENABLE: [&str; 9] = [
-    "xls", "xlsx", "xltx", "xlsb", "csv", "tsv", "pptx", "potx", "ppsx",
-];
+/// The presentations that can be a template.
+const TEMPLATES: [&str; 3] = ["pptx", "potx", "ppsx"];
+const WORKBOOKS: [&str; 6] = ["xls", "xlsx", "xltx", "xlsb", "csv", "tsv"];
 
 /// What the page needs to know of the machine.
 #[derive(Serialize)]
@@ -56,19 +56,31 @@ fn inside(folder: &Path, path: &Path) -> io::Result<PathBuf> {
     }
 }
 
-/// The real path of a slide preview, refused unless it is one of the daemon.
-pub fn preview(user: &Path, preview: &Path) -> io::Result<PathBuf> {
-    inside(&user.join("Previews"), preview)
-}
-
 /// Whether the file may be opened in its program. A relative path could be an address, so it may not.
 pub fn openable(path: &Path) -> bool {
-    path.is_absolute()
-        && path.extension().is_some_and(|extension| {
-            OPENABLE
-                .iter()
-                .any(|known| extension.eq_ignore_ascii_case(known))
-        })
+    path.is_absolute() && (is_one_of(path, &WORKBOOKS) || is_one_of(path, &TEMPLATES))
+}
+
+fn is_one_of(path: &Path, extensions: &[&str]) -> bool {
+    path.extension().is_some_and(|extension| {
+        extensions
+            .iter()
+            .any(|known| extension.eq_ignore_ascii_case(known))
+    })
+}
+
+/// Refuses a template the app may not open: it has to be a presentation that is there. The page asks with any path it
+/// likes, so the real path is judged too: a link with the name of a presentation may lead anywhere.
+pub fn template(path: &Path) -> io::Result<()> {
+    let refused = || io::Error::from(io::ErrorKind::PermissionDenied);
+    if !path.is_absolute() || !is_one_of(path, &TEMPLATES) {
+        return Err(refused());
+    }
+    let real = path.canonicalize()?;
+    if !is_one_of(&real, &TEMPLATES) || !fs::metadata(&real)?.is_file() {
+        return Err(refused());
+    }
+    Ok(())
 }
 
 /// The whole lines of a log from the byte `from` on, or from the start when the log is shorter than that.
@@ -222,27 +234,6 @@ pub async fn pick_folder(
         text(dialog.blocking_pick_folder())
     })
     .await
-}
-
-/// Asks where to put a copy of a slide preview and makes it.
-#[tauri::command]
-pub async fn save_preview(
-    window: WebviewWindow,
-    preview: PathBuf,
-    name: String,
-) -> Result<bool, String> {
-    blocking(move || {
-        let source = self::preview(folder::current(), &preview)?;
-        let dialog = window.dialog().file().set_parent(&window);
-        let dialog = dialog.set_file_name(name).add_filter("PNG", &["png"]);
-        let Some(target) = dialog.blocking_save_file() else {
-            return Ok(false);
-        };
-        let target = target.into_path().map_err(io::Error::other)?;
-        fs::copy(source, target).map(|_| true)
-    })
-    .await?
-    .map_err(|error: io::Error| error.to_string())
 }
 
 /// Asks where to put the packed logs and makes the file. Nothing: the user chose no place.

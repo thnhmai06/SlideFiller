@@ -16,6 +16,7 @@ using DocumentFormat.OpenXml.Packaging;
 using SlideFiller.Application.Documents.Ports;
 using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Infrastructure.Documents.Adapters.Presentations;
+using SlideFiller.Infrastructure.Storage.Services;
 using SlideFiller.Shared;
 
 namespace SlideFiller.Infrastructure.Documents.Services;
