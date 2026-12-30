@@ -17,6 +17,8 @@ import type {
 /** What the daemon says, kept up to date by its events. A part is `null` until it was read for the first time. */
 export type Mirror = {
   runs: Run[] | null;
+  /** The rows that were at work when the runs were read. The events tell what became of them. */
+  rows: Events["run.row.progressed"][];
   settings: Settings | null;
   update: UpdateState | null;
   info: DaemonInfo | null;
@@ -24,7 +26,7 @@ export type Mirror = {
 
 /** Reads the state at every connection and applies the events that are newer than what was read. */
 export function createMirror(client: DaemonClient) {
-  const store = createStore<Mirror>(() => ({ runs: null, settings: null, update: null, info: null }));
+  const store = createStore<Mirror>(() => ({ runs: null, rows: [], settings: null, update: null, info: null }));
 
   const runs = new Topic<Run[]>((value) => store.setState({ runs: value }));
   for (const type of Object.keys(RUN_CHANGES) as RunEvent[]) {
@@ -40,7 +42,10 @@ export function createMirror(client: DaemonClient) {
   client.onConnection((connected) => {
     if (!connected) return;
     for (const topic of [runs, settings, update]) topic.restart();
-    client.send("run.list", {}).then((read) => runs.read(read.revision, read.runs), ignoreLoss);
+    client.send("run.list", {}).then((read) => {
+      runs.read(read.revision, read.runs);
+      store.setState({ rows: read.rows ?? [] });
+    }, ignoreLoss);
     client.send("settings.get", {}).then((read) => settings.read(read.revision, read.settings), ignoreLoss);
     client.send("update.get", {}).then((read) => update.read(read.revision, read.update), ignoreLoss);
     client.send("daemon.getInfo", {}).then((info) => store.setState({ info }), ignoreLoss);

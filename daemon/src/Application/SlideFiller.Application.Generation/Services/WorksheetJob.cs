@@ -328,9 +328,10 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		var placeholders = FindPlaceholders(source);
 		var clock = new SaveClock(_services.Time);
 		var (saved, done) = slides;
+		var ahead = new RowsAhead(done, (i, status, stage) => Report(sheet.Numbers[i], status, stage), ct);
 		await using var pictures = new PictureQueue(picker, records, done, CropRows,
 			i => Log.At("row", sheet.Numbers[i]),
-			(i, stage) => Report(sheet.Numbers[i], RowStatus.Processing, stage),
+			(i, stage) => Report(sheet.Numbers[i], RowStatus.Processing, stage), ahead,
 			image => _files.Stage(_services.Files, image),
 			staged => _files.Drop(_services.Files, staged), ct) { Frames = FindFrames(source) };
 
@@ -376,8 +377,9 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 				var log = Log.At("row", row);
 				var begun = _services.Time.GetTimestamp();
 				log.Write(LogLevel.Information, new RowStarted());
+				ahead.Turn(i);
 				Report(row, RowStatus.Processing);
-				PrefetchAhead(records, i, images);
+				PrefetchAhead(records, i, images, ahead);
 
 				var values = BuildRowTexts(records[i], sheet.Errors[i], Plan.TextInstructions);
 				var (texts, empty) = TellTexts(values, placeholders, log);
@@ -594,7 +596,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 		return result;
 	}
 
-	private void PrefetchAhead(Records records, int currentIndex, ImageCache images)
+	private void PrefetchAhead(Records records, int currentIndex, ImageCache images, RowsAhead ahead)
 	{
 		if (Plan.ImageInstructions.Count == 0) return;
 
@@ -605,7 +607,19 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 					    RowValues.GetSource(records[r], instruction.Columns),
 					    Plan.AllowLocalPaths,
 					    out var url) == ImageSourceKind.Url)
-					images.Prefetch(url!);
+					_ = GetAheadAsync(images, url!, r, ahead);
+	}
+
+	private static async Task GetAheadAsync(ImageCache images, Uri url, int row, RowsAhead ahead)
+	{
+		ahead.Begin(row);
+		await images.Prefetch(url, step =>
+		{
+			// One that was already there is no work.
+			if (step is not (DownloadStep.Finished or DownloadStep.Reused))
+				ahead.Enter(row, step.Stage);
+		}).ConfigureAwait(false);
+		ahead.End(row);
 	}
 
 	#endregion

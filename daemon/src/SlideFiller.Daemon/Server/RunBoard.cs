@@ -14,6 +14,7 @@
 
 using System.Collections.Concurrent;
 using SlideFiller.Application.Workflows.Models;
+using SlideFiller.Domain.Generation.Jobs;
 using SlideFiller.Domain.Workflows.Control;
 using SlideFiller.Protocol.Contract;
 using Told = SlideFiller.Application.Workflows.Messages;
@@ -38,6 +39,8 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 {
 	// Read without the lock: a command must not wait for the tree. Keys are the names as they are told apart.
 	private readonly ConcurrentDictionary<(string Run, string Template, string Workbook, string Worksheet), string> _addresses = new();
+	// The rows at work of each worksheet, for a client that connects in between.
+	private readonly Dictionary<(string Run, string Template, string Workbook, string Worksheet), Dictionary<int, RowProgressed>> _rows = [];
 	private readonly Lock _lock = new();
 	private readonly Dictionary<string, RunNode> _runs = new(Naming.Names);
 	private long _revision;
@@ -50,7 +53,21 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 			return new RunList(_revision,
 			[
 				.. _runs.Values.OrderBy(run => run.Row.Order ?? int.MaxValue).ThenBy(run => run.Row.Created).Select(Tree)
-			]);
+			], [.. _rows.Values.SelectMany(rows => rows.Values).OrderBy(row => row.Row)]);
+		}
+	}
+
+	/// <summary>Keeps a row at work for <see cref="List" /> until it is done, and tells the clients of it.</summary>
+	/// <param name="row">What happens to the row.</param>
+	public void Apply(RowProgressed row)
+	{
+		lock (_lock)
+		{
+			var address = Address(row.Run, row.Template, row.Workbook, row.Worksheet);
+			if (!_rows.TryGetValue(address, out var rows)) _rows[address] = rows = [];
+			if (row.Status == RowStatus.Done) rows.Remove(row.Row);
+			else rows[row.Row] = row;
+			send("run.row.progressed", row);
 		}
 	}
 
@@ -85,8 +102,7 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 					foreach (var template in run.Templates)
 					foreach (var book in template.Books)
 					foreach (var sheet in book.Worksheets)
-						_addresses.TryRemove(Address(run.Row.Name, template.Row.Name, book.Row.Name, sheet.Row.Name),
-							out _);
+						Forget(Address(run.Row.Name, template.Row.Name, book.Row.Name, sheet.Row.Name));
 					send("run.deleted", new RunDeleted(++_revision, run.Row.Name, time));
 					break;
 				case Told.WorkflowsReordered reordered:
@@ -106,6 +122,12 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 					break;
 			}
 		}
+	}
+
+	private void Forget((string, string, string, string) address)
+	{
+		_addresses.TryRemove(address, out _);
+		_rows.Remove(address);
 	}
 
 	private void Add(WorkflowView view, DateTimeOffset time)
@@ -149,6 +171,8 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 			var old = book.Worksheets[at].Row;
 			var row = Wire(view, old.Name, old.Source, old.Presentation);
 			book.Worksheets[at] = new Sheet(view.Name, row);
+			if (view.Status != Status.Running)
+				_rows.Remove(Address(run.Row.Name, template.Row.Name, book.Row.Name, row.Name));
 			send("run.worksheet.changed",
 				new WorksheetChanged(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, row, time));
 			Sum(run, template, book, time);
@@ -166,7 +190,7 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 		var template = found.Template;
 		var name = book.Worksheets.Find(sheet => sheet.Job == job)!.Row.Name;
 		book.Worksheets.RemoveAll(sheet => sheet.Job == job);
-		_addresses.TryRemove(Address(run.Row.Name, template.Row.Name, book.Row.Name, name), out _);
+		Forget(Address(run.Row.Name, template.Row.Name, book.Row.Name, name));
 		send("run.worksheet.deleted",
 			new WorksheetDeleted(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, name, time));
 		if (book.Worksheets.Count > 0)

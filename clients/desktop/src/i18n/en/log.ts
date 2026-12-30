@@ -103,7 +103,7 @@ export const log = {
   rows: {
     of: (sheet: string) => `Rows of ${sheet}`,
     name: (row: string) => `Row ${row}`,
-    state: { Error: "Error", Processing: "Processing", Done: "Done" },
+    state: { Error: "Error", Waiting: "Waiting", Processing: "Processing", Done: "Done" },
     stage: {
       None: "Processing",
       Downloading: "Downloading pictures",

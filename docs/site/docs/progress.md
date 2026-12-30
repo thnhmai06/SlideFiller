@@ -98,6 +98,8 @@ Click a row to see its log: which column each text and picture came from.
 
 The state of the row at work says what is happening: **Downloading pictures**, **Waiting for the network**, **Cropping pictures**, **Saving**, or just **Processing**. A finished row is **Done**, or **Error** if the worksheet failed on it.
 
+The pictures of the next few rows are downloaded and cropped before their turn, so several rows can be **Processing** at once. Such a row shows **Waiting** when its pictures are ready, until its turn comes. When you pause or stop, the rows that are not finished leave the list.
+
 **Go to row** appears when there are more than ten rows. Type a number and the list follows; <kbd>Enter</kbd> goes there at once. It tells you when a row is not made yet or does not exist.
 
 ## Failed worksheet

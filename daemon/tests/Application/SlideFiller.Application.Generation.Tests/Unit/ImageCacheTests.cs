@@ -128,7 +128,7 @@ public sealed class ImageCacheTests : IDisposable
 		List<DownloadStep> first = [], other = [], late = [];
 
 		// Fetched ahead: its first try is over before any row asks for it.
-		cache.Prefetch(uri);
+		_ = cache.Prefetch(uri);
 		await second.Task.WaitAsync(ct);
 		var one = cache.FetchAsync(uri, first.Add, ct);
 		var two = cache.FetchAsync(uri, other.Add, ct);
@@ -662,12 +662,7 @@ public sealed class ImageCacheTests : IDisposable
 			MakeSettings(0, 0),
 			Substitute.For<ILog>());
 
-		cache.Prefetch(uri);
-		cache.Prefetch(uri);
-		cache.Prefetch(uri);
-
-		// Let the fire-and-forget tasks settle.
-		await Task.Delay(NoProgressWindow, TestContext.Current.CancellationToken);
+		await Task.WhenAll(cache.Prefetch(uri), cache.Prefetch(uri), cache.Prefetch(uri));
 	}
 
 	/// <summary>Dispose keeps the cache folder: a paused workflow keeps its downloads.</summary>

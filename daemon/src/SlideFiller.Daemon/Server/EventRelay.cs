@@ -36,10 +36,11 @@ internal sealed class EventRelay
 		On<Told.JobChanged>(board.Apply);
 		On<Told.JobDeleted>(board.Apply);
 		On<Told.JobsReordered>(board.Apply);
-		// Log lines and slide progress carry no revision and stay clear of the board's lock: logging must not wait for it.
+		// Log lines carry no revision and stay clear of the board's lock: logging must not wait for it.
 		On<Told.WorkflowLogWritten>(e => sessions.Send("run.logged",
 			new RunLogged(e.Workflow, WireModels.Line(e.Line, e.Workflow), e.Timestamp)));
-		On<Application.Generation.Messages.RowProgressed>(e => sessions.Send("run.row.progressed",
+		// The board keeps the rows at work for run.list, so it sends them.
+		On<Application.Generation.Messages.RowProgressed>(e => board.Apply(
 			new Protocol.Contract.RowProgressed(e.Run, e.Template, e.Workbook, e.Worksheet, e.Row, e.Slide, e.Status, e.Stage,
 				e.Timestamp)));
 		On<Application.Settings.Messages.SettingsChanged>(e =>

@@ -124,7 +124,7 @@ internal sealed class PicturePicker(
 
 		void Follow(DownloadStep step, string column)
 		{
-			enter(step is DownloadStep.NetworkLost ? RowStage.WaitingForNetwork : RowStage.Downloading);
+			enter(step.Stage);
 			tell(step switch
 			{
 				DownloadStep.Started => new ItemDownloading(item, column),
