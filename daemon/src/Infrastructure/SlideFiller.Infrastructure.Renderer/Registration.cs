@@ -24,14 +24,14 @@ namespace SlideFiller.Infrastructure.Renderer;
 /// <summary>Registers what draws the slides of a presentation.</summary>
 public static class Registration
 {
-	/// <summary>Adds the renderer of one presentation and activates the Syncfusion license.</summary>
+	/// <summary>Adds the renderer of one presentation and activates the Syncfusion license, if the build had one.</summary>
 	/// <param name="services">The service collection to add the services to.</param>
 	/// <param name="path">The presentation file.</param>
 	/// <returns>The updated service collection.</returns>
 	public static IServiceCollection AddRendererServices(this IServiceCollection services, string path)
 	{
 		var licenseKey = SyncfusionLicense.Key;
-		if (!string.IsNullOrWhiteSpace(licenseKey) && licenseKey != "empty")
+		if (!string.IsNullOrWhiteSpace(licenseKey))
 			SyncfusionLicenseProvider.RegisterLicense(licenseKey);
 
 		return services.AddSingleton<ISlideRenderer>(sp => new SfSlideRenderer(Path.GetFullPath(path),

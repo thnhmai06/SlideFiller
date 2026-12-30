@@ -53,7 +53,7 @@
 
 	<UsingTask TaskName="GenerateXorLicense" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
 		<ParameterGroup>
-			<LicenseKey ParameterType="System.String" Required="true"/>
+			<LicenseKey ParameterType="System.String"/>
 			<OutputFile ParameterType="System.String" Required="true"/>
 		</ParameterGroup>
 		<Task>
@@ -85,7 +85,7 @@
                     0x73, 0x6F, 0x75, 0x72, 0x63, 0x65, 0x20, 0x73, 0x6F, 0x66, 0x74, 0x77, 0x61, 0x72, 0x65, 0x2E,
                     0x0A, 0x0A, 0x2D, 0x20, 0x40, 0x74, 0x68, 0x6E, 0x68, 0x6D, 0x61, 0x69, 0x30, 0x36
                 ];
-                byte[] raw = Encoding.UTF8.GetBytes(LicenseKey);
+                byte[] raw = Encoding.UTF8.GetBytes(LicenseKey ?? "");
                 byte[] hash;
                 using (var sha = SHA256.Create()) hash = sha.ComputeHash(raw);
                 string byteList = string.Join(", ",
@@ -161,7 +161,6 @@ internal static class SyncfusionLicense
 		<PropertyGroup>
 			<SyncfusionKey Condition="'$(DotEnvSyncfusionKey)' != ''">$(DotEnvSyncfusionKey)</SyncfusionKey>
 			<SyncfusionKey Condition="'$(SyncfusionKey)' == ''">$(SYNCFUSION_LICENSE_KEY)</SyncfusionKey>
-			<SyncfusionKey Condition="'$(SyncfusionKey)' == ''">empty</SyncfusionKey>
 			<LicenseGenOutput>$(IntermediateOutputPath)SyncfusionLicense.g.cs</LicenseGenOutput>
 		</PropertyGroup>
 		<MakeDir Directories="$(IntermediateOutputPath)"/>

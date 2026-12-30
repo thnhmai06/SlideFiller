@@ -103,8 +103,8 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
   `SlideFiller.OpenCvSharp4.runtime.*`
   packages hosted at `nuget.pkg.github.com/thnhmai06`. `nuget.config` reads credentials from `%GITHUB_USERNAME%` and
   `%GITHUB_TOKEN%` — set both before restoring.
-- **Syncfusion**: the build puts `SYNCFUSION_LICENSE_KEY` (`.env` of the repository, else the environment, else `empty`)
-  into `SlideFiller.Infrastructure.Renderer`.
+- **Syncfusion**: the build puts `SYNCFUSION_LICENSE_KEY` (`.env` of the repository, else the environment)
+  into `SlideFiller.Infrastructure.Renderer`. Without one no license is registered, and previews carry a watermark.
 
 ## Solution Layout
 
