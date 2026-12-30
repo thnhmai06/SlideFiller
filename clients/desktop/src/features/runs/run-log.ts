@@ -75,7 +75,8 @@ export function createRunLogs(client: DaemonClient, mirror: StoreApi<Mirror>, fi
     else delete live[key];
   };
   // The daemon writes events apart from replies, so the rows read on connecting can be older than an event that came
-  // before them. Until they are read, this holds the rows and the stopped worksheets the events told of.
+  // before them. Until they are read, this holds the rows, the stopped or deleted worksheets and the deleted runs the
+  // events told of.
   let heard: Set<string> | null = new Set();
   const follow = ({ row, status, stage, ...at }: Progress) =>
     change(keyOf(at), (rows) => {
@@ -86,18 +87,25 @@ export function createRunLogs(client: DaemonClient, mirror: StoreApi<Mirror>, fi
     heard?.add(`${keyOf(body)}\n${body.row}`);
     follow(body);
   });
-  client.on("run.worksheet.changed", ({ run, template, workbook, worksheet }) => {
-    if (worksheet.status === "Running") return;
-    const key = keyOf({ run, template, workbook, worksheet: worksheet.name });
+  const forget = (key: string) => {
     heard?.add(key);
     change(key, (rows) => {
       for (const row of Object.keys(rows)) delete rows[Number(row)];
     });
+  };
+  client.on("run.worksheet.changed", ({ run, template, workbook, worksheet }) => {
+    if (worksheet.status !== "Running") forget(keyOf({ run, template, workbook, worksheet: worksheet.name }));
+  });
+  // A worksheet that is deleted at work tells of no other change, and a deleted run says nothing of its worksheets.
+  client.on("run.worksheet.deleted", (body) => forget(keyOf(body)));
+  client.on("run.deleted", ({ run }) => {
+    heard?.add(run);
+    for (const key of Object.keys(live ?? store.getState().live)) if (key.startsWith(`${run}\n`)) forget(key);
   });
   const start = (rows: Progress[]) => {
     for (const read of rows) {
       const key = keyOf(read);
-      if (!heard?.has(key) && !heard?.has(`${key}\n${read.row}`)) follow(read);
+      if (!heard?.has(read.run) && !heard?.has(key) && !heard?.has(`${key}\n${read.row}`)) follow(read);
     }
   };
   start(mirror.getState().rows);

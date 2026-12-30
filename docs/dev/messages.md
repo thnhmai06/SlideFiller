@@ -5,8 +5,8 @@ Inside the daemon every action is a Mediator message: requests are records imple
 them; each handler makes one call into an object or port. Objects publish through `IEventPublisher`, never through
 `IPublisher`.
 
-On the wire there are other types, defined in `SlideFiller.Protocol/Contract`. [PROTOCOL.md](../../daemon/PROTOCOL.md) describes all 25 requests and
-14 events. Names are `module.action`, or `module.object.action` when a module has several objects, written by hand in
+On the wire there are other types, defined in `SlideFiller.Protocol/Contract`. [PROTOCOL.md](../../daemon/PROTOCOL.md) describes all 24 requests and
+16 events. Names are `module.action`, or `module.object.action` when a module has several objects, written by hand in
 `MessageCatalog` and never derived from a type name.
 
 `Hosts.Server` connects the two:
