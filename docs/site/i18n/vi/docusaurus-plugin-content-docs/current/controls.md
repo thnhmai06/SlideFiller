@@ -69,4 +69,4 @@ Khi bạn đang làm việc ở cửa sổ khác, ứng dụng gửi thông báo
 
 ## Sự cố sập ứng dụng và mất điện {#crashes-and-power-cuts}
 
-Mở lại SlideFiller. Lượt chạy vẫn ở đó, đang tạm dừng, và làm tiếp khi bạn bấm tiếp tục. Những slide làm sau lần lưu cuối, nhiều nhất khoảng năm phút, được làm lại. Nếu chỉ ứng dụng bị sập thì các lượt chạy được lưu lại khi tạm dừng, và không slide nào phải làm lại.
+Mở lại SlideFiller. Lượt chạy vẫn ở đó, đang tạm dừng, và làm tiếp khi bạn bấm tiếp tục. Những slide đã làm xong nhưng còn chờ lưu được giữ trên ổ đĩa, và lượt chạy lấy lại chúng. Chỉ khi mất điện hoặc hệ điều hành bị sập thì mới có thể mất các slide làm sau lần lưu cuối, nhiều nhất khoảng năm phút; những slide đó được làm lại. Nếu chỉ ứng dụng bị sập thì các lượt chạy được lưu lại khi tạm dừng, và không slide nào phải làm lại.

@@ -113,6 +113,13 @@ public sealed class GenerationRun : Workflow
 	}
 
 	// Worksheets that were waited for may have been paused, stopped or deleted since their file was last left.
+	// Both files are kept for a worksheet again, also one that had already left them.
+	internal void Expect(WorksheetJob job)
+	{
+		WorkbookSource(job).Expect(job);
+		TemplateSource(job).Expect(job);
+	}
+
 	private void SweepSources()
 	{
 		foreach (var group in _workbooks.Values) group.Sweep();

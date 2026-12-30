@@ -205,6 +205,28 @@ test("live_isForgottenWhenTheWorksheetStops", async () => {
   expect(logs.store.getState().live).toEqual({});
 });
 
+test("live_isForgottenWhenTheWorksheetOrItsRunIsDeleted", async () => {
+  const { logs, pipe } = await following();
+  const tell = (row: number, run: string, worksheet: string) =>
+    pipe.event("run.row.progressed", atWork(row, "Processing", "None", { ...ofA, run, worksheet }));
+  tell(1, "R", "A");
+  tell(2, "R", "B");
+  tell(3, "S", "A");
+  tell(4, "R2", "A");
+  await vi.advanceTimersByTimeAsync(100);
+
+  pipe.event("run.worksheet.deleted", { ...ofA, revision: 1 });
+  pipe.event("run.deleted", { run: "S", revision: 2 });
+  await vi.advanceTimersByTimeAsync(100);
+  expect(Object.keys(logs.store.getState().live)).toEqual(["R\nT\nW\nB", "R2\nT\nW\nA"]);
+
+  // A row told just before is not brought back by the pause.
+  tell(2, "R", "B");
+  pipe.event("run.deleted", { run: "R", revision: 3 });
+  await vi.advanceTimersByTimeAsync(100);
+  expect(Object.keys(logs.store.getState().live)).toEqual(["R2\nT\nW\nA"]);
+});
+
 test("live_startsWithTheRowsReadOnConnecting", async () => {
   const pipe = new FakePipe();
   const rows = [atWork(3, "Waiting"), atWork(2, "Processing", "Downloading")];
@@ -233,7 +255,15 @@ test("live_eventsSinceConnecting_winOverRowsReadAfterThem", async () => {
   pipe.event("run.row.progressed", atWork(2, "Done"));
   const { worksheet, ...at } = { ...ofA, template: "U" };
   pipe.event("run.worksheet.changed", { ...at, revision: 1, worksheet: { name: worksheet, status: "Paused" } });
-  const rows = [atWork(2, "Processing"), atWork(3, "Waiting"), atWork(5, "Waiting", "None", { ...ofA, template: "U" })];
+  pipe.event("run.worksheet.deleted", { ...ofA, template: "V", revision: 2 });
+  pipe.event("run.deleted", { run: "S", revision: 3 });
+  const rows = [
+    atWork(2, "Processing"),
+    atWork(3, "Waiting"),
+    atWork(5, "Waiting", "None", { ...ofA, template: "U" }),
+    atWork(6, "Waiting", "None", { ...ofA, template: "V" }),
+    atWork(7, "Waiting", "None", { ...ofA, run: "S" }),
+  ];
   pipe.answer(
     pipe.sent.findIndex((call) => call.params[0] === "run.list"),
     { revision: 0, runs: [], rows },

@@ -97,6 +97,35 @@ public sealed class WorksheetJobSaveTests : IAsyncLifetime
 		Directory.Exists(RunFolder(harness)).Should().BeFalse();
 	}
 
+	/// <summary>A save that could not be undone keeps its record, however the run ends, until the drive is back.</summary>
+	[Fact]
+	public async Task Run_WhenTheDriveGoesAwayInASave_KeepsTheRecordAndRestoresTheFileLater()
+	{
+		await using var harness = Harness();
+		harness.Saves.Before = save =>
+		{
+			if (save != 3) return;
+
+			harness.Saves.Away = true;
+			throw new IOException("The drive is gone.");
+		};
+		var workflow = await harness.StartAsync([Plan()]);
+		await harness.IdleAsync();
+		var job = workflow.Worksheets[0];
+
+		job.Status.Should().Be(Status.Failed, harness.ReadLog(workflow.Name));
+		File.Exists(Path.Combine(Folder(harness), "save.undo")).Should().BeTrue();
+
+		harness.Saves.Away = false;
+		harness.Saves.Before = null;
+		await ResumeAsync(harness, job);
+
+		ShouldHaveResult(harness, job, Names(1, Count));
+		// Two slides were saved before; the third was waiting and is taken over or made again.
+		harness.ReadLog(workflow.Name).Should().NotContain("StartedOver");
+		Directory.Exists(RunFolder(harness)).Should().BeFalse();
+	}
+
 	/// <summary>Worksheets have a folder each, also when their names give the same folder, and equal pictures are one file.</summary>
 	[Fact]
 	public async Task Run_TwoWorksheetsWithEqualPictures_HaveAFolderEach()

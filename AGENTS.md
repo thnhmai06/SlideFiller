@@ -424,7 +424,7 @@ for this; replicate the pattern in any new service that logs file paths from ext
 ## Invariants Checklist
 
 - [ ] Each module has a root `Registration.cs` with its DI setup
-- [ ] Dependencies point inward only, `Protocol` is used only by the exe and the client, and the workflow module has no
+- [ ] Dependencies point inward only, `Protocol` is used only by the hosts and the client, and the workflow module has no
   business concept; `SlideFiller.Architecture.Tests` stays green
 - [ ] Domain holds only what exists when the system is not running: no `Task`/`ValueTask` member, no `Lock`, no hook,
   no runtime flag

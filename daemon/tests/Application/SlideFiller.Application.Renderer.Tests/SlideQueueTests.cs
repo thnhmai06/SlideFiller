@@ -234,18 +234,21 @@ public sealed class SlideQueueTests : IDisposable
 		_collections.Should().Be(1);
 	}
 
-	/// <summary>A slide asked for after the last drawing, even a stored one, puts the collection off.</summary>
+	/// <summary>A stored slide asked for after the last drawing puts the collection off, and does not lose it.</summary>
 	[Fact]
-	public async Task Rest_SlideAskedForSince_NothingCollected()
+	public async Task Rest_StoredSlideAskedForSince_CollectsAfterItsQuietTime()
 	{
 		Queue.Need([1], false);
 		await NextAsync();
 		_renderer.Stored[2] = "2.png";
+		_clock.Advance(SlideQueue.Rest - TimeSpan.FromSeconds(1));
 
 		Queue.Need([2], false);
-		_clock.Advance(SlideQueue.Rest);
-
+		_clock.Advance(SlideQueue.Rest - TimeSpan.FromSeconds(1));
 		_collections.Should().Be(0);
+		_clock.Advance(TimeSpan.FromSeconds(1));
+
+		_collections.Should().Be(1);
 	}
 
 	/// <summary>Nothing is collected while another slide is still drawn.</summary>

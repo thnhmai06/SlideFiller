@@ -64,5 +64,9 @@
 			<Link>fixtures\data\Template.pptx</Link>
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
+		<None Include="..\fixtures\pictures\drawing.bmp">
+			<Link>fixtures\pictures\drawing.bmp</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
 	</ItemGroup>
 </Project>

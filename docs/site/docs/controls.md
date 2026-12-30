@@ -69,4 +69,4 @@ To let the runs go on with the window closed, turn on **Close to tray**, on macO
 
 ## Crashes and power cuts
 
-Open SlideFiller again. The run is there, paused, and goes on when you resume it. Slides since the last save, up to about five minutes of work, are made again. When only the app crashed, the runs are saved as they are paused, and no slide is made again.
+Open SlideFiller again. The run is there, paused, and goes on when you resume it. Finished slides that were still waiting for a save are kept on the disk, and the run takes them over. Only a power cut or a crash of the computer's system can lose the slides since the last save, up to about five minutes of work. Those are made again. When only the app crashed, the runs are saved as they are paused, and no slide is made again.

@@ -22,6 +22,9 @@ internal abstract record DownloadStep
 	// What a row that takes this step is at.
 	public RowStage Stage => this is NetworkLost ? RowStage.WaitingForNetwork : RowStage.Downloading;
 
+	/// <summary>Whether a row is told to be at this step; a file that is there is no work.</summary>
+	public bool IsWork => this is not (Finished or Reused);
+
 	/// <summary>The link is asked, or someone already asks it.</summary>
 	public sealed record Started : DownloadStep;
 

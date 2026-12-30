@@ -124,7 +124,7 @@ internal sealed class PicturePicker(
 
 		void Follow(DownloadStep step, string column)
 		{
-			enter(step.Stage);
+			if (step.IsWork) enter(step.Stage);
 			tell(step switch
 			{
 				DownloadStep.Started => new ItemDownloading(item, column),

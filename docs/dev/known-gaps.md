@@ -4,7 +4,9 @@ These limits were checked in the code and are accepted for now. Open an issue be
 
 - A row inserted or deleted above the saved position during a pause shifts the rest, so a row can appear twice or be
   missing. This is intended (see [Where a job goes on](generation.md#where-a-job-goes-on)).
-- After a crash, the slides since the last save are made again, up to 5 minutes of work with a very large file.
+- After a power cut or a crash of the system, the slides since the last save can be lost and are made again, up to 5
+  minutes of work with a very large file. A crash of the daemon alone keeps them (see
+  [presentation-files.md](presentation-files.md)).
 - When a run is deleted while the drive with a half saved presentation is away, that save is not undone.
 - When a stopped run still has a save to undo and a newer run with the same presentation is cut off in a save too, the
   older undo runs first and can take saved slides of the newer run.

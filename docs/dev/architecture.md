@@ -114,7 +114,8 @@ one file, beside the daemon.
 **Queue.** A slide with a stored picture is answered without opening the file. Each waiting slide has its own
 cancellation token, which `drop` cancels; a slide being drawn is finished. Up to `preview.maxConcurrentPreviews` slides
 are drawn at once, each on its own open presentation, and another one is opened only when a slide is left without.
-Thirty seconds after the last drawing, if nothing was asked for since, one full compacting collection runs.
+After something was drawn, one full compacting collection runs once the queue has been quiet for thirty seconds: nothing
+waits, nothing is drawn and nothing was asked for.
 
 **One presentation, one thread.** A Syncfusion presentation can only be drawn on the thread that opened it; on another
 one the layout throws `NullReferenceException`. `OwnThread` gives each open presentation its thread.
