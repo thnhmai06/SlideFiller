@@ -52,11 +52,11 @@ public sealed class GenerationHandlerTests
 	[Fact]
 	public async Task Handle_RunGenerationBlocked_ThrowsTheProblem()
 	{
-		Result<string> failed = new CompileFailed([], []);
+		Result<string> failed = new CheckFailed([], []);
 		_generator.RunAsync(Request).Returns(failed);
 
 		var act = async () => await new RunGenerationHandler(_generator).Handle(new RunGeneration(Request), Ct);
 
-		(await act.Should().ThrowAsync<ProblemException>()).Which.Problem.Should().BeOfType<CompileFailed>();
+		(await act.Should().ThrowAsync<ProblemException>()).Which.Problem.Should().BeOfType<CheckFailed>();
 	}
 }

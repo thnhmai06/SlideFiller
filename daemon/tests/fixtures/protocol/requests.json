@@ -91,7 +91,7 @@
     ],
     "before": null
   },
-  "generation.compile": {
+  "generation.check": {
     "name": "Điểm HK2",
     "saveFolder": "/out",
     "presentationType": "Pptx",
@@ -152,7 +152,7 @@
       ]
     }
   },
-  "generation.compile (nothing optional)": {
+  "generation.check (nothing optional)": {
     "name": "n",
     "saveFolder": "/out",
     "presentationType": "Ppsx",

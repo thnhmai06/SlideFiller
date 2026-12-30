@@ -38,7 +38,7 @@ export function stepServices({ language, slides = [slide(1), slide(2), slide(3)]
         previews.push(...body.slides);
         return body.slides.map((index) => ({ slide: index, path: PICTURE, error: null }));
       },
-      "generation.compile": () => ({ problems: [], worksheets: [] }),
+      "generation.check": () => ({ problems: [], worksheets: [] }),
     },
     prepare: () => {
       previews.length = 0;

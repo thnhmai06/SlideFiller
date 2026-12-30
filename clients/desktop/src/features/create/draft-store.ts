@@ -27,14 +27,14 @@ import {
 } from "./draft";
 import { type Place, toFile, toRequest } from "./request";
 
-/** The last answer of `generation.compile`. It can be older than the last edit. */
+/** The last answer of `generation.check`. It can be older than the last edit. */
 export type Preflight = { problems: Problem[]; entries: ReadonlyMap<string, Entry[]> };
 export type DraftState = { draft: Draft; preflight: Preflight };
 
 type Needs = { client: DaemonClient; mirror: StoreApi<Mirror>; files: Files; machine: Machine; draft: KeptDraft };
 
 const NO_PREFLIGHT: Preflight = { problems: [], entries: new Map() };
-const COMPILE_DELAY = 300;
+const CHECK_DELAY = 300;
 const SAVE_DELAY = 300;
 /** Large workbooks take memory in the daemon while they are read. */
 const READS_AT_ONCE = 4;
@@ -169,7 +169,7 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
       ...oldBooks.map((book) => readBook(book.path, true)),
       ...oldTemplates.map((template) => readTemplate(template.path)),
     ]);
-    if (oldBooks.length || oldTemplates.length) void compile();
+    if (oldBooks.length || oldTemplates.length) void check();
     return { books: oldBooks.length, templates: oldTemplates.length };
   }
 
@@ -198,41 +198,41 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
   };
 
   // One question at a time: each makes the daemon open every file.
-  let compiling = false;
+  let checking = false;
   let again = false;
-  async function compile(): Promise<void> {
-    if (compiling) {
+  async function check(): Promise<void> {
+    if (checking) {
       again = true;
       return;
     }
-    compiling = true;
+    checking = true;
     try {
       do {
         again = false;
         const { request, places } = requestNow();
         // Without a folder there are no presentations to tell of, and the daemon refuses the question.
         if (request.saveFolder && request.recipe.mappings.length)
-          accept(await client.send("generation.compile", request), places);
+          accept(await client.send("generation.check", request), places);
         else store.setState({ preflight: NO_PREFLIGHT });
       } while (again);
     } catch (error) {
       // The next edit or the next connection asks again; the last answer stays meanwhile.
-      if (!(error instanceof ConnectionLost)) console.error("generation.compile failed");
+      if (!(error instanceof ConnectionLost)) console.error("generation.check failed");
     } finally {
-      compiling = false;
+      checking = false;
     }
   }
 
   let asked = "";
-  let compileTimer: ReturnType<typeof setTimeout> | undefined;
-  const considerCompiling = () => {
-    clearTimeout(compileTimer);
-    compileTimer = setTimeout(() => {
+  let checkTimer: ReturnType<typeof setTimeout> | undefined;
+  const considerChecking = () => {
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(() => {
       const question = `${JSON.stringify(requestNow().request)}\n${[...takenNames()].join("\n")}`;
       if (question === asked) return;
       asked = question;
-      void compile();
-    }, COMPILE_DELAY);
+      void check();
+    }, CHECK_DELAY);
   };
 
   /**
@@ -263,7 +263,7 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     await refresh();
     if (!canStart()) return null;
     const { request, places } = requestNow();
-    const answer = await client.send("generation.compile", request);
+    const answer = await client.send("generation.check", request);
     accept(answer, places);
     if (answer.problems.length || answer.worksheets.some((sheet) => sheet.problems.length)) return null;
     const replaced = answer.worksheets.filter((sheet) =>
@@ -274,7 +274,7 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     try {
       await client.send("generation.run", request);
     } catch (error) {
-      if (error instanceof ProblemError && error.problem.type === "Generation.CompileFailed") {
+      if (error instanceof ProblemError && error.problem.type === "Generation.CheckFailed") {
         accept(error.problem, places);
         return null;
       }
@@ -376,17 +376,17 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     if (draft === before.draft) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, SAVE_DELAY);
-    considerCompiling();
+    considerChecking();
   });
   window.addEventListener("pagehide", save);
   mirror.subscribe(({ runs }, before) => {
-    if (runs !== before.runs) considerCompiling();
+    if (runs !== before.runs) considerChecking();
   });
   client.onConnection((connected) => {
     if (!connected) return;
     asked = "";
     readWaiting();
-    considerCompiling();
+    considerChecking();
   });
   readWaiting();
 

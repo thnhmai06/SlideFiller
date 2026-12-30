@@ -93,7 +93,7 @@ request = {
 }
 
 # What would be made, and what is in the way?
-check = send("generation.compile", request)
+check = send("generation.check", request)
 for worksheet in check["worksheets"]:
     print(worksheet["presentation"], worksheet["rows"], "rows")
     for finding in worksheet["problems"] + worksheet["warnings"]:
@@ -126,8 +126,8 @@ the file is there already.
 
 ## What to take from it
 
-**Compile first, but do not rely on it.** The files can change until the run starts, so `generation.run` checks again and can
-refuse with `Generation.CompileFailed`.
+**Check first, but do not rely on it.** The files can change until the run starts, so `generation.run` checks again and can
+refuse with `Generation.CheckFailed`.
 
 **The answer to a command is not its result.** `generation.run` answers as soon as the run is in the queue. What happens next
 comes as events, to every client.

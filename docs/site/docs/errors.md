@@ -182,7 +182,7 @@ Choose another name, or delete the old run in Progress or Results. Capital and s
 
 Two template slides of the run have the same file and the same slide. Choose another slide in step 1, or remove one of them. To fill one slide from several workbooks, add them all in its step 2.
 
-### Some worksheets cannot be created {#generation-compilefailed}
+### Some worksheets cannot be created {#generation-checkfailed}
 
 Something changed since the last check, so the run did not start. Step 5 shows which worksheets are affected and why.
 

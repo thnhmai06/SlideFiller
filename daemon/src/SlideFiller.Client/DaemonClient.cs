@@ -175,9 +175,9 @@ public sealed class DaemonClient : IAsyncDisposable
 	}
 
 	/// <summary>Lists the worksheets a request would make and what is in the way.</summary>
-	public Task<CompileResult> CompileAsync(GenerationRequest request, CancellationToken ct = default)
+	public Task<CheckResult> CheckAsync(GenerationRequest request, CancellationToken ct = default)
 	{
-		return SendAsync<CompileResult>("generation.compile", request, ct);
+		return SendAsync<CheckResult>("generation.check", request, ct);
 	}
 
 	/// <summary>Starts a run.</summary>

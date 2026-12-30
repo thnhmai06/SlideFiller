@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { DaemonClient } from "@/daemon/client";
-import type { CompiledWorksheet, GenerationRequest, Problem, WorkbookFile } from "@/daemon/contract";
+import type { CheckedWorksheet, GenerationRequest, Problem, WorkbookFile } from "@/daemon/contract";
 import { FakePipe } from "@/daemon/fake-pipe";
 import { createMirror } from "@/daemon/mirror";
 import type { Files } from "@/platform/platform";
@@ -30,7 +30,7 @@ beforeEach(() => {
     "run.list": () => ({ revision: 0, runs: [] }),
     "document.workbook.summarize": () => summary,
     "document.template.summarize": () => template,
-    "generation.compile": (request: GenerationRequest) => ({ problems: [], worksheets: compiled(request) }),
+    "generation.check": (request: GenerationRequest) => ({ problems: [], worksheets: checked(request) }),
     "generation.run": ({ name }: GenerationRequest) => ({ run: name }),
   };
 });
@@ -39,7 +39,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function compiled(request: GenerationRequest, more: Partial<CompiledWorksheet> = {}): CompiledWorksheet[] {
+function checked(request: GenerationRequest, more: Partial<CheckedWorksheet> = {}): CheckedWorksheet[] {
   return request.recipe.mappings.flatMap(({ sources }) =>
     sources.map(({ worksheet }) => ({
       workbook: "DiemHK2",
@@ -105,13 +105,13 @@ async function ready() {
 test("saveFolder_startsEmpty_andNothingIsAskedOrStartedWithoutOne", async () => {
   expect(open().store.getState().draft.saveFolder).toBe("");
   const { draft } = await ready();
-  const asked = sent("generation.compile").length;
+  const asked = sent("generation.check").length;
 
   draft.change((now) => ({ ...now, saveFolder: "" }));
   await settle();
 
   expect(await draft.start(async () => true)).toBeNull();
-  expect(sent("generation.compile")).toHaveLength(asked);
+  expect(sent("generation.check")).toHaveLength(asked);
   expect(sent("generation.run")).toHaveLength(0);
 });
 
@@ -177,9 +177,9 @@ test("unlock_theRightPassword_opensTheFile_andIsNeverStored", async () => {
   expect(JSON.stringify(stored)).not.toContain("secret-7");
 });
 
-test("compile_anEdit_asksOnceItIsQuiet_andNotAgainForTheSame", async () => {
+test("check_anEdit_asksOnceItIsQuiet_andNotAgainForTheSame", async () => {
   const { draft, id } = await ready();
-  const before = sent("generation.compile").length;
+  const before = sent("generation.check").length;
 
   for (const to of [5, 6, 7]) {
     draft.changeBook(id, BOOK, (book) => ({
@@ -190,7 +190,7 @@ test("compile_anEdit_asksOnceItIsQuiet_andNotAgainForTheSame", async () => {
   draft.change((now) => ({ ...now }));
   await settle();
 
-  const asked = sent("generation.compile").slice(before);
+  const asked = sent("generation.check").slice(before);
   expect(asked).toHaveLength(1);
   expect(asked[0].params[1]).toMatchObject({
     recipe: { mappings: [{ sources: [{ rowFilter: { mode: "IndexRange", start: 1, end: 7 } }] }] },
@@ -245,9 +245,9 @@ test("start_theScreenIsNotReady_sendsTheRunOnlyAfterIt", async () => {
 
 test("start_presentationsExist_asksFirst", async () => {
   const { draft } = await ready();
-  replies["generation.compile"] = (request) => ({
+  replies["generation.check"] = (request) => ({
     problems: [],
-    worksheets: compiled(request, { warnings: [{ type: "Presentation.WillOverwrite", message: "m", path: "/s" }] }),
+    worksheets: checked(request, { warnings: [{ type: "Presentation.WillOverwrite", message: "m", path: "/s" }] }),
   });
   const confirm = vi.fn(async () => false);
 
@@ -263,11 +263,11 @@ test("start_presentationsExist_asksFirst", async () => {
 test("start_theDaemonRefuses_keepsTheDraftAndSaysWhy", async () => {
   const { draft } = await ready();
   const problem = { type: "Presentation.UsedByAnotherRun", message: "m", path: "/s/DiemHK2/Lop10A.pptx" } as const;
-  const [request] = sent("generation.compile").map(({ params }) => params[1] as GenerationRequest);
+  const [request] = sent("generation.check").map(({ params }) => params[1] as GenerationRequest);
   refuse("generation.run", {
-    type: "Generation.CompileFailed",
+    type: "Generation.CheckFailed",
     problems: [],
-    worksheets: compiled(request, { problems: [problem] }),
+    worksheets: checked(request, { problems: [problem] }),
   });
 
   const started = draft.start(async () => true);
@@ -326,14 +326,14 @@ test("name_followsTheFirstTemplate_pastTheOnesTaken", async () => {
   expect(draft.nameNow()).toBe("the (2)");
 });
 
-test("compile_theSameAnswerForAWorkbook_keepsItsEntries", async () => {
+test("check_theSameAnswerForAWorkbook_keepsItsEntries", async () => {
   const { draft, id } = await ready();
   const before = draft.store.getState().preflight.entries.get(id);
 
   draft.change((now) => ({ ...now, name: "Again", named: true }));
   await settle();
 
-  expect(sent("generation.compile").length).toBeGreaterThan(1);
+  expect(sent("generation.check").length).toBeGreaterThan(1);
   expect(draft.store.getState().preflight.entries.get(id)).toBe(before);
 });
 
@@ -408,10 +408,10 @@ test("unlock_aWorkbookOfTwoBoxes_takesOnePasswordAndOneRead", async () => {
   expect(sent("document.workbook.summarize")).toHaveLength(2);
 });
 
-test("compile_twoBoxesWithOneWorkbook_asksOneMappingForEach", async () => {
+test("check_twoBoxesWithOneWorkbook_asksOneMappingForEach", async () => {
   await shared();
 
-  const request = sent("generation.compile").at(-1)?.params[1] as GenerationRequest;
+  const request = sent("generation.check").at(-1)?.params[1] as GenerationRequest;
 
   expect(request.recipe.mappings.map(({ sources, template }) => [sources.length, template.slide])).toEqual([
     [1, 1],
@@ -421,9 +421,9 @@ test("compile_twoBoxesWithOneWorkbook_asksOneMappingForEach", async () => {
 
 test("totals_theDaemonFindsASlideTwice_blocksUntilItIsChanged", async () => {
   const { draft, other } = await shared();
-  replies["generation.compile"] = (request) => ({
+  replies["generation.check"] = (request) => ({
     problems: [{ type: "Generation.TemplateRepeated", message: "m", path: TEMPLATE, slide: 1 }],
-    worksheets: compiled(request),
+    worksheets: checked(request),
   });
   draft.changeBox(other, (box) => ({ ...box, template: { ...box.template, slide: 1 } }));
   await settle();

@@ -3,7 +3,7 @@
  *
  * Solution: SlideFiller
  * Project: SlideFiller.Domain.Generation
- * File: CompiledWorksheet.cs
+ * File: CheckedWorksheet.cs
  *
  * This file is part of this solution.
  * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
@@ -23,7 +23,7 @@ namespace SlideFiller.Domain.Generation.Jobs;
 /// <param name="Rows">The rows left by the row filter, or <see langword="null" /> when they cannot be read.</param>
 /// <param name="Problems">What blocks the run.</param>
 /// <param name="Warnings">What does not.</param>
-public sealed record CompiledWorksheet(
+public sealed record CheckedWorksheet(
 	string Workbook,
 	string Worksheet,
 	string Presentation,
@@ -41,11 +41,11 @@ public sealed record CompiledWorksheet(
 /// <summary>What a request would give.</summary>
 /// <param name="Problems">What is wrong with the whole run.</param>
 /// <param name="Worksheets">One entry for each chosen worksheet, in the order of the recipe.</param>
-public sealed record Compilation(IReadOnlyList<Problem> Problems, IReadOnlyList<CompiledWorksheet> Worksheets);
+public sealed record CheckResult(IReadOnlyList<Problem> Problems, IReadOnlyList<CheckedWorksheet> Worksheets);
 
 /// <summary>The run was not started.</summary>
 /// <param name="Problems">What is wrong with the whole run.</param>
-public sealed record CompileFailed(IReadOnlyList<Problem> Problems, IReadOnlyList<CompiledWorksheet> Worksheets) : Problem
+public sealed record CheckFailed(IReadOnlyList<Problem> Problems, IReadOnlyList<CheckedWorksheet> Worksheets) : Problem
 {
 	/// <inheritdoc />
 	public override string Message => "The run was not started: the request has problems.";
