@@ -15,7 +15,7 @@
 using System.Reflection;
 using FluentAssertions;
 using SlideFiller.Protocol.Contract;
-using SlideFiller.Daemon.Server;
+using SlideFiller.Hosts.Server;
 using Xunit;
 using AppContent = SlideFiller.Application.Logging.Models.LogContent;
 using AppEvent = SlideFiller.Application.Workflows.Messages.Event;

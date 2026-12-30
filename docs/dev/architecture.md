@@ -13,7 +13,7 @@ about the inside.
 and no workbook, slide or picture, neither in names nor in logic. Another kind of work could use it unchanged. That files
 are grouped by template and workbook is known to `Generation`, and the tree a client draws is put together at the wire.
 
-**The protocol is a border.** What crosses the wire is defined for clients, in `Protocol`, and only `Server/` uses it. It
+**The protocol is a border.** What crosses the wire is defined for clients, in `Protocol`, and only `Hosts.Server` uses it. It
 translates between the wire and the internal Mediator messages, so either side can change without the other. Sharing the
 internal messages with clients was tried and rejected: renaming a record would have broken every client.
 
@@ -57,8 +57,9 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
 
 ## Startup / shutdown sequence
 
-`Program.Main` (`src/SlideFiller.Daemon/Program.cs`). `render` as the first argument goes to
-[the slide renderer](#the-slide-renderer) before anything below. Otherwise:
+`Program.Main` (`src/SlideFiller.Daemon/Program.cs`) picks the mode. `render` as the first argument goes to
+[the slide renderer](#the-slide-renderer) before anything below. Otherwise step 1 runs, and `ServerHost`
+(`src/Hosts/SlideFiller.Hosts.Server`) does the rest:
 
 1. `VelopackApp.Build().SetAutoApplyOnStartup(false).Run()` (install and update hooks, may exit the process). The daemon
    never applies a waiting update by itself; the app the user opens does.

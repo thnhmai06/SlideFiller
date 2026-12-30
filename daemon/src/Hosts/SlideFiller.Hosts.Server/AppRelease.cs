@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: AppRelease.cs
  *
  * This file is part of this solution.
@@ -15,12 +15,13 @@
 using System.Globalization;
 using System.Reflection;
 
-namespace SlideFiller.Daemon;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>The release this program is: its version and when it was released.</summary>
 internal static class AppRelease
 {
-	private static readonly Assembly Program = typeof(AppRelease).Assembly;
+	/// <summary>The exe: its project carries the version and the release date, not this one.</summary>
+	private static readonly Assembly Program = Assembly.GetEntryAssembly()!;
 
 	/// <summary>The version number.</summary>
 	public static string Version { get; } =

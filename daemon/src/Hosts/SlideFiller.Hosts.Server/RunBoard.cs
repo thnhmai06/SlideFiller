@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: RunBoard.cs
  *
  * This file is part of this solution.
@@ -20,7 +20,7 @@ using SlideFiller.Protocol.Contract;
 using Told = SlideFiller.Application.Workflows.Messages;
 using SlideFiller.Shared;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Where the worksheets of a run belong: what the runtime does not know about them.</summary>
 internal sealed record RunShape(string SaveFolder, string LogPath, IReadOnlyDictionary<string, WorksheetShape> Worksheets);

@@ -43,7 +43,7 @@ using LogLine = SlideFiller.Protocol.Contract.LogLine;
 using Messages = SlideFiller.Application.Workflows.Messages;
 using Point = SlideFiller.Protocol.Contract.Point;
 using WorkbookFile = SlideFiller.Protocol.Contract.WorkbookFile;
-using SlideFiller.Daemon.Server;
+using SlideFiller.Hosts.Server;
 using StreamJsonRpc;
 using StreamJsonRpc.Protocol;
 using Xunit;

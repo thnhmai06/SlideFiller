@@ -32,7 +32,7 @@ using SlideFiller.Application.Workflows.Models;
 using SlideFiller.Client;
 using SlideFiller.Domain.Generation.Recipes;
 using SlideFiller.Infrastructure.Storage.Services;
-using SlideFiller.Daemon.Server;
+using SlideFiller.Hosts.Server;
 using Xunit;
 using WorkflowsRegistration = SlideFiller.Infrastructure.Workflows.Registration;
 

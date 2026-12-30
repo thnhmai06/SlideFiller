@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using SlideFiller.Hosts.Server;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Serilog.Events;

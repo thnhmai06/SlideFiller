@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: ServeArguments.cs
  *
  * This file is part of this solution.
@@ -12,7 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-namespace SlideFiller.Daemon;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>What <c>serve</c> was started with.</summary>
 /// <param name="Pipe">The pipe to listen on; <see langword="null" /> for the current user's.</param>

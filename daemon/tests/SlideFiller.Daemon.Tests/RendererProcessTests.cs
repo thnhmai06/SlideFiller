@@ -195,7 +195,7 @@ public sealed class RendererProcessTests : IDisposable
 			RedirectStandardOutput = true,
 			RedirectStandardError = true
 		};
-		info.ArgumentList.Add(typeof(SingleInstanceLock).Assembly.Location);
+		info.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "SlideFiller.Daemon.dll"));
 		foreach (var arg in args) info.ArgumentList.Add(arg);
 		info.Environment["SLIDEFILLER_USER_PATH"] = _user;
 

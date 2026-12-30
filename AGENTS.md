@@ -116,12 +116,13 @@ named `SlideFiller.{Layer}.{Module}`.
 │   ├── PROTOCOL.md                 — the wire contract, for client authors
 │   ├── SlideFiller.slnx, Directory.Build.props, global.json, nuget.config, Taskfile.yml, .editorconfig
 │   ├── src/
-│   │   ├── SlideFiller.Daemon/         — the exe (composition root): Program, DaemonHost, Composition, AppRelease, SingleInstanceLock, SystemLogs, appsettings.json
-│   │   │   └── Server/                 — the only code in the daemon that knows the wire: pipe, sessions, Router and Routes/, RunBoard, EventRelay, WireModels
+│   │   ├── SlideFiller.Daemon/         — the exe: Program picks the mode and hands over to its host; the version, release date and publish settings
 │   │   ├── SlideFiller.Shared/         — shared kernel: Sha256, Naming, Geometry, Problem, Result
 │   │   ├── SlideFiller.Protocol/       — every type that crosses the wire (Contract/), MessageCatalog, ProblemNames, ProtocolJson, pipe name
 │   │   ├── SlideFiller.Client/         — DaemonClient: connect to (or start) the daemon, typed requests, events
 │   │   ├── Hosts/Renderer              — the way into `render`: arguments, container, stdin and stdout, no rules
+│   │   ├── Hosts/Server                — the way into `serve`: ServerHost, DaemonHost, Composition, ServeArguments, SingleInstanceLock, SystemLogs, AppRelease, appsettings.json, and
+│   │   │                                 the only code in the daemon that knows the wire: pipe, sessions, Router and Routes/, RunBoard, EventRelay, WireModels
 │   │   ├── Domain/                     — business rules, no I/O
 │   │   │   ├── Cloud, Images, Settings, Updates
 │   │   │   ├── Documents      presentations, workbooks, RowFilter, and the problems both can have
@@ -173,7 +174,7 @@ the same commit. This file holds only the rules.
 |---|---|
 | The ideas, the rings, problems, start and stop | [architecture.md](docs/dev/architecture.md) |
 | `Domain.Workflows`, `Application.Workflows`: queue, order, statuses | [workflows.md](docs/dev/workflows.md) |
-| `Server/`, `Protocol`, messages and events | [messages.md](docs/dev/messages.md), [PROTOCOL.md](daemon/PROTOCOL.md) |
+| `Hosts.Server`, `Protocol`, messages and events | [messages.md](docs/dev/messages.md), [PROTOCOL.md](daemon/PROTOCOL.md) |
 | `Application.Generation`: checker, jobs, texts, pictures, network, recipe | [generation.md](docs/dev/generation.md) |
 | `Infrastructure.Documents`: reading, copying and saving files | [presentation-files.md](docs/dev/presentation-files.md) |
 | `Infrastructure.Images` | [images.md](docs/dev/images.md) |
@@ -229,10 +230,11 @@ trimmed, so work with a new library or file format belongs in `e2e/package.spec.
 - Source dependencies point inward: exe → Infrastructure → Application → Domain. Domain references only Domain and
   `SlideFiller.Shared`; Application references only Domain, Application and Shared (plus `Mediator.Abstractions`).
   Neither references the exe project. A host (`SlideFiller.Hosts.*`) is a way into the program: it composes and
-  translates, and holds no rules. The code in `src/SlideFiller.Daemon/Server` uses no `SlideFiller.Infrastructure`
-  namespace: only `Composition` and `Program` wire Infrastructure.
-- `SlideFiller.Protocol` references only Domain and Shared. Only the exe, `Hosts.Renderer` and `SlideFiller.Client`
-  reference it, and the client references nothing else.
+  translates, and holds no rules. Only the exe references a host, so no host knows another, and `Hosts.Server` references
+  no renderer project. The code in `Hosts.Server` uses no `SlideFiller.Infrastructure` namespace: only its `ServerHost`
+  and `Composition` wire Infrastructure.
+- `SlideFiller.Protocol` references only Domain and Shared. Only `Hosts.Renderer`, `Hosts.Server` and
+  `SlideFiller.Client` reference it, and the client references nothing else.
 - Only `Infrastructure.Renderer` references Syncfusion and SkiaSharp. Outside the renderer projects, the one reference to
   them is the exe's to `Hosts.Renderer`.
 - The workflow projects of every ring do not reference documents, images or generation.
@@ -249,13 +251,14 @@ trimmed, so work with a new library or file format belongs in `e2e/package.spec.
   `Infrastructure.Persistence` and `Infrastructure.Storage` are the exception).
 - Every `ProjectReference` carries `PrivateAssets="all"` (`Directory.Build.props`), so packages never flow to
   referencing projects: each project declares the packages it uses. `Protocol` is the exception for its Domain types,
-  which its users need.
+  which its users need. A host passes `PrivateAssets="none"` on the references whose packages the exe has to carry:
+  all of them in `Hosts.Server`, `Infrastructure.Renderer` in `Hosts.Renderer`.
 
 ## DI registration
 
 A service implemented in Application is registered by that module's `Registration.cs` in Application, never by an
-Infrastructure module; an Infrastructure module registers only the contracts it implements. The exe wires them in
-`src/SlideFiller.Daemon/Composition.cs`:
+Infrastructure module; an Infrastructure module registers only the contracts it implements. The daemon wires them in
+`src/Hosts/SlideFiller.Hosts.Server/Composition.cs`:
 
 | Module | Extension method |
 |---|---|
@@ -275,9 +278,9 @@ Infrastructure module; an Infrastructure module registers only the contracts it 
 | Application.Images | `AddImageApplication()` — `ICropper`, `IAnchorCropper` |
 | Application.Cloud | `AddCloudApplication()` — `ICloudClient`, `BandwidthLimiter` |
 | Application.Updates | `AddUpdateApplication()` — `Updater` |
-| SlideFiller.Daemon (`Server/`) | `AddDaemon()` — Mediator (handlers), publisher, `RunBoard`, `EventRelay`, `Router`, `DaemonServer` |
+| Hosts.Server | `AddDaemon()` — Mediator (handlers), publisher, `RunBoard`, `EventRelay`, `Router`, `DaemonServer` |
 
-Mediator (martinothamar, source generated) lives in the exe with singleton lifetime and resolves every handler eagerly, so
+Mediator (martinothamar, source generated) lives in `Hosts.Server` with singleton lifetime and resolves every handler eagerly, so
 a handler whose ports are not registered breaks start-up. The renderer has a container of its own, composed in
 `Hosts.Renderer`. `SlideFiller.Daemon.Tests` composes the real container with
 `ValidateOnBuild` to catch this. A container built by hand (`WorkflowTestHarness`, `DaemonHarness`) must register every

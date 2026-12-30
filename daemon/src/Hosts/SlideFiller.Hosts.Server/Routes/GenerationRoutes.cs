@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: GenerationRoutes.cs
  *
  * This file is part of this solution.
@@ -27,7 +27,7 @@ using Mapping = SlideFiller.Protocol.Contract.Mapping;
 using Recipes = SlideFiller.Domain.Generation.Recipes;
 using RowFilter = SlideFiller.Protocol.Contract.RowFilter;
 
-namespace SlideFiller.Daemon.Server.Routes;
+namespace SlideFiller.Hosts.Server.Routes;
 
 /// <summary>The requests that make presentations.</summary>
 internal static class GenerationRoutes

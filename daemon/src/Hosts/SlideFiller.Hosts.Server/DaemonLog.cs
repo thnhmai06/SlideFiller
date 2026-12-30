@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: DaemonLog.cs
  *
  * This file is part of this solution.
@@ -14,7 +14,7 @@
 
 using SlideFiller.Application.Logging.Models;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>
 ///     The daemon's own log of this run: where its file is, and the bridge that turns each entry the file takes into an

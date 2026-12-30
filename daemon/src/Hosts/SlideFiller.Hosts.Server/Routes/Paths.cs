@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: Paths.cs
  *
  * This file is part of this solution.
@@ -16,7 +16,7 @@ using SlideFiller.Domain.Documents.Presentations;
 using SlideFiller.Protocol.Contract;
 using WorkbookIdentifier = SlideFiller.Domain.Documents.Workbooks.WorkbookIdentifier;
 
-namespace SlideFiller.Daemon.Server.Routes;
+namespace SlideFiller.Hosts.Server.Routes;
 
 /// <summary>The paths a client may send.</summary>
 internal static class Paths

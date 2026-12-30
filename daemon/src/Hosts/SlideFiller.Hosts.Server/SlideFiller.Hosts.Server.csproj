@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Mediator.Abstractions" Version="3.0.2"/>
+		<PackageReference Include="Mediator.SourceGenerator" Version="3.0.2" PrivateAssets="all"/>
+		<PackageReference Include="StreamJsonRpc" Version="2.26.154"/>
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1"/>
+		<PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1"/>
+		<PackageReference Include="Serilog" Version="4.4.2"/>
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.2"/>
+	</ItemGroup>
+	<!-- The exe runs the host, so the packages of what it uses go on to it. -->
+	<ItemGroup>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Settings\SlideFiller.Application.Settings.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Storage\SlideFiller.Application.Storage.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Domain\SlideFiller.Domain.Images\SlideFiller.Domain.Images.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Updates\SlideFiller.Application.Updates.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Domain\SlideFiller.Domain.Updates\SlideFiller.Domain.Updates.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Updates\SlideFiller.Infrastructure.Updates.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Domain\SlideFiller.Domain.Workflows\SlideFiller.Domain.Workflows.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Domain\SlideFiller.Domain.Documents\SlideFiller.Domain.Documents.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Domain\SlideFiller.Domain.Generation\SlideFiller.Domain.Generation.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Domain\SlideFiller.Domain.Settings\SlideFiller.Domain.Settings.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\SlideFiller.Protocol\SlideFiller.Protocol.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Documents\SlideFiller.Application.Documents.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Cloud\SlideFiller.Application.Cloud.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Workflows\SlideFiller.Application.Workflows.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Generation\SlideFiller.Application.Generation.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Images\SlideFiller.Application.Images.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Logging\SlideFiller.Application.Logging.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Cloud\SlideFiller.Infrastructure.Cloud.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Documents\SlideFiller.Infrastructure.Documents.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Workflows\SlideFiller.Infrastructure.Workflows.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Images\SlideFiller.Infrastructure.Images.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Generation\SlideFiller.Infrastructure.Generation.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Settings\SlideFiller.Infrastructure.Settings.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Storage\SlideFiller.Infrastructure.Storage.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Logging\SlideFiller.Infrastructure.Logging.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\SlideFiller.Shared\SlideFiller.Shared.csproj" PrivateAssets="none"/>
+	</ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="appsettings.json">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</EmbeddedResource>
+	</ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="SlideFiller.Daemon.Tests"/>
+	</ItemGroup>
+</Project>

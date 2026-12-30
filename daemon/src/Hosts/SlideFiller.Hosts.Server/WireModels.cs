@@ -2,7 +2,7 @@
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
  * Solution: SlideFiller
- * Project: SlideFiller.Daemon
+ * Project: SlideFiller.Hosts.Server
  * File: WireModels.cs
  *
  * This file is part of this solution.
@@ -22,7 +22,7 @@ using Settings = SlideFiller.Protocol.Contract.Settings;
 using SystemLine = SlideFiller.Application.Logging.Models.SystemLine;
 using UpdateState = SlideFiller.Protocol.Contract.UpdateState;
 
-namespace SlideFiller.Daemon.Server;
+namespace SlideFiller.Hosts.Server;
 
 /// <summary>Gives the data of the daemon its form on the wire.</summary>
 internal static class WireModels
