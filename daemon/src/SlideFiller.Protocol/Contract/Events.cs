@@ -58,7 +58,7 @@ public sealed record WorksheetsReordered(long Revision, string Run, IReadOnlyLis
 
 #region Rows
 
-/// <summary>Where the row being made stands.</summary>
+/// <summary>Where a row at work stands: the one being made, or one whose pictures are got ready ahead.</summary>
 public sealed record RowProgressed(
 	string Run,
 	string Template,

@@ -1,36 +1,65 @@
 # Presentation files and workbooks
 
 Presentations are read from `.pptx` and `.potx` and written as `.pptx` or `.ppsx`. Files with macros are not accepted.
-A presentation (`OpenXmlPresentationService`) is read whole into memory and its file closed. The template stays open for
-the whole run, because every slide is copied from it. `SlideCopier` relies on the output having started as a copy of the
-template:
+A presentation (`OpenXmlPresentationService`) is read whole into memory and its file closed.
+
+**A run does not keep the template.** Whole Open XML trees take many times the memory of their text, and a slide can have
+over a thousand shapes of which a row changes a few. `SampleTemplateAsync` therefore makes a `TemplateSample` once and
+lets the pptx go:
+
+- The package is the template cut down to the slides the run copies, with their masters, layouts, media, charts, SmartArt
+  and notes. `CreatePresentation` makes the empty frame of a worksheet from it, by removing the slides.
+- `SlideSplit` splits each sampled slide at the top-level elements of its shape tree. One that holds `{{` or a picture
+  stays in the slide part; the rest of the XML, written through `XmlReader` and `XmlWriter`, is kept as bytes. Links to
+  other slides and comments are removed before. A slide without a shape tree is left whole and copied as a tree.
+- Each worksheet opens a document of its own over the bytes (`OpenSlide`). A copy clones only the filled shapes. Its
+  `Shapes` and `TextBoxes` show only those, which are all that anything fills.
+- The copy is written whole, the filled shapes between the kept bytes, before the next slide is added and before a save
+  (`OpenXmlPresentation.Complete`), straight into the part. Nothing builds its full tree.
+- A relationship that the kept bytes name is never deleted, although the filled shapes no longer use it
+  (`SlideSplit.Relationships`).
+
+`SlideCopier` relies on the output having started as a copy of the template:
 
 - Relationship ids are kept, so the XML of the slide is copied as it is.
 - The copy uses the output's own layout and notes master, found by URI.
 - Template pictures and media are stored once and shared by all copies. `Shape.LinkImage` therefore gives a shape another
   part and never writes into the shared one.
 - A template picture is also held by the slide master while the presentation is open, so that replacing it on a new slide
-  does not destroy it and write it again for the next one. A save lets it go.
+  does not destroy it and write it again for the next one.
 - Charts, diagrams, embedded objects and notes are copied for each slide. Comments, classic and modern, are left out
   without a word, together with the list of their authors.
 - Links to other slides are left out and count as one warning per file.
 
-**A run can have 50,000 slides**, so nothing done per slide may walk all slides or all parts. `AddSlide` returns the new
-slide (never look it up by index), remembers the count and the next id, and writes the slide before it into the package and
-lets its XML tree go. The trees took ten times the memory of the file. The text of the slides added since the last save is not compressed, so
-every 250 slides, later every quarter more, `Pack` saves into memory. `Part.GetParentParts()` walks the whole package.
+**A run can have 50,000 slides**, so nothing done per slide may walk all slides or all parts. The open document holds
+one slide at a time: `IPresentationFile.Keep` takes each finished slide out of it (`SlideHarvest`), compresses the slide
+and the parts beside it, and appends them to the spool, `slides.tmp` in the working folder. Layouts, masters and the notes
+master keep their names. The other parts of a slide get its number, and media are named after their SHA-256, so equal ones
+are one entry. `Part.GetParentParts()` walks the whole package.
 
-**Saved pictures are never in memory.** `Shape.LinkImage` gives a shape an image part that holds only the marker
-`sf-picture:{hash}.png` (or `.jpg`), one part for each picture of a session, also when shapes show different parts of it. `PresentationStore` puts the pictures in when it saves:
+**The document never lets a deleted part go**: it keeps the part, its stream and its tree until it is disposed. So the XML
+of a finished slide is never written into its part. It is compressed straight into the spool, and the trees are unloaded
+before the slide is deleted. Written into the parts, 80 slides of 2.4 MB held 190 MB. The spool also reuses one buffer for
+reading, because new arrays of that size wait for a full collection.
 
-1. It compares the entries of the presentation in memory with the zip directory of the file. An entry with the same name,
-   length and CRC stays where it is. A marker is compared by the picture it names, because a part name is used again
-   once its slide is gone.
+**Each record of the spool** has a length and a CRC, filled in after the record is written, so reading stops at the first one that is cut off or damaged. The
+first record says what the slides were made from (template version, recipe and row selection) and which file they follow
+(its slide count and the CRC of `presentation.xml`). `TakeOver` drops a spool that does not match. It also stops before a
+slide whose picture is gone or changed. An append is flushed to the operating system only: a crash of the process keeps
+it, a power cut may not.
+
+**Pictures are not copied into the spool.** `Shape.LinkImage` gives a shape an image part that holds only the marker
+`sf-picture:{hash}.png` (or `.jpg`), and the slide names the file. A save streams it from the working folder:
+
+1. It reads nothing of the slides in the file. `PresentationManifest` holds what names them: `presentation.xml`, its
+   relationships and `[Content_Types].xml`.
 2. It writes everything behind the last kept entry, which is little, to `save.undo` and flushes it. For a first save the
    record says that there was no file.
-3. It cuts the file there and appends the new entries, the pictures uncompressed and streamed from disk. The parts that
-   every save changes (`IsAlwaysNew`) go last, then the directory. So the next save cuts them off, and no unused bytes pile up.
-4. It flushes, reads the new entries back (.NET checks their CRC), deletes the record and only then those pictures.
+3. It cuts the file there, appends the packed bytes of the spool without compressing them again, then the pictures
+   uncompressed, `docProps`, the new manifests and the directory. The next save cuts off what it rewrites, so no unused
+   bytes pile up.
+4. It flushes, reads the new entries back (.NET checks their CRC), deletes the record, and only then the spool and the
+   pictures.
 
 While the record is there the save is not done, and undoing it puts the old end back or deletes the file. This happens at
 once when a save fails, at the start of the daemon, and before a resume, a stop or a delete. While the save folder is missing
@@ -39,8 +68,7 @@ of the daemon tries again. A presentation that is whole, every entry with its CR
 file has taken its place.
 
 `ZipDirectory` writes the zip itself, with Zip64 where it is needed, because `ZipArchive` holds in memory what it adds.
-Opening the file again replaces each uncompressed picture by a marker that says it is already there. A picture on slides
-made before and after that is stored twice. When another program saved the file and compressed its pictures, they are loaded whole.
+A picture on slides saved before and after the file was opened again is stored once, under its hash.
 
 A `TextBox` is any element that holds paragraphs, so `OpenXmlTextBox.In` finds shapes, table cells and both forms of an
 `mc:AlternateContent` alike. `OpenXmlSlide.WrittenParts` adds the parts beside the slide: charts (titles, labels and the

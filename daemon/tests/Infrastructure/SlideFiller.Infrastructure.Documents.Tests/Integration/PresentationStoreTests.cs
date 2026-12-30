@@ -15,12 +15,14 @@
 using System.Drawing;
 using System.IO.Compression;
 using System.Security.Cryptography;
+using System.Text;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;
 using FluentAssertions;
 using SlideFiller.Application.Documents.Ports;
 using SlideFiller.Domain.Documents.Presentations;
+using SlideFiller.Infrastructure.Documents.Adapters.Presentations;
 using SlideFiller.Infrastructure.Documents.Services;
 using SlideFiller.Shared;
 using Xunit;
@@ -34,7 +36,7 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 	private static readonly string TemplatePath = Path.GetFullPath(Path.Combine("fixtures", "data", "Template.pptx"));
 	private readonly string _folder = Directory.CreateTempSubdirectory("sg-store-").FullName;
 	private readonly OpenXmlPresentationService _service = new(new MustacheEngine());
-	private readonly PresentationStore _store = new(new MustacheEngine());
+	private readonly PresentationStore _store = new();
 	private ReadOnlyPresentation _template = null!;
 
 	private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -96,7 +98,7 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		var sizes = new List<long>();
 		for (var i = 1; i <= 8; i++)
 		{
-			Add(working, Picture(i));
+			Add(file, working, Picture(i));
 			file.Save(working);
 			sizes.Add(new FileInfo(Paths.Presentation).Length);
 		}
@@ -124,36 +126,6 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		zip.Entries.Count(entry => entry.Length == picture.Content.Length).Should().Be(1);
 	}
 
-	/// <summary>The part of a removed slide gives its name away, and the next picture under it is not the old one.</summary>
-	[Fact]
-	public async Task Save_PartNameUsedAgain_StoresTheNewPicture()
-	{
-		var (first, second, third) = (Picture(1), Picture(2), Picture(3));
-		using (var file = _store.Open(Paths))
-		using (var working = await EmptyAsync())
-		{
-			file.Replace();
-			Add(working, first);
-			Add(working, second);
-			file.Save(working);
-			working.RemoveSlideAt(1);
-			Add(working, third);
-			file.Save(working);
-		}
-
-		ShouldHold(first, third);
-
-		using (var file = _store.Open(Paths))
-		using (var working = file.Read().Require())
-		{
-			working.RemoveSlideAt(1);
-			Add(working, second);
-			file.Save(working);
-		}
-
-		ShouldHold(first, second);
-	}
-
 	/// <summary>
 	///     Replacing the picture of each new slide does not write the template picture again for the next one, which
 	///     would stay in memory once for every slide.
@@ -164,11 +136,11 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		var picture = Picture(1);
 		await AddAsync([picture]);
 		using (var file = _store.Open(Paths))
-		using (var working = file.Read().Require())
+		using (var working = await ReopenAsync(file))
 		{
-			for (var i = 0; i < 3; i++) Add(working, picture);
+			for (var i = 0; i < 3; i++) Add(file, working, picture);
 			var before = GC.GetAllocatedBytesForCurrentThread();
-			for (var i = 0; i < 20; i++) Add(working, picture);
+			for (var i = 0; i < 20; i++) Add(file, working, picture);
 
 			// Writing the template picture for each of them allocates about 100 MB; the slides themselves under 20 MB.
 			(GC.GetAllocatedBytesForCurrentThread() - before).Should().BeLessThan(40_000_000);
@@ -203,6 +175,171 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 
 	#endregion
 
+	#region Waiting slides
+
+	/// <summary>
+	///     Slides that waited for a save are taken over up to the first whose picture is gone or damaged, and only by a
+	///     run that makes the same.
+	/// </summary>
+	/// <param name="damaged">What happens to the second picture, or to the end of the spool.</param>
+	/// <param name="key">What the run that goes on is made from.</param>
+	/// <param name="taken">The slides it takes over.</param>
+	[Theory]
+	[InlineData("kept", "key", 3)]
+	[InlineData("deleted", "key", 1)]
+	[InlineData("changed", "key", 1)]
+	[InlineData("kept", "other", 0)]
+	[InlineData("all deleted", "key", 0)]
+	[InlineData("zeros", "key", 3)]
+	public async Task TakeOver_AfterTheProcessDied_GivesTheSlidesThatStillFit(string damaged, string key, int taken)
+	{
+		var pictures = Pictures(1, 3);
+		await KeepAsync("key", pictures);
+		var second = Path.Combine(Paths.Folder, pictures[1].Name);
+		if (damaged == "deleted") File.Delete(second);
+		if (damaged == "changed") await File.WriteAllTextAsync(second, "wrong", Ct);
+		if (damaged == "all deleted")
+			foreach (var picture in pictures)
+				File.Delete(Path.Combine(Paths.Folder, picture.Name));
+		// What a power cut can leave behind the last record.
+		if (damaged == "zeros")
+			await using (var spool = new FileStream(Path.Combine(Paths.Folder, "slides.tmp"), FileMode.Append))
+			{
+				spool.Write(new byte[64]);
+			}
+
+		_store.Count(Paths, false).Should().Be(3);
+
+		using (var file = _store.Open(Paths))
+		{
+			file.TakeOver(key).Should().HaveCount(taken);
+			File.Exists(Path.Combine(Paths.Folder, "slides.tmp")).Should()
+				.Be(taken > 0, "a spool nothing is taken of is not held, the folder may be deleted");
+			using var working = await EmptyAsync();
+			file.Replace();
+			file.Save(working);
+			file.SlideCount.Should().Be(taken);
+		}
+
+		ShouldHold(pictures[..taken]);
+		File.Exists(Path.Combine(Paths.Folder, "slides.tmp")).Should().BeFalse("they are in the file");
+	}
+
+	/// <summary>A save that fails leaves the slides waiting, and the file as they fit it.</summary>
+	[Fact]
+	public async Task TakeOver_AfterASaveWasUndone_GivesTheSlidesAgain()
+	{
+		var pictures = Pictures(1, 3);
+		await AddAsync(pictures[..1]);
+		using (var file = _store.Open(Paths))
+		{
+			using var working = await ReopenAsync(file);
+			Add(file, working, pictures[1]);
+			Add(file, working, pictures[2]);
+			var content = await File.ReadAllBytesAsync(Path.Combine(Paths.Folder, pictures[2].Name), Ct);
+			await File.WriteAllTextAsync(Path.Combine(Paths.Folder, pictures[2].Name), "wrong", Ct);
+			file.Invoking(it => it.Save(working)).Should().Throw<InvalidDataException>();
+			await File.WriteAllBytesAsync(Path.Combine(Paths.Folder, pictures[2].Name), content, Ct);
+		}
+
+		_store.Count(Paths, true).Should().Be(2);
+		using (var file = _store.Open(Paths))
+		{
+			file.Read().Should().BeNull();
+			file.TakeOver(string.Empty).Should().HaveCount(2);
+			using var working = await EmptyAsync();
+			file.Save(working);
+		}
+
+		ShouldHold(pictures);
+	}
+
+	/// <summary>
+	///     A spool or a picture that cannot be deleted after its save does not fail it, and what stays adds nothing.
+	/// </summary>
+	[Fact]
+	public async Task Save_WaitingFilesCannotBeDeleted_SucceedsAndTakesNothingOverAgain()
+	{
+		// Elsewhere an open file can be deleted, and a folder that denies it would hold back the undo record too.
+		if (!OperatingSystem.IsWindows()) Assert.Skip("Only Windows keeps a held file from being deleted.");
+		var pictures = Pictures(1, 2);
+		await KeepAsync("key", pictures);
+		using (new FileStream(Path.Combine(Paths.Folder, "slides.tmp"), FileMode.Open, FileAccess.Read,
+			       FileShare.ReadWrite))
+		using (new FileStream(Path.Combine(Paths.Folder, pictures[0].Name), FileMode.Open, FileAccess.Read,
+			       FileShare.Read))
+		using (var file = _store.Open(Paths))
+		{
+			file.TakeOver("key").Should().HaveCount(2);
+			using var working = await EmptyAsync();
+			file.Replace();
+			file.Save(working);
+		}
+
+		ShouldHold(pictures);
+		using var reopened = _store.Open(Paths);
+		reopened.Read().Should().BeNull();
+		reopened.TakeOver("key").Should().BeEmpty();
+	}
+
+	/// <summary>
+	///     A new slide links the notes master under the name the template gives it, so a file that has it under another
+	///     name, as another program may save it, does not accept the slide.
+	/// </summary>
+	[Fact]
+	public async Task Accepts_NotesMasterRenamed_RefusesTheSlide()
+	{
+		var template = Path.Combine("fixtures", "data", "Layouts.pptx");
+		using var source = (await _service.OpenPresentationAsync(new PresentationIdentifier(Path.GetFullPath(template)), Ct))
+			.Require();
+		var noted = source.Slides.Single(slide => ((OpenXmlSlide)slide).Core.NotesSlidePart is not null);
+		Directory.CreateDirectory(Path.GetDirectoryName(Paths.Presentation)!);
+		File.Copy(template, Paths.Presentation);
+		using (var file = _store.Open(Paths))
+		{
+			file.Read().Should().BeNull();
+			file.Accepts(noted).Should().BeTrue();
+		}
+
+		Rename(Paths.Presentation, "notesMaster1.xml", "notesMaster7.xml");
+
+		using var renamed = _store.Open(Paths);
+		renamed.Read().Should().BeNull();
+		renamed.Accepts(noted).Should().BeFalse();
+	}
+
+	// Renames a part, with every relationship and content type that names it.
+	private static void Rename(string path, string from, string to)
+	{
+		using var zip = ZipFile.Open(path, ZipArchiveMode.Update);
+		foreach (var entry in zip.Entries.ToList())
+		{
+			using var content = new MemoryStream();
+			using (var read = entry.Open()) read.CopyTo(content);
+			var isText = entry.FullName.EndsWith(".xml", StringComparison.Ordinal) ||
+			             entry.FullName.EndsWith(".rels", StringComparison.Ordinal);
+			var name = entry.FullName.Replace(from, to, StringComparison.Ordinal);
+			var bytes = isText
+				? Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(content.ToArray())
+					.Replace(from, to, StringComparison.Ordinal))
+				: content.ToArray();
+			entry.Delete();
+			using var written = zip.CreateEntry(name).Open();
+			written.Write(bytes);
+		}
+	}
+
+	// Makes slides and dies before they are saved.
+	private async Task KeepAsync(string key, Fake[] pictures)
+	{
+		using var file = _store.Open(Paths);
+		file.TakeOver(key);
+		using var working = await EmptyAsync();
+		foreach (var picture in pictures) Add(file, working, picture);
+	}
+
+	#endregion
+
 	#region Opening
 
 	/// <summary>Reading the file again does not load the saved pictures.</summary>
@@ -214,10 +351,10 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		using var file = _store.Open(Paths);
 		var before = GC.GetAllocatedBytesForCurrentThread();
 
-		using var working = file.Read().Require();
+		file.Read().Should().BeNull();
 
 		(GC.GetAllocatedBytesForCurrentThread() - before).Should().BeLessThan(10_000_000);
-		working.SlideCount.Should().Be(4);
+		file.SlideCount.Should().Be(4);
 	}
 
 	/// <summary>A file whose pictures another program packed again is read, and more slides can be added.</summary>
@@ -266,7 +403,7 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 
 		using (var file = _store.Open(Paths))
 		{
-			file.Read().Problem.Should().Be(new TemplateProblem.Corrupt(Paths.Presentation));
+			file.Read().Should().Be(new TemplateProblem.Corrupt(Paths.Presentation));
 		}
 
 		File.ReadAllText(Paths.Presentation).Should().Be(content);
@@ -345,8 +482,8 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		byte[] other = [1, 2, 3];
 		using (var file = _store.Open(Paths))
 		{
-			using var working = file.Read().Require();
-			Add(working, Picture(2));
+			using var working = await ReopenAsync(file);
+			Add(file, working, Picture(2));
 			File.Delete(Paths.Presentation);
 			await File.WriteAllBytesAsync(Paths.Presentation, other, Ct);
 			file.Invoking(it => it.Save(working)).Should().Throw<IOException>();
@@ -428,9 +565,9 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		var pictures = Pictures(1, 3);
 		await AddAsync(pictures[..1]);
 		using (var file = _store.Open(Paths))
-		using (var working = file.Read().Require())
+		using (var working = await ReopenAsync(file))
 		{
-			foreach (var picture in pictures[1..]) Add(working, picture);
+			foreach (var picture in pictures[1..]) Add(file, working, picture);
 			await File.WriteAllTextAsync(Path.Combine(Paths.Folder, pictures[2].Name), "wrong", Ct);
 
 			file.Invoking(it => it.Save(working)).Should().Throw<InvalidDataException>();
@@ -448,7 +585,7 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 		if (OperatingSystem.IsWindows()) Assert.Skip("Windows does not delete a held file.");
 		await AddAsync([Picture(1)]);
 		using var file = _store.Open(Paths);
-		using var working = file.Read().Require();
+		using var working = await ReopenAsync(file);
 		File.Delete(Paths.Presentation);
 
 		file.Invoking(it => it.Save(working)).Should().Throw<IOException>();
@@ -480,13 +617,25 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 	}
 
 	// A slide with the picture in every place for one, or with that of the template.
-	private void Add(Presentation working, Fake? picture)
+	// Goes on with the file: its slides are not read, new ones are made in an empty presentation.
+	private async Task<Presentation> ReopenAsync(IPresentationFile file)
+	{
+		file.Read().Should().BeNull();
+		file.TakeOver(string.Empty);
+		return await EmptyAsync();
+	}
+
+	private void Add(IPresentationFile file, Presentation working, Fake? picture)
 	{
 		var slide = working.AddSlide(Source);
-		if (picture is null) return;
+		if (picture is not null)
+		{
+			File.WriteAllBytes(Path.Combine(Paths.Folder, picture.Name), picture.Content);
+			foreach (var shape in slide.Shapes.Where(shape => shape.HasImage))
+				shape.LinkImage(picture.Name, new RectangleF(0, 0, 1, 1));
+		}
 
-		File.WriteAllBytes(Path.Combine(Paths.Folder, picture.Name), picture.Content);
-		foreach (var shape in slide.Shapes.Where(shape => shape.HasImage)) shape.LinkImage(picture.Name, new RectangleF(0, 0, 1, 1));
+		file.Keep(working, 0);
 	}
 
 	private Task AddAsync(Fake?[] pictures)
@@ -498,11 +647,12 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 	private async Task AddGroupsAsync(params Fake?[][] groups)
 	{
 		using var file = _store.Open(Paths);
-		using var working = file.Exists ? file.Read().Require() : await EmptyAsync();
-		if (!file.Exists) file.Replace();
+		var exists = file.Exists;
+		using var working = exists ? await ReopenAsync(file) : await EmptyAsync();
+		if (!exists) file.Replace();
 		foreach (var group in groups)
 		{
-			foreach (var picture in group) Add(working, picture);
+			foreach (var picture in group) Add(file, working, picture);
 			file.Save(working);
 		}
 	}
@@ -510,12 +660,19 @@ public sealed class PresentationStoreTests : IAsyncLifetime
 	// Has a save fail in the middle and gives what would have undone it, had the process died there.
 	private async Task<byte[]> FailToAddAsync(Fake picture)
 	{
-		using var file = _store.Open(Paths);
-		using var working = file.Read().Require();
-		Add(working, picture);
-		await File.WriteAllTextAsync(Path.Combine(Paths.Folder, picture.Name), "wrong", Ct);
-		file.Invoking(it => it.Save(working)).Should().Throw<InvalidDataException>();
-		return await File.ReadAllBytesAsync(Undo, Ct);
+		byte[] undo;
+		using (var file = _store.Open(Paths))
+		{
+			using var working = await ReopenAsync(file);
+			Add(file, working, picture);
+			await File.WriteAllTextAsync(Path.Combine(Paths.Folder, picture.Name), "wrong", Ct);
+			file.Invoking(it => it.Save(working)).Should().Throw<InvalidDataException>();
+			undo = await File.ReadAllBytesAsync(Undo, Ct);
+		}
+
+		// Only the record is wanted, and Windows deletes the spool only once it is let go.
+		File.Delete(Path.Combine(Paths.Folder, "slides.tmp"));
+		return undo;
 	}
 
 	// One slide for each picture, in order, and no marker left.

@@ -19,8 +19,8 @@ namespace SlideFiller.Protocol.Contract;
 
 #region Runs
 
-/// <summary>Every run as of <paramref name="Revision" />.</summary>
-public sealed record RunList(long Revision, IReadOnlyList<Run> Runs);
+/// <summary>Every run as of <paramref name="Revision" />, and the rows at work at this moment.</summary>
+public sealed record RunList(long Revision, IReadOnlyList<Run> Runs, IReadOnlyList<RowProgressed> Rows);
 
 /// <summary>What became of a command for one run.</summary>
 public sealed record RunOutcome(string Run, Outcome Outcome);

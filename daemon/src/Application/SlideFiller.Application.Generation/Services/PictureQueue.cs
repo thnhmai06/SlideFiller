@@ -14,6 +14,7 @@
 
 using System.Drawing;
 using Microsoft.Extensions.Logging;
+using SlideFiller.Application.Generation.Logic;
 using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Logging.Ports;
 using SlideFiller.Domain.Documents.Workbooks;
@@ -46,9 +47,12 @@ internal sealed class PictureQueue(
 	int rowsAhead,
 	Func<int, ILog> logOf,
 	Action<int, RowStage> report,
+	RowsAhead ahead,
+	Func<SlidePicture, StagedPicture> stage,
+	Action<StagedPicture> drop,
 	CancellationToken ct) : IAsyncDisposable
 {
-	// Finished pictures wait in memory.
+	// Those at work hold a decoded picture each.
 	private const int MaxPictures = 8;
 
 	private readonly Queue<Search> _searches = new();
@@ -59,8 +63,17 @@ internal sealed class PictureQueue(
 	/// <summary>The frames of every slide.</summary>
 	public required IReadOnlyList<PictureFrame> Frames { get; init; }
 
+	private Task _next = Task.CompletedTask;
+
 	/// <summary>Gets the picture of the next frame.</summary>
-	public async Task<PickedPicture> NextAsync()
+	public Task<PickedPicture> NextAsync()
+	{
+		var next = TakeAsync();
+		_next = next;
+		return next;
+	}
+
+	private async Task<PickedPicture> TakeAsync()
 	{
 		var frames = Frames;
 		var last = Math.Min((_taken / frames.Count) + rowsAhead, rows.Count - first - 1);
@@ -80,24 +93,47 @@ internal sealed class PictureQueue(
 	/// <summary>Stops the work on the pictures nobody took, and waits for its end.</summary>
 	public async ValueTask DisposeAsync()
 	{
+		// What is cut off here is not done.
+		ahead.Close();
 		await _stop.CancelAsync().ConfigureAwait(false);
+		// A save that failed can leave one waited for, which still changes the queue.
+		await _next.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 		await Task.WhenAll(_searches.Select(search => (Task)search.Picked))
 			.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+		// Their slides are not made now.
+		foreach (var search in _searches)
+			if (search.Picked.IsCompletedSuccessfully && search.Picked.Result.Staged is { } staged)
+				drop(staged);
 		_stop.Dispose();
 	}
 
 	private Search Start(int row, PictureFrame frame)
 	{
 		var log = logOf(row);
-		var search = new Search(stage => report(row, stage), log);
-		search.Picked = Task.Run(() => picker.PickAsync(frame.Instruction, rows[row], frame.Size,
-			new LogItem(LogItemKind.Image, frame.Name), search.Tell, search.Enter, log, _stop.Token), _stop.Token);
+		var search = new Search(at => report(row, at), at => ahead.Enter(row, at), log);
+		ahead.Begin(row);
+		search.Picked = Task.Run(async () =>
+		{
+			try
+			{
+				var picked = await picker.PickAsync(frame.Instruction, rows[row], frame.Size,
+						new LogItem(LogItemKind.Image, frame.Name), search.Tell, search.Enter, log, _stop.Token)
+					.ConfigureAwait(false);
+				// Only its file waits for the slide.
+				return picked.Image is { } image ? picked with { Image = null, Staged = stage(image) } : picked;
+			}
+			finally
+			{
+				// Failed work is over too.
+				ahead.End(row);
+			}
+		}, _stop.Token);
 		return search;
 	}
 
-	// What it is at and what happened is told only once its slide waits for it: a row that is not at work shows no
-	// stage, and its log begins with its start.
-	private sealed class Search(Action<RowStage> report, ILog log)
+	// What happened is told only once its slide waits for it, so the log of a row begins with its start. Until then what
+	// it is at is told as work ahead.
+	private sealed class Search(Action<RowStage> report, Action<RowStage> reportAhead, ILog log)
 	{
 		private readonly List<ItemContent> _untold = [];
 		private readonly Lock _lock = new();
@@ -112,6 +148,7 @@ internal sealed class PictureQueue(
 			{
 				_stage = stage;
 				if (_isAwaited) report(stage);
+				else reportAhead(stage);
 			}
 		}
 

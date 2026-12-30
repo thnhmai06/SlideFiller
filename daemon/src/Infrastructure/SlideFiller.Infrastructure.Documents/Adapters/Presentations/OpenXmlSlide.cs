@@ -27,21 +27,25 @@ namespace SlideFiller.Infrastructure.Documents.Adapters.Presentations;
 /// <param name="size">The size of every slide of the presentation.</param>
 /// <param name="templateEngine">Finds the placeholders in the texts.</param>
 /// <param name="pictures">The pictures the presentation only names.</param>
+/// <param name="split">How the slide is split, when its part holds the filled shapes only.</param>
 internal sealed class OpenXmlSlide(
 	SlidePart core,
 	int index,
 	SizeF size,
 	ITemplateEngine templateEngine,
-	LinkedPictures pictures) : Slide
+	LinkedPictures pictures,
+	SlideSplit? split = null) : Slide
 {
 	internal SlidePart Core { get; } = core;
+
+	internal SlideSplit? Split { get; } = split;
 
 	public override SlideIdentifier Identifier { get; } = new(index);
 
 	public override SizeF Size { get; } = size;
 
 	public override IEnumerable<Shape> Shapes => Flatten(Core.Slide?.CommonSlideData?.ShapeTree)
-		.Select(element => new OpenXmlShape(element, Core, pictures));
+		.Select(element => new OpenXmlShape(element, Core, pictures, Split?.Relationships));
 
 	public override IReadOnlyList<TextBox> TextBoxes => WrittenParts(Core).Select(OpenXmlElement? (part) => part.RootElement)
 		.Prepend(Core.Slide?.CommonSlideData?.ShapeTree)
@@ -59,7 +63,7 @@ internal sealed class OpenXmlSlide(
 		}
 	}
 
-	public override IReadOnlyList<string> Uncopyable => SlideCopier.FindUncopyable(Core);
+	public override IReadOnlyList<string> Uncopyable => Split?.Uncopyable ?? SlideCopier.FindUncopyable(Core);
 
 	public override IReadOnlyList<string> Placeholders => Scan(TextBoxes);
 

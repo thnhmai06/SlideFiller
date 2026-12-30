@@ -95,6 +95,12 @@ public sealed class Runtime(
 		}
 	}
 
+	/// <summary>
+	///     No job runs and no run cleans up any more. Raised under the lock of the runtime: a handler only starts its
+	///     work elsewhere.
+	/// </summary>
+	public event Action? Quiet;
+
 	/// <summary>Gets every run as it stands: the queue first, then the others by age.</summary>
 	public IReadOnlyList<WorkflowView> List()
 	{
@@ -910,6 +916,8 @@ public sealed class Runtime(
 	{
 		if (--_busy > 0) return;
 
+		// Raised first: whoever waits for idleness finds it raised.
+		Quiet?.Invoke();
 		_quiet?.TrySetResult();
 		_quiet = null;
 	}

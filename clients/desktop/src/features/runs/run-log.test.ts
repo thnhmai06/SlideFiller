@@ -73,11 +73,19 @@ test("rowsOf_countsOnlySlidesInTheFile_andPutsTheOneBeingMadeLast", () => {
   const done = (row: number, slide: number) => line(onSheet("A", row), "Row.Done", { slide });
   const first = withLines(EMPTY, done(5, 1) + done(6, 2) + done(7, 3));
   const rows = (log: RunLog, current: number, live?: number) =>
-    rowsOf(log.sheets[A], { status: "Running", current }, live ? { row: live, stage: "None" } : undefined).map(
-      (r) => r.row,
-    );
+    rowsOf(log.sheets[A], { status: "Running", current }, live ? atWork(live) : undefined).map((r) => r.row);
+  const atWork = (...numbers: number[]) =>
+    Object.fromEntries(numbers.map((row) => [row, { row, status: "Processing" as const, stage: "None" as const }]));
 
   expect(rows(first, 2, 7)).toEqual([5, 6, 7]);
+  const several = rowsOf(first.sheets[A], { status: "Running", current: 2 }, atWork(9, 7, 6));
+  expect(several.map((r) => [r.row, r.live !== null])).toEqual([
+    [5, false],
+    [6, false],
+    [7, true],
+    [9, true],
+  ]);
+  expect(rowsOf(first.sheets[A], { status: "Paused", current: 2 }, atWork(7, 9))).toHaveLength(2);
   expect(rows(first, 2)).toEqual([5, 6]);
   const over = withLines(first, line(onSheet("A"), "Worksheet.StartedOver") + done(5, 1));
   expect(rows(over, 3)).toEqual([5]);
@@ -152,27 +160,85 @@ test("watch_aNewFileOfTheSameName_startsAgain", async () => {
   expect(logs.store.getState().logs.R.own).toHaveLength(1);
 });
 
-test("live_holdsOnlyTheRowBeingMade", async () => {
+const ofA = { run: "R", template: "T", workbook: "W", worksheet: "A" };
+const atWork = (row: number, status: string, stage = "None", at = ofA) => ({
+  ...at,
+  row,
+  slide: null,
+  status,
+  stage,
+});
+
+test("live_holdsEveryRowAtWork_untilItIsDone", async () => {
   const { logs, pipe } = await following();
-  const tell = (row: number, status: string) =>
-    pipe.event("run.row.progressed", {
-      run: "R",
-      template: "T",
-      workbook: "W",
-      worksheet: "A",
-      row,
-      slide: row,
-      status,
-      stage: "None",
-    });
+  const tell = (...row: Parameters<typeof atWork>) => pipe.event("run.row.progressed", atWork(...row));
+  const other = { ...ofA, template: "U" };
   tell(1, "Processing");
   tell(1, "Done");
   tell(2, "Processing");
-  const at = { run: "R", template: "U", workbook: "W", worksheet: "A" };
-  pipe.event("run.row.progressed", { ...at, row: 7, slide: null, status: "Processing", stage: "Downloading" });
+  tell(3, "Processing", "Downloading");
+  tell(4, "Processing", "Downloading");
+  tell(4, "Waiting");
+  tell(7, "Processing", "CroppingImage", other);
   await vi.advanceTimersByTimeAsync(100);
+
   expect(logs.store.getState().live).toEqual({
-    [A]: { row: 2, stage: "None" },
-    [keyOf(at)]: { row: 7, stage: "Downloading" },
+    [A]: {
+      2: { row: 2, status: "Processing", stage: "None" },
+      3: { row: 3, status: "Processing", stage: "Downloading" },
+      4: { row: 4, status: "Waiting", stage: "None" },
+    },
+    [keyOf(other)]: { 7: { row: 7, status: "Processing", stage: "CroppingImage" } },
   });
+});
+
+test("live_isForgottenWhenTheWorksheetStops", async () => {
+  const { logs, pipe } = await following();
+  pipe.event("run.row.progressed", atWork(2, "Processing"));
+  pipe.event("run.row.progressed", atWork(3, "Waiting"));
+  await vi.advanceTimersByTimeAsync(100);
+
+  const { worksheet, ...at } = ofA;
+  pipe.event("run.worksheet.changed", { ...at, revision: 1, worksheet: { name: worksheet, status: "Paused" } });
+  await vi.advanceTimersByTimeAsync(100);
+
+  expect(logs.store.getState().live).toEqual({});
+});
+
+test("live_startsWithTheRowsReadOnConnecting", async () => {
+  const pipe = new FakePipe();
+  const rows = [atWork(3, "Waiting"), atWork(2, "Processing", "Downloading")];
+  pipe.reply = (message) => (message === "run.list" ? { revision: 0, runs: [], rows } : undefined);
+  const client = new DaemonClient(pipe);
+  const logs = createRunLogs(client, createMirror(client), { readLog: vi.fn() });
+
+  pipe.connect();
+  await vi.advanceTimersByTimeAsync(100);
+
+  expect(Object.values(logs.store.getState().live[A])).toEqual([
+    { row: 2, status: "Processing", stage: "Downloading" },
+    { row: 3, status: "Waiting", stage: "None" },
+  ]);
+});
+
+test("live_eventsSinceConnecting_winOverRowsReadAfterThem", async () => {
+  const pipe = new FakePipe();
+  pipe.reply = () => undefined;
+  const client = new DaemonClient(pipe);
+  const logs = createRunLogs(client, createMirror(client), { readLog: vi.fn() });
+  pipe.connect();
+  await vi.advanceTimersByTimeAsync(0);
+
+  // The daemon writes events apart from replies, so a later event can arrive before what was read.
+  pipe.event("run.row.progressed", atWork(2, "Done"));
+  const { worksheet, ...at } = { ...ofA, template: "U" };
+  pipe.event("run.worksheet.changed", { ...at, revision: 1, worksheet: { name: worksheet, status: "Paused" } });
+  const rows = [atWork(2, "Processing"), atWork(3, "Waiting"), atWork(5, "Waiting", "None", { ...ofA, template: "U" })];
+  pipe.answer(
+    pipe.sent.findIndex((call) => call.params[0] === "run.list"),
+    { revision: 0, runs: [], rows },
+  );
+  await vi.advanceTimersByTimeAsync(100);
+
+  expect(logs.store.getState().live).toEqual({ [A]: { 3: { row: 3, status: "Waiting", stage: "None" } } });
 });

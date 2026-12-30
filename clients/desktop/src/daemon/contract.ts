@@ -310,7 +310,7 @@ type WorksheetOutcomes = (WorksheetRef & { outcome: Outcome })[];
 
 /** Every request and its answer. */
 type Messages = {
-  "run.list": [Nothing, { revision: number; runs: Run[] }];
+  "run.list": [Nothing, { revision: number; runs: Run[]; rows: Events["run.row.progressed"][] }];
   "run.pause": [Runs, RunOutcomes];
   "run.resume": [Runs, RunOutcomes];
   "run.stop": [Runs, RunOutcomes];
@@ -361,7 +361,7 @@ export type Events = {
     WorksheetRef & {
       row: number;
       slide: number | null;
-      status: "Processing" | "Done";
+      status: "Processing" | "Done" | "Waiting";
       stage: "None" | "Downloading" | "WaitingForNetwork" | "CroppingImage" | "SavingSlide";
     }
   >;

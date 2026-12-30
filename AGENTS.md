@@ -393,7 +393,7 @@ UserPath/                  — per-user, so other users of the machine cannot re
 │   ├── Data.db                  — SQLite: Workflows / Jobs
 │   ├── Cache/{run}/{hash(url)}  — IWorkspace.CacheRoot; ImageCache. Shared by the run's jobs, deleted when the run is
 │   │                              over (`OnIdleAsync`); a paused run keeps it
-│   └── Working/{run}/{template}/{workbook}/{worksheet}/ — IWorkspace.WorkingRoot; waiting pictures and undo record of a worksheet
+│   └── Working/{run}/{template}/{workbook}/{worksheet}/ — IWorkspace.WorkingRoot; waiting slides and pictures and undo record of a worksheet
 ├── Logs/System/                 — LogsFolder.SystemPath (the log of the daemon, one file per run)
 └── Logs/Runs/{run}.log          — LogsFolder.RunsPath (one NDJSON file per run)
 ```
@@ -431,9 +431,11 @@ for this; replicate the pattern in any new service that logs file paths from ext
 - [ ] There are never more jobs running than places, not even while one takes over from another
 - [ ] A job is run in one way only; nothing tells it whether it ran before
 - [ ] `WorksheetJob` calls `ct.ThrowIfCancellationRequested()` before every slide, never in the middle of one
-- [ ] The stored position is never ahead of the presentation, and the slides in the file are what counts
-- [ ] A save never touches the bytes before the last kept entry, and writes a flushed undo record before it cuts the file
-- [ ] A picture is deleted from the working folder only after it is durable in the presentation
+- [ ] The stored position is never ahead of the presentation; a job goes on after the slides in the file and the whole
+  slides of its spool, and only what is shown adds the spool to the stored position
+- [ ] A save never touches or reads the slides already saved, and writes a flushed undo record before it cuts the file
+- [ ] A picture and the spool are deleted only after their slides are durable in the presentation, or with the whole
+  working folder
 - [ ] Nothing done per slide walks all slides or all parts of the file
 - [ ] Every change of a run is sent with a new revision under the lock of `RunBoard`, and `run.list` reads under it
 - [ ] Every wire name is listed by hand in `MessageCatalog` or `ProblemNames` (no `Type.GetType` on wire input)

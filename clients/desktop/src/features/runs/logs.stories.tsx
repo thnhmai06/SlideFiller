@@ -160,3 +160,40 @@ export const RowsStayFewAndCanBeReached: Story = {
     await expect(await canvas.findByText("Row 3,050 has not been created yet.")).toBeVisible();
   },
 };
+
+const atWork = (row: number, status: string, stage: string) => ({
+  run: "R",
+  template: "Report card",
+  workbook: "Grades.xlsx",
+  worksheet: "Class A",
+  row,
+  slide: null,
+  status,
+  stage,
+});
+
+export const RowsAheadAreAtWorkTogether: Story = {
+  decorators: [
+    withServices({
+      replies: {
+        "run.list": () => ({
+          revision: 0,
+          runs: [run],
+          rows: [
+            atWork(ROWS + 1, "Processing", "None"),
+            atWork(ROWS + 2, "Waiting", "None"),
+            atWork(ROWS + 3, "Processing", "Downloading"),
+          ],
+        }),
+      },
+      files: { readLog: async (_, from) => ({ text: log.slice(from), end: log.length }) },
+    }),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByRole("button", { name: "Row 3,003" });
+    const badge = (row: number) => canvasElement.querySelector(`[data-logrow="${row}"] [data-status]`);
+    await expect(badge(ROWS + 1)).toHaveTextContent("Processing");
+    await expect(badge(ROWS + 2)).toHaveTextContent("Waiting");
+    await expect(badge(ROWS + 3)).toHaveTextContent("Downloading pictures");
+  },
+};

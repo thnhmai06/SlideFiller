@@ -29,7 +29,7 @@ public sealed record CheckGeneration(GenerationRequest Request) : IRequest<Check
 /// <param name="Request">What the user asks for.</param>
 public sealed record RunGeneration(GenerationRequest Request) : IRequest<string>;
 
-/// <summary>Live progress of the row being worked on: not persisted, only published.</summary>
+/// <summary>Live progress of a row at work: not persisted, only published.</summary>
 /// <param name="Run">The name of the run.</param>
 /// <param name="Template">The name of the template in the run.</param>
 /// <param name="Workbook">The name of the workbook under its template.</param>

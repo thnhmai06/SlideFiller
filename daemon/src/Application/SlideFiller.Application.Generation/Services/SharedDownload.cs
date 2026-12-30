@@ -12,11 +12,16 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using SlideFiller.Domain.Generation.Jobs;
+
 namespace SlideFiller.Application.Generation.Services;
 
 /// <summary>Something that happened while a picture was fetched.</summary>
 internal abstract record DownloadStep
 {
+	// What a row that takes this step is at.
+	public RowStage Stage => this is NetworkLost ? RowStage.WaitingForNetwork : RowStage.Downloading;
+
 	/// <summary>The link is asked, or someone already asks it.</summary>
 	public sealed record Started : DownloadStep;
 

@@ -153,7 +153,7 @@ function SheetRow({ item, sheet, open, shutting, onToggle }: SheetRowProps) {
   const attempt = lines.reduce((most, line) => Math.max(most, line.attempt), 0);
   const now = lines.filter((line) => line.attempt === attempt);
   const failed = now.filter(isError).length;
-  const state = failed ? "Error" : live ? "Processing" : "Done";
+  const state = failed ? "Error" : (live?.status ?? "Done");
   return (
     <div className="kit-run__row" data-logrow={row}>
       <RunRow
@@ -166,7 +166,10 @@ function SheetRow({ item, sheet, open, shutting, onToggle }: SheetRowProps) {
         files={null}
         info={
           <Info warns={now.filter(isWarning).length} errors={failed} onJump={onToggle}>
-            <StatusBadge status={state} label={live && !failed ? words.stage[live.stage] : words.state[state]} />
+            <StatusBadge
+              status={state}
+              label={state === "Processing" && live ? words.stage[live.stage] : words.state[state]}
+            />
           </Info>
         }
         slides=""
