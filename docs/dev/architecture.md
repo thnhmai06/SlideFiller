@@ -62,7 +62,7 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
 
 1. `VelopackApp.Build().SetAutoApplyOnStartup(false).Run()` (install and update hooks, may exit the process). The daemon
    never applies a waiting update by itself; the app the user opens does.
-2. Build the bootstrap configuration (`appsettings.json`, env vars, command line). `serve` (or no command) runs the
+2. Build the bootstrap configuration (`appsettings.json`, env vars). `serve` (or no command) runs the
    daemon; any other command exits with code 2.
 3. Single-instance guard (`SingleInstanceLock`): one daemon **per pipe**, which is one per user by default. The lock is a
    file held open with `FileShare.None` (never deleted), at `{LocalApplicationData}/SlideFiller/{pipe name}.lock`. Its
@@ -82,8 +82,11 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
    `Logs/Runs` of no stored run; skipped when a run could not be read) → listen on the pipe (logs `Ready on pipe X`) →
    start the `Updater` (looks for an update at start and every six hours when `autoUpdate` is on).
 
-The daemon stops on SIGINT/SIGTERM, on `daemon.shutdown`, or after 5 minutes with no client and no run at work. The reason
-is logged as `Stopping: ...`. It disconnects the clients first, then `Runtime.ShutdownAsync()` **pauses** every run and
+The daemon stops on SIGINT/SIGTERM, on `daemon.shutdown`, or when its standard input ends, unless it was started with
+`--detached`. No system ends a child with its parent, but each closes the pipes of a process that is gone, so the app holds
+the daemon's standard input and a crash of the app stops the daemon too (the renderers end the same way). Nobody being
+connected does not stop it. The input is read on a background thread, from when the daemon serves. The reason is logged as
+`Stopping: ...`. It disconnects the clients first, then `Runtime.ShutdownAsync()` **pauses** every run and
 flushes the store, and it exits 0. A normal stop discards no work.
 
 A client that hangs must not keep the daemon alive: once a session stops, the write under way gets one second and the

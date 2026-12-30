@@ -86,6 +86,8 @@ src/i18n/        en and vi, one file for each feature
 - **Quitting goes through `services/leaving.ts`**, from the tray, the window and an update. It asks nothing: it stops
   the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the
   page, so there the Rust side tells the daemon (`Pipe::stop_daemon`).
+- **The daemon the app starts ends with the app.** The app holds its standard input open and writes nothing to it
+  (`Launcher`), so a crash of the app pauses the runs. A daemon that was running already follows whoever started it.
 - **Closing the window is quitting**, unless the setting is on (it is off by default) and there is a tray. Then the window
   hides in the tray, and on macOS in the Dock, where the app has no tray icon.
 - The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon, and the draft of New

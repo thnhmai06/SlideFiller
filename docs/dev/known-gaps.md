@@ -32,7 +32,8 @@ These limits were checked in the code and are accepted for now. Open an issue be
   still give `Daemon.Failed`.
 - StreamJsonRpc sets no message-size limit; the pipe is protected only by `CurrentUserOnly`.
 - One daemon serves all copies of the app a user has. A copy opened while the daemon of another one runs shows the runs and the
-  daemon's settings of that one, and cannot show its logs. The daemon ends 5 minutes after its last work.
+  daemon's settings of that one, and cannot show its logs. The daemon ends with the copy that started it, also while another one uses it.
+- A daemon that hangs cannot stop itself when the app is gone. It keeps the lock until it is killed.
 - The lock of the daemon, the cache of the web view and the entries for notifications and the menu stay on the machine and do
   not go with a portable copy.
 - The draft of New is saved 0.3 seconds after an edit, and quitting does not wait for it, so the last edit before it can be lost.

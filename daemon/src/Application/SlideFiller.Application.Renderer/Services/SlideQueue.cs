@@ -168,10 +168,11 @@ public sealed class SlideQueue : IDisposable
 			if (_closed) return;
 			_drawing.Remove(waiting.Slide);
 			_idle.Push(slides);
-			_answers.Writer.TryWrite(new SlideAnswer(waiting.Slide, picture));
 			_drew = true;
 			Dispatch();
 			StartRest();
+			// Last: whoever reads the answer finds the rest started.
+			_answers.Writer.TryWrite(new SlideAnswer(waiting.Slide, picture));
 		}
 	}
 

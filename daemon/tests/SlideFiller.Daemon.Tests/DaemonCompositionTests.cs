@@ -141,7 +141,7 @@ public sealed class DaemonCompositionTests : IDisposable
 		var pipe = $"SlideFiller-test-{Guid.NewGuid().ToString("N")[..8]}";
 		await using var provider = Compose(new DaemonOptions { PipeName = pipe });
 		using var stop = new CancellationTokenSource();
-		var run = DaemonHost.RunAsync(provider, TimeSpan.FromMinutes(5), stop.Token);
+		var run = DaemonHost.RunAsync(provider, stop.Token);
 
 		await using (var client = await DaemonClient.ConnectAsync(pipe, TimeSpan.FromSeconds(10)))
 		{
@@ -155,16 +155,5 @@ public sealed class DaemonCompositionTests : IDisposable
 
 		await stop.CancelAsync();
 		await run.WaitAsync(TimeSpan.FromSeconds(10));
-	}
-
-	/// <summary>With no client and no workflow, the daemon stops by itself once the idle time has passed.</summary>
-	[Fact]
-	public async Task RunAsync_NoClientNoWorkflow_StopsAfterIdleTimeout()
-	{
-		await using var provider = Compose(new DaemonOptions
-			{ PipeName = $"SlideFiller-test-{Guid.NewGuid().ToString("N")[..8]}" });
-
-		await DaemonHost.RunAsync(provider, TimeSpan.FromMilliseconds(300), CancellationToken.None)
-			.WaitAsync(TimeSpan.FromSeconds(10));
 	}
 }

@@ -17,7 +17,7 @@ cd daemon
 dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve --pipe play
 ```
 
-It stops by itself after five minutes without a client.
+It runs until you press Ctrl+C or Ctrl+D.
 
 ## 2. Get the files
 

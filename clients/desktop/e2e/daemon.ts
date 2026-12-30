@@ -35,7 +35,7 @@ export class TestDaemon {
 
   start(): void {
     const env = { ...process.env, SLIDEFILLER_USER_PATH: this.folder };
-    this.process = spawn(PROGRAM, ["serve", "--pipe", this.pipe], { env, stdio: "ignore" });
+    this.process = spawn(PROGRAM, ["serve", "--pipe", this.pipe], { env, stdio: ["pipe", "ignore", "ignore"] }); // it stops when its input ends
   }
 
   /** Ends it as a crash would. */

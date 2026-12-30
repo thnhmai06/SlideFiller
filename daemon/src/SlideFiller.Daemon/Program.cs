@@ -34,13 +34,10 @@ namespace SlideFiller.Daemon;
 
 /// <summary>
 ///     Application entry point: the headless daemon. Bootstraps the single-instance guard, system logging and DB
-///     migration, then serves clients on the pipe until it is told to stop or has been idle for a while.
+///     migration, then serves clients on the pipe until it is told to stop.
 /// </summary>
 internal static partial class Program
 {
-	/// <summary>How long the daemon waits with no client and no running workflow before it stops.</summary>
-	public static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(5);
-
 	/// <summary>The ASCII art the system log opens with.</summary>
 	private const string Banner = """
    _____ _ _     _      ______ _ _ _
@@ -75,10 +72,10 @@ internal static partial class Program
 
 		ConfigureEncoding();
 
-		var command = args.Length > 0 && !args[0].StartsWith('-') ? args[0] : "serve";
-		if (command != "serve")
+		if (ServeArguments.Parse(args) is not var (pipeName, detached))
 		{
-			await Console.Error.WriteLineAsync($"Unknown command '{command}'. Usage: {NameAndPaths.Application.Name} [serve] | render --file <pptx>");
+			await Console.Error.WriteLineAsync(
+				$"Unknown arguments '{string.Join(' ', args)}'. Usage: {NameAndPaths.Application.Name} [serve] [--detached] [--pipe <name>] | render --file <pptx>");
 			return 2;
 		}
 
@@ -86,12 +83,11 @@ internal static partial class Program
 			.SetBasePath(NameAndPaths.BasePath)
 			.AddJsonFile("appsettings.json")
 			.AddEnvironmentVariables()
-			.AddCommandLine(args)
 			.Build();
 
 		// The pipe name becomes the lock's file name, so it must be a plain name. `--pipe` lets tests run a real
 		// daemon beside the developer's own. Only the command line counts: a PIPE environment variable must not.
-		var pipe = new ConfigurationBuilder().AddCommandLine(args).Build()["pipe"] ?? PipeName.Current;
+		var pipe = pipeName ?? PipeName.Current;
 		if (!PipeNameFormat().IsMatch(pipe))
 		{
 			await Console.Error.WriteLineAsync($"Invalid pipe name '{pipe}': use only letters, digits, '_' and '-'.");
@@ -138,7 +134,9 @@ internal static partial class Program
 				stop.Cancel();
 			});
 
-			await DaemonHost.RunAsync(provider, IdleTimeout, stop.Token).ConfigureAwait(false);
+			// Without --detached the daemon ends with its starter, also one that crashed: its standard input ends then.
+			var input = detached ? null : Console.OpenStandardInput();
+			await DaemonHost.RunAsync(provider, stop.Token, input).ConfigureAwait(false);
 			return 0;
 		}
 		catch (Exception ex)

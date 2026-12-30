@@ -21,7 +21,8 @@ pub fn program(overridden: Option<OsString>, app: &Path) -> PathBuf {
     }
 }
 
-/// How the daemon is started: detached from the app and its terminal.
+/// How the daemon is started: away from the app's terminal, and with an input that [`Launcher`] holds open for as long as
+/// the app lives. The daemon stops when it closes, so also after the app crashed.
 pub fn command(program: &Path, pipe: Option<&str>) -> Command {
     let mut command = Command::new(program);
     command.arg("serve");
@@ -29,7 +30,7 @@ pub fn command(program: &Path, pipe: Option<&str>) -> Command {
         command.args(["--pipe", pipe]);
     }
     command
-        .stdin(Stdio::null())
+        .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
     // Its own process group, so that Ctrl+C in the app's terminal does not stop it.
@@ -72,8 +73,12 @@ impl Launcher {
         match self.command.spawn() {
             Ok(mut child) => {
                 let pid = child.id();
+                // Taken out, as `wait` would close it. Nothing is written to it, and the system closes it when the app is
+                // gone. No other child gets it: std makes this end of a pipe one that is not inherited.
+                let input = child.stdin.take();
                 let reaper = thread::spawn(move || {
                     let _ = child.wait();
+                    drop(input);
                 });
                 self.child = Some((pid, reaper));
             }

@@ -14,6 +14,9 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- A crash of the app pauses the runs and saves them. Before, they kept running in the background.
+- For scripts and other clients: `serve` stops when its standard input ends. `serve --detached` keeps it running. The daemon
+  no longer stops after five minutes without a client.
 - A run needs less memory, above all with many slides or a template slide of many shapes, and with such templates it is
   also faster. A template file that is changed while a run is at work is read again only after the run has paused.
 - After a crash, the app shows the slides that were already made, also those not yet saved, and keeps them when the run

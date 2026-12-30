@@ -102,17 +102,14 @@ public sealed class DaemonLogTests
 		}
 	}
 
-	/// <summary>The daemon says why it stopped, told apart by what fired: a signal, a client or the idle time.</summary>
+	/// <summary>The daemon says why it stopped, told apart by what fired: a signal or a client.</summary>
 	[Theory]
 	[InlineData("signal", "a stop signal")]
 	[InlineData("client", "a client asked for it")]
-	[InlineData("idle", "no client and no running workflow")]
 	public async Task Stop_Reason_IsLogged(string how, string reason)
 	{
-		await using var daemon = DaemonHarness.Start(daemon: true, log: true,
-			idle: how == "idle" ? TimeSpan.FromMilliseconds(300) : null);
+		await using var daemon = DaemonHarness.Start(daemon: true, log: true);
 		await using var client = await daemon.ConnectAsync();
-		if (how == "idle") await client.DisposeAsync();
 		if (how == "signal") await daemon.StopAsync();
 		if (how == "client") await client.Client.ShutdownAsync().WaitAsync(DaemonHarness.Timeout);
 

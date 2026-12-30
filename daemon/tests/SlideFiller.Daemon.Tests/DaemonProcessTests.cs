@@ -12,6 +12,10 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Net;
+using System.Net.Sockets;
+using Contract = SlideFiller.Protocol.Contract;
+using SlideFiller.Domain.Images.Cropping;
 using System.ComponentModel;
 using System.Diagnostics;
 using FluentAssertions;
@@ -85,17 +89,20 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 	}
 
 	/// <summary>Runs the daemon's own assembly through <c>dotnet</c>, which works on every platform.</summary>
-	private Process StartDaemon()
+	private Process StartDaemon(params string[] options)
 	{
 		var host = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } path ? path : "dotnet";
 		var info = new ProcessStartInfo(host)
 		{
+			// Held open: the daemon stops when its standard input ends.
+			RedirectStandardInput = true,
 			RedirectStandardError = true,
 			RedirectStandardOutput = true
 		};
 		info.ArgumentList.Add(typeof(SingleInstanceLock).Assembly.Location);
 		info.ArgumentList.Add("--pipe");
 		info.ArgumentList.Add(_pipe);
+		foreach (var option in options) info.ArgumentList.Add(option);
 		info.Environment["SLIDEFILLER_USER_PATH"] = _user;
 
 		var process = Process.Start(info)!;
@@ -105,6 +112,13 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 		process.BeginOutputReadLine();
 		process.BeginErrorReadLine();
 		return process;
+	}
+
+	private async Task<int> ExitCodeAsync(Process daemon)
+	{
+		using var cts = new CancellationTokenSource(Timeout);
+		await daemon.WaitForExitAsync(cts.Token);
+		return daemon.ExitCode;
 	}
 
 	private async Task<Process> StartListeningDaemonAsync()
@@ -162,6 +176,86 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 		daemon.ExitCode.Should().Be(0);
 		var next = await StartListeningDaemonAsync();
 		next.HasExited.Should().BeFalse();
+	}
+
+	/// <summary>
+	///     The end of standard input stops the daemon as <c>daemon.shutdown</c> does: a run at work is paused and saved.
+	/// </summary>
+	[Fact]
+	public async Task Stdin_ClosedWhileRunning_PausesTheRunAndExitsWithZero()
+	{
+		// A picture that is asked for and never answered keeps the run at work.
+		using var picture = new TcpListener(IPAddress.Loopback, 0);
+		picture.Start();
+		var workbook = InUser("Grades.csv");
+		WriteFile(workbook,
+			$"Provider,Photo\nAlpha,http://127.0.0.1:{((IPEndPoint)picture.LocalEndpoint).Port}/photo.png\n");
+		Directory.CreateDirectory(InUser("out"));
+		var template = Path.Combine(AppContext.BaseDirectory, "fixtures", "data", "Template.pptx");
+		var daemon = await StartListeningDaemonAsync();
+		await using (var client = await DaemonClient.ConnectAsync(_pipe, Timeout))
+		{
+			await client.RunAsync(new Contract.GenerationRequest("Term 2", InUser("out"), Contract.ResultType.Pptx, false, new Contract.Recipe([
+				new Contract.Mapping([new Contract.SheetSource(new Contract.WorkbookFile(workbook), "Grades")], new Contract.TemplateSlide(template, 1),
+					[new Contract.TextMapping(["Provider"], ["Provider"])],
+					[new Contract.ImageMapping(["Picture 7"], ["Photo"], [new Contract.InterestCrop(InterestType.All)])], false)
+			]))).WaitAsync(Timeout);
+		}
+
+		using var cts = new CancellationTokenSource(Timeout);
+		using var download = await picture.AcceptTcpClientAsync(cts.Token);
+		daemon.StandardInput.Close();
+
+		(await ExitCodeAsync(daemon)).Should().Be(0);
+		ReadLog().Should().Contain("Stopping: standard input ended");
+
+		await StartListeningDaemonAsync();
+		await using var next = await DaemonClient.ConnectAsync(_pipe, Timeout);
+		var listed = await next.ListRunsAsync().WaitAsync(Timeout);
+		listed.Runs.Should().ContainSingle().Which.Status.Should().Be(Status.Paused);
+	}
+
+	/// <summary>
+	///     A detached daemon ignores standard input, also one that has ended before it started, as <c>/dev/null</c> has.
+	/// </summary>
+	[Fact]
+	public async Task Stdin_EndedForADetachedDaemon_KeepsServing()
+	{
+		var daemon = StartDaemon("--detached");
+		daemon.StandardInput.Close();
+
+		await using (var client = await DaemonClient.ConnectAsync(_pipe, Timeout))
+		{
+			await client.ListRunsAsync().WaitAsync(Timeout);
+			daemon.HasExited.Should().BeFalse();
+			await client.ShutdownAsync().WaitAsync(Timeout);
+		}
+
+		(await ExitCodeAsync(daemon)).Should().Be(0);
+		ReadLog().Should().Contain("Stopping: a client asked for it").And.NotContain("standard input");
+	}
+
+	/// <summary>Without <c>--detached</c>, standard input that has ended already stops the daemon as soon as it serves.</summary>
+	[Fact]
+	public async Task Start_StdinAlreadyEnded_StopsAtOnce()
+	{
+		var daemon = StartDaemon();
+		daemon.StandardInput.Close();
+
+		(await ExitCodeAsync(daemon)).Should().Be(0);
+		ReadLog().Should().Contain("Stopping: standard input ended");
+	}
+
+	/// <summary>What the daemon does not understand is refused, so that a mistyped option is not silently left out.</summary>
+	[Theory]
+	[InlineData("--detatched")]
+	[InlineData("more")]
+	[InlineData("--pipe")]
+	public async Task Start_UnknownArgument_ExitsWithTwo(string argument)
+	{
+		var daemon = StartDaemon(argument);
+
+		(await ExitCodeAsync(daemon)).Should().Be(2);
 	}
 
 	/// <summary>

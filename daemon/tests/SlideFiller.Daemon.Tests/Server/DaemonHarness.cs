@@ -48,7 +48,7 @@ internal sealed class DaemonHarness : IAsyncDisposable
 	private readonly CancellationTokenSource _stop = new();
 	private readonly Logger? _system;
 
-	private DaemonHarness(int capacity, bool daemon, bool log, TimeSpan idle)
+	private DaemonHarness(int capacity, bool daemon, bool log)
 	{
 		PipeName = $"SlideFiller-test-{Guid.NewGuid().ToString("N")[..8]}";
 		var services = new ServiceCollection();
@@ -81,7 +81,7 @@ internal sealed class DaemonHarness : IAsyncDisposable
 		// DaemonHost.RunAsync attaches the publisher itself; the server alone does not.
 		if (!daemon) daemonLog?.Attach(_services.GetRequiredService<EventRelay>().Announce);
 		Server = _services.GetRequiredService<DaemonServer>();
-		Run = daemon ? DaemonHost.RunAsync(_services, idle, _stop.Token) : Server.RunAsync(_stop.Token);
+		Run = daemon ? DaemonHost.RunAsync(_services, _stop.Token) : Server.RunAsync(_stop.Token);
 	}
 
 	/// <summary>The pipe the daemon listens on.</summary>
@@ -158,15 +158,13 @@ internal sealed class DaemonHarness : IAsyncDisposable
 	/// <summary>Starts a daemon whose clients may fall <paramref name="capacity" /> events behind.</summary>
 	/// <param name="capacity">The event queue size of a client.</param>
 	/// <param name="daemon">
-	///     Runs <see cref="DaemonHost.RunAsync" /> (recovery, idle stop, shutdown) instead of the
+	///     Runs <see cref="DaemonHost.RunAsync" /> (recovery, shutdown) instead of the
 	///     server alone.
 	/// </param>
 	/// <param name="log">Gives the daemon a log of its own, with the sink that numbers and announces its entries.</param>
-	/// <param name="idle">How long the daemon waits with nothing to do before it stops; five minutes by default.</param>
-	public static DaemonHarness Start(int capacity = 10_000, bool daemon = false, bool log = false,
-		TimeSpan? idle = null)
+	public static DaemonHarness Start(int capacity = 10_000, bool daemon = false, bool log = false)
 	{
-		return new DaemonHarness(capacity, daemon, log, idle ?? TimeSpan.FromMinutes(5));
+		return new DaemonHarness(capacity, daemon, log);
 	}
 
 	/// <summary>Connects a client and makes sure the daemon has registered it.</summary>
