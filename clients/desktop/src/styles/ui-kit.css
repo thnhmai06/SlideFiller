@@ -2458,6 +2458,7 @@
   transform: none;
 }
 .kit-create .sg-disc__body > *,
+.kit-create .sg-disc__body > .kit-frozen > *,
 .kit-roi__body > * {
   flex-shrink: 0;
 }

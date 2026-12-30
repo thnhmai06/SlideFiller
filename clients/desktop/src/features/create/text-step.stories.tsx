@@ -60,6 +60,9 @@ export const Many: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const search = await canvas.findByRole("searchbox", { name: "Find a placeholder" });
+    // A row that leaves takes the gap of the list with it, and reads that gap from its parent.
+    const row = canvasElement.querySelector(".kit-rules__list .kit-leaving") as Element;
+    await expect(getComputedStyle(row.parentElement as Element).rowGap).not.toBe("normal");
     await userEvent.type(search, "zzz");
     await expect(await canvas.findByText("No matching placeholders.")).toBeVisible();
   },

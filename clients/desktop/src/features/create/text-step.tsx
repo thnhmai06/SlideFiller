@@ -170,19 +170,19 @@ export function TextStep({ box }: { box: Box }) {
       {notes}
       <RuleIntro />
       <SearchField label={words.search} clearLabel={all.common.clearSearch} value={query} onChange={setQuery} />
-      {/* A list that scrolls takes the keys. */}
-      <section
-        className={texts.length > MANY ? "kit-rules__list kit-many" : "kit-rules__list"}
-        tabIndex={texts.length > MANY ? 0 : undefined}
-        aria-label={words.list}
-      >
-        {!listed.size ? <p className="small muted">{words.noMatch}</p> : null}
-        <Frozen>
+      <Frozen>
+        {/* A list that scrolls takes the keys. */}
+        <section
+          className={texts.length > MANY ? "kit-rules__list kit-many" : "kit-rules__list"}
+          tabIndex={texts.length > MANY ? 0 : undefined}
+          aria-label={words.list}
+        >
+          {!listed.size ? <p className="small muted">{words.noMatch}</p> : null}
           {group(false)}
           {[...listed].some((rule) => rule.note) ? <strong className="kit-sec">{words.inNotes}</strong> : null}
           {group(true)}
-        </Frozen>
-      </section>
+        </section>
+      </Frozen>
     </div>
   );
 }

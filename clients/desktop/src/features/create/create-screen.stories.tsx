@@ -527,6 +527,24 @@ export const AddedWorkbookRollsOpen: Story = {
   },
 };
 
+export const SeparatorFillsItsField: Story = {
+  decorators: [
+    vietnamese([box("a", AWARDS, 1, "/home/user/DuLieu/KhoiLop10.csv")], {
+      ...school,
+      "document.workbook.summarize": () => ({ sheets: [{ name: "KhoiLop10", rows: 3, headers: COLUMNS }] }),
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    await openStep(canvas, /^2\s*Dữ liệu/);
+    const field = () => canvasElement.querySelector<HTMLElement>(".sg-field__control:has(.sg-dropdown)");
+    await waitFor(() => expect(field()).toBeVisible());
+    const dropdown = field()?.querySelector<HTMLElement>(".sg-dropdown");
+    await waitFor(() => expect(dropdown?.offsetWidth).toBe(field()?.offsetWidth));
+  },
+};
+
 export const FoldsWorkbooks: Story = {
   decorators: SearchesWorkbooks.decorators,
   play: async ({ canvasElement }) => {

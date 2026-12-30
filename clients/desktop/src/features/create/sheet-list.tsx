@@ -63,8 +63,8 @@ export function SheetList({ box, book }: { box: Box; book: Book }) {
   return (
     <>
       {hasSeparator(book) ? (
-        <Field label={text.separator}>
-          <Frozen>
+        <Frozen>
+          <Field label={text.separator}>
             <Dropdown
               label={text.separator}
               placeholder={text.separators.auto}
@@ -78,8 +78,8 @@ export function SheetList({ box, book }: { box: Box; book: Book }) {
                 { value: "|", label: text.separators.pipe },
               ]}
             />
-          </Frozen>
-        </Field>
+          </Field>
+        </Frozen>
       ) : null}
       {book.sheets.length ? (
         <div className="kit-selectall">

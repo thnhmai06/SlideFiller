@@ -93,6 +93,8 @@ export const Crops: Story = {
     await expect(names(canvasElement)).toEqual([eyes, detail, face]);
 
     await userEvent.click(canvas.getByRole("button", { name: /Between the eyes/ }));
+    // Only a body that is the child of its row rolls open and shut (useRoll).
+    await expect(canvasElement.querySelector(".kit-roi > .kit-roi__body")).not.toBeNull();
     const pivot = await canvas.findByRole("spinbutton", { name: "Pivot y" });
     await expect(pivot).toHaveValue(0.33);
     canvas.getByRole("application", { name: /Pivot in the frame/ }).focus();

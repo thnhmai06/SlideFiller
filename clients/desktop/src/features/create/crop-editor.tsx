@@ -406,129 +406,133 @@ function CropBody({ crop, ratio, onChange }: { crop: Crop; ratio: number; onChan
   );
   return (
     <div className="kit-roi__body">
-      <div className="kit-roi__nums">
-        {row(
-          words.kind,
-          crop.type,
-          [
-            { value: "Anchor", label: words.addKinds.anchor },
-            { value: "Interest", label: words.addKinds.region },
-          ],
-          (kind) => (kind === "Anchor" ? anchor("Face") : region("Attention")),
-        )}
-        {crop.type === "Interest" ? (
-          row(
-            words.region,
-            crop.interestType,
-            REGIONS.map((value) => ({ value, label: value })),
-            (value) => region(value as InterestType),
-          )
-        ) : (
-          <>
-            {row(
-              words.follows,
-              crop.anchorType === "Image" ? "Image" : "Face",
-              [
-                { value: "Face", label: words.face },
-                { value: "Image", label: words.image },
-              ],
-              (value) => anchor(value as AnchorType),
-            )}
-            {crop.anchorType !== "Image"
-              ? row(
-                  words.part,
-                  crop.anchorType,
-                  MARK_NAMES.map((value) => ({ value, label: words.marks[value] })),
-                  (value) => anchor(value as AnchorType),
-                )
-              : null}
-            <span className="small muted">
-              <span className="kit-nowrap">
-                {words.anchor}
-                <Tip text={words.anchorTip(crop.anchorType === "Image" ? "image" : "face", unitOf(crop.anchorType))} />
-              </span>
-            </span>
-            <NumberBox
-              label="x"
-              name={words.anchorX}
-              value={crop.anchorRatio.x}
-              onChange={(x) => onChange({ ...crop, anchorRatio: { ...crop.anchorRatio, x } })}
-            />
-            <NumberBox
-              label="y"
-              name={words.anchorY}
-              value={crop.anchorRatio.y}
-              onChange={(y) => onChange({ ...crop, anchorRatio: { ...crop.anchorRatio, y } })}
-            />
-            <IconButton
-              size={28}
-              label={words.resetAnchor}
-              disabled={!crop.anchorRatio.x && !crop.anchorRatio.y}
-              onClick={() => onChange({ ...crop, anchorRatio: { x: 0, y: 0 } })}
-            >
-              <Icon name="arrow-reset" size={14} />
-            </IconButton>
-            <span className="small muted">
-              <span className="kit-nowrap">
-                {words.pivot}
-                <Tip text={words.pivotTip} />
-              </span>
-            </span>
-            <NumberBox
-              label="x"
-              name={words.pivotX}
-              value={crop.pivot.x}
-              min={0}
-              max={1}
-              onChange={(x) => onChange({ ...crop, pivot: { ...crop.pivot, x } })}
-            />
-            <NumberBox
-              label="y"
-              name={words.pivotY}
-              value={crop.pivot.y}
-              min={0}
-              max={1}
-              onChange={(y) => onChange({ ...crop, pivot: { ...crop.pivot, y } })}
-            />
-            <IconButton
-              size={28}
-              label={words.resetPivot}
-              disabled={crop.pivot.x === 0.5 && crop.pivot.y === homePivot(crop.anchorType).y}
-              onClick={() => onChange({ ...crop, pivot: homePivot(crop.anchorType) })}
-            >
-              <Icon name="arrow-reset" size={14} />
-            </IconButton>
-          </>
-        )}
-      </div>
-      {crop.type === "Interest" ? (
-        <div className="kit-roi__views">
-          <RegionArt type={crop.interestType} ratio={ratio} />
-        </div>
-      ) : (
-        <div className="kit-roi__views">
-          {crop.anchorType === "Image" ? (
-            <AnchorFrame crop={crop} ratio={ratio} onMove={(anchorRatio) => onChange({ ...crop, anchorRatio })} />
-          ) : (
-            // biome-ignore lint/a11y/useSemanticElements: an svg cannot be a fieldset
-            <svg
-              className="kit-face"
-              viewBox="0 0 100 120"
-              width="180"
-              height="216"
-              role="group"
-              aria-disabled={locked || undefined}
-              aria-label={words.part}
-            >
-              <FaceArt
-                type={crop.anchorType}
-                onPick={(anchorType) => onChange({ ...crop, anchorType, anchorRatio: { x: 0, y: 0 } })}
-              />
-            </svg>
+      <Frozen>
+        <div className="kit-roi__nums">
+          {row(
+            words.kind,
+            crop.type,
+            [
+              { value: "Anchor", label: words.addKinds.anchor },
+              { value: "Interest", label: words.addKinds.region },
+            ],
+            (kind) => (kind === "Anchor" ? anchor("Face") : region("Attention")),
           )}
-          <CropFrame crop={crop} ratio={ratio} onMove={(pivot) => onChange({ ...crop, pivot })} />
+          {crop.type === "Interest" ? (
+            row(
+              words.region,
+              crop.interestType,
+              REGIONS.map((value) => ({ value, label: value })),
+              (value) => region(value as InterestType),
+            )
+          ) : (
+            <>
+              {row(
+                words.follows,
+                crop.anchorType === "Image" ? "Image" : "Face",
+                [
+                  { value: "Face", label: words.face },
+                  { value: "Image", label: words.image },
+                ],
+                (value) => anchor(value as AnchorType),
+              )}
+              {crop.anchorType !== "Image"
+                ? row(
+                    words.part,
+                    crop.anchorType,
+                    MARK_NAMES.map((value) => ({ value, label: words.marks[value] })),
+                    (value) => anchor(value as AnchorType),
+                  )
+                : null}
+              <span className="small muted">
+                <span className="kit-nowrap">
+                  {words.anchor}
+                  <Tip
+                    text={words.anchorTip(crop.anchorType === "Image" ? "image" : "face", unitOf(crop.anchorType))}
+                  />
+                </span>
+              </span>
+              <NumberBox
+                label="x"
+                name={words.anchorX}
+                value={crop.anchorRatio.x}
+                onChange={(x) => onChange({ ...crop, anchorRatio: { ...crop.anchorRatio, x } })}
+              />
+              <NumberBox
+                label="y"
+                name={words.anchorY}
+                value={crop.anchorRatio.y}
+                onChange={(y) => onChange({ ...crop, anchorRatio: { ...crop.anchorRatio, y } })}
+              />
+              <IconButton
+                size={28}
+                label={words.resetAnchor}
+                disabled={!crop.anchorRatio.x && !crop.anchorRatio.y}
+                onClick={() => onChange({ ...crop, anchorRatio: { x: 0, y: 0 } })}
+              >
+                <Icon name="arrow-reset" size={14} />
+              </IconButton>
+              <span className="small muted">
+                <span className="kit-nowrap">
+                  {words.pivot}
+                  <Tip text={words.pivotTip} />
+                </span>
+              </span>
+              <NumberBox
+                label="x"
+                name={words.pivotX}
+                value={crop.pivot.x}
+                min={0}
+                max={1}
+                onChange={(x) => onChange({ ...crop, pivot: { ...crop.pivot, x } })}
+              />
+              <NumberBox
+                label="y"
+                name={words.pivotY}
+                value={crop.pivot.y}
+                min={0}
+                max={1}
+                onChange={(y) => onChange({ ...crop, pivot: { ...crop.pivot, y } })}
+              />
+              <IconButton
+                size={28}
+                label={words.resetPivot}
+                disabled={crop.pivot.x === 0.5 && crop.pivot.y === homePivot(crop.anchorType).y}
+                onClick={() => onChange({ ...crop, pivot: homePivot(crop.anchorType) })}
+              >
+                <Icon name="arrow-reset" size={14} />
+              </IconButton>
+            </>
+          )}
         </div>
-      )}
+        {crop.type === "Interest" ? (
+          <div className="kit-roi__views">
+            <RegionArt type={crop.interestType} ratio={ratio} />
+          </div>
+        ) : (
+          <div className="kit-roi__views">
+            {crop.anchorType === "Image" ? (
+              <AnchorFrame crop={crop} ratio={ratio} onMove={(anchorRatio) => onChange({ ...crop, anchorRatio })} />
+            ) : (
+              // biome-ignore lint/a11y/useSemanticElements: an svg cannot be a fieldset
+              <svg
+                className="kit-face"
+                viewBox="0 0 100 120"
+                width="180"
+                height="216"
+                role="group"
+                aria-disabled={locked || undefined}
+                aria-label={words.part}
+              >
+                <FaceArt
+                  type={crop.anchorType}
+                  onPick={(anchorType) => onChange({ ...crop, anchorType, anchorRatio: { x: 0, y: 0 } })}
+                />
+              </svg>
+            )}
+            <CropFrame crop={crop} ratio={ratio} onMove={(pivot) => onChange({ ...crop, pivot })} />
+          </div>
+        )}
+      </Frozen>
     </div>
   );
 }
@@ -594,11 +598,7 @@ function CropRow({
           <Icon name="dismiss" size={14} />
         </IconButton>
       </div>
-      {shown ? (
-        <Frozen>
-          <CropBody crop={crop} ratio={ratio} onChange={onChange} />
-        </Frozen>
-      ) : null}
+      {shown ? <CropBody crop={crop} ratio={ratio} onChange={onChange} /> : null}
     </div>
   );
 }
