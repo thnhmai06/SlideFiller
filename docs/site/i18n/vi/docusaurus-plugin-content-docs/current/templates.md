@@ -56,4 +56,4 @@ Bấm **Xem trước**, hoặc bấm thêm lần nữa vào slide đang chọn.
 
 Nếu thiếu một placeholder trong danh sách, hãy kiểm tra dấu ngoặc của nó trong PowerPoint.
 
-Ứng dụng tự vẽ hình xem trước, không cần PowerPoint, nên chỗ xuống dòng, chữ được thu nhỏ và một số ảnh (EMF, WMF) có thể trông khác. Font máy bạn không có sẽ được thay bằng font khác.
+Hình xem trước không do PowerPoint vẽ nên có thể hơi khác, và bị mờ khi bạn phóng to nhiều. Nếu máy thiếu font, xem [Xem trước](settings.md#preview) trong cài đặt.

@@ -13,9 +13,12 @@ use tauri::{
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
-use crate::daemon;
 #[cfg(target_os = "linux")]
 use crate::linux;
+use crate::{
+    daemon,
+    renderer::{self, Renderers},
+};
 
 /// How long a restart waits for the daemon to save what it has.
 const PATIENCE: Duration = Duration::from_secs(60);
@@ -308,8 +311,8 @@ pub async fn shell_open_page(app: AppHandle, address: String) -> Result<(), Stri
         .map_err(|error| error.to_string())
 }
 
-/// Ends the app. To start it again, the daemon has to be gone: an update replaces its files, and a daemon that is started
-/// beside one that still runs gives up at once.
+/// Ends the app. To start it again, the daemon and the renderers have to be gone: an update replaces their program, and a
+/// daemon that is started beside one that still runs gives up at once.
 #[tauri::command]
 pub async fn shell_quit(
     app: AppHandle,
@@ -321,8 +324,12 @@ pub async fn shell_quit(
         return Ok(());
     }
     let lock = lock.0.clone();
-    let _ =
-        tauri::async_runtime::spawn_blocking(move || daemon::wait_for_exit(&lock, PATIENCE)).await;
+    let ended = app.clone();
+    let _ = tauri::async_runtime::spawn_blocking(move || {
+        ended.state::<Renderers>().shut_down(renderer::PATIENCE);
+        daemon::wait_for_exit(&lock, PATIENCE);
+    })
+    .await;
     app.request_restart();
     Ok(())
 }

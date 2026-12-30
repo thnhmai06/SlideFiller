@@ -5,11 +5,27 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { connect, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { createInterface } from "node:readline";
 
 const EXE = process.platform === "win32" ? ".exe" : "";
 const PROGRAM =
   process.env.SLIDEFILLER_DAEMON ??
   resolve(import.meta.dirname, `../../../daemon/src/SlideFiller.Daemon/bin/Debug/net11.0/SlideFiller.Daemon${EXE}`);
+
+/** A renderer of a presentation, as the app starts it. */
+export function startRenderer(user: string, path: string, line: (text: string) => void, ended: () => void) {
+  const env = { ...process.env, SLIDEFILLER_USER_PATH: user };
+  const child = spawn(PROGRAM, ["render", "--file", path], { env, stdio: ["pipe", "pipe", "ignore"] });
+  createInterface({ input: child.stdout }).on("line", line);
+  child.stdin.on("error", () => {}); // it has ended: "close" follows
+  child.on("error", () => {});
+  child.on("close", ended);
+  return {
+    write: (text: string) => void child.stdin.write(`${text}\n`),
+    end: () => void child.stdin.end(),
+    kill: () => void child.kill("SIGKILL"),
+  };
+}
 
 /** A real daemon on a pipe and in a folder of its own, so that tests never touch the developer's. */
 export class TestDaemon {

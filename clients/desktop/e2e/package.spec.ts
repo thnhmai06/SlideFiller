@@ -1,8 +1,9 @@
 import { once } from "node:events";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
+import { startRenderer } from "./daemon";
 import { expect, test } from "./test";
 
 const DATA = resolve(import.meta.dirname, "../../../daemon/tests/fixtures/data");
@@ -33,6 +34,23 @@ test("the daemon does all of its work", async ({ daemon }) => {
     await ask("document.workbook.summarize", { path: join(DATA, "formats/10x10.xlsb") });
     const encrypted = await daemon.ask("document.workbook.summarize", { path: join(DATA, "formats/Encrypted.xls") });
     expect(encrypted.error).toMatchObject({ data: { type: "Workbook.PasswordRequired" } });
+  });
+
+  await test.step("draws a slide of a template", async () => {
+    const drawn = await new Promise<string>((done) => {
+      const renderer = startRenderer(
+        daemon.folder,
+        join(DATA, "Layouts.pptx"),
+        (line) => {
+          done(line);
+          renderer.end();
+        },
+        () => done("the renderer ended early"),
+      );
+      renderer.write(JSON.stringify({ type: "need", slides: [1], first: true }));
+    });
+    expect(JSON.parse(drawn)).toMatchObject({ type: "drawn", slide: 1 });
+    expect(statSync(JSON.parse(drawn).path).size).toBeGreaterThan(1000);
   });
 
   await test.step("keeps a setting", async () => {

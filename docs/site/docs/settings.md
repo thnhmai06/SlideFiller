@@ -14,7 +14,7 @@ On the left are the groups. A dot beside one means that it has changes you have 
 |---|---|
 | **Save** | Applies the changes, also to runs that are at work |
 | **Discard changes** | Goes back to what was saved |
-| **Restore defaults** | Puts network and performance back to their defaults, after a question |
+| **Restore defaults** | Puts network, performance and preview back to their defaults, after a question |
 
 Settings under **Appearance** apply at once, without **Save**. If you close the window with changes left, you are asked whether to save them. A number that is not allowed is marked, with the reason under it.
 
@@ -64,9 +64,15 @@ The proxy is used for pictures and for updates.
 
 If you lower it during a run, the worksheets that have to give way save their slides and wait for their turn.
 
+## Preview
+
+**Fallback font** replaces fonts your computer does not have, Arial by default. It only affects the previews in the app. The presentations keep the fonts of the template.
+
+**Slides drawn at once** is how many slides of one file the previews draw at the same time, 2 by default. More is faster and needs more memory.
+
 ## Diagnostics
 
-**Folders** shows where SlideFiller keeps its settings, runs and logs. Click the path to copy it, or **Open folder** to go there.
+**Folders** shows where SlideFiller keeps its settings, runs, previews and logs. Click the path to copy it, or **Open folder** to go there.
 
 **Log** is the log of the app itself, and is added to while you look. Click the number of warnings or errors to go through them, and **Copy the log** to take it with you.
 

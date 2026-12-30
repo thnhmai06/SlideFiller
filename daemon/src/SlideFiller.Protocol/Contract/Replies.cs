@@ -43,6 +43,7 @@ public sealed record RunStarted(string Run);
 public sealed record Settings(
 	PerformanceSettings Performance,
 	NetworkSettings Network,
+	PreviewSettings Preview,
 	UpdateSettings Update);
 
 /// <summary>How much runs at once.</summary>
@@ -66,6 +67,9 @@ public sealed record ProxySettings(
 
 /// <summary>How a failed download is tried again; times in seconds.</summary>
 public sealed record RetrySettings(int MaxRetries, int Timeout, int MaxRetryDelay);
+
+/// <summary>How slide previews are drawn.</summary>
+public sealed record PreviewSettings(string FallbackFont, uint MaxConcurrentPreviews);
 
 /// <summary>How the app updates itself.</summary>
 public sealed record UpdateSettings(bool AutoUpdate);

@@ -26,6 +26,7 @@ using SlideFiller.Infrastructure.Logging.Adapters;
 using SlideFiller.Infrastructure.Storage.Services;
 using SlideFiller.Protocol;
 using SlideFiller.Daemon.Server;
+using SlideFiller.Hosts.Renderer;
 using Velopack;
 using Registration = SlideFiller.Infrastructure.Workflows.Registration;
 
@@ -54,10 +55,20 @@ internal static partial class Program
 	private static partial Regex PipeNameFormat();
 
 	/// <summary>Application entry point.</summary>
-	/// <param name="args">Command-line arguments; <c>serve</c> (the default) runs the daemon.</param>
+	/// <param name="args">
+	///     Command-line arguments; <c>serve</c> (the default) runs the daemon, <c>render --file &lt;path&gt;</c> draws the
+	///     slides of one file.
+	/// </param>
 	/// <returns>The process exit code.</returns>
 	public static async Task<int> Main(string[] args)
 	{
+		// Chosen before anything of the daemon: a renderer has no update hooks, lock, log or database.
+		if (args is ["render", .. var rest])
+		{
+			ConfigureEncoding();
+			return await RendererHost.RunAsync(rest).ConfigureAwait(false);
+		}
+
 		// Must run before anything else — handles Velopack's install/uninstall/update hooks and may exit the
 		// process immediately without returning.
 		VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
@@ -67,7 +78,7 @@ internal static partial class Program
 		var command = args.Length > 0 && !args[0].StartsWith('-') ? args[0] : "serve";
 		if (command != "serve")
 		{
-			await Console.Error.WriteLineAsync($"Unknown command '{command}'. Usage: {NameAndPaths.Application.Name} [serve]");
+			await Console.Error.WriteLineAsync($"Unknown command '{command}'. Usage: {NameAndPaths.Application.Name} [serve] | render --file <pptx>");
 			return 2;
 		}
 
@@ -104,8 +115,6 @@ internal static partial class Program
 			PrintMetadata();
 			SystemLogs.Prune(Path.GetDirectoryName(systemLog.Path)!, systemLog.Path, SystemLogs.Kept);
 			NameAndPaths.InitializeDirectories();
-			if (NameAndPaths.DeletePreviews() is { } kept)
-				Log.Warning(kept, "The slide previews of an earlier version could not be deleted.");
 
 			var database = new SqliteConnectionStringBuilder(NameAndPaths.RunsFolder.ConnectionString);
 			var damage = Registration.MigrateDatabase(database);

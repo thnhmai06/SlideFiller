@@ -90,4 +90,5 @@ own last use ends. A workbook never changes after it was read, so all uses get t
 first read, which two jobs cannot do at once on one document.
 
 `SummarizeWorkbookAsync` and `SummarizePresentationAsync` open a file, let the model describe itself and close it again.
-The daemon draws no slides: the app does ([desktop-app.md](desktop-app.md)).
+The daemon draws no slides. A [slide renderer](architecture.md#the-slide-renderer), another process of the same program,
+draws those the app shows.

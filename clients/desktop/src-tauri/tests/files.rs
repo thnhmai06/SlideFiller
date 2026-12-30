@@ -1,11 +1,9 @@
 use std::{
     fs,
-    io::{Cursor, Write},
     path::{Path, PathBuf},
 };
 
 use slidefiller_desktop_lib::files::{self, LOG_CAP};
-use zip::{ZipWriter, write::SimpleFileOptions};
 
 /// A user folder with one log in it.
 fn log(content: &[u8]) -> (tempfile::TempDir, PathBuf) {
@@ -34,21 +32,20 @@ fn modified_is_null_for_what_cannot_be_reached() {
 }
 
 #[test]
-fn only_a_presentation_that_is_there_is_read_as_a_template() {
+fn only_a_presentation_that_is_there_is_a_template() {
     let folder = tempfile::tempdir().unwrap();
     let at = |name: &str| folder.path().join(name);
-    let deck = zipped(&[("a.xml", b"<a/>")]);
     for name in ["a.pptx", "b.POTX", "secret.txt", "data.xlsx"] {
-        fs::write(at(name), &deck).unwrap();
+        fs::write(at(name), "").unwrap();
     }
     fs::create_dir(at("folder.pptx")).unwrap();
 
-    assert_eq!(files::template(&at("a.pptx")).unwrap(), deck);
+    assert!(files::template(&at("a.pptx")).is_ok());
     assert!(files::template(&at("b.POTX")).is_ok());
     for refused in ["secret.txt", "data.xlsx", "folder.pptx", "gone.pptx"] {
         assert!(files::template(&at(refused)).is_err(), "{refused}");
     }
-    assert!(files::template(std::path::Path::new("a.pptx")).is_err());
+    assert!(files::template(Path::new("a.pptx")).is_err());
 
     // A link with the name of a presentation.
     #[cfg(unix)]
@@ -56,79 +53,6 @@ fn only_a_presentation_that_is_there_is_read_as_a_template() {
         std::os::unix::fs::symlink(at("secret.txt"), at("link.pptx")).unwrap();
         assert!(files::template(&at("link.pptx")).is_err());
     }
-}
-
-/// A zip archive of the entries, packed.
-fn zipped(entries: &[(&str, &[u8])]) -> Vec<u8> {
-    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
-    for (name, content) in entries {
-        zip.start_file(*name, SimpleFileOptions::default()).unwrap();
-        zip.write_all(content).unwrap();
-    }
-    zip.finish().unwrap().into_inner()
-}
-
-/// Makes the entry `index` say that it unpacks to `size` bytes, in both of its headers.
-fn declare(zip: &mut [u8], index: usize, size: u32) {
-    for (signature, at) in [(*b"PK\x03\x04", 22), (*b"PK\x01\x02", 24)] {
-        let header = (0..zip.len() - 4)
-            .filter(|&start| zip[start..start + 4] == signature)
-            .nth(index)
-            .unwrap();
-        zip[header + at..header + at + 4].copy_from_slice(&size.to_le_bytes());
-    }
-}
-
-fn template_of(content: &[u8]) -> std::io::Result<Vec<u8>> {
-    let folder = tempfile::tempdir().unwrap();
-    let path = folder.path().join("a.pptx");
-    fs::write(&path, content).unwrap();
-    files::template(&path)
-}
-
-#[test]
-fn a_template_that_unpacks_to_more_than_it_declares_is_refused() {
-    let large = vec![b' '; 4 * 1024 * 1024];
-    let mut bomb = zipped(&[("a.xml", b"<a/>"), ("slide1.xml", &large)]);
-    assert!(template_of(&bomb).is_ok());
-
-    declare(&mut bomb, 1, 10);
-
-    assert!(template_of(&bomb).is_err());
-}
-
-#[test]
-fn a_false_size_is_found_behind_an_entry_of_the_same_name() {
-    let large = vec![b' '; 4 * 1024 * 1024];
-    let mut bomb = zipped(&[("a.xml", &large), ("b.xml", b"<b/>")]);
-    // Readers keep one of two entries with a name, and may not keep the same one.
-    declare(&mut bomb, 0, 10);
-    for start in 0..bomb.len() - 5 {
-        if &bomb[start..start + 5] == b"b.xml" {
-            bomb[start] = b'a';
-        }
-    }
-
-    assert!(template_of(&bomb).is_err());
-}
-
-#[test]
-fn an_end_record_that_sends_jszip_to_another_directory_is_refused() {
-    // Disk numbers and the count on this disk, any of which at 0xFFFF makes JSZip read a ZIP64 directory instead.
-    for at in [4, 6, 8] {
-        let mut zip = zipped(&[("a.xml", b"<a/>")]);
-        let end = zip.len() - 22;
-        zip[end + at..end + at + 2].copy_from_slice(&u16::MAX.to_le_bytes());
-        assert!(template_of(&zip).is_err(), "{at}");
-    }
-}
-
-#[test]
-fn what_is_no_archive_is_refused_as_a_template() {
-    assert!(template_of(b"not a zip").is_err());
-    let mut cut = zipped(&[("a.xml", b"<a/>")]);
-    cut.truncate(cut.len() - 30);
-    assert!(template_of(&cut).is_err());
 }
 
 #[test]
