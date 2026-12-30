@@ -238,6 +238,10 @@
     "performance": {
       "maxConcurrentWorksheets": 3
     },
+    "preview": {
+      "fallbackFont": "DejaVu Sans",
+      "maxConcurrentPreviews": 3
+    },
     "update": {
       "autoUpdate": false
     }

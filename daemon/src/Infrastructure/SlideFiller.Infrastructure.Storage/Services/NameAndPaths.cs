@@ -53,24 +53,6 @@ public static class NameAndPaths
 	}
 
 	/// <summary>
-	///     Deletes the folder of the slide previews, which only earlier versions used.
-	/// </summary>
-	/// <returns>Why the folder, or a part of it, is still there; otherwise <see langword="null" />.</returns>
-	public static Exception? DeletePreviews()
-	{
-		try
-		{
-			var folder = Path.Combine(UserPath, "Previews");
-			if (Directory.Exists(folder)) Directory.Delete(folder, true);
-			return null;
-		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-		{
-			return ex;
-		}
-	}
-
-	/// <summary>
 	///     Provides metadata and identification constants for the application.
 	/// </summary>
 	public static class Application
@@ -145,5 +127,14 @@ public static class NameAndPaths
 
 		/// <summary>Gets the settings file.</summary>
 		public static string FilePath => Path.Combine(FolderPath, "UserSettings.json");
+	}
+
+	/// <summary>
+	///     Provides the path of the slide previews. The app empties the folder; the daemon never touches it.
+	/// </summary>
+	public static class PreviewsFolder
+	{
+		/// <summary>Gets the folder of the previews.</summary>
+		public static string FolderPath => Path.Combine(UserPath, "Previews");
 	}
 }

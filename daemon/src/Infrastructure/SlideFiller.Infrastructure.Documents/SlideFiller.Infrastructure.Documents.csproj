@@ -20,6 +20,7 @@
 		<ProjectReference Include="..\..\Application\SlideFiller.Application.Documents\SlideFiller.Application.Documents.csproj"/>
 		<ProjectReference Include="..\..\Domain\SlideFiller.Domain.Documents\SlideFiller.Domain.Documents.csproj"/>
 		<ProjectReference Include="..\..\SlideFiller.Shared\SlideFiller.Shared.csproj"/>
+		<ProjectReference Include="..\SlideFiller.Infrastructure.Storage\SlideFiller.Infrastructure.Storage.csproj"/>
 	</ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="SlideFiller.Application.Documents"/>

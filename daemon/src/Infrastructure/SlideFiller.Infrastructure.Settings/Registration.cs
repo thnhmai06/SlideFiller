@@ -36,4 +36,17 @@ public static class Registration
 		services.AddSingleton<ISettingProvider>(sp => sp.GetRequiredService<ISettingManager>());
 		return services;
 	}
+
+	/// <summary>Adds the settings for a process that only reads them, as they are when it asks first.</summary>
+	/// <param name="services">The service collection to add the services to.</param>
+	/// <returns>The updated service collection.</returns>
+	public static IServiceCollection AddSettingsReader(this IServiceCollection services)
+	{
+		return services.AddSingleton<ISettingProvider>(sp =>
+		{
+			var settings = new SettingManager(sp.GetService<ILogger<SettingManager>>());
+			settings.Peek();
+			return settings;
+		});
+	}
 }

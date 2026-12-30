@@ -85,6 +85,27 @@ internal sealed class SettingManager(ILogger<SettingManager>? logger = null, str
 		return false;
 	}
 
+	/// <summary>
+	///     Reads the stored settings and never writes them: a file that is missing, cannot be read or is not valid gives
+	///     the defaults.
+	/// </summary>
+	public void Peek()
+	{
+		try
+		{
+			var source = File.ReadAllText(FilePath);
+			// A group that is null in the file is as broken as one that cannot be parsed.
+			Current = JsonSerializer.Deserialize<AppSettingsRoot>(source, JsonOptions)?.Application is { Preview: not null } stored
+				? stored
+				: new Setting();
+		}
+		catch (Exception e) when (e is not OutOfMemoryException)
+		{
+			logger?.LogDebug(e, "No settings at {Path}. Using the defaults.", L(FilePath));
+			Current = new Setting();
+		}
+	}
+
 	/// <inheritdoc />
 	public async Task Save()
 	{

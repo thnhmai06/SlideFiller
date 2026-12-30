@@ -224,6 +224,10 @@
         "maxDownloadBytes": 52428800,
         "maxBytesPerSecond": 0
       },
+      "preview": {
+        "fallbackFont": "Arial",
+        "maxConcurrentPreviews": 2
+      },
       "update": {
         "autoUpdate": true
       }
@@ -248,6 +252,10 @@
       },
       "maxDownloadBytes": 52428800,
       "maxBytesPerSecond": 0
+    },
+    "preview": {
+      "fallbackFont": "Arial",
+      "maxConcurrentPreviews": 2
     },
     "update": {
       "autoUpdate": true

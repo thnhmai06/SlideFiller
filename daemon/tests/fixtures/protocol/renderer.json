@@ -1,0 +1,41 @@
+{
+  "need": {
+    "type": "need",
+    "slides": [
+      10,
+      11
+    ],
+    "first": true
+  },
+  "drop": {
+    "type": "drop",
+    "slides": [
+      2,
+      3
+    ]
+  },
+  "close": {
+    "type": "close"
+  },
+  "drawn": {
+    "type": "drawn",
+    "slide": 10,
+    "path": "/abs/10.png"
+  },
+  "failed": {
+    "type": "failed",
+    "slide": 11,
+    "problem": {
+      "type": "Daemon.Failed",
+      "message": "The slide could not be drawn."
+    }
+  },
+  "failed (file)": {
+    "type": "failed",
+    "problem": {
+      "type": "Template.Corrupt",
+      "message": "The file '/abs/deck.pptx' cannot be read as a template.",
+      "path": "/abs/deck.pptx"
+    }
+  }
+}

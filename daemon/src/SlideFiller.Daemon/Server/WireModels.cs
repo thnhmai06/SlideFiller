@@ -132,6 +132,7 @@ internal static class WireModels
 				new ProxySettings(proxy.UseProxy, proxy.ProxyAddress, proxy.Domain, proxy.Username, proxy.Password),
 				new RetrySettings(retry.MaxRetries, retry.Timeout, retry.MaxRetryDelay), network.MaxDownloadBytes,
 				network.MaxBytesPerSecond),
+			new PreviewSettings(setting.Preview.FallbackFont, setting.Preview.MaxConcurrentPreviews),
 			new UpdateSettings(setting.Update.AutoUpdate));
 	}
 

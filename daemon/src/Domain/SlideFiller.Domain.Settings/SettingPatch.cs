@@ -23,6 +23,9 @@ public sealed record SettingPatch
 	/// <summary>The performance fields to change.</summary>
 	public PerformancePatch? Performance { get; init; }
 
+	/// <summary>The preview fields to change.</summary>
+	public PreviewPatch? Preview { get; init; }
+
 	/// <summary>The update fields to change.</summary>
 	public UpdatePatch? Update { get; init; }
 
@@ -81,6 +84,16 @@ public sealed record SettingPatch
 		public long? MaxConcurrentWorksheets { get; init; }
 	}
 
+
+	/// <summary>A change to <see cref="Setting.PreviewSetting" />.</summary>
+	public sealed record PreviewPatch
+	{
+		/// <summary>See <see cref="Setting.PreviewSetting.FallbackFont" />.</summary>
+		public string? FallbackFont { get; init; }
+
+		/// <summary>See <see cref="Setting.PreviewSetting.MaxConcurrentPreviews" />.</summary>
+		public long? MaxConcurrentPreviews { get; init; }
+	}
 
 	/// <summary>A change to <see cref="Setting.UpdateSetting" />.</summary>
 	public sealed record UpdatePatch
