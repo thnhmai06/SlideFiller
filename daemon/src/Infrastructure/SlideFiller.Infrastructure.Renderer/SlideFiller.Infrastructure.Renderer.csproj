@@ -41,8 +41,8 @@
                     // strip quotes
                     if (v.Length >= 2 && ((v[0] == '"' && v[v.Length-1] == '"') || (v[0] == '\'' && v[v.Length-1] == '\'')))
                         v = v.Substring(1, v.Length - 2);
-                    // strip inline comment
-                    var ci = v.IndexOf(" #");
+                    // strip a comment, also one that is all there is after the "="
+                    var ci = (" " + v).IndexOf(" #");
                     if (ci >= 0) v = v.Substring(0, ci).Trim();
                     Value = v;
                     break;
