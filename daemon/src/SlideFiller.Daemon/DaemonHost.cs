@@ -58,19 +58,20 @@ internal static class DaemonHost
 		var updating = services.GetRequiredService<Updater>().RunAsync(stopServer.Token);
 		// Only now: an input that has ended already must not cancel the recovery.
 		if (input is not null) Follow(input, inputEnded);
-		var reason = "the server ended";
 		try
 		{
 			await serving.WaitAsync(stop).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (stop.IsCancellationRequested)
 		{
-			reason = shutdown.IsCancellationRequested ? "a client asked for it"
-				: inputEnded.IsCancellationRequested ? "standard input ended (serve --detached ignores it)"
-				: "a stop signal";
 		}
 		finally
 		{
+			// Not told from the exception: the server ends on the same token and can be first.
+			var reason = !stop.IsCancellationRequested ? "the server ended"
+				: shutdown.IsCancellationRequested ? "a client asked for it"
+				: inputEnded.IsCancellationRequested ? "standard input ended (serve --detached ignores it)"
+				: "a stop signal";
 			logger.LogInformation("Stopping: {Reason}.", reason);
 			await stopServer.CancelAsync().ConfigureAwait(false);
 			try

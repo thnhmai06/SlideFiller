@@ -62,7 +62,7 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
 
 1. `VelopackApp.Build().SetAutoApplyOnStartup(false).Run()` (install and update hooks, may exit the process). The daemon
    never applies a waiting update by itself; the app the user opens does.
-2. Build the bootstrap configuration (`appsettings.json`, env vars, command line). `serve` (or no command) runs the
+2. Build the bootstrap configuration (`appsettings.json`, env vars). `serve` (or no command) runs the
    daemon; any other command exits with code 2.
 3. Single-instance guard (`SingleInstanceLock`): one daemon **per pipe**, which is one per user by default. The lock is a
    file held open with `FileShare.None` (never deleted), at `{LocalApplicationData}/SlideFiller/{pipe name}.lock`. Its
