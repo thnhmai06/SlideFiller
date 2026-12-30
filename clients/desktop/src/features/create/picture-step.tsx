@@ -23,7 +23,8 @@ import {
   slideOf,
   usable,
 } from "./draft";
-import { useDraft, useEntries } from "./draft-context";
+import { useDraft, useEntries, useLocked } from "./draft-context";
+import { Frozen } from "./frozen";
 import { PathField } from "./path-field";
 import { ColumnsInput, focusNext, GoneRule, RuleIntro } from "./rule-parts";
 import { useInView, useSlidePreview } from "./slide-previews";
@@ -58,6 +59,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
         ? images.map((other) => (own(other) ? { ...other, ...patch(other) } : other))
         : [...images, { ...newImageRule(shape), ...patch(newImageRule(shape)) }];
     });
+  const locked = useLocked();
   const row = useRef<HTMLDivElement>(null);
   const pick = async () => {
     const [path] = await files.pick({ title: words.choose, kind: words.fallbackKind, extensions: EXTENSIONS.image });
@@ -73,7 +75,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
         <Button
           className="sg-btn--sm kit-destroy"
           title={words.clearTip}
-          disabled={!columns.length && !fallback}
+          disabled={locked || (!columns.length && !fallback)}
           onClick={() => change(() => ({ columns: [], fallback: "" }))}
         >
           <Icon name="delete" size={14} />
@@ -83,15 +85,17 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
       <RuleIntro />
       <div className="kit-source">
         <span className="small">{words.column}</span>
-        <ColumnsInput
-          target={shape}
-          likely={isPictureColumn}
-          label={words.columnsFor(shape)}
-          placeholder={words.columnsHint}
-          value={columns}
-          suggestions={suggestions}
-          onChange={(next) => change(() => ({ columns: next }))}
-        />
+        <Frozen>
+          <ColumnsInput
+            target={shape}
+            likely={isPictureColumn}
+            label={words.columnsFor(shape)}
+            placeholder={words.columnsHint}
+            value={columns}
+            suggestions={suggestions}
+            onChange={(next) => change(() => ({ columns: next }))}
+          />
+        </Frozen>
         <span className="small">
           {words.fallback}
           <Tip text={words.fallbackTip} />
@@ -105,7 +109,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
             path={fallback}
             onSettle={(path) => change(() => ({ fallback: path }))}
           >
-            <Button className="sg-btn--sm kit-write" onClick={() => void pick()}>
+            <Button className="sg-btn--sm kit-write" disabled={locked} onClick={() => void pick()}>
               <Icon name="image" size={14} />
               <span>{words.choose}</span>
             </Button>
@@ -114,6 +118,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
                 className="sg-btn--sm kit-destroy"
                 aria-label={words.removeFallback}
                 title={words.removeFallback}
+                disabled={locked}
                 onClick={() => {
                   row.current?.querySelector("input")?.focus();
                   change(() => ({ fallback: "" }));
@@ -133,7 +138,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
             <Button
               className="sg-btn--sm"
               title={crop.resetTip}
-              disabled={isDefault(crops)}
+              disabled={locked || isDefault(crops)}
               onClick={() => change(() => ({ crops: DEFAULT_CROPS }))}
             >
               <Icon name="arrow-reset" size={14} />
@@ -179,43 +184,45 @@ function PictureRules({ box, slide }: { box: Box; slide: SlideSummary }) {
   const lost = lostFallbacks(box, entries);
 
   const goneList = gone.length ? (
-    <div className="kit-imgstep__lost" data-issue="warn">
-      {gone.map((rule) => {
-        const isThis = (other: ImageRule) => !!other.gone && other.shape === rule.shape;
-        const leave = (notice: Element | null) => focusNext(root.current, notice, ".sg-notice", ".kit-chips button");
-        return (
-          <Notice key={rule.shape} tone="warn">
-            {words.gone.before}
-            <span className="mono">{rule.shape}</span>
-            {words.gone.after}
-            <GoneRule
-              name={rule.shape}
-              columns={rule.columns}
-              targets={free}
-              what="shape"
-              onRemove={() => {
-                leave(document.activeElement?.closest(".sg-notice") ?? null);
-                edit((images) => images.filter((other) => !isThis(other)));
-              }}
-              onMove={(to) => {
-                const chips = [...(root.current?.querySelectorAll<HTMLElement>(".sg-chip") ?? [])];
-                chips.find((other) => other.title === to)?.focus();
-                setPicked(to);
-                edit((images) =>
-                  images
-                    .filter((other) => isThis(other) || other.gone || other.shape !== to)
-                    .map((other) => {
-                      if (!isThis(other)) return other;
-                      const { gone: _, ...moved } = other;
-                      return { ...moved, shape: to };
-                    }),
-                );
-              }}
-            />
-          </Notice>
-        );
-      })}
-    </div>
+    <Frozen>
+      <div className="kit-imgstep__lost" data-issue="warn">
+        {gone.map((rule) => {
+          const isThis = (other: ImageRule) => !!other.gone && other.shape === rule.shape;
+          const leave = (notice: Element | null) => focusNext(root.current, notice, ".sg-notice", ".kit-chips button");
+          return (
+            <Notice key={rule.shape} tone="warn">
+              {words.gone.before}
+              <span className="mono">{rule.shape}</span>
+              {words.gone.after}
+              <GoneRule
+                name={rule.shape}
+                columns={rule.columns}
+                targets={free}
+                what="shape"
+                onRemove={() => {
+                  leave(document.activeElement?.closest(".sg-notice") ?? null);
+                  edit((images) => images.filter((other) => !isThis(other)));
+                }}
+                onMove={(to) => {
+                  const chips = [...(root.current?.querySelectorAll<HTMLElement>(".sg-chip") ?? [])];
+                  chips.find((other) => other.title === to)?.focus();
+                  setPicked(to);
+                  edit((images) =>
+                    images
+                      .filter((other) => isThis(other) || other.gone || other.shape !== to)
+                      .map((other) => {
+                        if (!isThis(other)) return other;
+                        const { gone: _, ...moved } = other;
+                        return { ...moved, shape: to };
+                      }),
+                  );
+                }}
+              />
+            </Notice>
+          );
+        })}
+      </div>
+    </Frozen>
   ) : null;
 
   if (!names.length) {

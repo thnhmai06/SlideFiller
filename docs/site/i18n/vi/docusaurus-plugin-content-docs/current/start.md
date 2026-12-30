@@ -20,7 +20,7 @@ Nút **Chạy** bị tắt chừng nào còn vấn đề. Cảnh báo thì khôn
 
 ## Nút Chạy {#run-button}
 
-Bấm **Chạy** hoặc nhấn <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> trên macOS). Nút phát sáng khi lượt chạy đã sẵn sàng. Bấm xong, nút tạm tắt và một tia sáng chạy quanh thanh dưới cùng cho tới khi lượt chạy bắt đầu. Trong lúc đó, ứng dụng làm các việc sau:
+Bấm **Chạy** hoặc nhấn <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> trên macOS). Nút phát sáng khi lượt chạy đã sẵn sàng. Bấm xong, nút tạm tắt và một tia sáng chạy quanh thanh dưới cùng cho tới khi lượt chạy bắt đầu. Trong thời gian này, phần phía trên chỉ xem được, không sửa được. Trong lúc đó, ứng dụng làm các việc sau:
 
 1. File vừa được sửa được đọc lại, và mọi thứ được kiểm tra thêm một lần. Nếu có gì khiến lượt chạy không làm được, ứng dụng không tạo gì cả và cho bạn biết lý do.
 2. Nếu có file sắp bị ghi đè, ứng dụng hỏi bạn.

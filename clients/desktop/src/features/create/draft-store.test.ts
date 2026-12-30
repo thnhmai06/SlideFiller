@@ -438,3 +438,120 @@ test("restore_theDraftOfAnEarlierBuild_givesAnEmptyOne", () => {
 
   expect(open().store.getState().draft).toEqual(emptyDraft());
 });
+
+// #region While a run is being started
+
+/** Every way the user has to change the draft. */
+async function editAll(draft: ReturnType<typeof open>, id: string) {
+  draft.change((now) => ({ ...now, saveFolder: "/other" }));
+  draft.changeBox(id, (box) => ({ ...box, texts: [] }));
+  draft.changeBook(id, BOOK, (book) => ({ ...book, sheets: [] }));
+  expect(draft.addBox("/t/other.pptx")).toBeNull();
+  draft.removeBox(id);
+  expect(draft.addBooks(id, ["/d/more.xlsx"])).toEqual({ known: 0, wrong: [] });
+  draft.replaceBook(id, BOOK, "/d/more.xlsx");
+  draft.removeBook(id, BOOK);
+  expect(draft.setTemplate(id, "/t/other.pptx")).toBe(false);
+  await draft.setSeparator(BOOK, ";");
+  expect(await draft.unlock(BOOK, "x")).toBe(false);
+  draft.retryTemplate(TEMPLATE);
+  draft.copyTo(id, new Set([id]));
+  draft.clear(false);
+}
+
+const hold = () => {
+  let go = () => {};
+  const promise = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  return { promise, go };
+};
+const isLockedDraft = (draft: ReturnType<typeof open>) => draft.store.getState().locked;
+
+test("start_untilTheDaemonAnswers_noEditChangesTheDraft", async () => {
+  const { draft, id } = await ready();
+  const shown = hold();
+  const started = draft.start(
+    async () => true,
+    () => shown.promise,
+  );
+  expect(isLockedDraft(draft)).toBe(true);
+  await settle();
+  const before = draft.store.getState().draft;
+
+  await editAll(draft, id);
+
+  expect(draft.store.getState().draft).toBe(before);
+  shown.go();
+  await settle();
+  expect(await started).toBe("the");
+  expect(isLockedDraft(draft)).toBe(false);
+  expect(boxes(draft)).toHaveLength(0);
+});
+
+test("start_refusedCancelledOrFailed_unlocksWithTheDraftAsItWas", async () => {
+  const { draft } = await ready();
+  const before = draft.store.getState().draft;
+  replies["generation.check"] = (request) => ({
+    problems: [],
+    worksheets: checked(request, { warnings: [{ type: "Presentation.WillOverwrite", message: "m", path: "/s" }] }),
+  });
+
+  // The question is cancelled.
+  const cancelled = draft.start(async () => {
+    expect(isLockedDraft(draft)).toBe(true);
+    return false;
+  });
+  await settle();
+  expect(await cancelled).toBeNull();
+  expect(isLockedDraft(draft)).toBe(false);
+
+  // The daemon fails.
+  refuse("generation.run", { type: "Daemon.Failed" });
+  const failed = draft.start(async () => true).catch((error: Error) => error);
+  await settle();
+  expect(await failed).toBeInstanceOf(Error);
+  expect(isLockedDraft(draft)).toBe(false);
+  expect(draft.store.getState().draft).toEqual(before);
+});
+
+test("start_theConnectionBreaks_unlocksWhileItWaits", async () => {
+  const { draft } = await ready();
+  replies["generation.run"] = () => HOLD;
+  const started = draft.start(async () => true);
+  await settle();
+
+  pipe.disconnect();
+  await settle();
+  expect(isLockedDraft(draft)).toBe(false);
+  expect(boxes(draft)).toHaveLength(1);
+
+  // What is edited meanwhile is kept, although the run did start.
+  draft.change((now) => ({ ...now, name: "next" }));
+  replies["run.list"] = () => ({ revision: 1, runs: [{ name: "the", workbooks: [] }] });
+  pipe.connect();
+  await settle();
+  expect(await started).toBe("the");
+  expect(boxes(draft)).toHaveLength(1);
+});
+
+test("refresh_whileLocked_stillTakesWhatTheFilesSay", async () => {
+  const { draft } = await ready();
+  const shown = hold();
+  const started = draft.start(
+    async () => true,
+    () => shown.promise,
+  );
+  await settle();
+  onDisk[BOOK] = 2;
+  replies["document.workbook.summarize"] = () => ({ sheets: [{ name: "Lop10A", rows: 40, headers: ["Tên"] }] });
+
+  await draft.refresh();
+
+  expect(books(draft)[0].sheets[0].rows).toBe(40);
+  shown.go();
+  await settle();
+  await started;
+});
+
+// #endregion

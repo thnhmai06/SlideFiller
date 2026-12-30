@@ -58,7 +58,25 @@ test("runs what was prepared, and the presentation is there", async ({ app, file
   await expect(run).toBeDisabled(); // there is no save folder yet
   await app.getByRole("textbox", { name: "Save folder" }).fill(files.documents);
   await expect(run).toBeEnabled();
+
+  // The daemon takes its time with the run.
+  await app.evaluate(() => {
+    const page = window as unknown as { bridgeWrite: (message: string) => Promise<void>; answer: () => void };
+    const write = page.bridgeWrite;
+    page.bridgeWrite = (message) =>
+      message.includes('"generation.run"')
+        ? new Promise((done) => {
+            page.answer = () => done(write(message));
+          })
+        : write(message);
+  });
   await run.click();
+  await app.waitForFunction(() => "answer" in window);
+  await expect(app.getByRole("textbox", { name: "Save folder" })).toBeDisabled();
+  await app.getByRole("button", { name: /^2\s*Data/ }).click(); // a step still opens
+  await expect(app.getByRole("region", { name: "Data.xlsx" })).toBeVisible();
+  await expect(app.getByRole("button", { name: "Add workbook" })).toBeDisabled();
+  await app.evaluate(() => (window as unknown as { answer: () => void }).answer());
   await expect(app.getByRole("heading", { name: "Progress" })).toBeVisible();
   const made = join(files.documents, "Template/Data/Data.pptx");
   await expect.poll(() => existsSync(made), { timeout: 20_000 }).toBe(true);

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import type { Words } from "@/i18n/en";
 import { canType, cleanPath, type FileKind, type PathProblem, pathProblem, settlePath } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
+import { useLocked } from "./draft-context";
 
 export type PathFieldProps = {
   path: string;
@@ -41,6 +42,7 @@ export function PathField(props: PathFieldProps) {
   const { path, kind, label, onSettle, onPick, pickLabel, problem, optional, placeholder, children } = props;
   const words = useWords();
   const { os } = useServices().machine;
+  const locked = useLocked();
   const live = kind === "folder";
   const [text, setText] = useState(path);
   const [of, setOf] = useState(path);
@@ -77,6 +79,7 @@ export function PathField(props: PathFieldProps) {
     <div className="kit-pathbox" data-issue={invalid ? "block" : undefined}>
       <Input
         mono
+        disabled={locked}
         spellCheck={false}
         aria-label={label}
         aria-invalid={invalid}
@@ -113,7 +116,7 @@ export function PathField(props: PathFieldProps) {
       {live ? box : <div className="kit-pathinput">{box}</div>}
       {children}
       {onPick ? (
-        <Button className={live ? "kit-write" : "sg-btn--sm kit-write"} onClick={onPick}>
+        <Button className={live ? "kit-write" : "sg-btn--sm kit-write"} disabled={locked} onClick={onPick}>
           <Icon name={live ? "folder-open" : "arrow-swap"} size={live ? 16 : 14} />
           <span>{pickLabel ?? (live ? words.create.path.choose : words.create.path.change)}</span>
         </Button>

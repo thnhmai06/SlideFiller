@@ -12,6 +12,7 @@ import { addBooks, findBooks, useView } from "./create-view";
 import type { Box } from "./draft";
 import { useDraft, useDraftState } from "./draft-context";
 import { FileMenu } from "./file-menu";
+import { Frozen } from "./frozen";
 import { WorkbookCard } from "./workbook-card";
 
 const NOTICE_TIME = 5000;
@@ -134,5 +135,9 @@ function AddWorkbook({ box, onSkip }: { box: Box; onSkip: (text: string) => void
     if (picked.length) add(picked);
   };
 
-  return <FileMenu label={text.add} loaded={loaded} onChoose={(path) => add([path])} onBrowse={() => void browse()} />;
+  return (
+    <Frozen>
+      <FileMenu label={text.add} loaded={loaded} onChoose={(path) => add([path])} onBrowse={() => void browse()} />
+    </Frozen>
+  );
 }

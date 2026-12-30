@@ -8,7 +8,7 @@ import { problemText } from "@/i18n/problem-text";
 import { EXTENSIONS, fileName, folderOf } from "@/lib/paths";
 import { useServices, useWords } from "@/services/services";
 import { type Box, fitRules, freeSlide, isEmpty, slideOf, usable } from "./draft";
-import { useDraft, useDraftState } from "./draft-context";
+import { useDraft, useDraftState, useLocked } from "./draft-context";
 import { repeatedBoxes } from "./draft-store";
 import { PathField } from "./path-field";
 import { SlidePicker } from "./slide-picker";
@@ -30,6 +30,7 @@ export function TemplateStep({ box }: { box: Box }) {
   const { files, machine } = useServices();
   const draft = useDraft();
   const { path, slide, file } = box.template;
+  const locked = useLocked();
   const taken = useDraftState(useShallow(() => [...draft.takenSlides(box.id)]));
   const repeated = useDraftState((state) => repeatedBoxes(state, machine.os).has(box.id));
   /* The file that was refused because other boxes have all its slides. */
@@ -100,7 +101,7 @@ export function TemplateStep({ box }: { box: Box }) {
       ) : failed ? (
         <div className="kit-unread" data-issue="block">
           <Notice tone="danger">{failed}</Notice>
-          <Button className="sg-btn--sm" onClick={() => draft.retryTemplate(path)}>
+          <Button className="sg-btn--sm" disabled={locked} onClick={() => draft.retryTemplate(path)}>
             <Icon name="arrow-reset" size={14} />
             <span>{words.retry}</span>
           </Button>

@@ -9,8 +9,9 @@ import { nameKey } from "@/lib/names";
 import { unfinished } from "@/services/navigation";
 import { useMirror, useServices, useWords } from "@/services/services";
 import { type Draft, runName } from "./draft";
-import { useDraft, useDraftState } from "./draft-context";
+import { useDraft, useDraftState, useLocked } from "./draft-context";
 import { runProblems } from "./draft-store";
+import { Frozen } from "./frozen";
 import { PathField } from "./path-field";
 
 /** The names that runs have already. */
@@ -24,6 +25,7 @@ export function RunOptions() {
   const words = useWords();
   const text = words.create;
   const draft = useDraft();
+  const locked = useLocked();
   const { files } = useServices();
   const taken = useTakenNames();
   const name = useDraftState((state) => runName(state.draft, taken));
@@ -63,6 +65,7 @@ export function RunOptions() {
         }
       >
         <Input
+          disabled={locked}
           value={name}
           maxLength={100}
           aria-label={text.name}
@@ -106,18 +109,20 @@ export function RunOptions() {
           </>
         }
       >
-        <Segmented
-          label={text.formatLabel}
-          value={type}
-          onChange={(presentationType) => set({ presentationType })}
-          options={[
-            { value: "Pptx", label: ".pptx" },
-            { value: "Ppsx", label: ".ppsx" },
-          ]}
-        />
+        <Frozen>
+          <Segmented
+            label={text.formatLabel}
+            value={type}
+            onChange={(presentationType) => set({ presentationType })}
+            options={[
+              { value: "Pptx", label: ".pptx" },
+              { value: "Ppsx", label: ".ppsx" },
+            ]}
+          />
+        </Frozen>
       </Field>
       <div className="kit-inputs__local">
-        <Checkbox checked={local} onChange={(allowLocalPaths) => set({ allowLocalPaths })}>
+        <Checkbox checked={local} disabled={locked} onChange={(allowLocalPaths) => set({ allowLocalPaths })}>
           {text.localPaths}
         </Checkbox>
         <Tip text={text.localPathsTip} />

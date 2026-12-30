@@ -64,6 +64,11 @@ src/i18n/        en and vi, one file for each feature
 - **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer (`busy` of
   `StickyFooter`) until the daemon has the run. The run is sent after the first round at the earliest, so the light is always
   seen. It stops while the user is asked about files to replace, and goes on after a yes. Without motion nothing waits.
+- **The draft is locked while a run is started**, from the press of Run until the daemon has answered (`locked` of the
+  draft store, `features/create/draft-store.ts`). The store takes no edit then, whoever asks; what the files say still
+  arrives, and the request already made does not change. The controls that edit are disabled (`useLocked`, or a `Frozen`
+  fieldset), and what only shows or folds is not. A lost connection unlocks it although the run may have started; if it
+  did, a draft edited since is kept.
 - **The theme** spreads from the button with a view transition on Windows and macOS. On Linux the colours fade
   (`app/theme.ts`): a view transition can end the process of WebKitGTK, and nothing tells beforehand on which machine.
 - **Motion can be turned off** in the settings (`still` of the preferences). `data-still` on the page then stops every CSS
