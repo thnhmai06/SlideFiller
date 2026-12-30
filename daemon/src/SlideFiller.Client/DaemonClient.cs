@@ -91,7 +91,10 @@ public sealed class DaemonClient : IAsyncDisposable
 	}
 
 	/// <summary>Connects; when nothing listens, calls <paramref name="start" /> once and keeps trying for 10 seconds.</summary>
-	/// <param name="start">Starts the daemon, detached. The caller knows how.</param>
+	/// <param name="start">
+	///     Starts the daemon; the caller knows how. The daemon stops when its standard input ends, so hold that open for as
+	///     long as it should live, or start <c>serve --detached</c>.
+	/// </param>
 	/// <param name="pipeName">The pipe; the current user's by default.</param>
 	/// <param name="ct">Cancels the attempt.</param>
 	public static async Task<DaemonClient> ConnectOrStartAsync(Action start, string? pipeName = null,

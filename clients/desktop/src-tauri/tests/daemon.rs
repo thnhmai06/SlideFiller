@@ -1,6 +1,9 @@
 use std::{
+    env, fs,
     fs::OpenOptions,
-    path::Path,
+    io::Read,
+    path::{Path, PathBuf},
+    process::{self, Child, Command},
     thread,
     time::{Duration, Instant},
 };
@@ -86,4 +89,104 @@ fn the_lock_is_waited_for_until_the_daemon_lets_it_go() {
     assert!(start.elapsed() >= Duration::from_millis(400));
     assert!(start.elapsed() < Duration::from_secs(10));
     holder.join().unwrap();
+}
+
+/// How long a test waits for what is certain to come, so that a fault fails it instead of hanging it.
+const LIMIT: Duration = Duration::from_secs(60);
+
+/// The folder in which the stand-ins of one test leave their marks.
+const MARKS: &str = "SLIDEFILLER_STAND_IN_MARKS";
+
+fn marks() -> Option<PathBuf> {
+    env::var_os(MARKS).map(PathBuf::from)
+}
+
+fn wait_for(mark: &Path) {
+    let start = Instant::now();
+    while !mark.exists() {
+        assert!(start.elapsed() < LIMIT, "no {}", mark.display());
+        thread::sleep(Duration::from_millis(20));
+    }
+}
+
+/// The test binary, to run the one stand-in named.
+fn stand_in(mut command: Command, name: &str, folder: &Path) -> Command {
+    command
+        .args([name, "--exact", "--nocapture"])
+        .env(MARKS, folder);
+    command
+}
+
+/// Not a test: a daemon, which leaves once its input ends.
+#[test]
+fn stand_in_daemon() {
+    let Some(folder) = marks() else { return };
+    fs::write(folder.join("ready"), "").unwrap();
+    let _ = std::io::stdin().read_to_end(&mut Vec::new());
+    fs::write(folder.join("ended"), "").unwrap();
+    process::exit(0);
+}
+
+/// Not a test: another child of the app, which outlives it until it is told to leave.
+#[test]
+fn stand_in_other() {
+    let Some(folder) = marks() else { return };
+    wait_for(&folder.join("release"));
+    fs::write(folder.join("released"), "").unwrap();
+    process::exit(0);
+}
+
+/// Not a test: the app, which starts its daemon and another child, and stays until it is killed.
+#[test]
+fn stand_in_app() {
+    let Some(folder) = marks() else { return };
+    let program = env::current_exe().unwrap();
+    let daemon = stand_in(daemon::command(&program, None), "stand_in_daemon", &folder);
+    let mut launcher = Launcher::new(daemon);
+    launcher.start();
+    let _other = stand_in(Command::new(&program), "stand_in_other", &folder)
+        .spawn()
+        .unwrap();
+    fs::write(folder.join("started"), "").unwrap();
+    // Bounded, so that none stays behind when the test that started it is gone.
+    thread::sleep(LIMIT * 2);
+    process::exit(0);
+}
+
+/// Killed when dropped, also by a failed assertion.
+struct Killed(Child);
+
+impl Drop for Killed {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+#[test]
+fn the_input_of_the_daemon_ends_when_the_app_is_killed() {
+    let folder = tempfile::tempdir().unwrap();
+    let marks = folder.path();
+    let app = Killed(
+        stand_in(
+            Command::new(env::current_exe().unwrap()),
+            "stand_in_app",
+            marks,
+        )
+        .spawn()
+        .unwrap(),
+    );
+    wait_for(&marks.join("started"));
+    wait_for(&marks.join("ready"));
+    assert!(
+        !marks.join("ended").exists(),
+        "the app holds the input open"
+    );
+
+    drop(app);
+
+    // While the other child still runs, so it holds no copy of the input.
+    wait_for(&marks.join("ended"));
+    fs::write(marks.join("release"), "").unwrap();
+    wait_for(&marks.join("released"));
 }

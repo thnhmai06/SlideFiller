@@ -76,7 +76,7 @@ dotnet build SlideFiller.slnx
 # Build release
 dotnet build SlideFiller.slnx -c Release
 
-# Run the daemon (headless; stops on Ctrl+C)
+# Run the daemon (headless; stops on Ctrl+C or Ctrl+D; `serve --detached` ignores stdin)
 dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve
 
 # Draw the slides of a file (reads lines from stdin)

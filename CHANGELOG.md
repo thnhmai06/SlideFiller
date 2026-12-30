@@ -12,6 +12,9 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- A crash of the app pauses the runs and saves them. Before, they kept running in the background.
+- For scripts and other clients: `serve` stops when its standard input ends. `serve --detached` keeps it running. The daemon
+  no longer stops after five minutes without a client.
 - A value takes the format of the first letter of the placeholder's name. Before, a placeholder with several formats shared them
   out over the value, and the format of the braces counted too.
 - A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The

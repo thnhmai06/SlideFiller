@@ -68,12 +68,21 @@ for tests. Set `SLIDEFILLER_USER_PATH` to another folder as well, or both daemon
 The packaged app sets that variable to the data folder beside it. A client that starts the daemon of a package itself does the
 same, or the daemon uses the local application data folder.
 
-If nothing listens, start `SlideFiller.Daemon serve` detached and try again every few hundred milliseconds. A daemon that finds
+If nothing listens, start the daemon and try again every few hundred milliseconds. A daemon that finds
 another one running exits with code 0, so starting it twice is harmless. After `daemon.shutdown` the old process may
 still be saving its work when the new one starts, and the new one then exits. A client that restarts the daemon waits for
 the old process to exit, or starts the daemon again while it retries.
 
-The daemon stops by itself after 5 minutes with no client and no running run.
+### How long it runs
+
+`serve` follows whoever started it: when its standard input ends, it stops as `daemon.shutdown` does, so it pauses the runs
+and saves them. What is written to it is ignored. A client that starts the daemon this way keeps the other end of the pipe
+open as long as it lives, writes nothing to it and passes it to no other process. The system closes it when the client is
+gone, also after a crash. An input that has ended already, such as `/dev/null`, `NUL` or none at all, stops the daemon as
+soon as it serves. In a terminal it ends with Ctrl+D, or Ctrl+Z and Enter on Windows.
+
+`serve --detached` ignores standard input. It runs until `daemon.shutdown`, Ctrl+C, SIGTERM or it is killed. Start it this
+way to run it in the background without holding a pipe. The daemon never stops because nobody is connected.
 
 ## Frames
 
