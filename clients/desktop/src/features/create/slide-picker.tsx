@@ -11,7 +11,7 @@ import type { SlideSummary } from "@/daemon/contract";
 import { formatCount, formatNumber } from "@/lib/format";
 import { useWords } from "@/services/services";
 import { usePeekZoom } from "./peek-zoom";
-import { useInView, useSlideDrawing } from "./slide-drawing";
+import { useInView, useSlidePreview } from "./slide-previews";
 import { framesOf, ShapeList, SlideStage, slideRatio } from "./slide-stage";
 import { FIT, MAX_ZOOM, stepZoom } from "./zoom";
 import { ZoomMenu } from "./zoom-menu";
@@ -28,19 +28,17 @@ type ThumbProps = {
   modified: number | null;
   slide: SlideSummary;
   index: number;
+  total: number;
   selected: boolean;
   /** Another box has it. */
   taken: boolean;
-  /** The preview lies over it. */
-  covered: boolean;
   onSelect: (slide: number) => void;
 };
-/** Draws its slide only while it is in view. */
-const Thumb = memo(function Thumb({ path, modified, slide, index, selected, taken, covered, onSelect }: ThumbProps) {
+/** Asks for its picture while it is in view. */
+const Thumb = memo(function Thumb({ path, modified, slide, index, total, selected, taken, onSelect }: ThumbProps) {
   const words = useWords().rules.template;
-  const ref = useRef<HTMLButtonElement>(null);
-  const seen = useInView(ref);
-  const [picture, loading, failed] = useSlideDrawing({ path, modified }, index, seen && !covered);
+  const [ref, seen] = useInView();
+  const [picture, failed] = useSlidePreview({ path, modified }, total, index, seen);
   return (
     <SlideThumb
       ref={ref}
@@ -48,8 +46,8 @@ const Thumb = memo(function Thumb({ path, modified, slide, index, selected, take
       label={words.slide(index)}
       shapes={seen ? framesOf(slide) : NONE}
       picture={picture}
-      loading={loading}
-      failed={failed}
+      loading={seen && !picture && !failed}
+      failed={failed ? words.noPreview : undefined}
       // The canvas is 16:9 unless told otherwise.
       style={{ "--slide-ratio": slideRatio(slide) } as React.CSSProperties}
       selected={selected}
@@ -165,9 +163,9 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
             modified={modified}
             slide={slide}
             index={index + 1}
+            total={total}
             selected={chosen === index + 1}
             taken={taken.has(index + 1)}
-            covered={peek}
             onSelect={press}
           />
         ))}
@@ -226,7 +224,7 @@ function SlidePeek({
   const [over, setOver] = useState<string | null>(null);
   const [page, setPage] = useState(String(at));
   const slide = slides[at - 1];
-  const [picture, loading, failed] = useSlideDrawing({ path, modified }, at, true, true);
+  const [picture, failed] = useSlidePreview({ path, modified }, total, at, true, true);
 
   // The wheel zooms around the pointer, and dragging moves the zoomed slide.
   const view = useRef<HTMLElement>(null);
@@ -372,8 +370,8 @@ function SlidePeek({
                 <SlideStage
                   slide={slide}
                   picture={picture}
-                  loading={loading}
-                  failed={failed}
+                  loading={!picture && !failed}
+                  failed={failed ? words.rules.template.noPreview : undefined}
                   label={words.rules.template.slide(at)}
                   hot={hot}
                   setHot={setHot}

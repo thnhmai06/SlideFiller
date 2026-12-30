@@ -12,27 +12,21 @@ test("the dialogs answer what the test queued, and nothing without it", async ({
   expect(picked).toEqual([["/a.xlsx"], []]);
 });
 
-test("reads a template, and no other file", async ({ app, files }) => {
-  const template = join(files.documents, "a.pptx");
-  writeFileSync(template, "pptx");
-  const other = join(files.documents, "a.txt");
-  writeFileSync(other, "text");
+test("shows a picture of a renderer, and no other file", async ({ app, daemon }) => {
+  const previews = join(daemon.folder, "Previews", "a");
+  mkdirSync(previews, { recursive: true });
+  const preview = join(previews, "1.png");
+  writeFileSync(preview, "png");
 
-  const read = await app.evaluate(
+  const statuses = await app.evaluate(
     async (paths) => {
-      const { readTemplate } = window.testPlatform.files;
-      const sizes = paths.map((path) =>
-        readTemplate(path).then(
-          ({ byteLength }) => byteLength,
-          () => null,
-        ),
-      );
-      return Promise.all(sizes);
+      const { previewUrl } = window.testPlatform.files;
+      return Promise.all(paths.map(async (path) => (await fetch(previewUrl(path))).status));
     },
-    [template, other],
+    [preview, join(daemon.folder, "Settings", "UserSettings.json")],
   );
 
-  expect(read).toEqual([4, null]);
+  expect(statuses).toEqual([200, 403]);
 });
 
 test("reads a log to its last whole line and tells when a file changed", async ({ app, daemon }) => {

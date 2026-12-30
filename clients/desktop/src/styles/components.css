@@ -1899,8 +1899,8 @@
 .sg-canvas__picture {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
 }
 .sg-canvas__failed {
   position: absolute;
@@ -1912,15 +1912,6 @@
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   pointer-events: none;
-}
-/* The slide renderer measures text on a hidden copy of the slide in the body, which must look as in the shadow tree the
-   slide is shown in. Its own inline styles win over these. */
-body > div[style*="-100000px"] {
-  all: initial;
-  display: block;
-}
-body > div[style*="-100000px"] * {
-  box-sizing: content-box;
 }
 .sg-canvas__pick {
   position: absolute;

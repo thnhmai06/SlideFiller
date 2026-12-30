@@ -89,6 +89,22 @@ export function Performance({ form }: { form: Form }) {
   );
 }
 
+export function Preview({ form }: { form: Form }) {
+  const text = useWords().settings;
+  return (
+    <div className="kit-set__grid">
+      <TextSetting form={form} name="preview.fallbackFont" label={text.font} hint={text.fontNote} placeholder="Arial" />
+      <NumberSetting
+        form={form}
+        name="preview.maxConcurrentPreviews"
+        label={text.previewsAtOnce}
+        hint={text.previewsAtOnceNote}
+        min={1}
+      />
+    </div>
+  );
+}
+
 export function Diagnostics() {
   const text = useWords().settings;
   const { files } = useServices();

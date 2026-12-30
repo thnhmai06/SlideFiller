@@ -22,8 +22,9 @@ export function fakePlatform(
       modified: async (paths) => paths.map(() => null),
       open: async () => {},
       reveal: async () => {},
-      // Not a presentation: its slides stay blank.
-      readTemplate: async () => new ArrayBuffer(0),
+      // Says nothing: the slides stay blank.
+      renderer: () => ({ write: () => {}, end: () => {} }),
+      previewUrl: (path) => path,
       readLog: async (_, from) => ({ text: "", end: from }),
       onDrop: () => () => {},
       ...over.files,

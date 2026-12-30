@@ -56,4 +56,4 @@ Click **Preview**, or click the chosen slide once more.
 
 If a placeholder is missing from the list, check its braces in PowerPoint.
 
-The app draws the preview itself, without PowerPoint, so line breaks, shrunk text and some pictures (EMF, WMF) can look different. A font your computer lacks is replaced by another one.
+The preview is drawn without PowerPoint and can differ a little from it, and it gets blurry when you zoom far in. See [Preview](settings.md#preview) in the settings for missing fonts.

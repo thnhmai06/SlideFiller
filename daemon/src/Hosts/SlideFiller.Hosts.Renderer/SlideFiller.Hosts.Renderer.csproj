@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1"/>
+		<PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1"/>
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Renderer\SlideFiller.Application.Renderer.csproj"/>
+		<ProjectReference Include="..\..\Application\SlideFiller.Application.Settings\SlideFiller.Application.Settings.csproj"/>
+		<!-- The exe runs the host, so the packages of what draws go on to it. -->
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Renderer\SlideFiller.Infrastructure.Renderer.csproj" PrivateAssets="none"/>
+		<ProjectReference Include="..\..\Infrastructure\SlideFiller.Infrastructure.Settings\SlideFiller.Infrastructure.Settings.csproj"/>
+		<ProjectReference Include="..\..\SlideFiller.Protocol\SlideFiller.Protocol.csproj"/>
+		<ProjectReference Include="..\..\SlideFiller.Shared\SlideFiller.Shared.csproj"/>
+	</ItemGroup>
+</Project>

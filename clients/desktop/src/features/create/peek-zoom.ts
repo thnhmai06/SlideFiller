@@ -1,14 +1,14 @@
 import { type RefObject, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { type Box, clampZoom, FIT, wheelFactor, zoomBox } from "./zoom";
 
-/** How long the wheel rests until the slide is drawn sharp. A wheel does not say when it stops. */
+/** How long the wheel rests until the slide takes the new size. A wheel does not say when it stops. */
 const REST = 150;
 
 type Point = { x: number; y: number };
 
 /**
  * The zoom of the preview. `frame` has the size of the drawn zoom and scrolls in `view`. While the hand moves, only its
- * child is stretched; once it rests, the frame takes the new size and the slide is drawn sharp.
+ * child is stretched; once it rests, the frame takes the new size. The picture has one size, so it blurs when large.
  */
 export function usePeekZoom(view: RefObject<HTMLElement | null>, frame: RefObject<HTMLElement | null>) {
   const [drawn, setDrawn] = useState<{ zoom: number; box?: Box }>({ zoom: FIT });

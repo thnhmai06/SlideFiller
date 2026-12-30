@@ -1,17 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { keptColors } from "@/components/ui/story-setup";
-import layouts from "../../../../../daemon/tests/fixtures/data/Layouts.pptx?url";
 import { StepHost, slide, stepServices } from "./step-story";
 import { TemplateStep } from "./template-step";
 
 const some = stepServices();
-const reads = { count: 0 };
-const real = stepServices({ deck: layouts, onRead: () => reads.count++ });
+const renderers = { started: 0 };
+const drawing = stepServices({ draws: "pictures", onStart: () => renderers.started++ });
+const broken = stepServices({ draws: "nothing" });
 const vietnamese = stepServices({ language: "vi" });
-const many = stepServices({ slides: Array.from({ length: 300 }, (_, index) => slide(index + 1)) });
+const many = stepServices({ draws: "pictures", slides: Array.from({ length: 300 }, (_, index) => slide(index + 1)) });
 const empty = stepServices({ slides: [] });
-
 const meta = {
   component: StepHost,
   args: { step: TemplateStep },
@@ -79,7 +78,7 @@ export const Preview: Story = {
 
 /** A file that cannot be drawn says so where the slide would be, in the strip and in the preview. */
 export const Undrawable: Story = {
-  decorators: [some.decorator],
+  decorators: [broken.decorator],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("img", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
@@ -89,27 +88,22 @@ export const Undrawable: Story = {
   },
 };
 
-/** A real presentation, drawn: in the strip, then only in the preview, where it is zoomed. */
+/** The pictures of a renderer: in the strip, then in the preview, where they are zoomed. */
 export const DrawnSlide: Story = {
-  decorators: [real.decorator],
+  decorators: [drawing.decorator],
   beforeEach: () => {
-    reads.count = 0;
+    renderers.started = 0;
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const drawn = (inside: Element) => inside.querySelectorAll("[data-drawn]");
+    const drawn = (inside: Element) => inside.querySelectorAll("img.sg-canvas__picture");
     const strip = await canvas.findByRole("group", { name: "Choose a slide of the template" });
-    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0), { timeout: 10_000 });
-    await expect(drawn(strip)[0].shadowRoot?.textContent).not.toBe("");
-    // Nothing in a slide can be reached.
-    await expect(drawn(strip)[0]).toHaveAttribute("inert");
+    await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0));
 
     await userEvent.click(canvas.getByRole("button", { name: "Preview" }));
     const element = await canvas.findByRole("dialog", { name: "Preview" });
     const dialog = within(element);
     await waitFor(() => expect(drawn(element)).toHaveLength(1));
-    // Those behind the dialog are dropped.
-    await expect(strip.querySelectorAll(".sg-canvas__picture")).toHaveLength(0);
 
     const view = dialog.getByRole("region", { name: "Slide picture" });
     const frame = view.firstElementChild as HTMLElement;
@@ -154,20 +148,20 @@ export const DrawnSlide: Story = {
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(drawn(strip).length).toBeGreaterThan(0));
-    // The strip and the preview shared one reading of the file.
-    await expect(reads.count).toBe(1);
+    // Every slide has its picture, and the strip and the preview shared one renderer.
+    await expect(renderers.started).toBe(1);
   },
 };
 
-/** Only the thumbnails in view are drawn. */
+/** Only the thumbnails in view and three on each side have pictures. */
 export const ThreeHundredSlides: Story = {
   decorators: [many.decorator],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole("button", { name: /Slide 300/ });
-    const drawing = () => canvasElement.querySelectorAll(".sg-canvas__picture").length;
-    await waitFor(() => expect(drawing()).toBeGreaterThan(0));
-    await expect(drawing()).toBeLessThan(40);
+    const pictures = () => canvasElement.querySelectorAll("img.sg-canvas__picture").length;
+    await waitFor(() => expect(pictures()).toBeGreaterThan(0));
+    await expect(pictures()).toBeLessThan(40);
   },
 };
 

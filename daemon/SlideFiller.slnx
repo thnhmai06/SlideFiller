@@ -14,7 +14,11 @@
 		<Project Path="src/SlideFiller.Protocol/SlideFiller.Protocol.csproj"/>
 		<Project Path="src/SlideFiller.Client/SlideFiller.Client.csproj"/>
 	</Folder>
+	<Folder Name="/Sources/Hosts/">
+		<Project Path="src/Hosts/SlideFiller.Hosts.Renderer/SlideFiller.Hosts.Renderer.csproj"/>
+	</Folder>
 	<Folder Name="/Sources/Application/">
+		<Project Path="src/Application/SlideFiller.Application.Renderer/SlideFiller.Application.Renderer.csproj"/>
 		<Project Path="src/Application/SlideFiller.Application.Cloud/SlideFiller.Application.Cloud.csproj"/>
 		<Project Path="src/Application/SlideFiller.Application.Logging/SlideFiller.Application.Logging.csproj"/>
 		<Project Path="src/Application/SlideFiller.Application.Storage/SlideFiller.Application.Storage.csproj"/>
@@ -28,6 +32,7 @@
 		<Project Path="src/Application/SlideFiller.Application.Updates/SlideFiller.Application.Updates.csproj"/>
 	</Folder>
 	<Folder Name="/Sources/Infrastructure/">
+		<Project Path="src/Infrastructure/SlideFiller.Infrastructure.Renderer/SlideFiller.Infrastructure.Renderer.csproj"/>
 		<Project
 			Path="src/Infrastructure/SlideFiller.Infrastructure.Cloud/SlideFiller.Infrastructure.Cloud.csproj"/>
 		<Project
@@ -61,6 +66,7 @@
 		<Project Path="tests/SlideFiller.Daemon.Tests/SlideFiller.Daemon.Tests.csproj"/>
 	</Folder>
 	<Folder Name="/Tests/Application/">
+		<Project Path="tests/Application/SlideFiller.Application.Renderer.Tests/SlideFiller.Application.Renderer.Tests.csproj"/>
 		<Project
 			Path="tests/Application/SlideFiller.Application.Generation.Tests/SlideFiller.Application.Generation.Tests.csproj"/>
 		<Project
@@ -74,6 +80,7 @@
 		<Project Path="tests/Application/SlideFiller.Application.Updates.Tests/SlideFiller.Application.Updates.Tests.csproj"/>
 	</Folder>
 	<Folder Name="/Tests/Infrastructure/">
+		<Project Path="tests/Infrastructure/SlideFiller.Infrastructure.Renderer.Tests/SlideFiller.Infrastructure.Renderer.Tests.csproj"/>
 		<Project
 			Path="tests/Infrastructure/SlideFiller.Infrastructure.Cloud.Tests/SlideFiller.Infrastructure.Cloud.Tests.csproj"/>
 		<Project
