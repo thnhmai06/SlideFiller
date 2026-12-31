@@ -40,6 +40,7 @@ public sealed class GenerationRun : Workflow
 	private readonly Dictionary<WorkbookIdentifier, SourceGroup<Workbook>> _workbooks;
 	private readonly Dictionary<PresentationIdentifier, SourceGroup<ITemplateSample>> _templates;
 	private readonly HashSet<(string, string?, int, object)> _told = [];
+	private volatile Attempts? _attempts;
 	private ImageCache? _images;
 
 	internal GenerationRun(GenerationInput input, WorksheetServices services, ImageCacheFactory caches)
@@ -182,12 +183,13 @@ public sealed class GenerationRun : Workflow
 	/// <inheritdoc />
 	public override void LogEnded(Job job)
 	{
+		if (OfTemplate((WorksheetJob)job).Any(worksheet => !worksheet.Status.IsOver)) return;
+
 		var template = ((WorksheetJob)job).Plan.TemplateName;
 		WorksheetJob[] worksheets = [.. OfTemplate((WorksheetJob)job)];
-		if (worksheets.All(worksheet => worksheet.Status.IsOver))
-			TemplateLog((WorksheetJob)job).Write(LogLevel.Information,
-				new TemplateDone(template, worksheets.Length, worksheets.Sum(worksheet => worksheet.Warnings),
-					worksheets.Count(worksheet => worksheet.Status == Domain.Workflows.Control.Status.Failed)));
+		TemplateLog((WorksheetJob)job).Write(LogLevel.Information,
+			new TemplateDone(template, worksheets.Length, worksheets.Sum(worksheet => worksheet.Warnings),
+				worksheets.Count(worksheet => worksheet.Status == Domain.Workflows.Control.Status.Failed)));
 	}
 
 	// Tells that the template of a worksheet was read, once for each attempt at it.
@@ -206,12 +208,12 @@ public sealed class GenerationRun : Workflow
 
 	private bool UntoldOfTemplate(WorksheetJob job, object what)
 	{
-		return Untold(job.Plan.TemplateName, null, AttemptAt(job, OfTemplate(job)), what);
+		return Untold(job.Plan.TemplateName, null, AttemptAt(job, null), what);
 	}
 
 	private bool UntoldOfWorkbook(WorksheetJob job, object what)
 	{
-		return Untold(job.Plan.TemplateName, job.Plan.WorkbookName, AttemptAt(job, OfWorkbook(job)), what);
+		return Untold(job.Plan.TemplateName, job.Plan.WorkbookName, AttemptAt(job, job.Plan.WorkbookName), what);
 	}
 
 	private bool Untold(string template, string? workbook, int attempt, object what)
@@ -224,13 +226,13 @@ public sealed class GenerationRun : Workflow
 
 	private ILog TemplateLog(WorksheetJob job)
 	{
-		return Log.At("template", job.Plan.TemplateName, AttemptAt(job, OfTemplate(job)));
+		return Log.At("template", job.Plan.TemplateName, AttemptAt(job, null));
 	}
 
 	private ILog WorkbookLog(WorksheetJob job)
 	{
 		return Log.At("template", job.Plan.TemplateName)
-			.At("workbook", job.Plan.WorkbookName, AttemptAt(job, OfWorkbook(job)));
+			.At("workbook", job.Plan.WorkbookName, AttemptAt(job, job.Plan.WorkbookName));
 	}
 
 	private IEnumerable<WorksheetJob> OfTemplate(WorksheetJob job)
@@ -238,14 +240,27 @@ public sealed class GenerationRun : Workflow
 		return Jobs.Cast<WorksheetJob>().Where(other => other.Plan.TemplateName == job.Plan.TemplateName);
 	}
 
-	private IEnumerable<WorksheetJob> OfWorkbook(WorksheetJob job)
+	// The attempt at a template or a workbook is the highest one of its worksheets.
+	// Every line of the log asks for it, so it is worked out for all of them at once and kept until an attempt changes.
+	private int AttemptAt(WorksheetJob job, string? workbook)
 	{
-		return OfTemplate(job).Where(other => other.Plan.WorkbookName == job.Plan.WorkbookName);
+		var version = Version;
+		if (_attempts is not { } known || known.Version != version)
+		{
+			var highest = new Dictionary<(string, string?), int>();
+			foreach (var other in Jobs.Cast<WorksheetJob>())
+			foreach (var name in (string?[])[null, other.Plan.WorkbookName])
+			{
+				var key = (other.Plan.TemplateName, name);
+				highest[key] = Math.Max(highest.GetValueOrDefault(key), other.Attempt);
+			}
+
+			_attempts = known = new Attempts(version, highest);
+		}
+
+		// A worksheet that was deleted is not among the jobs any more.
+		return Math.Max(job.Attempt, known.Highest.GetValueOrDefault((job.Plan.TemplateName, workbook)));
 	}
 
-	// The attempt at a template or a workbook is the highest one of its worksheets.
-	private static int AttemptAt(WorksheetJob job, IEnumerable<WorksheetJob> worksheets)
-	{
-		return worksheets.Select(other => other.Attempt).Append(job.Attempt).Max();
-	}
+	private sealed record Attempts(int Version, Dictionary<(string, string?), int> Highest);
 }

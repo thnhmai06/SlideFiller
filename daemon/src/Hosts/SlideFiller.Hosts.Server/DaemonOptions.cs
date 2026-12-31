@@ -21,5 +21,5 @@ internal sealed record DaemonOptions
 	public string PipeName { get; init; } = Protocol.PipeName.Current;
 
 	/// <summary>How many events a client may fall behind before it is disconnected.</summary>
-	internal int ChannelCapacity { get; init; } = 10_000;
+	internal int ChannelCapacity { get; init; } = 100_000;
 }

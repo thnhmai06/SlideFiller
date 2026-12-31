@@ -10,7 +10,8 @@ setters of the models are `internal`: only `Runtime` writes a status, an order o
 - **`Runtime`** (singleton) is the only registry of live runs and the only thing that starts, interrupts and orders jobs.
   One lock covers the queue, the statuses and the executions, and nothing is awaited inside it. Events are published and
   changes handed to the store inside it, so their order is the order of the changes. For the same reason a publisher only
-  queues.
+  queues. A run can have 20,000 jobs, so a command on many of them works out the run once and not for each: `Change`
+  notes the run, and `TouchChanged` works out its status, warnings and place after the last job.
 - **`Job.RunAsync(ct)`** returns `null` when the work is complete or the `Problem` that stopped it. It continues from
   `State`, whoever calls it and whatever happened before. `SaveAsync(state, warnings)` stores where to go on, `Show` is
   for live progress only. `StoreAsync` stores a state without telling it, for what only matters if the process dies.
