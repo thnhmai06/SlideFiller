@@ -111,9 +111,6 @@
   .res figure:last-child {
     order: 2;
   }
-  .sheet .cty {
-    display: none;
-  }
   .sheet .pic {
     width: 32%;
   }

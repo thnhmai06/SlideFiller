@@ -25,7 +25,7 @@ const CASES = [
   ],
 ];
 const valuesOf = (i) =>
-  CASES[i][3].map((v) => (v[0] === "{" ? v.replace(/"([^"]+)"/g, (_, word) => `"${L(word)}"`) : L(v)));
+  CASES[i][3].map((v) => (v[0] === "{" ? v.replace(/: "([^"]+)"/g, (_, word) => `: "${L(word)}"`) : L(v)));
 const escape = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const nap = (ms) => new Promise((done) => setTimeout(done, ms));
 

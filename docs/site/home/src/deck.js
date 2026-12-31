@@ -77,7 +77,7 @@ export const startDeck = () => {
     });
   const names = () =>
     hits.forEach((button, d) =>
-      button.setAttribute("aria-label", `${en ? "Show" : "Xem"} ${TABS[order[d]][en ? 2 : 1]}`),
+      button.setAttribute("aria-label", `${en ? "Show" : "Xem"} ${TABS[order[d || 1]][en ? 2 : 1]}`),
     );
   const hits = [0, 1, 2].map((d) => {
     const button = el("button");
@@ -85,7 +85,8 @@ export const startDeck = () => {
     button.style.zIndex = 3 - d;
     button.onclick = () => {
       rest = performance.now() + 4000;
-      if (d) turn(d);
+      /* The front picture steps back for the one behind it. */
+      turn(d || 1);
     };
     button.onpointerenter = (e) => {
       if (e.pointerType === "mouse") {

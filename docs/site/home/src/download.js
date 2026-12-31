@@ -117,7 +117,7 @@ export const startDownload = () => {
     const size = release?.assets.find((a) => a.name === "SlideFiller-" + asset)?.size;
     $("#size").textContent = [
       "Portable",
-      release?.tag_name.replace(/^v/, ""),
+      release?.name || release?.tag_name,
       /* Decimal megabytes, as the file managers of macOS and Linux count them. */
       size && `${Math.round(size / 1e6)} MB`,
     ]
