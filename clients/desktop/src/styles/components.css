@@ -1781,21 +1781,32 @@
   position: relative;
 }
 .sg-footbar .sg-btn--primary:not([disabled])::before,
-.sg-footbar .sg-btn--primary:not([disabled])::after {
-  content: "";
+.sg-footbar__shine {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   pointer-events: none;
 }
 .sg-footbar .sg-btn--primary:not([disabled])::before {
+  content: "";
   box-shadow: 0 0 16px 2px color-mix(in srgb, var(--accent) 70%, transparent);
   animation: sg-glow 1.8s ease-in-out infinite alternate;
 }
-.sg-footbar .sg-btn--primary:not([disabled])::after {
-  background:
-    linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 45%) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat;
+.sg-footbar__shine {
+  overflow: hidden;
+}
+/* The light moves with a transform: a moving background is painted again in every frame. */
+.sg-footbar__shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 300%;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 45%) 50%, transparent 58%);
+  transform: translateX(-66.6667%);
   animation: sg-shine 2.6s ease-in-out infinite;
+}
+:disabled > .sg-footbar__shine {
+  display: none;
 }
 @keyframes sg-glow {
   from {
@@ -1805,7 +1816,7 @@
 @keyframes sg-shine {
   60%,
   to {
-    background-position: 0 0;
+    transform: none;
   }
 }
 /*
@@ -1850,15 +1861,15 @@
   .sg-footbar__beam rect {
     animation: none;
   }
-  .sg-footbar .sg-btn--primary:not([disabled])::after {
-    content: none;
+  .sg-footbar__shine {
+    display: none;
   }
   .sg-footbar__beam rect {
     stroke-dasharray: none;
   }
 }
-[data-still] .sg-footbar .sg-btn--primary::after {
-  content: none;
+[data-still] .sg-footbar__shine {
+  display: none;
 }
 [data-still] .sg-footbar__beam rect {
   stroke-dasharray: none;

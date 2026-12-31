@@ -52,6 +52,7 @@ flowchart LR
 | `preferences.rs` | The preferences and the draft on the disk |
 | `shell.rs` | Title, tray, taskbar, notifications |
 | `linux.rs`, `windows.rs` | What a system needs beyond Tauri |
+| `frames.rs` | Keeps the frames in step with the screen on Wayland |
 
 ## Tests
 
