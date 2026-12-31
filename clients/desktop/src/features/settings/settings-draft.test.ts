@@ -11,7 +11,7 @@ const settings: Settings = {
     maxBytesPerSecond: 0,
   },
   preview: { fallbackFont: "Arial", maxConcurrentPreviews: 2 },
-  update: { autoUpdate: true },
+  update: { autoUpdate: true, channel: "Stable" },
 };
 const saved = flatten(settings);
 const WORKSHEETS = "performance.maxConcurrentWorksheets";

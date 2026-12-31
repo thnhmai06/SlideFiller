@@ -304,6 +304,10 @@
   gap: 0;
   overflow: hidden;
 }
+/* The body of About scrolls by itself, so an open menu must not take the clipping (and the round corners) off the dialog. */
+.sg-dialog--about:has(.sg-dropdown.is-open) {
+  overflow: hidden;
+}
 .sg-dialog__barnote {
   flex: 1;
   min-width: 0;
@@ -508,6 +512,9 @@
   align-items: center;
   gap: var(--space-2);
 }
+.kit-upd__channel {
+  width: 150px;
+}
 .kit-upd__bar {
   width: 100%;
   margin-top: var(--space-2);
@@ -533,6 +540,9 @@
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+}
+.kit-verline .sg-pill {
+  margin-left: var(--space-2);
 }
 .kit-updwrap {
   display: flex;

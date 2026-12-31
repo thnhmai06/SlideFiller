@@ -39,6 +39,7 @@ public sealed class UpdaterTests
 	private readonly FakeSource _source = new();
 	private readonly Clock _clock = new();
 	private readonly List<UpdateState> _published = [];
+	private Action<UpdateState> _changed = _ => { };
 	private readonly ISettingProvider _settings = Substitute.For<ISettingProvider>();
 
 	/// <summary>Records what is published; automatic updates are on by default.</summary>
@@ -47,16 +48,24 @@ public sealed class UpdaterTests
 		Automatic(true);
 	}
 
-	private void Automatic(bool on)
+	private void Automatic(bool on, UpdateChannel? channel = null)
 	{
-		_settings.Current.Returns(new Setting { Update = new Setting.UpdateSetting { AutoUpdate = on } });
+		_settings.Current.Returns(new Setting
+		{
+			Update = new Setting.UpdateSetting { AutoUpdate = on, Channel = channel }
+		});
 	}
 
 	private Updater Create()
 	{
 		var events = Substitute.For<IEventPublisher>();
 		events.When(e => e.Publish(Arg.Any<Event>()))
-			.Do(call => _published.Add(((UpdateChanged)call.Arg<Event>()).Update));
+			.Do(call =>
+			{
+				var state = ((UpdateChanged)call.Arg<Event>()).Update;
+				_published.Add(state);
+				_changed(state);
+			});
 		return new Updater(_source, _settings, events, _clock, NullLogger<Updater>.Instance);
 	}
 
@@ -240,6 +249,110 @@ public sealed class UpdaterTests
 		await running;
 	}
 
+	/// <summary>Another channel is checked at once, and downloaded from only while automatic updates are on.</summary>
+	[Theory]
+	[InlineData(false, UpdateStatus.Available)]
+	[InlineData(true, UpdateStatus.RestartRequired)]
+	public async Task RunAsync_ChannelChanged_ChecksTheOtherChannel(bool automatic, UpdateStatus expected)
+	{
+		Automatic(automatic, UpdateChannel.Stable);
+		var updater = Create();
+		using var stop = new CancellationTokenSource();
+		var running = updater.RunAsync(stop.Token);
+		if (automatic) await _clock.Waiting();
+
+		_source.Check = () => Task.FromResult<Release?>(Next);
+		var done = new TaskCompletionSource();
+		_changed = state =>
+		{
+			if (state.Status == expected) done.TrySetResult();
+		};
+		Automatic(automatic, UpdateChannel.Prerelease);
+		updater.Wake();
+		await done.Task.WaitAsync(TestContext.Current.CancellationToken);
+
+		_source.Channel.Should().Be(UpdateChannel.Prerelease);
+		await stop.CancelAsync();
+		await running;
+	}
+
+	/// <summary>A check still going on for the channel before does not stand for the one of the new channel.</summary>
+	[Fact]
+	public async Task RunAsync_ChannelChangedWhileChecking_ChecksAgain()
+	{
+		Automatic(false, UpdateChannel.Prerelease);
+		var first = new TaskCompletionSource<Release?>();
+		_source.Check = () => _source.Channel == UpdateChannel.Prerelease ? first.Task : Task.FromResult<Release?>(null);
+		var updater = Create();
+		using var stop = new CancellationTokenSource();
+		var running = updater.RunAsync(stop.Token);
+		var checking = updater.CheckAsync();
+		while (_source.Checks == 0) await Task.Yield();
+
+		var done = new TaskCompletionSource();
+		_changed = state =>
+		{
+			if (state.Status == UpdateStatus.UpToDate) done.TrySetResult();
+		};
+		Automatic(false, UpdateChannel.Stable);
+		updater.Wake();
+		first.SetResult(Next);
+		await checking;
+		await done.Task.WaitAsync(TestContext.Current.CancellationToken);
+
+		_source.Channel.Should().Be(UpdateChannel.Stable);
+		updater.State.Release.Should().BeNull();
+		await stop.CancelAsync();
+		await running;
+	}
+
+	/// <summary>What an automatic check found is not downloaded once its channel is left.</summary>
+	[Fact]
+	public async Task RunAsync_ChannelChangedWhileCheckingAutomatically_DownloadsNothing()
+	{
+		Automatic(true, UpdateChannel.Prerelease);
+		var first = new TaskCompletionSource<Release?>();
+		var downloads = 0;
+		_source.Check = () => _source.Channel == UpdateChannel.Prerelease ? first.Task : Task.FromResult<Release?>(null);
+		_source.Download = _ =>
+		{
+			downloads++;
+			return Task.CompletedTask;
+		};
+		var updater = Create();
+		using var stop = new CancellationTokenSource();
+		var running = updater.RunAsync(stop.Token);
+		while (_source.Checks == 0) await Task.Yield();
+
+		Automatic(true, UpdateChannel.Stable);
+		updater.Wake();
+		first.SetResult(Next);
+		await _clock.Waiting();
+
+		downloads.Should().Be(0);
+		updater.State.Status.Should().Be(UpdateStatus.UpToDate);
+		await stop.CancelAsync();
+		await running;
+	}
+
+	/// <summary>While nobody chose a channel, the running version decides.</summary>
+	[Theory]
+	[InlineData("2.0.0", null, UpdateChannel.Stable)]
+	[InlineData("2.0.0+build-1", null, UpdateChannel.Stable)]
+	[InlineData("2.0.0-beta.3", null, UpdateChannel.Prerelease)]
+	[InlineData("2.0.0-beta.3", UpdateChannel.Stable, UpdateChannel.Stable)]
+	[InlineData("2.0.0", UpdateChannel.Prerelease, UpdateChannel.Prerelease)]
+	public async Task CheckAsync_Channel_IsTheChosenOneOrThatOfTheVersion(string version, UpdateChannel? chosen,
+		UpdateChannel expected)
+	{
+		Automatic(false, chosen);
+		_source.Version = version;
+
+		await Create().CheckAsync();
+
+		_source.Channel.Should().Be(expected);
+	}
+
 	/// <summary>Stopping ends a download that is still going on.</summary>
 	[Fact]
 	public async Task RunAsync_Stopped_CancelsTheDownload()
@@ -287,10 +400,13 @@ public sealed class UpdaterTests
 		public Func<CancellationToken, Task>? DownloadUntil { get; set; }
 		public int Checks { get; private set; }
 		public bool IsPackaged { get; set; } = true;
+		public string Version { get; set; } = "2.0.0";
 		public Release? Waiting { get; set; }
+		public UpdateChannel? Channel { get; private set; }
 
-		public Task<Release?> CheckAsync(CancellationToken cancellationToken)
+		public Task<Release?> CheckAsync(UpdateChannel channel, CancellationToken cancellationToken)
 		{
+			Channel = channel;
 			Checks++;
 			return Check();
 		}

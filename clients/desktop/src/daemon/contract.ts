@@ -133,8 +133,10 @@ export type Settings = {
     maxBytesPerSecond: number;
   };
   preview: { fallbackFont: string; maxConcurrentPreviews: number };
-  update: { autoUpdate: boolean };
+  update: { autoUpdate: boolean; channel: UpdateChannel };
 };
+/** Which releases are offered: the finished ones, or the pre-releases too. */
+export type UpdateChannel = "Stable" | "Prerelease";
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 
 export type Release = {

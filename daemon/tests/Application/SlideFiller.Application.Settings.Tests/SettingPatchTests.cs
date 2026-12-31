@@ -73,7 +73,7 @@ public sealed class SettingPatchTests
 				MaxBytesPerSecond = 5
 			},
 			Performance = new SettingPatch.PerformancePatch { MaxConcurrentWorksheets = 6 },
-			Update = new SettingPatch.UpdatePatch { AutoUpdate = false }
+			Update = new SettingPatch.UpdatePatch { AutoUpdate = false, Channel = UpdateChannel.Prerelease }
 		});
 
 		result.Value.Should().Be(new Setting
@@ -89,7 +89,7 @@ public sealed class SettingPatchTests
 				MaxBytesPerSecond = 5
 			},
 			Performance = new Setting.PerformanceSetting { MaxConcurrentWorksheets = 6 },
-			Update = new Setting.UpdateSetting { AutoUpdate = false }
+			Update = new Setting.UpdateSetting { AutoUpdate = false, Channel = UpdateChannel.Prerelease }
 		});
 	}
 

@@ -28,6 +28,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Selected: Story = {};
 export const Empty: Story = { args: { value: "" } };
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("button")).toBeDisabled();
+  },
+};
 
 export const Keyboard: Story = {
   play: async ({ canvasElement }) => {
@@ -49,5 +55,27 @@ export const Dark: Story = {
 
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button"));
+  },
+};
+
+/** The menu comes into view when it opens, and then leaves the scrolling to the user. */
+export const InScrollingBox: Story = {
+  decorators: [
+    (Story) => (
+      <div data-testid="box" style={{ height: 120, overflow: "auto" }}>
+        <div style={{ height: 80 }} />
+        <Story />
+        <div style={{ height: 300 }} />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvas.getByTestId("box");
+    await userEvent.click(canvas.getByRole("button"));
+    await waitFor(() => expect(box.scrollTop).toBeGreaterThan(0));
+    box.scrollTop = 0;
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(box.scrollTop).toBe(0);
   },
 };

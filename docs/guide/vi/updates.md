@@ -21,6 +21,17 @@ Khung cập nhật trong **Giới thiệu** cho biết tình hình hiện tại,
 | **Khởi động lại để áp dụng** | **Khởi động lại** |
 | **Chưa kiểm tra được bản cập nhật**, **Chưa tải được bản cập nhật** | **Thử lại** |
 
+## Kênh cập nhật {#update-channel}
+
+Chọn kênh trong danh sách trên thẻ cập nhật ở **Giới thiệu**:
+
+- **Ổn định** chỉ nhận bản ổn định.
+- **Thử nghiệm** nhận cả bản ổn định và bản thử nghiệm. Bản thử nghiệm ra sớm hơn nhưng có thể còn lỗi.
+
+Khi bạn chưa chọn, kênh theo phiên bản đang chạy: **Thử nghiệm** nếu đó là bản thử nghiệm, còn lại là **Ổn định**. Đổi kênh thì ứng dụng kiểm tra cập nhật ngay. Chuyển về **Ổn định** không bao giờ cài phiên bản cũ hơn: bản thử nghiệm đang dùng được giữ đến khi có bản ổn định mới hơn.
+
+Không đổi được kênh khi bản cập nhật đang tải hoặc đang chờ khởi động lại.
+
 ## Cập nhật thủ công {#manual-updates}
 
 Tắt **Tự động cập nhật** trong **Giới thiệu**. Bạn vẫn bấm **Kiểm tra** ở đó được và tải phiên bản mới khi nào tiện.
@@ -31,7 +42,7 @@ Bản cập nhật lấy từ GitHub Releases. Nếu ứng dụng không kết n
 
 ## Các phần khác của Giới thiệu {#other-parts-of-about}
 
-- **Phiên bản hiện tại** là thông tin cần nêu khi bạn nhờ trợ giúp.
+- **Phiên bản hiện tại** là thông tin cần nêu khi bạn nhờ trợ giúp. Nhãn bên cạnh cho biết đó là bản **Ổn định** hay **Thử nghiệm**.
 - **Thư mục** và **Tệp nhật ký** cho biết ứng dụng lưu dữ liệu ở đâu. Bấm vào đường dẫn để sao chép, hoặc **Hiện** để tới đó.
 - **Báo lỗi** mở một báo cáo mới trên GitHub, đã điền sẵn phiên bản và hệ điều hành của bạn. Xem [Báo lỗi](faq.md#bug-reports).
 - **Giới thiệu**, **Tài liệu** và **Mã nguồn** mở trang tương ứng trong trình duyệt. Dòng bản quyền ở cuối mở giấy phép.

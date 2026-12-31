@@ -19,6 +19,8 @@ export const about = {
   lastCheck: (at: string) => `Last checked: ${at}`,
   autoUpdate: "Update automatically",
   autoNote: "Download and update automatically when a new version is available.",
+  channel: "Update channel",
+  channels: { Stable: "Stable", Prerelease: "Pre-release" },
   checking: "Checking for updates…",
   checkingNote: "Connecting to GitHub Releases.",
   checkFailed: "Couldn't check for updates",
