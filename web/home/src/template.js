@@ -1,21 +1,21 @@
 /* Enough of Mustache for the example of one column, and a check of its tags. No DOM here. */
 
 /* Tags, or braces that never close. A comment may hold single braces. The blanks around a name are cut off after, as
-   several ways to divide them would make braces that never close take very long. */
+   several ways to divide them would make braces that never close take very long. Only a comment goes over a line break. */
 const NOTE = String.raw`\s*!(?:[^{}]|\{(?!\{)|\}(?!\}))*`;
 const TAG = new RegExp(
-  String.raw`(\{\{\{${NOTE}\}\}\}|\{\{${NOTE}\}\})|\{\{\{([^{}]*)\}\}\}|\{\{([^{}]*)\}\}|(?!\{+[^{}]*\}\})\{{2,}|\}{2,}`,
+  String.raw`(\{\{\{${NOTE}\}\}\}|\{\{${NOTE}\}\})|\{\{\{([^{}\r\n]*)\}\}\}|\{\{([^{}\r\n]*)\}\}|(?!\{+[^{}\r\n]*\}\})\{{2,}|\}{2,}`,
   "g",
 );
 
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-/** Fills the values and shows or hides the blocks of a column. `person` is the name of the column already bound. */
+/** Fills the values and shows or hides the blocks of a column. The tags of any other name stay as written. `person` is the name of the column already bound. */
 export const render = (template, cell, column, person) => {
   const { parts, unpaired } = parse(template);
   if (unpaired) return template;
   const valueOf = (name) => {
-    if (name === ".") return blocks.at(-1)?.value ?? "";
+    if (name === ".") return blocks.length ? blocks.at(-1).value : "";
     return same(name, column) ? cell : same(name, person) ? "Laura Bennett" : undefined;
   };
   const blocks = [];
@@ -26,10 +26,12 @@ export const render = (template, cell, column, person) => {
     if (shown) out += template.slice(from, start);
     from = to;
     if (kind === "#" || kind === "^") {
-      const value = valueOf(name) ?? "";
-      blocks.push({ value, shown: (kind === "#") === !!value.trim() });
-    } else if (kind === "/") blocks.pop();
-    else if (shown && kind !== "!") out += (name ? valueOf(name) : undefined) ?? all;
+      const value = valueOf(name);
+      blocks.push({ value, shown: value === undefined || (kind === "#") === !!value.trim() });
+      if (shown && value === undefined) out += all;
+    } else if (kind === "/") {
+      if (blocks.pop().value === undefined && shown) out += all;
+    } else if (shown && kind !== "!") out += (name ? valueOf(name) : undefined) ?? all;
   }
   return out + template.slice(from);
 };
