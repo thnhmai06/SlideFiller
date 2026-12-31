@@ -203,12 +203,12 @@ for (const language of ["en", "vi"] as const)
       shots.use({ language, theme });
 
       shots("film", async ({ app, daemon, files }) => {
-        shots.setTimeout(400_000);
+        shots.setTimeout(600_000);
         const on = screen(app, files, language);
         const hand = new Hand(app);
         await on.open();
         // Slow enough for the run to be seen at work.
-        await daemon.ask("settings.update", { network: { maxBytesPerSecond: 3_000_000 / PACE } });
+        await daemon.ask("settings.update", { network: { maxBytesPerSecond: 5_500_000 / PACE } });
         await hand.show();
         const camera = await startCamera(app);
         await hand.rest(300);

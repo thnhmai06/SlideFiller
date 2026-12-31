@@ -99,7 +99,10 @@ export class Hand {
 
   /** Scrolls the page, or the box that `target` is, by `distance` pixels. */
   async roll(target: Locator, distance: number, what: "page" | "box" = "box") {
-    const scroller = await target.evaluateHandle((node, what) => (what === "page" ? node.closest(".kit-page") : node), what);
+    const scroller = await target.evaluateHandle(
+      (node, what) => (what === "page" ? node.closest(".kit-page") : node),
+      what,
+    );
     const from = await scroller.evaluate((node) => node?.scrollTop);
     // The footer and the top bar never move.
     if (from === undefined) return;

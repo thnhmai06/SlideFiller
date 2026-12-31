@@ -7,7 +7,7 @@ import type { Page } from "../../../clients/desktop/e2e/test";
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
 /** The browser films fewer frames than the film shows. So the hand and the app move this many times slower, and the film faster. */
-export const PACE = 2;
+export const PACE = 4;
 
 /** Films the window. The browser sends a frame only when something changed, so every frame carries its own duration. */
 export async function startCamera(page: Page) {
@@ -37,7 +37,7 @@ export async function startCamera(page: Page) {
       mkdirSync(join(path, ".."), { recursive: true });
       writeFileSync(join(folder, "frames.txt"), `${list.join("\n")}\nfile '${file(taken.length - 1)}'\n`);
       const encode =
-        "-c:v libx264 -preset slow -crf 21 -tune animation -pix_fmt yuv420p -movflags +faststart -an".split(" ");
+        "-c:v libx264 -preset medium -crf 21 -tune animation -pix_fmt yuv420p -movflags +faststart -an".split(" ");
       const input = ["-f", "concat", "-i", join(folder, "frames.txt")];
       const filter = `fps=60,scale=${(height * WIDTH) / HEIGHT}:${height}:out_range=tv:out_color_matrix=bt709`;
       const colors = "-colorspace bt709 -color_primaries bt709 -color_trc bt709".split(" ");
