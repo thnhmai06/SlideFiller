@@ -29,8 +29,8 @@ Nếu bạn lưu mẫu trong PowerPoint khi ứng dụng đang mở, ứng dụn
 Ở đây chỉ một slide được chép. Muốn dùng thêm slide khác của file, hãy [thêm file đó lần nữa](run.md#list-of-template-slides). Có ba cách chọn slide:
 
 - Bấm vào slide trên dải hình. Lăn chuột để cuộn dải này sang ngang.
-- Gõ số thứ tự ở **Chọn slide làm mẫu** rồi nhấn <kbd>Enter</kbd>.
-- Bấm **Chọn làm mẫu** trong cửa sổ xem trước.
+- Gõ số thứ tự ở **Chọn slide làm mẫu** rồi nhấn <kbd>Enter</kbd>, hoặc dùng hai mũi tên bên cạnh để sang slide trước, slide sau.
+- Bấm **Dùng** trong cửa sổ xem trước.
 
 Slide đã có ở một slide mẫu khác của lượt chạy được ghi **đang sử dụng** và không chọn được.
 
@@ -46,10 +46,12 @@ Bấm **Xem trước**, hoặc bấm thêm lần nữa vào slide đang chọn.
 
 | Thành phần | Chức năng | Phím |
 |---|---|---|
-| Hình slide | Lăn chuột hoặc chụm hai ngón để phóng quanh con trỏ; kéo để di chuyển; bấm đúp để lên 200% rồi về lại. Bấm vào ảnh để xem tên | |
-| **Thu nhỏ**, **Phóng to** | Mỗi nấc 25%, từ nguyên slide (100%) đến 400% | <kbd>-</kbd>, <kbd>+</kbd> |
-| Số phần trăm | Mở các mức **Vừa khung**, 150%, 200%, 300% và 400% | <kbd>0</kbd> là vừa khung |
-| **Chọn làm mẫu** | Dùng slide này để chép. Nút ghi **Đang dùng làm mẫu** khi slide đã được chọn, hoặc **đang sử dụng** khi slide mẫu khác của lượt chạy đã dùng nó | |
+| Hình slide | Lăn chuột (mỗi nấc 25%) hoặc chụm hai ngón để phóng quanh con trỏ; kéo để di chuyển; bấm đúp để lên 200% rồi về lại. Rê chuột vào ảnh để xem tên | |
+| **Thu nhỏ**, **Phóng to** | Mỗi nấc 25%, từ 50% đến 400%. Ở 100%, nguyên slide vừa khung | <kbd>-</kbd>, <kbd>+</kbd> |
+| Thanh trượt, số phần trăm | Chọn số nguyên bất kỳ từ 50% đến 400%: kéo thanh trượt, hoặc gõ số rồi nhấn Enter | |
+| **Vừa khung** | Hiện lại nguyên slide | <kbd>0</kbd> |
+| **Lưu** | Lưu hình của slide này thành tệp PNG | |
+| **Dùng** | Dùng slide này để chép. Nút ghi **Đang dùng** khi slide đã được chọn, hoặc **đang sử dụng** khi slide mẫu khác của lượt chạy đã dùng nó | |
 | **Slide trước**, **Slide sau**, ô số | Chuyển sang slide khác mà không chọn nó | <kbd>←</kbd>, <kbd>→</kbd> |
 | **Placeholder văn bản** | Các placeholder tìm thấy trên slide này | |
 | **Shape hình ảnh** | Các ảnh tìm thấy trên slide này. Rê chuột vào tên để thấy vị trí của ảnh | |

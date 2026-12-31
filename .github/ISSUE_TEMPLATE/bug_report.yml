@@ -1,4 +1,4 @@
-# The app opens this file by its name and fills in "version" and "system" by their ids: renaming one breaks "Report a bug"
+# The app opens this file by its name and fills in "version" and "system" by their ids: renaming one breaks "Report an issue"
 # in every version that is out.
 name: Bug report / Báo lỗi
 description: Something in SlideFiller does not work. / SlideFiller hoạt động không đúng.

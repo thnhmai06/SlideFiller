@@ -21,7 +21,7 @@ Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách 
 | Thành phần | Chức năng |
 |---|---|
 | **Cột chứa ảnh** | Các cột có link hoặc đường dẫn. Cột đầu tiên có ảnh dùng được sẽ được chọn. Ô này dùng giống [ô của văn bản](placeholders.md#columns-of-a-placeholder) |
-| **Ảnh thay thế** | Ảnh trên máy cho những hàng không có ảnh dùng được, ví dụ hình bóng người màu xám. Gõ đường dẫn hoặc bấm **Chọn ảnh** |
+| **Ảnh thay thế** | Ảnh trên máy cho những hàng không có ảnh dùng được, ví dụ hình bóng người màu xám. Gõ đường dẫn hoặc bấm **Chọn** |
 | **Bỏ ảnh** | Bỏ ảnh thay thế |
 | **Xóa tất cả** | Xóa các cột và ảnh thay thế của shape này |
 

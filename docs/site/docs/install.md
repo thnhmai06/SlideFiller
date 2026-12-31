@@ -66,7 +66,7 @@ Settings, runs, logs and what you have entered in **New** are in a folder that g
 
 To move SlideFiller to another folder, a USB drive or another computer, quit it and move the app together with this folder. A run or draft finds its workbooks and templates only if they are at the same paths there. The folder can hold passwords in readable form, so do not pass it on.
 
-If SlideFiller says that it cannot save here, it cannot write beside itself. Move it to one of your own folders and open it from there.
+If SlideFiller says that it cannot save in its current location, it cannot write beside itself. Move it to one of your own folders and open it from there.
 
 Versions up to 2.0.0-beta.1 kept their data in your user account: `%LOCALAPPDATA%\SlideFiller` on Windows, `~/Library/Application Support/SlideFiller` on macOS and `~/.local/share/SlideFiller` on Linux. Newer versions do not take it over.
 

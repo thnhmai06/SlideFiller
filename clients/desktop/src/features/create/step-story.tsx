@@ -1,6 +1,6 @@
 import { type ComponentType, useEffect, useState } from "react";
 import type { SlideSummary } from "@/daemon/contract";
-import type { Renderer, RendererListener } from "@/platform/platform";
+import type { Files, Renderer, RendererListener } from "@/platform/platform";
 import type { Language } from "@/services/preferences";
 import { withServices } from "@/services/story-services";
 import { type Box, isReading, usable } from "./draft";
@@ -27,6 +27,7 @@ type Options = {
   draws?: "pictures" | "nothing";
   /** Hears of each renderer that is started. */
   onStart?: () => void;
+  savePreview?: Files["savePreview"];
 };
 
 const picture = (slide: number) =>
@@ -60,12 +61,14 @@ export function stepServices({
   fails,
   draws,
   onStart,
+  savePreview,
 }: Options = {}) {
   const decorator = withServices({
     language,
     files: {
       modified: async (paths) => paths.map(() => 1),
       pick: async ({ extensions }) => [extensions.includes("png") ? "/home/user/khung.png" : "/home/user/Mau.pptx"],
+      ...(savePreview && { savePreview }),
       ...(draws && { renderer: fakeRenderer(draws, onStart) }),
     },
     replies: {

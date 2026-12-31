@@ -58,6 +58,8 @@ export interface Files {
   renderer(path: string, listener: RendererListener): Renderer;
   /** The address at which the page can show a picture of a renderer. */
   previewUrl(path: string): string;
+  /** Asks where to put a copy of a picture of a renderer, and makes it. `false`: no place was chosen. */
+  savePreview(preview: string, name: string): Promise<boolean>;
   /** Reads a log from a byte on. `end` is the byte to go on from; a line that is not finished yet is left for then. */
   readLog(path: string, from: number): Promise<{ text: string; end: number }>;
   /** Tells when files are dragged over the window and dropped. Returns what stops it. */

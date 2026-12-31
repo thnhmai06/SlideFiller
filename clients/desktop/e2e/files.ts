@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import type { Page } from "@playwright/test";
 import { startRenderer } from "./daemon";
@@ -20,7 +20,7 @@ export class TestFiles {
     mkdirSync(this.documents);
   }
 
-  /** Answers the next dialog: paths for `pick`, a path for `pickFolder` and `exportLogs`. Without one it is closed. */
+  /** Answers the next dialog: paths for `pick`, a path for `pickFolder`, `exportLogs` and `savePreview`. Without one it is closed. */
   next(answer: string | string[]): void {
     this.answers.push(answer);
   }
@@ -66,6 +66,14 @@ export class TestFiles {
     pickFolder: () => this.answers.shift() ?? null,
     // Packing is tested in Rust.
     exportLogs: () => this.answers.shift() ?? null,
+    // The Rust command refuses the same files.
+    savePreview: (preview: string) => {
+      if (!this.inside("Previews", preview)) throw new Error("not a preview");
+      const target = this.answers.shift();
+      if (typeof target !== "string") return false;
+      copyFileSync(preview, target);
+      return true;
+    },
     modified: (paths: string[]) =>
       paths.map((path) => {
         const file = statSync(path, { throwIfNoEntry: false });

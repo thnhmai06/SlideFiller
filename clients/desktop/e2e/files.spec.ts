@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "./test";
 
@@ -27,6 +27,22 @@ test("shows a picture of a renderer, and no other file", async ({ app, daemon })
   );
 
   expect(statuses).toEqual([200, 403]);
+});
+
+test("saves a picture of a renderer, and no other file", async ({ app, files, daemon }) => {
+  const previews = join(daemon.folder, "Previews", "a");
+  mkdirSync(previews, { recursive: true });
+  const preview = join(previews, "1.png");
+  writeFileSync(preview, "png");
+  const target = join(files.documents, "copy.png");
+  const save = (path: string) =>
+    app.evaluate((path) => window.testPlatform.files.savePreview(path, "copy.png").catch(() => "refused"), path);
+
+  expect(await save(preview)).toBe(false);
+  files.next(target);
+  expect(await save(preview)).toBe(true);
+  expect(readFileSync(target, "utf8")).toBe("png");
+  expect(await save(join(daemon.folder, "Settings", "UserSettings.json"))).toBe("refused");
 });
 
 test("reads a log to its last whole line and tells when a file changed", async ({ app, daemon }) => {

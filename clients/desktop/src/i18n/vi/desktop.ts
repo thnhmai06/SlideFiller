@@ -31,9 +31,9 @@ export const desktop: Words["desktop"] = {
     restarting: "Ứng dụng sẽ tự khởi động lại sau giây lát.",
   },
   refused: {
-    title: "SlideFiller không lưu được ở đây",
-    why: "Cài đặt ứng dụng và thông tin lượt chạy được lưu bên cạnh ứng dụng, nhưng không lưu được tại đó:",
-    remedy: "Hãy chuyển SlideFiller sang một thư mục khác mà bạn có quyền ghi, rồi mở lại từ đó.",
+    title: "SlideFiller không lưu được ở vị trí hiện tại",
+    why: "Không thể lưu được dữ liệu ứng dụng tại:",
+    remedy: "Chuyển SlideFiller sang nơi mà bạn có quyền ghi, rồi mở lại từ đó.",
     quit: "Thoát",
   },
 };

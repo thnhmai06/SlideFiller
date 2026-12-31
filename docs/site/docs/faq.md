@@ -40,4 +40,4 @@ In a folder beside the app. **Settings > Diagnostics** shows and opens it. See a
 
 ## Bug reports
 
-Open **About** and click **Report a bug**. Write what you did, what you expected and what happened. The [exported logs](settings.md#diagnostics) help, and so does a small template and workbook that show the problem. For a problem with how the app looks, add a screenshot. Reports are public, so remove personal data first.
+Open **About** and click **Report an issue**. Write what you did, what you expected and what happened. The [exported logs](settings.md#diagnostics) help, and so does a small template and workbook that show the problem. For a problem with how the app looks, add a screenshot. Reports are public, so remove personal data first.

@@ -31,9 +31,9 @@ export const desktop = {
     restarting: "The app will restart by itself in a moment.",
   },
   refused: {
-    title: "SlideFiller cannot save here",
-    why: "Your settings and runs are kept beside the app, but this folder cannot be used:",
-    remedy: "Move SlideFiller to another folder that you can write to, then open it again from there.",
+    title: "SlideFiller cannot save in its current location",
+    why: "The app's data cannot be saved in:",
+    remedy: "Move SlideFiller to a place that you can write to, then open it again from there.",
     quit: "Quit",
   },
 };

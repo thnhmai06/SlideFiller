@@ -21,7 +21,7 @@ A picture can be a JPEG, PNG, WebP, TIFF, AVIF, BMP or HEIC file, such as a phot
 | Part | What it does |
 |---|---|
 | **Picture column** | The columns with the links or paths. The first one with a usable picture wins. The box works like [the one for text](placeholders.md#columns-of-a-placeholder) |
-| **Alternative picture** | A picture on your computer for rows where no column gives a usable one, for example a grey silhouette. Type its path or click **Choose picture** |
+| **Alternative picture** | A picture on your computer for rows where no column gives a usable one, for example a grey silhouette. Type its path or click **Choose** |
 | **Remove picture** | Takes the alternative picture away |
 | **Clear all** | Removes the columns and the alternative picture of this shape |
 

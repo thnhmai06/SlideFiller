@@ -29,8 +29,8 @@ If you save the template in PowerPoint while the app is open, it is read again b
 One slide is copied here. To use another slide of the file as well, [add the file again](run.md#list-of-template-slides). There are three ways to choose the slide:
 
 - Click it in the strip. Turn the mouse wheel to scroll the strip sideways.
-- Type its number under **Choose the template slide** and press <kbd>Enter</kbd>.
-- Click **Use as template** in the preview.
+- Type its number under **Choose the template slide** and press <kbd>Enter</kbd>, or go to the slide before or after with the arrows beside it.
+- Click **Use** in the preview.
 
 A slide that another template slide of the run has is marked **in use** and cannot be chosen.
 
@@ -46,10 +46,12 @@ Click **Preview**, or click the chosen slide once more.
 
 | Part | What it does | Keys |
 |---|---|---|
-| Slide | Turn the wheel or pinch to zoom around the pointer, drag to move it, double-click for 200% and back. Click a picture to see its name | |
-| **Zoom out**, **Zoom in** | Steps of 25%, from the whole slide (100%) to 400% | <kbd>-</kbd>, <kbd>+</kbd> |
-| Percentage | Opens the choices **Fit**, 150%, 200%, 300% and 400% | <kbd>0</kbd> fits |
-| **Use as template** | Makes this the slide to copy. It reads **In use** when it already is, or when another template slide of the run has it | |
+| Slide | Turn the wheel (25% a notch) or pinch to zoom around the pointer, drag to move it, double-click for 200% and back. Point at a picture to see its name | |
+| **Zoom out**, **Zoom in** | Steps of 25%, from 50% to 400%. At 100% the whole slide fits | <kbd>-</kbd>, <kbd>+</kbd> |
+| Slider, percentage | Any whole percent from 50% to 400%: drag the slider, or type a number and press Enter | |
+| **Fit** | Shows the whole slide again | <kbd>0</kbd> |
+| **Save** | Saves the picture of this slide as a PNG file | |
+| **Use** | Makes this the slide to copy. It reads **In use** when it already is, or when another template slide of the run has it | |
 | **Previous slide**, **Next slide**, number | Goes to another slide without choosing it | <kbd>←</kbd>, <kbd>→</kbd> |
 | **Text placeholders** | The placeholders found on this slide | |
 | **Picture shapes** | The pictures found on it. Point at a name to see where it is | |

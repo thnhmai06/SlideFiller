@@ -1,19 +1,32 @@
 /** 1 is the whole slide in its frame. */
 export const FIT = 1;
+export const MIN_ZOOM = 0.5;
 export const MAX_ZOOM = 4;
-export const ZOOM_CHOICES = [FIT, 1.5, 2, 3, MAX_ZOOM];
 
 export type Box = { left: number; top: number; width: number; height: number };
 
-export const clampZoom = (zoom: number) => Math.min(MAX_ZOOM, Math.max(FIT, zoom));
+export const clampZoom = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 
 /** One press of a button or key: 25 % of the fitted slide. */
 export const stepZoom = (zoom: number, steps: number) => clampZoom(Math.round((zoom + steps * 0.25) * 100) / 100);
 
-/** How much one turn of the wheel, or one pinch (which browsers send with Ctrl), scales the slide. */
-export function wheelFactor({ deltaY, deltaMode, ctrlKey }: Pick<WheelEvent, "deltaY" | "deltaMode" | "ctrlKey">) {
+/** The least a mouse sends for one notch: 40 in WebKitGTK, 100 or more elsewhere. A touchpad sends less, many times. */
+const NOTCH = 30;
+
+/**
+ * The zoom after a wheel event: 25 % for each notch, while a pinch, which browsers send as small turns with Ctrl, scales
+ * freely. `turned` is what a touchpad has gathered towards the next notch.
+ */
+export function turnZoom(
+  zoom: number,
+  turned: number,
+  { deltaY, deltaMode, ctrlKey }: Pick<WheelEvent, "deltaY" | "deltaMode" | "ctrlKey">,
+): { zoom: number; turned: number } {
   const pixels = deltaMode === 1 ? deltaY * 16 : deltaY;
-  return Math.exp(-Math.max(-0.25, Math.min(0.25, pixels * (ctrlKey ? 0.01 : 0.002))));
+  if (ctrlKey && Math.abs(pixels) < NOTCH) return { zoom: clampZoom(zoom * Math.exp(-pixels * 0.01)), turned: 0 };
+  const gathered = pixels * turned < 0 ? pixels : turned + pixels;
+  if (Math.abs(gathered) < NOTCH) return { zoom, turned: gathered };
+  return { zoom: stepZoom(zoom, gathered < 0 ? 1 : -1), turned: 0 };
 }
 
 /** Where one side begins: centred while it fits, else with no gap at either end, as far as a view can scroll. */

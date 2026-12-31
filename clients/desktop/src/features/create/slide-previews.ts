@@ -277,8 +277,8 @@ function previewsOf(services: Services, draft: DraftStore): SlidePreviews {
 }
 
 /**
- * The picture of a slide of a template of `total` slides, asked for while `seen`: its address once it is there, and
- * whether there is none. `open`: the slide is in the preview dialog.
+ * The picture of a slide of a template of `total` slides, asked for while `seen`: its address once it is there,
+ * whether there is none, and its file. `open`: the slide is in the preview dialog.
  */
 export function useSlidePreview(
   { path, modified }: Deck,
@@ -286,7 +286,7 @@ export function useSlidePreview(
   slide: number,
   seen: boolean,
   open = false,
-): [url: string | undefined, failed: boolean] {
+): [url: string | undefined, failed: boolean, file: string | null | undefined] {
   const services = useServices();
   const previews = previewsOf(services, useDraft());
   useEffect(
@@ -297,7 +297,7 @@ export function useSlidePreview(
     (listener) => previews.subscribe({ path, modified }, listener),
     () => previews.picture({ path, modified }, slide),
   );
-  return [file ? services.files.previewUrl(file) : undefined, file === null];
+  return [file ? services.files.previewUrl(file) : undefined, file === null, file];
 }
 
 /** Whether an element is in view, also partly: give the first to the element. */

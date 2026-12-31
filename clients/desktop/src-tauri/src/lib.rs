@@ -113,6 +113,7 @@ pub fn run() {
             files::pick_files,
             files::pick_folder,
             files::export_logs,
+            files::save_preview,
             files::files_modified,
             files::open_file,
             files::reveal,

@@ -40,7 +40,7 @@ export const NewRule: Story = {
     await userEvent.type(canvas.getByRole("combobox", { name: "Picture columns for Khung ảnh" }), "Ảnh{Enter}");
     await expect(await canvas.findByText("Crop methods")).toBeVisible();
 
-    await userEvent.click(canvas.getByRole("button", { name: "Choose picture" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Choose" }));
     await expect(canvas.getByRole("textbox", { name: "Alternative picture path for Khung ảnh" })).toHaveValue(
       "/home/user/khung.png",
     );

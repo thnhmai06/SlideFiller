@@ -6,6 +6,11 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Added
 
+- The About window has buttons for GitHub Sponsors and Ko-fi, and links to the user guide and the
+  [About page](https://thnhmai06.github.io/SlideFiller/about/).
+- The slide preview zooms to any whole percent from 50% to 400%, by a slider or by typing it. A notch of the wheel is
+  25%.
+- **Save** in the slide preview saves the picture of the slide as a PNG file.
 - **Settings > Diagnostics > Export logs** saves the logs of the app and of every run in one file, to attach to a bug report.
 - SlideFiller has a [home page](https://thnhmai06.github.io/SlideFiller/), with a download page for every system. The user
   guide moved under it, to `/docs/`, and its old addresses lead there.
@@ -28,7 +33,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - After **Run** is clicked, nothing above it can be changed until the run has started or was refused. Sections still open
   and close, and previews can still be looked at.
 - **User guide** in the app opens the guide itself, at its new address.
-- **Report a bug** opens a form with your version and system filled in.
+- **Report an issue**, before **Report a bug**, opens a form with your version and system filled in.
 - **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays
   on if you changed a setting under **Appearance** in an earlier version.
 - **Add template file** lists the template files of the run that still have a free slide, so using another slide needs no file dialog.
@@ -36,17 +41,13 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - Each preview appears as soon as it is drawn, not when all are done, and only the slides you are looking at and the ones next
   to them are drawn. **Slides drawn at once** in **Settings > Preview** sets how many at a time, 2 by default.
 - A slide that cannot be drawn says *No preview*.
-- The preview zooms from the whole slide up to 400%, also by pinching and double-clicking, and the percentage lists
-  ready-made levels.
+- The preview also zooms by pinching and double-clicking.
 - When the network is lost, the slides made so far are saved at once, before the run waits for the network.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
 
-### Removed
-
-- The **Save** button of the preview, which saved the picture of a slide.
-
 ### Fixed
 
+- In a low window, the parts of New that scroll away no longer show above the pinned headings.
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
   from Homebrew was installed.
 - The log of the app no longer has the link of a Google Drive picture that could not be opened.

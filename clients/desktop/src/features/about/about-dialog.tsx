@@ -4,13 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { LogoAnimation } from "@/components/ui/logo-animation";
+import { ABOUT_PAGE, guideOf } from "@/lib/addresses";
 import { formatDayOfRelease } from "@/lib/format";
-import { useMirror, useServices, useWords } from "@/services/services";
+import { useMirror, usePreferences, useServices, useWords } from "@/services/services";
 import { UpdateCard } from "./update-card";
 
 const NAME = "SlideFiller";
 const REPOSITORY = "https://github.com/thnhmai06/SlideFiller";
 const SPONSOR = "https://github.com/sponsors/thnhmai06";
+const KOFI = "https://ko-fi.com/thnhmai06";
+const WAYS = [
+  { name: "GitHub Sponsors", icon: "github", address: SPONSOR },
+  { name: "Ko-fi", icon: "kofi", address: KOFI },
+] as const;
 const AUTHOR = { name: "Mai Thành", login: "thnhmai06" };
 const CREDITS = [
   { role: "creator", people: [AUTHOR] },
@@ -31,6 +37,7 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
   const words = useWords();
   const text = words.about;
   const { shell, machine } = useServices();
+  const language = usePreferences((preferences) => preferences.language);
   const info = useMirror((mirror) => mirror.info);
   // The names are those of the template and of the ids in it.
   const report = new URLSearchParams({
@@ -73,10 +80,11 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
             </Page>
           </span>
           <div className="kit-links">
-            <Page address={SPONSOR}>{text.support}</Page>
+            <Page address={ABOUT_PAGE}>{text.about}</Page>
             <Page address={`${REPOSITORY}/issues/new?${report}`}>{text.bug}</Page>
+            <Page address={guideOf(language)}>{text.documentation}</Page>
             <Page address={REPOSITORY}>{text.source}</Page>
-            <Page address={`${REPOSITORY}/blob/main/LICENSE`}>{text.licence}</Page>
+            <Page address={SPONSOR}>{text.support}</Page>
           </div>
         </div>
 
@@ -103,7 +111,15 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
                 </p>
               ))}
               <span className="kit-sup__sig">- {text.signature} -</span>
-              <span className="kit-sup__hint">{text.supportHint}</span>
+              <span className="kit-sup__ways">
+                {WAYS.map(({ name, icon, address }) => (
+                  <Page key={name} className="sg-btn sg-btn--primary sg-btn--sm" address={address}>
+                    <Icon name={icon} size={16} />
+                    {name}
+                    <Icon name="open" size={14} />
+                  </Page>
+                ))}
+              </span>
             </span>
             <button
               type="button"
@@ -112,7 +128,7 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
               title={text.heart}
               onClick={() => void shell.openPage(SPONSOR)}
             >
-              <Icon name="heart-filled" size={130} />
+              <Icon name="heart-filled" size={160} />
             </button>
           </div>
         </div>
@@ -143,7 +159,9 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
         </div>
 
         <div className="kit-about__foot">
-          © {new Date().getFullYear()} {AUTHOR.name}
+          <Page address={`${REPOSITORY}/blob/main/LICENSE`}>
+            © {new Date().getFullYear()} {AUTHOR.name}
+          </Page>
         </div>
       </div>
     </Dialog>

@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { keptColors } from "@/components/ui/story-setup";
 import { StepHost, slide, stepServices } from "./step-story";
 import { TemplateStep } from "./template-step";
 
 const some = stepServices();
 const renderers = { started: 0 };
-const drawing = stepServices({ draws: "pictures", onStart: () => renderers.started++ });
+const savePreview = fn(async (_preview: string, _name: string) => true);
+const drawing = stepServices({ draws: "pictures", onStart: () => renderers.started++, savePreview });
 const broken = stepServices({ draws: "nothing" });
 const vietnamese = stepServices({ language: "vi" });
 const many = stepServices({ draws: "pictures", slides: Array.from({ length: 300 }, (_, index) => slide(index + 1)) });
@@ -35,6 +36,12 @@ export const TakenSlide: Story = {
     await userEvent.type(number, "1{Enter}");
     await expect(canvas.getByRole("alert")).toHaveTextContent("Slide 01 is in use.");
     await expect(canvas.getByRole("button", { name: /Slide 2/ })).toHaveAttribute("aria-pressed", "true");
+
+    // The arrows pass over the slide of the other box.
+    await expect(canvas.getByRole("button", { name: "Previous slide" })).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Next slide" }));
+    await expect(canvas.getByRole("button", { name: /Slide 3/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("button", { name: "Next slide" })).toHaveAttribute("aria-disabled", "true");
   },
 };
 
@@ -62,17 +69,21 @@ export const Preview: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole("button", { name: "Preview" }));
     const dialog = within(await canvas.findByRole("dialog", { name: "Preview" }));
-    await expect(dialog.getByRole("button", { name: "In use" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "In use" })).toHaveAttribute("aria-disabled", "true");
 
     await userEvent.click(dialog.getByRole("button", { name: "Next slide" }));
-    await userEvent.click(dialog.getByRole("button", { name: "Use as template" }));
-    await expect(dialog.getByRole("button", { name: "In use" })).toBeDisabled();
+    await userEvent.click(dialog.getByRole("button", { name: "Use" }));
+    await expect(dialog.getByRole("button", { name: "In use" })).toHaveAttribute("aria-disabled", "true");
 
-    const chip = dialog.getByRole("button", { name: "Logo" });
-    await userEvent.click(chip);
-    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    // The shapes only light up under the pointer here; there is nothing to press.
+    await expect(dialog.queryByRole("button", { name: "Logo" })).toBeNull();
     await userEvent.click(dialog.getByRole("button", { name: "Zoom in" }));
-    await expect(dialog.getByRole("button", { name: "Zoom level: 125%" })).toBeVisible();
+    const percent = dialog.getByRole("spinbutton", { name: "Zoom level" });
+    await expect(percent).toHaveValue(125);
+    await userEvent.clear(percent);
+    await userEvent.type(percent, "137{Enter}");
+    // The slider is not drawn where it has no room.
+    await expect(dialog.getByRole("slider", { hidden: true })).toHaveValue("137");
   },
 };
 
@@ -84,7 +95,7 @@ export const Undrawable: Story = {
     await expect(await canvas.findByRole("img", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
     await userEvent.click(canvas.getByRole("button", { name: "Preview" }));
     const dialog = within(await canvas.findByRole("dialog", { name: "Preview" }));
-    await expect(await dialog.findByRole("group", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
+    await expect(await dialog.findByRole("img", { name: "Slide 1: No preview" })).toHaveTextContent("No preview");
   },
 };
 
@@ -93,6 +104,7 @@ export const DrawnSlide: Story = {
   decorators: [drawing.decorator],
   beforeEach: () => {
     renderers.started = 0;
+    savePreview.mockClear();
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -108,27 +120,35 @@ export const DrawnSlide: Story = {
     const view = dialog.getByRole("region", { name: "Slide picture" });
     const frame = view.firstElementChild as HTMLElement;
     const fitted = frame.offsetWidth;
-    const shows = (percent: string) =>
-      waitFor(() => expect(dialog.getByRole("button", { name: `Zoom level: ${percent}` })).toBeVisible());
+    const shows = (percent: number) =>
+      waitFor(() => expect(dialog.getByRole("spinbutton", { name: "Zoom level" })).toHaveValue(percent));
     const wide = (times: number) => waitFor(() => expect(Math.abs(frame.offsetWidth - fitted * times)).toBeLessThan(2));
 
-    await userEvent.click(dialog.getByRole("button", { name: "Zoom level: 100%" }));
-    await userEvent.click(await dialog.findByRole("menuitem", { name: "300%" }));
-    await shows("300%");
+    const typed = dialog.getByRole("spinbutton", { name: "Zoom level" });
+    await userEvent.clear(typed);
+    await userEvent.type(typed, "300{Enter}");
+    view.focus();
+    await shows(300);
     await wide(3);
     await userEvent.keyboard("-");
-    await shows("275%");
+    await shows(275);
     await userEvent.keyboard("0");
-    await shows("100%");
+    await shows(100);
+
+    await userEvent.keyboard("---");
+    await shows(50);
+    await wide(0.5);
+    await userEvent.keyboard("0");
+    await shows(100);
 
     // A double click goes to 200 % around the pointer and back.
     await userEvent.dblClick(view);
-    await shows("200%");
+    await shows(200);
     await wide(2);
     await userEvent.dblClick(view);
-    await shows("100%");
+    await shows(100);
 
-    // The wheel stretches first and draws sharp once it rests, with the point under the pointer staying there.
+    // Each notch of the wheel is 25 % and shows at once, with the point under the pointer staying there.
     const at = () => frame.getBoundingClientRect();
     const before = at();
     const point = { x: before.left + before.width / 4, y: before.top + before.height / 4 };
@@ -136,14 +156,19 @@ export const DrawnSlide: Story = {
       view.dispatchEvent(
         new WheelEvent("wheel", { deltaY: -200, clientX: point.x, clientY: point.y, bubbles: true, cancelable: true }),
       );
-    await expect((frame.firstElementChild as HTMLElement).style.transform).toContain("scale");
-    await shows("212%");
-    await expect((frame.firstElementChild as HTMLElement).style.transform).toBe("");
+    await shows(175);
     await expect(Math.abs((point.x - at().left) / at().width - 0.25)).toBeLessThan(0.02);
+
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await expect(savePreview).toHaveBeenCalledWith(expect.any(String), "Mau - slide 1.png");
+    savePreview.mockRejectedValueOnce(new Error("the disk is full"));
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await expect(await dialog.findByText(/Couldn't save the picture/)).toBeVisible();
 
     // Another slide starts fitted.
     await userEvent.click(dialog.getByRole("button", { name: "Next slide" }));
-    await shows("100%");
+    await shows(100);
+    await expect(dialog.queryByText(/Couldn't save the picture/)).toBeNull();
     await waitFor(() => expect(drawn(element)).toHaveLength(1));
 
     await userEvent.keyboard("{Escape}");
@@ -154,6 +179,52 @@ export const DrawnSlide: Story = {
 };
 
 /** Only the thumbnails in view and three on each side have pictures. */
+/** The keys of the preview work whatever was used last. */
+export const KeepsTheKeyboard: Story = {
+  decorators: [drawing.decorator],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Preview" }));
+    const dialog = within(await canvas.findByRole("dialog", { name: "Preview" }));
+    const typed = dialog.getByRole("spinbutton", { name: "Zoom level" });
+    const shows = (percent: number) => waitFor(() => expect(typed).toHaveValue(percent));
+    const painted = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+
+    // Fit has nothing left to do after its click, and still keeps the focus.
+    await userEvent.keyboard("+");
+    await shows(125);
+    await userEvent.click(dialog.getByRole("button", { name: "Fit" }));
+    await shows(100);
+    await painted();
+    await userEvent.keyboard("+");
+    await shows(125);
+
+    await userEvent.click(dialog.getByRole("button", { name: "Next slide" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Use" }));
+    await painted();
+    await userEvent.keyboard("+");
+    await shows(125);
+
+    // On the slider, the arrows are its own and the other keys are the preview's.
+    dialog.getByRole("slider", { hidden: true }).focus();
+    await userEvent.keyboard("+");
+    if (document.activeElement?.matches("[type=range]")) await shows(150);
+
+    // The wheel puts aside a number that was typed and not entered.
+    await userEvent.clear(typed);
+    await userEvent.type(typed, "300");
+    const view = dialog.getByRole("region", { name: "Slide picture" });
+    view.dispatchEvent(new WheelEvent("wheel", { deltaY: 200, bubbles: true, cancelable: true }));
+    await waitFor(() => expect(typed).not.toHaveValue(300));
+    const now = Number((typed as HTMLInputElement).value);
+    view.dispatchEvent(new WheelEvent("wheel", { deltaY: -200, bubbles: true, cancelable: true }));
+    await shows(now + 25);
+    typed.blur();
+    await painted();
+    await shows(now + 25);
+  },
+};
+
 export const ThreeHundredSlides: Story = {
   decorators: [many.decorator],
   play: async ({ canvasElement }) => {

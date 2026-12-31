@@ -1,5 +1,4 @@
 import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from "react";
-import { Button } from "@/components/ui/button";
 import { Checkbox, type CheckboxProps } from "@/components/ui/checkbox";
 import { classNames } from "@/components/ui/class-names";
 import { Icon } from "@/components/ui/icon";
@@ -223,14 +222,14 @@ export function RowButton({
   off?: boolean;
 }) {
   return (
-    <Button
-      className={classNames("sg-btn--sm", danger && "kit-destroy")}
-      aria-label={label}
-      title={label}
+    <IconButton
+      size={28}
+      label={label}
+      className={danger ? "kit-destroy" : undefined}
       aria-disabled={off || undefined}
       onClick={off ? undefined : onClick}
     >
       <Icon name={icon} size={16} />
-    </Button>
+    </IconButton>
   );
 }
