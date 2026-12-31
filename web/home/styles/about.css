@@ -197,6 +197,12 @@
 #acknowledgements h1 {
   margin-top: 20px;
 }
+/* One long word: it has to fit the smallest phones. */
+@media (max-width: 360px) {
+  #acknowledgements h1 {
+    font-size: 30px;
+  }
+}
 #acknowledgements h2 {
   font-size: 28px;
   margin: 52px 0 12px;

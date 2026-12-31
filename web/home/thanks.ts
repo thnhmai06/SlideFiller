@@ -1,5 +1,6 @@
 /* The page of the acknowledgements, made from ACKNOWLEDGEMENTS.md in the root of the repository. */
 import { join } from "node:path";
+import { vietnamese } from "./src/words.js";
 
 const FILE = join(import.meta.dir, "../../ACKNOWLEDGEMENTS.md");
 const LINK = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/;
@@ -10,7 +11,8 @@ const NEW_TAB = `<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true"><use
 function link(text: string, line: string): string {
   const [, name, address] = LINK.exec(text) ?? [];
   if (!name) throw new Error(`ACKNOWLEDGEMENTS.md: "${line}" is not "- [Name](link) · [License](link)".`);
-  return `<a href="${safe(address)}" target="_blank" rel="noopener"><span data-keep>${safe(name)}</span>${NEW_TAB}</a>`;
+  const keep = vietnamese(name) ? "" : " data-keep"; // the name of a project is not translated
+  return `<a href="${safe(address)}" target="_blank" rel="noopener"><span${keep}>${safe(name)}</span>${NEW_TAB}</a>`;
 }
 
 /** The text over the lists and the lists, as HTML. A line that is no project stops the build. */
@@ -18,7 +20,12 @@ export function thanksHtml(markdown: string): string {
   const [intro, ...groups] = markdown
     .replaceAll("\r", "")
     .split("<!--")
-    .map((part, index) => (index ? part.slice(part.indexOf("-->") + 3) : part)) // what stands outside the comments
+    .map((part, index) => {
+      if (!index) return part;
+      const end = part.indexOf("-->");
+      if (end < 0) throw new Error("ACKNOWLEDGEMENTS.md: a comment has no -->.");
+      return part.slice(end + 3); // what stands outside the comments
+    })
     .join("")
     .split(/^## /m);
   const lead = intro.replace(/^# .*$/m, "").trim();

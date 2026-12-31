@@ -4,7 +4,8 @@ SlideFiller is built on the work of these projects. Thank you to everyone who ma
 
 <!--
 The website reads this file for its page of the same name. A line is one project: its name with a link to its home page,
-then its licenses with links to their texts. A new heading needs its Vietnamese in web/home/src/words.js.
+then its licenses with links to their texts. A new heading, and a text that is no name, needs its Vietnamese in
+web/home/src/words.js.
 -->
 
 ## Daemon
@@ -58,6 +59,7 @@ then its licenses with links to their texts. A new heading needs its Vietnamese 
 
 - [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) · [MIT](https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE)
 - [IBM Plex Mono](https://www.ibm.com/plex/) · [OFL-1.1](https://github.com/IBM/plex/blob/master/LICENSE.txt)
+- [Photo of a zebra by Yathin S Krishnappa, resized](https://commons.wikimedia.org/wiki/File:Equus_quagga_burchellii_-_Etosha,_2014.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [Photos of WOCinTech Chat, cropped](https://www.flickr.com/photos/wocintechchat/) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
 - [Space Grotesk](https://floriankarsten.github.io/space-grotesk) · [OFL-1.1](https://github.com/floriankarsten/space-grotesk/blob/master/OFL.txt)
 - [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) · [MIT](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/LICENSE)
@@ -67,9 +69,11 @@ then its licenses with links to their texts. A new heading needs its Vietnamese 
 - [Biome](https://biomejs.dev) · [MIT](https://github.com/biomejs/biome/blob/main/LICENSE-MIT) · [Apache-2.0](https://github.com/biomejs/biome/blob/main/LICENSE-APACHE)
 - [Bun](https://bun.com) · [MIT](https://bun.com/docs/project/licensing)
 - [Coverlet](https://github.com/coverlet-coverage/coverlet) · [MIT](https://github.com/coverlet-coverage/coverlet/blob/master/LICENSE)
+- [FFmpeg](https://ffmpeg.org) · [LGPL-2.1](https://ffmpeg.org/legal.html)
 - [Fluent Assertions](https://xceed.com/products/unit-testing/fluent-assertions/) · [Xceed Community License](https://github.com/fluentassertions/fluentassertions/blob/main/LICENSE)
 - [NSubstitute](https://nsubstitute.github.io) · [BSD-3-Clause](https://github.com/nsubstitute/NSubstitute/blob/main/LICENSE.txt)
 - [Playwright](https://playwright.dev) · [Apache-2.0](https://github.com/microsoft/playwright/blob/main/LICENSE)
+- [Rust](https://rust-lang.org) · [MIT](https://github.com/rust-lang/rust/blob/main/LICENSE-MIT) · [Apache-2.0](https://github.com/rust-lang/rust/blob/main/LICENSE-APACHE)
 - [Storybook](https://storybook.js.org) · [MIT](https://github.com/storybookjs/storybook/blob/next/LICENSE)
 - [tempfile](https://github.com/Stebalien/tempfile) · [MIT](https://github.com/Stebalien/tempfile/blob/master/LICENSE-MIT) · [Apache-2.0](https://github.com/Stebalien/tempfile/blob/master/LICENSE-APACHE)
 - [TypeScript](https://www.typescriptlang.org) · [Apache-2.0](https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt)

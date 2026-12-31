@@ -198,6 +198,12 @@ export const WORDS = [
   ["Website", "Trang web"],
   ["Fonts, icons, photos and models", "Phông chữ, biểu tượng, ảnh và mô hình"],
   ["Development tools", "Công cụ phát triển"],
+  ["Public domain", "Phạm vi công cộng"],
+  ["Photos of WOCinTech Chat, cropped", "Ảnh của WOCinTech Chat, đã cắt"],
+  [
+    "Photo of a zebra by Yathin S Krishnappa, resized",
+    "Ảnh ngựa vằn của Yathin S Krishnappa, đã đổi kích thước",
+  ],
   ["Just design, SlideFiller does the rest.", "Chỉ cần thiết kế, còn lại SlideFiller lo."],
   ["By hand", "Làm thủ công"],
   ["Pause", "Tạm dừng"],

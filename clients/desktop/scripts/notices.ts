@@ -10,7 +10,7 @@ import { basename, join, resolve } from "node:path";
 /** A library of the package. */
 export type Library = { name: string; license: string; owner: string; texts: string[] };
 
-const INTRO = `SlideFiller is under the Apache License 2.0. It contains the libraries, fonts and models below, each under its own license.
+const INTRO = `SlideFiller is under the Apache License 2.0. It contains the libraries, fonts, models and photos below, each under its own license.
 
 Libraries under the LGPL, such as libvips, libheif and libde265, are files of their own in the folder "daemon". You may replace
 them with versions you changed. Their source code is linked in the notices of NetVips.Native and Magick.NET below, or at
