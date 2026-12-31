@@ -61,7 +61,7 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
     films.use({ language });
 
     films("films the parts of the documentation", async ({ app, files }) => {
-      films.setTimeout(120_000);
+      films.setTimeout(300_000);
       const { create, rules } = words;
       for (const name of await readdir(join(SITE, "../samples")))
         if (name === workbook || name === template)

@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "../../../clients/desktop/e2e/test";
 
-export const WIDTH = 2560;
-export const HEIGHT = 1440;
-/** The film runs a little faster than the hand moved, so the story fits in a minute. */
-const PACE = 1.25;
+export const WIDTH = 1920;
+export const HEIGHT = 1080;
+/** The browser films fewer frames than the film shows. So the hand and the app move this many times slower, and the film faster. */
+export const PACE = 2;
 
 /** Films the window. The browser sends a frame only when something changed, so every frame carries its own duration. */
 export async function startCamera(page: Page) {
@@ -20,6 +20,8 @@ export async function startCamera(page: Page) {
     taken.push(metadata.timestamp ?? Date.now() / 1000);
     void session.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
   });
+  await session.send("Animation.enable");
+  await session.send("Animation.setPlaybackRate", { playbackRate: 1 / PACE });
   await session.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: WIDTH, maxHeight: HEIGHT });
 
   return {
@@ -37,7 +39,7 @@ export async function startCamera(page: Page) {
       const encode =
         "-c:v libx264 -preset slow -crf 21 -tune animation -pix_fmt yuv420p -movflags +faststart -an".split(" ");
       const input = ["-f", "concat", "-i", join(folder, "frames.txt")];
-      const filter = `fps=30,scale=${(height * WIDTH) / HEIGHT}:${height}:out_range=tv:out_color_matrix=bt709`;
+      const filter = `fps=60,scale=${(height * WIDTH) / HEIGHT}:${height}:out_range=tv:out_color_matrix=bt709`;
       const colors = "-colorspace bt709 -color_primaries bt709 -color_trc bt709".split(" ");
       // The list needs its last frame twice, which would hold it for twice as long.
       ffmpeg([...input, "-t", length.toFixed(3), "-vf", filter, ...encode, ...colors, `${path}.mp4`]);

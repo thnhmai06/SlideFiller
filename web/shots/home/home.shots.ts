@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { TestFiles } from "../../../clients/desktop/e2e/files";
 import { expect, type Page, test } from "../../../clients/desktop/e2e/test";
-import { snap, startCamera } from "./camera";
+import { PACE, snap, startCamera } from "./camera";
 import { Hand } from "./hand";
 import { type Language, STORIES, writeStory } from "./people";
 
@@ -108,9 +108,9 @@ async function prepare(on: Screen, hand: Hand, shot: (name: "texts" | "pictures"
   await hand.click(on.preview);
   const dialog = app.getByRole("dialog");
   await expect(dialog.locator("img.sg-canvas__picture")).toBeVisible({ timeout: 20_000 });
-  await hand.rest(300);
+  await hand.rest(80);
   await hand.point(dialog.locator(".kit-slide__frame").first());
-  await hand.rest(900);
+  await hand.rest(450);
   await hand.click(dialog.locator(".sg-dialog__head button"));
   await expect(dialog).toHaveCount(0);
 
@@ -121,9 +121,9 @@ async function prepare(on: Screen, hand: Hand, shot: (name: "texts" | "pictures"
   await hand.click(on.addBook);
   const book = on.book(first);
   await expect(book.head).toBeVisible({ timeout: 20_000 });
-  await hand.rest(500);
+  await hand.rest(200);
   if ((await book.head.getAttribute("aria-expanded")) !== "true") await hand.click(book.head);
-  await hand.rest(300);
+  await hand.rest(80);
   // The workbooks scroll in a list of their own, so the list comes into place first and then its content.
   const list = app.locator(".kit-books.kit-many");
   await hand.bring(list, 250);
@@ -133,15 +133,15 @@ async function prepare(on: Screen, hand: Hand, shot: (name: "texts" | "pictures"
   await hand.scroll(list, book.table, 330);
   await hand.point(book.table, [0.5, 0.6]);
   await hand.roll(book.table, 260);
-  await hand.rest(400);
+  await hand.rest(200);
   const skipped = book.use(story.skipped);
   await hand.scroll(list, skipped, 450);
   await hand.click(skipped);
   await expect(skipped).not.toBeChecked();
-  await hand.rest(600);
+  await hand.rest(100);
 
   await hand.click(on.texts);
-  await hand.rest(300);
+  await hand.rest(80);
   await hand.bring(on.texts, TOP);
   const name = on.text(texts.name);
   await hand.bring(name.box, 250);
@@ -151,34 +151,34 @@ async function prepare(on: Screen, hand: Hand, shot: (name: "texts" | "pictures"
   const email = on.text(texts.email);
   await hand.click(email.column(columns.personal));
   await hand.click(email.column(columns.work));
-  await hand.rest(300);
+  await hand.rest(80);
   await hand.drag(email.chosen(columns.work), email.chosen(columns.personal), [0.15, 0.5]);
-  await hand.rest(500);
+  await hand.rest(200);
   await shot("texts");
 
   await hand.click(on.pictures);
-  await hand.rest(300);
+  await hand.rest(80);
   await hand.bring(on.pictures, TOP);
   await hand.click(on.shape);
-  await hand.rest(400);
+  await hand.rest(200);
   await hand.bring(on.picture.box, 520);
   await hand.click(on.picture.column(columns.photo));
-  await hand.rest(300);
+  await hand.rest(80);
   await shot("pictures");
   const unfold = on.crop.locator("[aria-expanded]").first();
   await hand.bring(on.crop, 500);
   await hand.click(unfold);
-  await hand.rest(300);
+  await hand.rest(80);
   await hand.bring(on.crop, 250);
-  await hand.rest(900);
+  await hand.rest(450);
 
   await hand.click(on.output);
-  await hand.rest(300);
+  await hand.rest(80);
   await hand.bring(on.output, TOP);
-  await hand.rest(500);
+  await hand.rest(200);
   await hand.point(on.files, [0.5, 0.4]);
   await hand.roll(on.files, 400);
-  await hand.rest(500);
+  await hand.rest(200);
 }
 
 /** Unfolds the run, its template slide, the first workbook and its first worksheet, as far as `levels`. */
@@ -191,7 +191,7 @@ async function unfold(on: Screen, hand: Hand, levels: number) {
     await hand.click(line);
     // The line can move away under the pointer when the run ends at that moment.
     if ((await line.getAttribute("aria-expanded")) !== "true") await hand.click(line);
-    await hand.rest(250);
+    await hand.rest(100);
     await hand.bring(line, 230);
   }
 }
@@ -203,15 +203,15 @@ for (const language of ["en", "vi"] as const)
       shots.use({ language, theme });
 
       shots("film", async ({ app, daemon, files }) => {
-        shots.setTimeout(240_000);
+        shots.setTimeout(400_000);
         const on = screen(app, files, language);
         const hand = new Hand(app);
         await on.open();
         // Slow enough for the run to be seen at work.
-        await daemon.ask("settings.update", { network: { maxBytesPerSecond: 1_800_000 } });
+        await daemon.ask("settings.update", { network: { maxBytesPerSecond: 3_000_000 / PACE } });
         await hand.show();
         const camera = await startCamera(app);
-        await hand.rest(700);
+        await hand.rest(300);
         await prepare(on, hand, async () => {});
 
         await hand.click(on.run);
@@ -223,7 +223,7 @@ for (const language of ["en", "vi"] as const)
         await expect(total).toBeAttached({ timeout: 60_000 });
         await hand.rest(500);
         await hand.roll(app.locator(".kit-page:visible").first(), -10_000);
-        await hand.rest(2_200);
+        await hand.rest(1_500);
         console.log(`${suffix}: ${await camera.stop(join(IMAGES, `demo-${suffix}`))} s`);
       });
 
