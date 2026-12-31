@@ -83,7 +83,8 @@ another folder with the sample files for `shots`.
 
 About shows the version of the daemon. Give it the coming one first, as in [Releasing a version](../docs/dev/delivery/releasing.md#steps).
 
-Both need `ffmpeg` too. They film in real time, so leave the computer alone
+Both need `ffmpeg` too. They film in slow motion, which `PACE` in `shots/home/camera.ts` sets, and play it back at full speed. A busy
+computer still loses frames, so leave it alone
 while they run. `shots:home` films once for each language and theme. Its files are in the folder `SlideFiller` of the temporary folder of the system. It stops when that folder is
 already there; after a run you broke off, delete it. To make only some of them, name them: `bun run shots:home -g "vi-dark film"`. The files in `shots/home/`:
 

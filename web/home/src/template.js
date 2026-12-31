@@ -46,7 +46,7 @@ export const parse = (text) => {
       kind = note ? "!" : sign,
       p = { from: match.index, to: match.index + all.length, all, name: (raw ?? rest).trim(), kind, cls: "" };
     parts.push(p);
-    if (!note && !p.name) {
+    if (!note && !p.name && !/[#^/]/.test(kind)) {
       p.cls = "bad";
       wrong ||= "The braces are not closed";
     } else if (kind === "!") p.cls = "rem";

@@ -99,7 +99,7 @@ A warning. The placeholder was renamed or deleted in the template file. The text
 
 The unfinished presentation was started with another version of the template, and new slides no longer fit into it. Restore the old template file and resume, or stop this run and create a new one.
 
-## Presentation
+## Presentation {#presentation}
 
 ### "Design.pptx" is open in another program {#presentation-locked}
 

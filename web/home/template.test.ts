@@ -18,6 +18,8 @@ test.each([
   ["{{{Phone}} {{{{Phone}}}}", "1", "{1 {1}"],
   ["{{#Phone}}{{Phone}}", "1", "{{#Phone}}{{Phone}}"],
   ["{{Phone}}{{/Phone}}", "1", "{{Phone}}{{/Phone}}"],
+  ["a {{#}} b", "1", "a {{#}} b"],
+  ["a {{^}} b", "1", "a {{^}} b"],
 ])("%s with %p", (template, cell, slide) => {
   expect(render(template, cell, "Phone", "Name")).toBe(slide);
 });
