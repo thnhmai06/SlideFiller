@@ -1,0 +1,26 @@
+/* The example of the home page fills a template as the app does. */
+import { expect, test } from "bun:test";
+import { parse, render } from "./src/template.js";
+
+const PHONE = "{{#Phone}}Call {{{Phone}}}{{/Phone}}{{^Phone}}No phone number{{/Phone}}";
+
+test.each([
+  ["Good at: {{{Phone}}}", "a, b", "Good at: a, b"],
+  [PHONE, "0912, 0913", "Call 0912, 0913"],
+  [PHONE, "FALSE", "Call FALSE"],
+  [PHONE, " ", "No phone number"],
+  ["{{#phone}}{{NAME}}{{/PHONE}}{{! note }}", "1", "Laura Bennett"],
+  ["{{#Phone}}{{^Phone}}x{{/Phone}}y{{/Phone}}", "1", "y"],
+  ["{{#Other}}a{{/Other}}{{^Other}}b{{/Other}}", "1", "b"],
+  ["{{#Phone}}{{{.}}}{{#Name}}{{.}}{{/Name}}{{/Phone}}[{{.}}]", "1", "1Laura Bennett[]"],
+  ["{{! use {x} }}{{{! note }}}{{Phone}}", "1", "1"],
+  ["{{Phone}} {{", "1", "1 {{"],
+  ["{{#Phone}}{{Phone}}", "1", "{{#Phone}}{{Phone}}"],
+  ["{{Phone}}{{/Phone}}", "1", "{{Phone}}{{/Phone}}"],
+])("%s with %p", (template, cell, slide) => {
+  expect(render(template, cell, "Phone", "Name")).toBe(slide);
+});
+
+test("a comment with single braces is no mistake", () => {
+  expect(parse("{{! use {x} }}{{{! note }}}").wrong).toBe("");
+});

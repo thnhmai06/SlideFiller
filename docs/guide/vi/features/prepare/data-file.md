@@ -55,7 +55,7 @@ SlideFiller lấy chữ như Excel hiển thị trong ô, kể cả định dạ
 | Số, ngày | Theo định dạng của ô |
 | Không có gì | Chỗ điền biến mất. Xem [Khi ô trống](../new/template-slide/texts.md#how-text-is-filled) |
 | Lỗi như `#N/A` | Coi như ô trống |
-| `Figma, Sketch, Blender` | Đúng dòng chữ đó, hoặc [một danh sách](template.md#lists) nếu mẫu yêu cầu |
+| `Figma, Sketch, Blender` | Đúng dòng chữ đó, giữ cả dấu phẩy |
 
 Dấu thập phân và tên tháng theo cài đặt vùng của máy đang chạy SlideFiller, giống như Excel. Cùng một file có thể cho ra `1,5` trên máy này và `1.5` trên máy khác.
 

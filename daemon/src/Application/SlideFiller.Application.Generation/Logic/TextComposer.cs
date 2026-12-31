@@ -32,7 +32,7 @@ namespace SlideFiller.Application.Generation.Logic;
 ///         </item>
 ///         <item>
 ///             Use a two-pointer scan to locate Mustache tag boundaries and classify tags
-///             as Renderable (variables) or Structural (sections/loops).
+///             as Renderable (variables) or Structural (blocks).
 ///         </item>
 ///         <item>
 ///             Build a marked template: wrap Renderable tags with unique XML-like markers, put an empty
@@ -296,7 +296,13 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	/// </returns>
 	private static SegmentKind ClassifyTag(string tagContent)
 	{
+		// Three braces hold a name, also one that starts with a sign.
+		if (tagContent.StartsWith("{{{", StringComparison.Ordinal)) return SegmentKind.RenderableTag;
+
 		var inner = tagContent.TrimStart('{').TrimEnd('}').Trim();
+		// With a brace in its name it is no tag for the engine, and only what is renderable stays when it is not filled.
+		if (inner.Contains('{') || inner.Contains('}')) return SegmentKind.RenderableTag;
+
 		return inner.StartsWith('#') || inner.StartsWith('^') || inner.StartsWith('/')
 			? SegmentKind.StructuralTag
 			: SegmentKind.RenderableTag;
@@ -549,7 +555,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 		RenderableTag,
 
 		/// <summary>
-		///     Tags that represent control structures, such as sections or loops.
+		///     Tags that represent control structures, such as blocks.
 		/// </summary>
 		StructuralTag
 	}

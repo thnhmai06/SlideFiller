@@ -40,15 +40,13 @@ Runs on **your own computer, no Microsoft Office needed**. Goes online only for 
 
 ### 🧩 Mustache syntax
 
-See the [Mustache manual](https://mustache.github.io/mustache.5.html) for more on each pattern. Partials and delimiter changes do not work here.
+SlideFiller uses this part of [Mustache](https://mustache.github.io/mustache.5.html). Every cell is text and is filled in as it is.
 
 | Write | To get |
 |---|---|
 | `{{{Name}}}` | the value |
-| `{{#Tags}}…{{/Tags}}` | a block, repeated for each item |
-| `{{^Tags}}…{{/Tags}}` | a block when there is no value |
-| `{{{.}}}` | the current item |
-| `{{{Person.City}}}` | a JSON field |
+| `{{#Phone}}…{{/Phone}}` | a block when the cell has a value |
+| `{{^Phone}}…{{/Phone}}` | a block when the cell is blank |
 | `{{!note}}` | nothing: a comment |
 
 ### 📁 Supported files
