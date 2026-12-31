@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { classNames } from "@/components/ui/class-names";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { LogoAnimation } from "@/components/ui/logo-animation";
@@ -39,6 +40,8 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
   const { shell, machine } = useServices();
   const language = usePreferences((preferences) => preferences.language);
   const info = useMirror((mirror) => mirror.info);
+  // A semantic version has a hyphen only before what makes it a pre-release.
+  const isPrerelease = info?.version.includes("-");
   // The names are those of the template and of the ids in it.
   const report = new URLSearchParams({
     template: "bug_report.yml",
@@ -92,6 +95,9 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
           {info ? (
             <span className="kit-verline">
               <b>{text.current}:</b> {info.version} · {formatDayOfRelease(info.releasedAt)}
+              <span className={classNames("sg-pill", isPrerelease ? "sg-pill--warning" : "sg-pill--success")}>
+                {text.channels[isPrerelease ? "Prerelease" : "Stable"]}
+              </span>
             </span>
           ) : null}
           <UpdateCard />

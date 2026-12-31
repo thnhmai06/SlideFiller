@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using SlideFiller.Domain.Settings;
 using SlideFiller.Domain.Updates;
 using SlideFiller.Domain.Workflows.Control;
 
@@ -72,7 +73,7 @@ public sealed record RetrySettings(int MaxRetries, int Timeout, int MaxRetryDela
 public sealed record PreviewSettings(string FallbackFont, uint MaxConcurrentPreviews);
 
 /// <summary>How the app updates itself.</summary>
-public sealed record UpdateSettings(bool AutoUpdate);
+public sealed record UpdateSettings(bool AutoUpdate, UpdateChannel Channel);
 
 /// <summary>The settings as of <paramref name="Revision" />.</summary>
 public sealed record SettingsSnapshot(long Revision, Settings Settings);

@@ -11,12 +11,12 @@ The **About** window shows which version you're using, helps you update, and lin
 
 | No. | Part | Use it to |
 |---|---|---|
+| 1 | **About**, **Documentation**, **Source code** | Open the matching page in your browser |
 | 1 | **Report an issue** | Open a new report on GitHub, with your version and operating system filled in. See [Report a bug](../faq.md#bug-reports) |
-| 2 | **About**, **Documentation**, **Source code** | Open the matching page in your browser |
-| 3 | **Current version** | The version number and release date. Mention it when you ask for help |
-| 4 | [Update card](#update-card) | Check for and install new versions |
-| 5 | **Support** | Support the author through GitHub Sponsors or Ko-fi |
-| 6 | **Credits** | The people who made the app |
+| 2 | **Current version** | The version number and release date, with a label that says **Stable** or **Pre-release**. Mention the number when you ask for help |
+| 3 | [Update card](#update-card) | Check for and install new versions |
+| 4 | **Support** | Support the author through GitHub Sponsors or Ko-fi |
+| 5 | **Credits** | The people who made the app |
 
 ## Update the app {#updates}
 
@@ -41,6 +41,8 @@ By default, the app checks for updates when it starts and every six hours, and d
 Turn off **Update automatically** if you want to decide yourself, for example on a metered connection. The app then doesn't check on its own. Click **Check** when it suits you.
 
 ### Update channel {#update-channel}
+
+Choose the channel in the list on the update card.
 
 | Channel | You get |
 |---|---|

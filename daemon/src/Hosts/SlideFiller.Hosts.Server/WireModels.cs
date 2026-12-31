@@ -133,7 +133,7 @@ internal static class WireModels
 				new RetrySettings(retry.MaxRetries, retry.Timeout, retry.MaxRetryDelay), network.MaxDownloadBytes,
 				network.MaxBytesPerSecond),
 			new PreviewSettings(setting.Preview.FallbackFont, setting.Preview.MaxConcurrentPreviews),
-			new UpdateSettings(setting.Update.AutoUpdate));
+			new UpdateSettings(setting.Update.AutoUpdate, setting.Update.ChannelOf(AppRelease.Version)));
 	}
 
 	public static UpdateState Of(Domain.Updates.UpdateState state)

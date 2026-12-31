@@ -20,6 +20,8 @@ export const about: typeof en = {
   lastCheck: (at) => `Kiểm tra lần cuối: ${at}`,
   autoUpdate: "Tự động cập nhật",
   autoNote: "Tự động tải và cập nhật khi có phiên bản mới.",
+  channel: "Kênh cập nhật",
+  channels: { Stable: "Ổn định", Prerelease: "Thử nghiệm" },
   checking: "Đang kiểm tra bản cập nhật…",
   checkingNote: "Đang kết nối tới GitHub Releases.",
   checkFailed: "Chưa kiểm tra được bản cập nhật",

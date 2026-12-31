@@ -2,18 +2,20 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { classNames } from "@/components/ui/class-names";
 import { Disclosure } from "@/components/ui/disclosure";
+import { Dropdown } from "@/components/ui/dropdown";
 import { Icon, type IconProps } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusDot, type StatusDotProps } from "@/components/ui/status-dot";
 import { Switch } from "@/components/ui/switch";
-import type { Release, UpdateState } from "@/daemon/contract";
+import type { Release, UpdateChannel, UpdateState } from "@/daemon/contract";
 import type { Words } from "@/i18n/en";
 import { problemText } from "@/i18n/problem-text";
 import { formatDateTime, formatDayOfRelease } from "@/lib/format";
 import { useMirror, useServices, useWords } from "@/services/services";
 import { type UpdateView, updateView } from "./update-view";
 
+const CHANNELS: UpdateChannel[] = ["Stable", "Prerelease"];
 const GROUPS = ["added", "changed", "deprecated", "removed", "fixed", "security"] as const;
 
 type Look = {
@@ -32,6 +34,7 @@ export function UpdateCard() {
   const { client, leaving } = useServices();
   const update = useMirror((mirror) => mirror.update);
   const auto = useMirror((mirror) => mirror.settings?.update.autoUpdate);
+  const channel = useMirror((mirror) => mirror.settings?.update.channel);
   const [notes, setNotes] = useState(false);
   if (!update) {
     return (
@@ -55,6 +58,9 @@ export function UpdateCard() {
   };
   const button = action[view];
   const release = view === "available" || view === "downloading" ? update.release : null;
+  // The update at hand belongs to the channel it came from.
+  const isWaiting = view === "checking" && update.release?.size === update.downloaded;
+  const locked = view === "downloading" || view === "restart" || isWaiting;
 
   return (
     <div className="kit-updwrap">
@@ -75,6 +81,20 @@ export function UpdateCard() {
           ) : null}
         </span>
         <span className="kit-upd__act">
+          <Dropdown
+            className="kit-upd__channel"
+            role="group"
+            aria-label={text.channel}
+            title={text.channel}
+            label={text.channel}
+            placeholder=""
+            disabled={!channel || locked}
+            value={channel ?? "Stable"}
+            options={CHANNELS.map((value) => ({ value, label: text.channels[value] }))}
+            onChange={(value) =>
+              void client.send("settings.update", { update: { channel: value as UpdateChannel } }).catch(() => {})
+            }
+          />
           {button ? (
             <Button variant={button[2]} onClick={button[1]}>
               {button[0]}

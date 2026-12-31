@@ -11,12 +11,12 @@ Cửa sổ **Giới thiệu** cho biết bạn đang dùng phiên bản nào, gi
 
 | Số | Phần | Dùng để |
 |---|---|---|
+| 1 | **Giới thiệu**, **Tài liệu**, **Mã nguồn** | Mở trang tương ứng trong trình duyệt |
 | 1 | **Báo lỗi** | Mở một báo cáo mới trên GitHub, có sẵn phiên bản và hệ điều hành của bạn. Xem [Cách báo lỗi](../faq.md#bug-reports) |
-| 2 | **Giới thiệu**, **Tài liệu**, **Mã nguồn** | Mở trang tương ứng trong trình duyệt |
-| 3 | **Phiên bản hiện tại** | Số phiên bản và ngày phát hành. Hãy nêu số này khi nhờ trợ giúp |
-| 4 | [Khung cập nhật](#update-card) | Kiểm tra và cài phiên bản mới |
-| 5 | **Ủng hộ** | Ủng hộ tác giả qua GitHub Sponsors hoặc Ko-fi |
-| 6 | **Ghi công** | Những người làm ra ứng dụng |
+| 2 | **Phiên bản hiện tại** | Số phiên bản và ngày phát hành, kèm nhãn **Ổn định** hoặc **Thử nghiệm**. Hãy nêu số này khi nhờ trợ giúp |
+| 3 | [Khung cập nhật](#update-card) | Kiểm tra và cài phiên bản mới |
+| 4 | **Ủng hộ** | Ủng hộ tác giả qua GitHub Sponsors hoặc Ko-fi |
+| 5 | **Ghi công** | Những người làm ra ứng dụng |
 
 ## Cập nhật ứng dụng {#updates}
 
@@ -41,6 +41,8 @@ Ban đầu, ứng dụng tự kiểm tra khi khởi động và mỗi sáu giờ
 Tắt **Tự động cập nhật** nếu bạn muốn tự quyết định, ví dụ khi dùng mạng tính theo dung lượng. Khi đó ứng dụng không tự kiểm tra nữa. Bạn bấm **Kiểm tra** khi nào tiện.
 
 ### Kênh cập nhật {#update-channel}
+
+Chọn kênh trong danh sách trên khung cập nhật.
 
 | Kênh | Nhận được |
 |---|---|

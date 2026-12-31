@@ -12,18 +12,33 @@ export type DropdownProps = Omit<ComponentProps<"div">, "onChange" | "ref"> & {
   label: string;
   /** Shown while no option is selected. */
   placeholder: string;
+  disabled?: boolean;
 };
 
 /** A listbox behind a button, with a check on the selected item, which a native select cannot draw. */
-export function Dropdown({ value, options, onChange, label, placeholder, className, ...rest }: DropdownProps) {
+export function Dropdown({
+  value,
+  options,
+  onChange,
+  label,
+  placeholder,
+  disabled,
+  className,
+  ...rest
+}: DropdownProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
   const items = options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
   const selected = items.find((item) => item.value === value);
+  // A menu that was open when the control got disabled does not come back with it.
+  if (disabled && open) setOpen(false);
 
   useEffect(() => {
     if (!open) return;
+    // A menu opened at the bottom of a scrolling box is scrolled into view.
+    menuRef.current?.scrollIntoView({ block: "nearest" });
     const outside = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -75,6 +90,7 @@ export function Dropdown({ value, options, onChange, label, placeholder, classNa
         className="sg-dropdown__trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
+        disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKeyDown}
       >
@@ -86,8 +102,14 @@ export function Dropdown({ value, options, onChange, label, placeholder, classNa
         </span>
       </button>
       {open ? (
-        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a list of options is a listbox.
-        <ul className="sg-dropdown__menu" role="listbox" aria-label={label} tabIndex={-1}>
+        <ul
+          ref={menuRef}
+          className="sg-dropdown__menu"
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a list of options is a listbox.
+          role="listbox"
+          aria-label={label}
+          tabIndex={-1}
+        >
           {items.map((item, index) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: the trigger holds the focus and handles the keys.
             // biome-ignore lint/a11y/useFocusableInteractive: the focus stays on the trigger.

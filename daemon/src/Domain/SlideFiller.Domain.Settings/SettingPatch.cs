@@ -100,5 +100,8 @@ public sealed record SettingPatch
 	{
 		/// <summary>See <see cref="Setting.UpdateSetting.AutoUpdate" />.</summary>
 		public bool? AutoUpdate { get; init; }
+
+		/// <summary>See <see cref="Setting.UpdateSetting.Channel" />.</summary>
+		public UpdateChannel? Channel { get; init; }
 	}
 }

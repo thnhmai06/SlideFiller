@@ -17,6 +17,7 @@ using SlideFiller.Application.Settings.Ports;
 using SlideFiller.Application.Updates.Messages;
 using SlideFiller.Application.Updates.Ports;
 using SlideFiller.Application.Workflows.Ports;
+using SlideFiller.Domain.Settings;
 using SlideFiller.Domain.Updates;
 
 namespace SlideFiller.Application.Updates.Services;
@@ -67,6 +68,8 @@ public sealed class Updater
 		}
 	}
 
+	private UpdateChannel Channel => _settings.Current.Update.ChannelOf(_source.Version);
+
 	private bool IsBusy => _state.Status is UpdateStatus.Checking or UpdateStatus.Downloading;
 
 	/// <summary>Looks for a release, unless a check or a download already goes on.</summary>
@@ -109,8 +112,8 @@ public sealed class Updater
 	}
 
 	/// <summary>
-	///     While automatic updates are on and this copy can be updated, checks now and every six hours and downloads what is found. Cancelling
-	///     also ends the work going on.
+	///     While automatic updates are on and this copy can be updated, checks now and every six hours and downloads what is found. A change
+	///     of the channel is followed by a check at once, automatic updates or not. Cancelling also ends the work going on.
 	/// </summary>
 	/// <param name="cancellationToken">Stops the updater for good.</param>
 	public async Task RunAsync(CancellationToken cancellationToken)
@@ -118,35 +121,42 @@ public sealed class Updater
 		if (!_source.IsPackaged) return;
 
 		await using var registration = cancellationToken.Register(_stopping.Cancel);
+		var last = Channel;
 		try
 		{
 			while (!cancellationToken.IsCancellationRequested)
 			{
 				var automatic = _settings.Current.Update.AutoUpdate;
-				if (automatic)
-				{
-					await CheckAsync().ConfigureAwait(false);
-					await DownloadAsync().ConfigureAwait(false);
-				}
+				var channel = Channel;
+				var changed = channel != last;
+				last = channel;
 
-				await WaitAsync(automatic, cancellationToken).ConfigureAwait(false);
+				// What still goes on belongs to the channel before.
+				if (changed) await CurrentWork().ConfigureAwait(false);
+				if (changed || automatic) await CheckAsync().ConfigureAwait(false);
+
+				// What was found belongs to a channel that may have been left meanwhile.
+				if (automatic && Channel == channel) await DownloadAsync().ConfigureAwait(false);
+				await WaitAsync(automatic, channel, cancellationToken).ConfigureAwait(false);
 			}
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
 		}
 
-		Task work;
-		lock (_lock)
-		{
-			work = _work;
-		}
-
-		await work.ConfigureAwait(false);
+		await CurrentWork().ConfigureAwait(false);
 	}
 
-	// Returns when the setting is no longer what it was, or when the next automatic check is due.
-	private async Task WaitAsync(bool automatic, CancellationToken cancellationToken)
+	private Task CurrentWork()
+	{
+		lock (_lock)
+		{
+			return _work;
+		}
+	}
+
+	// Returns when a setting is no longer what it was, or when the next automatic check is due.
+	private async Task WaitAsync(bool automatic, UpdateChannel channel, CancellationToken cancellationToken)
 	{
 		var since = _clock.GetTimestamp();
 		while (true)
@@ -159,7 +169,7 @@ public sealed class Updater
 				wake = _wake.Task;
 			}
 
-			if (_settings.Current.Update.AutoUpdate != automatic) return;
+			if (_settings.Current.Update.AutoUpdate != automatic || Channel != channel) return;
 
 			var left = automatic ? Interval - _clock.GetElapsedTime(since) : Timeout.InfiniteTimeSpan;
 			if (automatic && left <= TimeSpan.Zero) return;
@@ -179,7 +189,7 @@ public sealed class Updater
 	{
 		try
 		{
-			var found = await _source.CheckAsync(_stopping.Token).ConfigureAwait(false);
+			var found = await _source.CheckAsync(Channel, _stopping.Token).ConfigureAwait(false);
 			var waiting = _source.Waiting;
 			var now = _clock.GetUtcNow();
 			lock (_lock)
