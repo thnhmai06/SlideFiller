@@ -3,7 +3,7 @@ title: User interface
 sidebar_position: 4
 ---
 
-This page covers what you find everywhere in the app: the top bar, closing the window, notifications, and keyboard shortcuts. Each tab has its own page under [Features](features/index.md).
+This page covers what you find everywhere in the app: the top bar, closing the window, notifications, and keyboard shortcuts. Each tab has its own page under [Usage](features/index.md).
 
 ![The main window of SlideFiller](/img/en/interface.png)
 

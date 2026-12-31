@@ -11,7 +11,7 @@ Trang này giải thích mọi thông báo của ứng dụng về file và lư�
 | **Lỗi** | Một trang tính dừng giữa chừng. Các trang tính khác vẫn chạy, và các slide đã tạo được giữ. Sửa xong nguyên nhân, bấm **Tiếp tục** ở trang tính đó |
 | **Cảnh báo** | Không ngăn gì cả, nhưng một số slide có thể thiếu nội dung |
 
-Thông báo chỉ hiện ngay tại một ô hoặc một phần của ứng dụng được giải thích ở trang nói về phần đó trong [Chức năng](features/index.md).
+Thông báo chỉ hiện ngay tại một ô hoặc một phần của ứng dụng được giải thích ở trang nói về phần đó trong [Sử dụng](features/index.md).
 
 ## File dữ liệu {#workbook}
 

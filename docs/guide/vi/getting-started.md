@@ -73,4 +73,4 @@ Mở một file trình chiếu và so với file dữ liệu: mỗi hàng là m�
 
 - [File dữ liệu](features/prepare/data-file.md) nói rõ bảng dữ liệu cần trình bày thế nào.
 - [File mẫu](features/prepare/template.md) chỉ cách biến một slide có sẵn thành mẫu.
-- [Chức năng](features/index.md) mô tả từng phần của ứng dụng.
+- [Sử dụng](features/index.md) mô tả từng phần của ứng dụng.

@@ -73,4 +73,4 @@ Open a presentation and compare it with the data file: each row is one slide. Th
 
 - [Workbook](features/prepare/data-file.md) explains how your table of data should be laid out.
 - [Template file](features/prepare/template.md) shows how to turn a slide you have into a template.
-- [Features](features/index.md) describes each part of the app.
+- [Usage](features/index.md) describes each part of the app.

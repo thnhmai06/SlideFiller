@@ -11,7 +11,7 @@ This page explains every message of the app about files and runs, and what to do
 | **Error** | A worksheet stopped partway. The other worksheets continue, and the slides already made are kept. Fix the cause, then click **Resume** on that worksheet |
 | **Warning** | Nothing is stopped, but some slides might be missing content |
 
-Messages that appear only next to a box or in one part of the app are explained on the page about that part, under [Features](features/index.md).
+Messages that appear only next to a box or in one part of the app are explained on the page about that part, under [Usage](features/index.md).
 
 ## Workbook {#workbook}
 

@@ -3,7 +3,7 @@ title: Giao diện
 sidebar_position: 4
 ---
 
-Trang này nói về những thứ có ở mọi nơi trong ứng dụng: thanh trên cùng, cách đóng cửa sổ, thông báo và phím tắt. Từng thẻ có trang riêng trong [Chức năng](features/index.md).
+Trang này nói về những thứ có ở mọi nơi trong ứng dụng: thanh trên cùng, cách đóng cửa sổ, thông báo và phím tắt. Từng thẻ có trang riêng trong [Sử dụng](features/index.md).
 
 ![Cửa sổ chính của SlideFiller](/img/vi/interface.png)
 

@@ -1,5 +1,5 @@
 ---
-title: Features
+title: Usage
 sidebar_position: 5
 ---
 

@@ -43,5 +43,5 @@ Ví dụ: phòng nhân sự có danh sách 200 người, mỗi người cần m�
 |---|---|
 | Dùng lần đầu | [Cài ứng dụng](install.md), rồi [Bắt đầu](getting-started.md) với file có sẵn, khoảng mười phút |
 | Làm file dữ liệu và file mẫu của mình | [Chuẩn bị file](features/prepare/index.md) |
-| Hiểu một phần cụ thể của ứng dụng | [Chức năng](features/index.md) |
+| Hiểu một phần cụ thể của ứng dụng | [Sử dụng](features/index.md) |
 | Xử lý một lỗi hoặc cảnh báo | [Xử lý sự cố](troubleshooting.md) |

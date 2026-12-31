@@ -1,5 +1,5 @@
 ---
-title: Chức năng
+title: Sử dụng
 sidebar_position: 5
 ---
 
