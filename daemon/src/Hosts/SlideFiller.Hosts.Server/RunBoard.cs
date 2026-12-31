@@ -146,7 +146,11 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 			var book = template.Books.Find(b => b.Row.Name == shaped.Workbook);
 			if (book is null)
 				template.Books.Add(book = new Book { Row = new WorkbookInfo(shaped.Workbook, shaped.Path, default, 0) });
-			book.Worksheets.Add(new Sheet(job.Name, Wire(job, shaped.Name, shaped.Source, shaped.Presentation)));
+			var sheet = new Sheet(template, book, Wire(job, shaped.Name, shaped.Source, shaped.Presentation));
+			book.Worksheets.Add(sheet);
+			run.Worksheets.Add(job.Name, sheet);
+			book.Tally.Add(sheet.Row);
+			template.Tally.Add(sheet.Row);
 			_addresses[Address(run.Row.Name, shaped.Template, shaped.Workbook, shaped.Name)] = job.Name;
 		}
 
@@ -162,34 +166,27 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 
 	private void Change(RunNode run, JobView view, DateTimeOffset time)
 	{
-		foreach (var template in run.Templates)
-		foreach (var book in template.Books)
-		{
-			var at = book.Worksheets.FindIndex(sheet => sheet.Job == view.Name);
-			if (at < 0) continue;
+		if (!run.Worksheets.TryGetValue(view.Name, out var sheet)) return;
 
-			var old = book.Worksheets[at].Row;
-			var row = Wire(view, old.Name, old.Source, old.Presentation);
-			book.Worksheets[at] = new Sheet(view.Name, row);
-			if (view.Status != Status.Running)
-				_rows.Remove(Address(run.Row.Name, template.Row.Name, book.Row.Name, row.Name));
-			send("run.worksheet.changed",
-				new WorksheetChanged(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, row, time));
-			Sum(run, template, book, time);
-			return;
-		}
+		var (template, book, old) = (sheet.Template, sheet.Book, sheet.Row);
+		var row = sheet.Row = Wire(view, old.Name, old.Source, old.Presentation);
+		book.Tally.Replace(old, row);
+		template.Tally.Replace(old, row);
+		if (view.Status != Status.Running)
+			_rows.Remove(Address(run.Row.Name, template.Row.Name, book.Row.Name, row.Name));
+		send("run.worksheet.changed",
+			new WorksheetChanged(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, row, time));
+		Sum(run, template, book, time);
 	}
 
 	private void Delete(RunNode run, string job, DateTimeOffset time)
 	{
-		var found = run.Templates
-			.SelectMany(t => t.Books, (t, b) => (Template: t, Book: b))
-			.FirstOrDefault(pair => pair.Book.Worksheets.Exists(sheet => sheet.Job == job));
-		if (found.Book is not { } book) return;
+		if (!run.Worksheets.Remove(job, out var sheet)) return;
 
-		var template = found.Template;
-		var name = book.Worksheets.Find(sheet => sheet.Job == job)!.Row.Name;
-		book.Worksheets.RemoveAll(sheet => sheet.Job == job);
+		var (template, book, name) = (sheet.Template, sheet.Book, sheet.Row.Name);
+		book.Worksheets.Remove(sheet);
+		book.Tally.Remove(sheet.Row);
+		template.Tally.Remove(sheet.Row);
 		Forget(Address(run.Row.Name, template.Row.Name, book.Row.Name, name));
 		send("run.worksheet.deleted",
 			new WorksheetDeleted(++_revision, run.Row.Name, template.Row.Name, book.Row.Name, name, time));
@@ -245,28 +242,24 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 
 	private void Reorder(RunNode run, IReadOnlyList<string> jobs, DateTimeOffset time)
 	{
-		var order = jobs.Index().ToDictionary(item => item.Item, item => item.Index + 1);
-		var named = new Dictionary<string, WorksheetName>();
-		foreach (var template in run.Templates)
-		foreach (var book in template.Books)
-			for (var i = 0; i < book.Worksheets.Count; i++)
-				if (order.TryGetValue(book.Worksheets[i].Job, out var position))
-				{
-					var sheet = book.Worksheets[i];
-					book.Worksheets[i] = sheet with { Row = sheet.Row with { Order = position } };
-					named[sheet.Job] = new WorksheetName(template.Row.Name, book.Row.Name, sheet.Row.Name);
-				}
+		var named = new List<WorksheetName>(jobs.Count);
+		foreach (var (at, job) in jobs.Index())
+		{
+			var sheet = run.Worksheets[job];
+			sheet.Row = sheet.Row with { Order = at + 1 };
+			named.Add(new WorksheetName(sheet.Template.Row.Name, sheet.Book.Row.Name, sheet.Row.Name));
+		}
 
 		send("run.worksheet.reordered",
-			new WorksheetsReordered(++_revision, run.Row.Name, [.. jobs.Select(job => named[job])], time));
+			new WorksheetsReordered(++_revision, run.Row.Name, named, time));
 	}
 
 	private static WorkbookInfo Summed(Book book)
 	{
 		return book.Row with
 		{
-			Status = book.Worksheets.Select(sheet => sheet.Row.Status).Combine(),
-			Warnings = book.Worksheets.Sum(sheet => sheet.Row.Warnings)
+			Status = book.Tally.Status,
+			Warnings = book.Tally.Warnings
 		};
 	}
 
@@ -274,8 +267,8 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 	{
 		return template.Row with
 		{
-			Status = template.Books.SelectMany(book => book.Worksheets).Select(sheet => sheet.Row.Status).Combine(),
-			Warnings = template.Books.Sum(book => book.Row.Warnings)
+			Status = template.Tally.Status,
+			Warnings = template.Tally.Warnings
 		};
 	}
 
@@ -312,6 +305,8 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 		public required RunInfo Row { get; set; }
 
 		public List<TemplateNode> Templates { get; } = [];
+
+		public Dictionary<string, Sheet> Worksheets { get; } = [];
 	}
 
 	private sealed class TemplateNode
@@ -319,6 +314,8 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 		public required TemplateInfo Row { get; set; }
 
 		public List<Book> Books { get; } = [];
+
+		public Tally Tally { get; } = new();
 	}
 
 	private sealed class Book
@@ -326,7 +323,48 @@ internal sealed class RunBoard(Func<string, RunShape> shapeOf, Action<string, ob
 		public required WorkbookInfo Row { get; set; }
 
 		public List<Sheet> Worksheets { get; } = [];
+
+		public Tally Tally { get; } = new();
 	}
 
-	private sealed record Sheet(string Job, Worksheet Row);
+	private sealed class Sheet(TemplateNode template, Book book, Worksheet row)
+	{
+		public TemplateNode Template => template;
+
+		public Book Book => book;
+
+		public Worksheet Row { get; set; } = row;
+	}
+
+	// The sums of a group, kept up to date: adding them up again for each change is quadratic when a whole run changes.
+	private sealed class Tally
+	{
+		private readonly Dictionary<Status, int> _statuses = [];
+
+		public int Warnings { get; private set; }
+
+		public Status Status => _statuses.Where(pair => pair.Value > 0).Select(pair => pair.Key).Combine();
+
+		public void Add(Worksheet row)
+		{
+			Count(row, 1);
+		}
+
+		public void Remove(Worksheet row)
+		{
+			Count(row, -1);
+		}
+
+		public void Replace(Worksheet old, Worksheet row)
+		{
+			Remove(old);
+			Add(row);
+		}
+
+		private void Count(Worksheet row, int by)
+		{
+			_statuses[row.Status] = _statuses.GetValueOrDefault(row.Status) + by;
+			Warnings += by * row.Warnings;
+		}
+	}
 }

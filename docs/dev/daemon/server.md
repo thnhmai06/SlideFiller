@@ -40,4 +40,5 @@ The pipe is `SlideFiller-{hash}` (the first 16 hex characters of the SHA-256 of 
 `PipeOptions.CurrentUserOnly | Asynchronous`. StreamJsonRpc offers one method, `send(message, body)`, and one
 notification, `event(type, body)`. A name is looked up in `MessageCatalog` and never resolved with `Type.GetType`. A body
 is read strictly: a missing field, a `null` that is not allowed or an unknown field in `settings.update` is refused. A
-client that falls 10,000 events behind is disconnected and reads again. A client that disconnects does not affect a run.
+client that falls 100,000 events behind is disconnected and reads again: a command on a whole run sends two events for
+each worksheet at once. A client that disconnects does not affect a run.

@@ -53,7 +53,7 @@ An event is a notification without `id`. It can arrive at any moment, also betwe
 {"jsonrpc":"2.0","method":"event","params":["run.deleted",{"revision":12,"run":"Diem HK2","timestamp":"2026-12-17T17:55:23.16+00:00"}]}
 ```
 
-A broken frame ends the connection. So does falling 10,000 events behind: read all the time, also while you wait for an
+A broken frame ends the connection. So does falling 100,000 events behind: read all the time, also while you wait for an
 answer.
 
 ## Revision, connecting and losing the connection
