@@ -75,7 +75,7 @@ earlier builds (`Data/`, `Cache/`, `Logs/Workflows/`), and they are not deleted.
    the EF Core migrations to `Runs/Data.db` and reads every row. Only when SQLite calls the file damaged or no database
    (result codes 11 and 26) is it deleted, with its journals, and a new one made; a locked file, a
    missing permission or a failing migration ends the daemon and leaves the file.
-6. `DaemonHost.RunAsync`: compose the container → attach the log to the event relay → load settings →
+6. `ServerHost` composes the container, and `DaemonHost.RunAsync` goes on: attach the log to the event relay → load settings →
    `Runtime.RecoverAsync()` → `Runtime.DeleteOrphans()` (the folders under `Runs/Cache` and `Runs/Working` and the logs in
    `Logs/Runs` of no stored run; skipped when a run could not be read) → listen on the pipe (logs `Ready on pipe X`) →
    start the `Updater` (looks for an update at start and every six hours when `autoUpdate` is on, and at once after a

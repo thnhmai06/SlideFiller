@@ -21,12 +21,4 @@ run name or presentation name.
 - What can only be found later, such as a workbook that is open in Excel when the job starts, becomes the error of the
   job.
 
-## Who tells what in the log
-
-A group of jobs (`Workflow.Groups`) is a template slide here. Each line of the log is on the level it is about. The run tells
-of its start, pauses, network and end; the template slide of its file and, once all its worksheets are over, of
-`Template.Done`; the workbook of its file; the worksheet of its own work. A template or workbook that many worksheets use is
-told of once for each attempt, whether it was opened or failed. The worksheets that failed with it have the problem as their
-error, but no line of their own.
-
 The input of a run (`GenerationInput`) is stored with it, so later changes to a form do not touch it.

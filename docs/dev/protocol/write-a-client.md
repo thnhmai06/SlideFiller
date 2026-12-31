@@ -6,12 +6,11 @@ is done. The desktop app uses the same messages, so you can go on from here to a
 Before you begin you need:
 
 - The .NET SDK, to run the daemon from this repository. See [Build and run](../getting-started/build-and-run.md).
-- For Python, version 3 on Linux or macOS. On Windows only the way to open the pipe differs: open
-  `\\.\pipe\play` as a file.
+- For the client in Python, version 3 on Linux or macOS. It speaks to a Unix socket, so on Windows take the one in C#.
 
 ## Start a daemon to play with
 
-Give the daemon a pipe and a data folder of its own, so that your runs do not mix with those of the app:
+Give the daemon a pipe and a data folder of its own, so that your runs do not mix with those of the app. On Linux and macOS:
 
 ```bash
 export SLIDEFILLER_USER_PATH=/tmp/slidefiller-play
@@ -19,17 +18,25 @@ cd daemon
 dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve --pipe play
 ```
 
-It runs until you press Ctrl+C or Ctrl+D.
+On Windows, in PowerShell:
+
+```powershell
+$env:SLIDEFILLER_USER_PATH = "$env:TEMP\slidefiller-play"
+cd daemon
+dotnet run --project src/SlideFiller.Daemon/SlideFiller.Daemon.csproj -- serve --pipe play
+```
+
+It runs until you press Ctrl+C. Leave it running and open another terminal for the client.
 
 ## Get the files
 
-Take [`Staff.xlsx`](../../guide/samples/Staff.xlsx) and [`TeamCard.pptx`](../../guide/samples/TeamCard.pptx), the
-samples of the user documentation. The worksheet *Design* has four rows. The slide has the placeholders `{{{Name}}}`,
-`{{{Role}}}`, `{{{City}}}` and `{{{Email}}}`, and a picture named *Photo*.
+Take [`Staff.xlsx`](../../guide/samples/Staff.xlsx) and [`TeamCard.pptx`](../../guide/samples/TeamCard.pptx), the samples of
+the user documentation, and put them in a new folder. Run the clients from that folder. The worksheet *Design* has four rows.
+The slide has the placeholders `{{{Name}}}`, `{{{Role}}}`, `{{{City}}}` and `{{{Email}}}`, and a picture named *Photo*.
 
 ## Write the client in Python
 
-Save this as `client.py`. It uses only the standard library:
+Save this as `client.py` in the same folder. It uses only the standard library:
 
 ```python
 import itertools, json, os, socket, sys
@@ -61,7 +68,7 @@ def send(message, body):
 
 workbook, template, folder = map(os.path.abspath, sys.argv[1:4])
 request = {
-    "name": "Staff",
+    "name": sys.argv[4],
     "saveFolder": folder,
     "presentationType": "Pptx",
     "allowLocalPaths": False,
@@ -106,23 +113,23 @@ while True:
 Run it:
 
 ```bash
-python3 client.py Staff.xlsx TeamCard.pptx out
+python3 client.py Staff.xlsx TeamCard.pptx out "Staff 1"
 ```
 
 ## Write the client in C#
 
-`DaemonClient` in `daemon/src/SlideFiller.Client` does the framing and has a method for every request. It is not published as
-a package, so reference it and the types of the
-messages as projects. Make a console app beside the clone:
+`DaemonClient` in `daemon/src/SlideFiller.Client` does the framing and has a method for every request. `ConnectAsync`
+connects to a daemon that runs, and `ConnectOrStartAsync` calls your code to start one when none does. It is not published as
+a package, so reference it and the types of the messages as projects. Make a console app in the folder with the samples, and
+put the path of your clone in place of `<clone>`:
 
 ```bash
 dotnet new console --name StaffCards --framework net11.0
-cd StaffCards
-dotnet add reference ../SlideFiller/daemon/src/SlideFiller.Client/SlideFiller.Client.csproj
-dotnet add reference ../SlideFiller/daemon/src/SlideFiller.Protocol/SlideFiller.Protocol.csproj
+dotnet add StaffCards reference <clone>/daemon/src/SlideFiller.Client/SlideFiller.Client.csproj
+dotnet add StaffCards reference <clone>/daemon/src/SlideFiller.Protocol/SlideFiller.Protocol.csproj
 ```
 
-Save this as `StaffCards.cs`:
+Save this as `StaffCards/StaffCards.cs`:
 
 ```csharp
 using System.Threading.Channels;
@@ -137,18 +144,21 @@ public sealed class StaffCards : IObserver<object>
 
     /// <summary>Makes the cards and returns when the run is over.</summary>
     /// <param name="pipe">The pipe of the daemon.</param>
+    /// <param name="run">The name of the run, which no other run may have.</param>
     /// <param name="workbook">The absolute path of the workbook.</param>
     /// <param name="template">The absolute path of the template.</param>
     /// <param name="folder">The absolute path of the save folder.</param>
     /// <param name="output">Where to tell what happens.</param>
-    public async Task MakeAsync(string pipe, string workbook, string template, string folder, TextWriter output)
+    /// <exception cref="IOException">The daemon went away before the run was over.</exception>
+    public async Task MakeAsync(string pipe, string run, string workbook, string template, string folder,
+        TextWriter output)
     {
         await using var client = await DaemonClient.ConnectAsync(pipe);
         client.Disconnected += () => _events.Writer.TryComplete();
         using var subscription = client.Events.Subscribe(this);
 
         string[] columns = ["Name", "Role", "City", "Email"];
-        var request = new GenerationRequest("Staff", folder, ResultType.Pptx, AllowLocalPaths: false, new Recipe(
+        var request = new GenerationRequest(run, folder, ResultType.Pptx, AllowLocalPaths: false, new Recipe(
         [
             new Mapping(
                 [new SheetSource(new WorkbookFile(workbook), "Design")],
@@ -174,7 +184,7 @@ public sealed class StaffCards : IObserver<object>
             return;
         }
 
-        var run = (await client.RunAsync(request)).Run;
+        await client.RunAsync(request);
         await foreach (var change in _events.Reader.ReadAllAsync())
         {
             if (change is WorksheetChanged { Worksheet: var worksheet } changed && changed.Run == run)
@@ -186,6 +196,8 @@ public sealed class StaffCards : IObserver<object>
                 return;
             }
         }
+
+        throw new IOException("The daemon closed the connection.");
     }
 
     /// <summary>Keeps an event until the loop reads it: the daemon sends some before it answers.</summary>
@@ -207,14 +219,18 @@ public sealed class StaffCards : IObserver<object>
 }
 ```
 
-Replace `Program.cs` with this:
+Replace `StaffCards/Program.cs` with this:
 
 ```csharp
-var paths = args.Select(Path.GetFullPath).ToArray();
-await new StaffCards().MakeAsync("play", paths[0], paths[1], paths[2], Console.Out);
+var paths = args[..3].Select(Path.GetFullPath).ToArray();
+await new StaffCards().MakeAsync("play", args[3], paths[0], paths[1], paths[2], Console.Out);
 ```
 
-Run it with `dotnet run -- Staff.xlsx TeamCard.pptx out`.
+Run it:
+
+```bash
+dotnet run --project StaffCards -- Staff.xlsx TeamCard.pptx out "Staff 2"
+```
 
 ## See the result
 
@@ -222,13 +238,15 @@ Both clients print the path of the presentation, the progress, and at last `The 
 the presentation in `out/TeamCard/Staff/Design.pptx`: the save folder, the template, the
 workbook and the worksheet.
 
-Run a client a second time and it stops with `Generation.NameTaken`: a run keeps its name until you delete it. It also warns
-that the file is there already.
+The last argument is the name of the run. Use another one each time: a run keeps its name until you delete it with
+[`run.delete`](requests/runs.md#commands-on-runs-and-worksheets), and a client that asks for a taken name stops with
+`Generation.NameTaken`. From the second run on the check also warns with `Presentation.WillOverwrite`, because the new
+presentation takes the place of the old one.
 
 ## Fill the pictures too
 
-The cards still show the picture of the template. To fill it, put this in the list `images`. The links are downloaded, so the
-computer has to be online:
+The cards still show the picture of the template. To fill it, put this in the list `images` of the client in Python, and run
+it with a new name. The links are downloaded, so the computer has to be online:
 
 ```json
 {
@@ -240,6 +258,9 @@ computer has to be online:
   ]
 }
 ```
+
+In C# the same is `new ImageMapping(["Photo"], ["Photo"], [new AnchorCrop(new Point(0, 0), new Point(0.5f, 0.5f),
+AnchorType.Face), new InterestCrop(InterestType.Entropy)])` in `Images`, with `using SlideFiller.Domain.Images.Cropping;`.
 
 The crops are tried in turn: the second is used for a picture in which no face is found.
 [Making presentations](requests/generation.md) describes every field.
@@ -257,13 +278,14 @@ The crops are tried in turn: the second is used for a picture in which no face i
 ## Follow every event
 
 A client that shows all runs asks for them once and then keeps its copy right with the events. This one prints the runs, and
-after them every event until the daemon closes the connection. It finds the pipe of the current user by itself;
-`SLIDEFILLER_PIPE` names another. It needs Python 3 on Linux or macOS, and no packages.
+after them every event until the daemon closes the connection. It finds the pipe of the current user by itself, which is that
+of the app. `SLIDEFILLER_PIPE` names another, so for the daemon of this tutorial save it as `follow.py` and run
+`SLIDEFILLER_PIPE=play python3 follow.py`. It needs Python 3 on Linux or macOS, and no packages.
 
 ```python
-import getpass, hashlib, itertools, json, os, socket
+import hashlib, itertools, json, os, pwd, socket
 
-user = hashlib.sha256(getpass.getuser().encode()).hexdigest()[:16]
+user = hashlib.sha256(pwd.getpwuid(os.geteuid()).pw_name.encode()).hexdigest()[:16]
 name = os.environ.get("SLIDEFILLER_PIPE", f"SlideFiller-{user}")
 pipe = socket.socket(socket.AF_UNIX)
 pipe.connect(os.path.join(os.environ.get("TMPDIR", "/tmp"), f"CoreFxPipe_{name}"))

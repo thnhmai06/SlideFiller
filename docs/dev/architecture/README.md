@@ -15,7 +15,7 @@ flowchart TB
     end
     O <--> D
     X[("Workbooks and<br>templates")] --> D
-    X --> R
+    X -- templates --> R
     D --> P[("Presentations")]
     W["Web servers,<br>Google Drive"] -- pictures --> D
     G["GitHub Releases"] -- updates --> D
@@ -58,9 +58,9 @@ protocol](../protocol/README.md#the-ideas). The ideas below are about the inside
 and no workbook, slide or picture, neither in names nor in logic. Another kind of work could use it unchanged. That files
 are grouped by template and workbook is known to `Generation`, and the tree a client draws is put together at the wire.
 
-**The protocol is a border.** What crosses the wire is defined for clients, in `Protocol`, and only `Hosts.Server` uses it. It
-translates between the wire and the internal Mediator messages, so either side can change without the other. Sharing the
-internal messages with clients was tried and rejected: renaming a record would have broken every client.
+**The protocol is a border.** What crosses the wire is defined for clients, in `Protocol`. Of the daemon only the hosts use
+it, and `Hosts.Server` translates between the wire and the internal Mediator messages, so either side can change without the
+other. Sharing the internal messages with clients was tried and rejected: renaming a record would have broken every client.
 
 **There is one way to run a job.** A first run, a resume, a retry after a failure and a restart after a crash are the same
 call. The job compares what was saved with what really exists and does what is missing. The workflow decides *when* a job

@@ -5,7 +5,7 @@ contract is [the protocol](../../docs/dev/protocol/README.md), and [The desktop 
 
 ## Commands
 
-Run them in this folder with [Bun](https://bun.sh).
+Run them in this folder with [Bun](https://bun.sh), after `bun install`.
 
 | Command | What it does |
 |---|---|

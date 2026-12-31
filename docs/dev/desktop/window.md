@@ -11,7 +11,8 @@ page, so there the Rust side tells the daemon (`Pipe::stop_daemon`).
 ## The daemon of the app
 
 The daemon the app starts ends with the app. The app holds the daemon's standard input open and writes nothing to it
-(`Launcher`), so a crash of the app pauses the runs. A daemon that was running already follows whoever started it.
+(`Launcher`), so a crash of the app pauses the runs. A daemon that was running already does not end with a
+crash of the app, but quitting the app stops it too.
 
 ## Closing the window
 
@@ -23,7 +24,8 @@ hides in the tray, and on macOS in the Dock, where the app has no tray icon.
 - The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon, and the draft of New
   is in `Settings/Draft.json`, without passwords. Nothing a user would miss belongs in the storage of the web view: it does
   not go with a portable copy. [Packages and updates](../delivery/packages.md) says where the folder is.
-- `SLIDEFILLER_PIPE`, `SLIDEFILLER_DAEMON` and `SLIDEFILLER_USER_PATH` run the app beside the installed one.
+- `SLIDEFILLER_PIPE`, `SLIDEFILLER_DAEMON` and `SLIDEFILLER_USER_PATH` let a build of your own use another
+  daemon and data folder than the installed app. The two do not run at once: the second only brings up the window of the first.
 
 ## What the page may load
 

@@ -24,27 +24,33 @@ limit. The [slide renderer](renderer.md#settings-and-license) reads the same fil
 
 ## Updates
 
-`Updater` in `Application.Updates` works for a packaged copy only. A build of your own has no updates.
+`Updater` in `Application.Updates` works for a packaged copy only. For a build that Velopack did not package `update.*`
+always says `Idle`.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Idle
+    [*] --> RestartRequired: a downloaded release waits
     Idle --> Checking: at start, every 6 hours, or asked for
     Checking --> UpToDate
     Checking --> Available: a newer release
     Available --> Downloading: automatic, or asked for
+    Checking --> RestartRequired: a downloaded release waits
     Downloading --> RestartRequired
     Checking --> Failed
     Downloading --> Failed
     UpToDate --> Checking
+    Available --> Checking
+    RestartRequired --> Checking
     Failed --> Checking
+    Failed --> Downloading: a download that failed
 ```
 
 - The checks at start and every six hours happen only while `autoUpdate` is on.
 - A change of the update channel starts a check at once, after the work under way. A download goes on its own only when
   updates are automatic and the channel is still the one that was checked.
 - Only one check or download runs at a time.
-- When a check fails while a downloaded release waits, the state stays `RestartRequired` and carries the error.
+- When a check fails while a downloaded release waits, the state goes back to `RestartRequired` and carries the error.
 
 The daemon never installs. The app does, when it starts and no daemon runs, as
 [Packages and updates](../delivery/packages.md#updating) explains. `VelopackSource` in `Infrastructure.Updates` asks GitHub for

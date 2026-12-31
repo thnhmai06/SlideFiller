@@ -25,7 +25,7 @@ See [The server](../daemon/server.md).
 A problem is an expected failure with a name and data. The daemon holds no text for users, so the words are in the app.
 
 1. Add the record to the `*Problem` type of the module it belongs to, with an English `Message` for the log.
-2. Name it in `ProblemNames` (the wire) and in `ProblemJsonConverter` (the stored error).
+2. Name it in `ProblemNames` (the wire), and in `ProblemJsonConverter` when it can be the error of a job (the stored error).
 3. Add an example to `tests/fixtures/protocol/problems.json`, and a row to the table in
    [Errors and problems](../protocol/problems.md).
 4. Add its type to `contract.ts`, and its texts to `src/i18n/en/problems.ts` and `src/i18n/vi/problems.ts`.
@@ -39,14 +39,16 @@ See [Problems](../architecture/problems.md).
 1. Add it with its default to `Setting` and to `SettingPatch` in `Domain.Settings`, and check its range in `Setting.cs`.
 2. Add it to the wire: the settings record in `Contract/`, `WireModels`, the examples and
    [the page of the settings](../protocol/requests/settings.md).
-3. Show it in `clients/desktop/src/features/settings/` with its texts in both languages.
+3. Add it to `Settings` in `clients/desktop/src/daemon/contract.ts`, and show it in
+   `clients/desktop/src/features/settings/` with its texts in both languages.
 4. Add it to the page about the settings in `docs/guide`, in both languages. No test checks this.
 
 A preference of the app alone, such as the theme, does not belong to the daemon. It goes into `services/preferences.ts`.
 
 ## Change a table of the database
 
-Write an EF migration in the module that owns the table, never SQL:
+Write an EF migration in the module that owns the table, never SQL. The tool is not part of
+the repository: install it once with `dotnet tool install --global dotnet-ef --version "11.0.*"`.
 
 ```bash
 cd daemon

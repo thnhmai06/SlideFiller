@@ -10,7 +10,7 @@ flowchart TB
     E["SlideFiller.Daemon (the exe)"] --> HS["Hosts.Server"]
     E --> HR["Hosts.Renderer"]
     HS --> I["Infrastructure"]
-    HR --> IR["Infrastructure.Renderer"]
+    HR --> IR["Infrastructure.Renderer,<br>Infrastructure.Settings"]
     I --> A["Application"]
     IR --> A
     A --> D["Domain"]
@@ -64,6 +64,8 @@ flowchart LR
     Generation --> Images
     Generation --> Cloud
     Generation --> Settings
+    Generation --> Logging
+    Generation --> Storage
     Updates --> Settings
     Updates --> Workflows
     Renderer --> Settings
@@ -79,9 +81,9 @@ use each other, except for the helpers `Infrastructure.Persistence` and `Infrast
 
 ## The rules are tested
 
-`SlideFiller.Architecture.Tests` reads the project files and fails when a reference points the wrong way, when a workflow
-project knows documents, images or generation, when a project other than the renderer's uses Syncfusion or SkiaSharp, and when
-the Domain holds a task or a lock. The whole list is in
+`SlideFiller.Architecture.Tests` reads the project files and the built assemblies, and fails when a reference points the
+wrong way, when a workflow project knows documents, images or generation, when a project other than the renderer's uses
+Syncfusion or SkiaSharp, and when the Domain holds a task or a lock. The whole list is in
 [AGENTS.md](../../../AGENTS.md#dependency-rules-enforced-by-slidefillerarchitecturetests).
 
 Every `ProjectReference` carries `PrivateAssets="all"`, so packages do not flow to whoever references a project. Each project

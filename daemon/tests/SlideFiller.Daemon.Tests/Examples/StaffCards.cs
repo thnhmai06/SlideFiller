@@ -26,18 +26,21 @@ public sealed class StaffCards : IObserver<object>
 
 	/// <summary>Makes the cards and returns when the run is over.</summary>
 	/// <param name="pipe">The pipe of the daemon.</param>
+	/// <param name="run">The name of the run, which no other run may have.</param>
 	/// <param name="workbook">The absolute path of the workbook.</param>
 	/// <param name="template">The absolute path of the template.</param>
 	/// <param name="folder">The absolute path of the save folder.</param>
 	/// <param name="output">Where to tell what happens.</param>
-	public async Task MakeAsync(string pipe, string workbook, string template, string folder, TextWriter output)
+	/// <exception cref="IOException">The daemon went away before the run was over.</exception>
+	public async Task MakeAsync(string pipe, string run, string workbook, string template, string folder,
+		TextWriter output)
 	{
 		await using var client = await DaemonClient.ConnectAsync(pipe);
 		client.Disconnected += () => _events.Writer.TryComplete();
 		using var subscription = client.Events.Subscribe(this);
 
 		string[] columns = ["Name", "Role", "City", "Email"];
-		var request = new GenerationRequest("Staff", folder, ResultType.Pptx, AllowLocalPaths: false, new Recipe(
+		var request = new GenerationRequest(run, folder, ResultType.Pptx, AllowLocalPaths: false, new Recipe(
 		[
 			new Mapping(
 				[new SheetSource(new WorkbookFile(workbook), "Design")],
@@ -63,7 +66,7 @@ public sealed class StaffCards : IObserver<object>
 			return;
 		}
 
-		var run = (await client.RunAsync(request)).Run;
+		await client.RunAsync(request);
 		await foreach (var change in _events.Reader.ReadAllAsync())
 		{
 			if (change is WorksheetChanged { Worksheet: var worksheet } changed && changed.Run == run)
@@ -75,6 +78,8 @@ public sealed class StaffCards : IObserver<object>
 				return;
 			}
 		}
+
+		throw new IOException("The daemon closed the connection.");
 	}
 
 	/// <summary>Keeps an event until the loop reads it: the daemon sends some before it answers.</summary>

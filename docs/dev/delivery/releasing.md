@@ -5,8 +5,7 @@
 `CHANGELOG.md` follows Keep a Changelog and is the source of the release notes. Changes a user notices go under
 `[Unreleased]` in the same pull request. `scripts/notes.ts` cuts out the section of the version, or `[Unreleased]` when it
 has none, and puts a line `Date: yyyy-MM-dd` before it, which `ReleaseNotes` in `Domain.Updates` reads. The build gets the
-same date as `RELEASE_DATE`, which `AppRelease` reads. A build that Velopack did not package has no updates: `update.*`
-always says `Idle`.
+same date as `RELEASE_DATE`, which `AppRelease` reads.
 
 ## Steps
 

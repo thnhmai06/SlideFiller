@@ -74,3 +74,4 @@ The daemon's own log starts at `Information`. The setting `Logging:System:Minimu
 
 To debug the daemon, start `serve` in your IDE with a pipe and a data folder of its own, and give the app the same
 `SLIDEFILLER_PIPE` and `SLIDEFILLER_USER_PATH`. The app connects to a daemon that runs already and starts none.
+Quitting the app stops that daemon too.

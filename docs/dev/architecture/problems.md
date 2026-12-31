@@ -9,4 +9,5 @@ An expected failure is a **`Problem`**: a record in the module it belongs to (`W
 exception becomes `UnexpectedProblem` (`Daemon.Failed`).
 
 The daemon holds no text for users and no translations. Nothing may depend on the wording of `Message`. A new problem needs
-a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); tests fail when one is missing.
+a name in `ProblemNames` (wire). One that can be the error of a job is stored, so it needs a name in `ProblemJsonConverter`
+too. Tests fail when a name is missing.

@@ -86,7 +86,8 @@ is not: build it and start the app again.
 | `SLIDEFILLER_PIPE` | The pipe it connects to |
 | `SLIDEFILLER_USER_PATH` | The data folder, also of the daemon it starts |
 
-Set the last two to run your build beside the SlideFiller you use.
+Set the last two to keep your own runs and settings out of it. Quit the SlideFiller you use first: only one app runs at a
+time, and a second one only brings up the window of the first.
 
 To work on one component without a daemon, run `bun run storybook`: it shows every component with its states.
 

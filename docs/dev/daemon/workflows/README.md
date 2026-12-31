@@ -1,7 +1,7 @@
 # Workflows: a queue of independent jobs
 
-The examples below use one run throughout: workbook `DiemHK2.xlsx` with the worksheets Lop10A, Lop10B and Lop10C, one job
-per worksheet, 32 rows each, 9 slides of Lop10C saved.
+The queue that runs the jobs of every run. [The queue](queue.md) tells which job runs when, and
+[Statuses and commands](statuses.md) what a user can do to one.
 
 The model lives in `Domain.Workflows`; the live objects and the executor in `Application.Workflows`. The live `Workflow`
 and `Job`/`Job<TState>` have the **same names** as their Domain models (another namespace) and wrap them as `Model`. The

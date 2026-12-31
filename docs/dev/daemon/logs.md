@@ -21,7 +21,7 @@ to page through one.
 
 ## No cell text and no password in any log
 
-They are in no level and no field, and neither is the link or path of a picture. A line names
+The text of a cell and a password are in no level and no field, and neither is the link or path of a picture. A line names
 the column.
 
 ## Lines read the same on every computer

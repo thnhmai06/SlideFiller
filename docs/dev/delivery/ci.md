@@ -4,12 +4,12 @@ Which workflow runs when, and what it checks. They are in `.github/workflows`.
 
 ```mermaid
 flowchart LR
-    P["Push or<br>pull request"] --> C["ci.yml: changes"]
+    P["Push, or pull request<br>ready for review"] -- "code changed" --> C["ci.yml: changes"]
     C -- "C# changed" --> D["daemon.yml"]
     C -- "Rust or TypeScript changed" --> T["desktop.yml"]
     C -- always --> I["integration.yml"]
-    P --> Q["codeql.yml"]
-    P -- "web/ or docs/ changed" --> S["docs.yml"]
+    M["Pull request,<br>push to main"] --> Q["codeql.yml"]
+    U[Push] -- "web/ or docs/ changed" --> S["docs.yml"]
     S -- "on main" --> W["Website"]
     R["Release published"] --> L["release.yml"] --> K["package.yml"]
 ```
@@ -26,8 +26,12 @@ flowchart LR
 ## Systems
 
 A push is tested on Windows x64, Linux x64 and macOS arm64. A pull request that is not a draft adds Windows arm64, Linux arm64
-and macOS x64. The push of the same commit has tested the others, so together they are all six. A workflow started by hand
-tests all of them.
+and macOS x64. The push of the same commit has tested the others, so together they are all six.
+
+The push to a fork runs in the fork and not here. A pull request from one is therefore tested only on the three that a pull request adds, without
+the e2e tests and without the checks of `docs.yml`. Start those by hand on a branch with its commits before you merge it.
+
+A workflow started by hand tests all six.
 
 `ci.yml` compares a branch with the point where it left `main` and starts only what the change can break. A change of the
 examples in `daemon/tests/fixtures/protocol` starts the tests of the desktop too, because its contract is checked against them.

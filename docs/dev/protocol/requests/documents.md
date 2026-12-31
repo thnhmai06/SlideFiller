@@ -1,5 +1,7 @@
 # Requests that read documents
 
+`WorkbookFile` and `RowFilter` are described in [Requests that make presentations](generation.md).
+
 ```ts
 document.workbook.summarize      WorkbookFile
   -> { sheets: { name: string, rows: number, headers: string[] }[] }

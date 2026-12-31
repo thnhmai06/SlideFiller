@@ -377,7 +377,8 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 		var code = (await ReadExampleAsync("## Write the client in Python", "python"))
 			.Replace("CoreFxPipe_play", $"CoreFxPipe_{_pipe}");
 
-		using var example = await StartPythonAsync(code, Sample("Staff.xlsx"), Sample("TeamCard.pptx"), InUser("out"));
+		using var example = await StartPythonAsync(code, Sample("Staff.xlsx"), Sample("TeamCard.pptx"), InUser("out"),
+			"Staff 1");
 
 		(await example.StandardOutput.ReadToEndAsync().WaitAsync(Timeout))
 			.Should().EndWith("Complete 4 of 4\nThe run is Complete with 0 warnings\n");
@@ -391,7 +392,7 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 		await StartListeningDaemonAsync();
 		var output = new StringWriter { NewLine = "\n" };
 
-		await new StaffCards().MakeAsync(_pipe, Sample("Staff.xlsx"), Sample("TeamCard.pptx"), InUser("out"), output)
+		await new StaffCards().MakeAsync(_pipe, "Staff 2", Sample("Staff.xlsx"), Sample("TeamCard.pptx"), InUser("out"), output)
 			.WaitAsync(Timeout);
 
 		output.ToString().Should().EndWith("Complete 4 of 4\nThe run is Complete with 0 warnings\n");

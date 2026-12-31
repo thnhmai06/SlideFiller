@@ -15,7 +15,7 @@ flowchart LR
 
 | No. | Boundary | What is checked |
 |---|---|---|
-| 1 | Files of others | Files with macros are not accepted. A cell reaches the network or the disk only through `ImageSourcePolicy`: a local path only when the user allowed it, otherwise a link with a host. Pictures over the [limits](../daemon/images.md#limits) are refused before they are decoded |
+| 1 | Files of others | Files with macros are not accepted. A cell reaches the network or the disk only through `ImageSourcePolicy`: a local path only when the user allowed it, otherwise a link with a host. A BMP or HEIC over the [limits](../daemon/images.md#limits) is refused before it is decoded |
 | 2 | Downloads | At most `MaxDownloadBytes`, and a file is a real picture before it gets its final name. A resolved download address can hold a token, so it is in no log, event or stored error |
 | 3 | The pipe | Only the same user can connect, and the app checks that the other end is a program of the same user (`peer.rs`). A name is looked up in a list and never resolved to a type. Bodies are read strictly, and paths have to be absolute (`Routes/Paths`) |
 | 4 | The data folder | It belongs to the user, not to the shared temporary folder where others could plant files. Beside a package it is made for the user alone on Linux and macOS |

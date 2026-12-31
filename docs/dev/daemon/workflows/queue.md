@@ -10,6 +10,9 @@ A job that loses its place is interrupted with `Interruption.Yield`. It drops th
 ones, becomes `Pending` and goes on by itself when it has a place again. The higher job starts only when the lower one has
 left, so there are never more jobs running than places.
 
+The example is a run of the workbook `DiemHK2.xlsx` with the worksheets Lop10A, Lop10B and Lop10C, one job for each, 32 rows
+each, and 9 slides of Lop10C saved:
+
 ```mermaid
 sequenceDiagram
     participant U as User

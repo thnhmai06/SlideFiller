@@ -33,5 +33,6 @@ skipping a picture", without a prefix such as `feat:`. The template asks what ch
 
 Keep it to one subject. Something else you noticed goes into an issue or a pull request of its own.
 
-A draft is tested on three systems, and one that is ready for review on all six ([Continuous integration](../delivery/ci.md)).
+A branch in this repository is tested on three systems at each push, and a pull request that is ready for review on the three
+others ([Continuous integration](../delivery/ci.md)). For a draft only CodeQL runs.
 It is merged when the checks are green and the maintainer agrees.
