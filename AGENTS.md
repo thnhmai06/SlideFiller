@@ -146,7 +146,8 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
 │   └── tools/ApplyCopyright/           — build-time tool (in the slnx, not a module)
 ├── .env(.example)                      — GitHub Packages credentials (`.env` is git-ignored)
-├── docs/                               — `dev/` explains the code (Markdown), `site/` is the website (home page, and the user guide in Docusaurus, en and vi)
+├── docs/                               — what people read: `dev/` explains the code, `guide/` is the user guide (`en/`, `vi/`, its pictures and sample files)
+├── web/                                — the code of the website: `home/` (home page), Docusaurus for the guide, `shots/` (takes the pictures and the film of the app)
 ├── CHANGELOG.md                        — what users notice, per version; the source of the release notes
 ├── assets/                             — logos and other artwork; the app and the daemon only hold links to them (`logo/icons` holds `app-icon.*` and what `bunx tauri icon` makes from `app-icon.svg`). Git on Windows needs the Developer Mode and `core.symlinks` for the links
 ├── clients/desktop/                    — Tauri 2 + Vite + React + TypeScript (Bun) UI; a client of the daemon, outside `daemon/`
@@ -186,7 +187,7 @@ the same commit. This file holds only the rules.
 
 [common-changes.md](docs/dev/common-changes.md) lists every place a new message, problem, setting or table column has to reach.
 
-The website is in [`docs/site`](docs/site/README.md): the home page, and the user guide in English and Vietnamese. A change a
+The code of the website is in [`web`](web/README.md), and the user guide in English and Vietnamese in [`docs/guide`](docs/guide). A change a
 user notices updates the guide in both languages in the same pull request.
 
 ## Rules by area

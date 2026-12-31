@@ -26,7 +26,7 @@ export const test = base.extend<{ daemon: TestDaemon; files: TestFiles; app: Pag
     bridge.close();
   },
 });
-export { expect } from "@playwright/test";
+export { expect, type Page } from "@playwright/test";
 
 /** Does in Node what `src-tauri/src/pipe.rs` does in the app. */
 class Bridge {

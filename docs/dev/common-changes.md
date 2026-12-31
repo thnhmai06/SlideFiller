@@ -58,6 +58,6 @@ have to be read: `tests/fixtures/golden` holds the stored shapes. See [Logs and 
 ## Change the app and the guide
 
 The pictures in the guide are taken by a script, so do not edit them by hand. After a change people can see, build the
-daemon and run `bun run shots` in `clients/desktop`. See [the README of the site](../site/README.md).
+daemon and run `bun run shots` in `clients/desktop`. See [the README of the site](../../web/README.md).
 
 If users will notice the change, add a line under `[Unreleased]` in [CHANGELOG.md](../../CHANGELOG.md).

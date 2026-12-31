@@ -24,6 +24,6 @@
     "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "e2e", "scripts", ".storybook"],
+  "include": ["src", "e2e", "scripts", ".storybook", "../../web/shots"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
