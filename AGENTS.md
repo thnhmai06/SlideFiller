@@ -138,12 +138,12 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   │   ├── Renderer       Syncfusion, fonts and the pictures on the disk; the only project with Syncfusion and SkiaSharp
 │   │   │   ├── Workflows      WorkflowsDbContext (+ migrations), WorkflowStore, StateCodec
 │   │   │   └── Persistence    DatabaseMigrator
-│   ├── tests/                          — one test project per source project with logic, mirroring src
-│   │   ├── SlideFiller.Architecture.Tests   layer rules checked on the csproj files
-│   │   ├── SlideFiller.Protocol.Tests       the JSON of every wire type, pinned
-│   │   ├── SlideFiller.Daemon.Tests         the exe: composition, in-process daemon, real daemon process
-│   │   └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
-│   └── tools/ApplyCopyright/           — build-time tool (in the slnx, not a module)
+│   └── tests/                          — one test project per source project with logic, mirroring src
+│       ├── SlideFiller.Architecture.Tests   layer rules checked on the csproj files
+│       ├── SlideFiller.Protocol.Tests       the JSON of every wire type, pinned
+│       ├── SlideFiller.Daemon.Tests         the exe: composition, in-process daemon, real daemon process
+│       └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
+├── tools/ApplyCopyright/               — puts the copyright header into every source file (in the slnx, not a module)
 ├── .env(.example)                      — GitHub Packages credentials (`.env` is git-ignored)
 ├── docs/                               — what people read: `dev/` explains the code, `guide/` is the documentation for users (`en/`, `vi/`, its pictures and sample files)
 ├── web/                                — the code of the website: `home/` (home page), Docusaurus for the guide, `shots/` (takes the pictures and the film of the app)
@@ -370,7 +370,8 @@ needs.
 - Class names: max three words.
 - `#region` / `#endregion` to delimit logical sections within a file — never plain `//` comments as separators.
 - All public APIs have XML documentation comments.
-- New source files carry the repo's copyright header (`tools/ApplyCopyright` applies it).
+- New source files (C#, TypeScript, JavaScript, Rust, CSS, HTML) carry the repo's copyright header
+  (`tools/ApplyCopyright` applies it).
 
 ## Security Patterns (CodeQL)
 
