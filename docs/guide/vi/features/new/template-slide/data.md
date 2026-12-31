@@ -59,7 +59,7 @@ Khi đổi sang file khác, phần chọn trang tính và hàng sẽ mất. Các
 
 ### File dữ liệu có mật khẩu {#workbook-with-a-password}
 
-Ứng dụng hỏi mật khẩu thay vì hiện các trang tính. Gõ mật khẩu rồi bấm **Mở khóa** hoặc nhấn <kbd>Enter</kbd>. Nút hình con mắt cho bạn thấy chữ vừa gõ.
+Ứng dụng hỏi mật khẩu thay vì hiện các trang tính. Gõ mật khẩu rồi bấm **Mở khóa** hoặc nhấn <kbd>Enter</kbd>. Nút hình con mắt cho bạn thấy chữ vừa gõ. Nếu ứng dụng báo mất kết nối, hãy bấm **Mở khóa** lại: chữ đã gõ vẫn còn.
 
 Nếu bạn đóng ứng dụng trước khi chạy, lần sau phải nhập lại mật khẩu.
 

@@ -160,6 +160,24 @@ fn packed_logs_are_those_of_the_daemon_and_the_runs() {
 }
 
 #[test]
+fn a_failure_of_the_page_replaces_the_one_before_is_capped_and_is_packed() {
+    let folder = tempfile::tempdir().unwrap();
+    let kept = folder.path().join("Logs/App/App.log");
+
+    files::write_failure(folder.path(), "the first").unwrap();
+    // Two bytes a letter, so the cap falls inside one.
+    files::write_failure(folder.path(), &format!("x{}", "ư".repeat(40_000))).unwrap();
+
+    let text = fs::read_to_string(&kept).unwrap();
+    assert_eq!(text.len(), 64 * 1024 - 1);
+    assert!(text.starts_with('x'));
+    let target = folder.path().join("logs.zip");
+    files::pack_logs(folder.path(), &target).unwrap();
+    let zip = zip::ZipArchive::new(fs::File::open(target).unwrap()).unwrap();
+    assert_eq!(zip.file_names().collect::<Vec<_>>(), ["App/App.log"]);
+}
+
+#[test]
 fn packing_works_without_any_log() {
     let folder = tempfile::tempdir().unwrap();
     let target = folder.path().join("logs.zip");

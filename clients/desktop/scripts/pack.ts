@@ -14,6 +14,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { releaseNotes } from "./notes";
 import { noticesOf } from "./notices";
+import { infoPlist } from "./plist";
 
 const desktop = resolve(import.meta.dirname, "..");
 const root = resolve(desktop, "../..");
@@ -75,6 +76,9 @@ mkdirSync(folder, { recursive: true });
 const notes = join(folder, "notes.md");
 writeFileSync(notes, releaseNotes(readFileSync(join(root, "CHANGELOG.md"), "utf8"), version, date));
 
+const plist = join(work, "Info.plist");
+if (system === "osx") writeFileSync(plist, infoPlist(app, icon));
+
 await run("dotnet", "tool", "restore");
 await run(
   "dotnet",
@@ -107,5 +111,5 @@ await run(
   folder,
   // The app is one portable package: there is no installer.
   ...(system === "linux" ? ["--categories", "Office"] : ["--noInst"]),
-  ...(system === "osx" ? ["--bundleId", app.identifier] : []),
+  ...(system === "osx" ? ["--plist", plist] : []),
 );

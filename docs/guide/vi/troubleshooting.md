@@ -226,3 +226,8 @@ Không kết nối được tới GitHub. Kiểm tra mạng và [proxy](settings
 ### Không tải được bản cập nhật {#update-downloadfailed}
 
 Kết nối bị ngắt khi đang tải. Thử lại trong **Giới thiệu**, hoặc [cập nhật bằng tay](features/about.md#update-problems).
+
+### Ứng dụng gặp lỗi hiển thị {#screen-crashed}
+
+Một phần của ứng dụng bị lỗi. Các lượt chạy không bị ảnh hưởng. Bấm **Tải lại** để tiếp tục. Nếu lỗi lặp lại, bấm
+**Xuất log** rồi [báo lỗi](faq.md#bug-reports), kèm việc bạn vừa làm trước đó.

@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useEffect } from "react";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { keptColors } from "@/components/ui/story-setup";
+import { withServices } from "@/services/story-services";
+import type { Box } from "./draft";
+import { useDraft } from "./draft-context";
 import { StepHost, slide, stepServices } from "./step-story";
 import { TemplateStep } from "./template-step";
 
@@ -249,5 +253,57 @@ export const Vietnamese: Story = {
   decorators: [vietnamese.decorator],
   play: async ({ canvasElement }) => {
     await expect(await within(canvasElement).findByText("Chọn slide làm mẫu")).toBeVisible();
+  },
+};
+
+/** The template file as it was last saved. */
+let saved = { at: 1, slides: 3 };
+const resaved = withServices({
+  files: { modified: async (paths) => paths.map(() => saved.at) },
+  replies: {
+    "document.workbook.summarize": () => ({ sheets: [] }),
+    "document.template.summarize": () => ({
+      slides: Array.from({ length: saved.slides }, (_, index) => slide(index + 1)),
+    }),
+  },
+});
+
+/** Reads the files again when the window gets the focus, as the screen does. */
+function Watched({ box }: { box: Box }) {
+  const draft = useDraft();
+  useEffect(() => {
+    const read = () => void draft.refresh();
+    window.addEventListener("focus", read);
+    return () => window.removeEventListener("focus", read);
+  }, [draft]);
+  return <TemplateStep box={box} />;
+}
+
+/** Slides are removed from the template while one of them is looked at. */
+export const SlidesLostWhileLooking: Story = {
+  args: { step: Watched },
+  decorators: [resaved],
+  play: async ({ canvasElement }) => {
+    saved = { at: 1, slides: 3 };
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Preview" }));
+    const dialog = within(await canvas.findByRole("dialog", { name: "Preview" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Next slide" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Next slide" }));
+
+    const zoom = dialog.getByRole("spinbutton", { name: "Zoom level" });
+    const fit = (zoom as HTMLInputElement).value;
+    await userEvent.click(dialog.getByRole("button", { name: "Zoom in" }));
+    await expect(zoom).not.toHaveValue(Number(fit));
+
+    saved = { at: 2, slides: 2 };
+    await fireEvent.focus(window);
+    await waitFor(() => expect(dialog.getByRole("spinbutton", { name: "Go to slide" })).toHaveValue(2));
+    await expect(zoom).toHaveValue(Number(fit));
+
+    saved = { at: 3, slides: 0 };
+    await fireEvent.focus(window);
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await expect(canvas.getByRole("alert")).toHaveTextContent("This template has no slides.");
   },
 };

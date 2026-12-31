@@ -242,6 +242,11 @@ export const AddAndSetUp: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Remove workbook A.xlsx" }));
     await waitFor(() => expect(canvas.queryByRole("region", { name: "A.xlsx" })).toBeNull());
     await waitFor(() => expect(document.activeElement).toHaveAccessibleName("Remove workbook B.xlsx"));
+    // With no workbook left, the focus goes to the button that adds one.
+    await userEvent.click(canvas.getByRole("button", { name: "Remove workbook B.xlsx" }));
+    const last = await dialog.findByRole("dialog", { name: "Remove workbook?" });
+    await userEvent.click(within(last).getByRole("button", { name: "Remove workbook" }));
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName("Add workbook"));
 
     await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
     const asked = await dialog.findByRole("dialog", { name: "Clear all?" });

@@ -58,6 +58,15 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 ### Fixed
 
 - In the dark theme, the frames around cards, menus and dialogs show again.
+- Removing slides from the template file while **Preview** is open no longer leaves the window blank. Preview goes to the
+  last slide left, and closes when none is left.
+- When a part of the app cannot be shown, the window says that the runs are not affected and offers **Reload** and
+  **Export logs**, which holds the error, instead of staying empty.
+- With **Fill notes** off, the columns chosen for placeholders in the notes are left out of the check of a run.
+- Unlocking a workbook while the connection is lost says so, instead of calling the password incorrect.
+- A run that started just as the connection was lost is no longer taken for one that did not start.
+- After a workbook is removed with no other one near it, the focus goes to the button that adds workbooks.
+- The package of macOS says that it needs macOS 14 or later.
 - In a low window, the parts of New that scroll away no longer show above the pinned headings.
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
   from Homebrew was installed.

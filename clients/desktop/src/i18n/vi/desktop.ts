@@ -30,6 +30,11 @@ export const desktop: Words["desktop"] = {
     stopping: "Đang lưu lại công việc…",
     restarting: "Ứng dụng sẽ tự khởi động lại sau giây lát.",
   },
+  crashed: {
+    title: "Ứng dụng gặp lỗi hiển thị",
+    body: "Các lượt chạy không bị ảnh hưởng. Hãy tải lại để tiếp tục.",
+    reload: "Tải lại",
+  },
   refused: {
     title: "SlideFiller không lưu được ở vị trí hiện tại",
     why: "Không thể lưu được dữ liệu ứng dụng tại:",

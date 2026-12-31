@@ -38,6 +38,11 @@ Cỡ hình từ 50% tới 400%.
 
 Khi bạn sang slide khác, hình trở về vừa khung.
 
+## Khi file mẫu thay đổi {#file-changes}
+
+Khi bạn quay lại ứng dụng, file mẫu vừa lưu được đọc lại. Nếu file không còn slide đang xem, cửa sổ hiện slide cuối
+cùng. Nếu file không còn slide nào, cửa sổ đóng lại.
+
 ## Phím tắt {#shortcuts}
 
 | Phím | Tác dụng |
