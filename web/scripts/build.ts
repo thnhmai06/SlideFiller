@@ -24,7 +24,7 @@ for (const [file, html] of redirects(pages("en"), pages("vi"))) {
 }
 
 // The published workbooks link to samples/photos/N.png.
-cpSync(join(site, "samples"), join(out, "samples"), { recursive: true });
+cpSync(join(site, "../docs/guide/samples"), join(out, "samples"), { recursive: true });
 // GitHub Pages shows this for every address that has nothing. Its links are absolute.
 const missing = readFileSync(join(out, "docs", "en", "404.html"), "utf8");
 // Docusaurus names the page only once its script runs.

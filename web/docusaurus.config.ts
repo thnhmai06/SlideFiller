@@ -9,6 +9,9 @@ const REPOSITORY = "https://github.com/thnhmai06/SlideFiller";
 const BASE = "/SlideFiller/";
 const HOME = `pathname://${BASE}`;
 
+// The site is built once for each language, and each reads its own folder.
+const LANGUAGE = process.env.DOCUSAURUS_CURRENT_LOCALE ?? "en";
+
 export default {
   title: "SlideFiller",
   tagline: "Create presentations in bulk from templates",
@@ -30,6 +33,8 @@ export default {
       useCssCascadeLayers: false,
     },
   },
+  // The pictures of the guide are beside its pages.
+  staticDirectories: ["static", "../docs/guide/static"],
   // The fonts of the home page, for the header and the footer.
   headTags: [{ tagName: "link", attributes: { rel: "stylesheet", href: `${BASE}home/fonts/fonts.css` } }],
 
@@ -50,7 +55,12 @@ export default {
     [
       "classic",
       {
-        docs: { routeBasePath: "/", sidebarPath: "./sidebars.ts", editUrl: `${REPOSITORY}/edit/main/docs/site/`, editLocalizedFiles: true },
+        docs: {
+          path: `../docs/guide/${LANGUAGE}`,
+          routeBasePath: "/",
+          sidebarPath: "./sidebars.ts",
+          editUrl: ({ locale, docPath }) => `${REPOSITORY}/edit/main/docs/guide/${locale}/${docPath}`,
+        },
         blog: false,
         pages: false,
         theme: { customCss: "./src/css/custom.css" },

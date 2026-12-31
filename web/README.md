@@ -7,12 +7,18 @@ The home page of SlideFiller and the guide for people who use the app, published
 | Path | What it holds |
 |---|---|
 | `home/` | The home, download and about pages. `home/build.ts` builds them. They are written in English; the Vietnamese is in `home/src/words.js` |
-| `docs/` | The English pages of the guide |
-| `i18n/vi/docusaurus-plugin-content-docs/current/` | The same pages in Vietnamese, with the same file names |
+| `i18n/vi/` | The Vietnamese words around the pages: menus, buttons, footer |
 | `sidebars.ts` | The order of the pages |
-| `samples/` | The files of the first tutorial. The workbooks link to the pictures on the published site |
-| `static/img/` | The pictures of the app, taken by a script |
+| `shots/` | Takes the pictures of the app for the guide, the README and the home page, and records the film |
 | `scripts/` | Builds the whole site and serves it |
+
+This folder only holds the code that shows them. What the guide says is in [`docs/guide`](../docs/guide):
+
+| Path | What it holds |
+|---|---|
+| `en/`, `vi/` | The pages in each language, with the same file names |
+| `static/img/` | The pictures of the app, taken by a script |
+| `samples/` | The files of the first tutorial. The workbooks link to the pictures on the published site |
 
 ## Addresses
 
@@ -62,7 +68,7 @@ Build the daemon, then run this in `clients/desktop`:
 bun run shots
 ```
 
-It sets up and starts a real run in both languages and writes to `static/img/` and, for the README of the repository, to
+It sets up and starts a real run in both languages and writes to `docs/guide/static/img/` and, for the README of the repository, to
 `assets/readme/`. It needs the network, because the sample
 workbooks link to the published site. `GUIDE_SAMPLES` names another folder with the sample files. Without a Syncfusion key
-the previews of slides carry a watermark; see [CONTRIBUTING.md](../../CONTRIBUTING.md#syncfusion-optional).
+the previews of slides carry a watermark; see [CONTRIBUTING.md](../CONTRIBUTING.md#syncfusion-optional).

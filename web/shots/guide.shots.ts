@@ -1,14 +1,13 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import type { Page } from "@playwright/test";
-import { en } from "@/i18n/en";
-import { vi } from "@/i18n/vi";
-import { startRenderer } from "./daemon";
+import { startRenderer } from "../../clients/desktop/e2e/daemon";
+import { expect, type Page, test } from "../../clients/desktop/e2e/test";
+import { en } from "../../clients/desktop/src/i18n/en";
+import { vi } from "../../clients/desktop/src/i18n/vi";
 import { drawOverview, type Overview } from "./overview";
-import { expect, test } from "./test";
 
-const SITE = resolve(import.meta.dirname, "../../../docs/site/static");
-const README = resolve(import.meta.dirname, "../../../assets/readme");
+const SITE = resolve(import.meta.dirname, "../../docs/guide/static");
+const README = resolve(import.meta.dirname, "../../assets/readme");
 /** The files the guide offers. `GUIDE_SAMPLES` is a copy of them with other picture links, for when the site is not there. */
 const SAMPLES = process.env.GUIDE_SAMPLES ?? join(SITE, "..", "samples");
 
