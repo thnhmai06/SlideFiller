@@ -21,6 +21,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- On Linux with Wayland, scrolling and motion follow the refresh rate of the screen. Before, the window was drawn 60 times
+  a second on every screen, and scrolling juddered on a faster one.
 - A crash of the app pauses the runs and saves them. Before, they kept running in the background.
 - For scripts and other clients: `serve` stops when its standard input ends. `serve --detached` keeps it running. The daemon
   no longer stops after five minutes without a client.

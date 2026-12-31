@@ -37,7 +37,13 @@ src/i18n/        en and vi, one file for each feature
 - **Messages reach the page in batches.** Rust passes the first message on at once and collects those that follow for
   16 ms (`pipe.rs`), because each delivery runs a script in the page and a run sends thousands of messages a second. The
   page shows a change that comes alone at once, and more of them at most every 100 ms (`lib/pace.ts`). What moves all the
-  time, such as a progress bar, moves with `transform`: a new width lays the page out in every frame.
+  time, such as a progress bar or the light on Run, moves with `transform` or `opacity`: a new width lays the page out in
+  every frame, and a moving background paints it, also while the user scrolls.
+- **On Wayland, `frames.rs` keeps the frames in step with the screen.** WebKitGTK paints with OpenGL, and GTK 3 asks the
+  compositor when to draw next only after painting with cairo. Without that the window is drawn 60 times a second whatever
+  the screen has, and scrolling judders on one of 144 Hz. The module asks in every paint and holds the frame clock until
+  the answer, or for 100 ms while nobody sees the window, such as a minimized one. GTK has no public way to hold the clock, so it goes through the
+  private class of the clock, which is the same in all of GTK 3.24, and does nothing with another version or on X11.
 - **The slides are pictures drawn by renderers.** A renderer is the daemon's program started as
   `render --file <presentation>`, one for each file and with no limit on their number. It takes one JSON message a line on
   its input (`need`, `drop`, `close`) and answers on its output (`drawn` with the path of a picture, `failed`). The app
