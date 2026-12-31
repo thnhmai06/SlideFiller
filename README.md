@@ -61,11 +61,11 @@ Files with macros are not accepted.
 
 <table>
   <tr>
-    <td rowspan="2" width="54%"><img src="assets/readme/new.png" alt="The New tab, with the picture column and crops of a picture shape"></td>
-    <td width="46%"><img src="assets/readme/progress.png" alt="The Progress tab, down to the log of one row"></td>
+    <td rowspan="2" width="48%"><img align="top" src="assets/readme/new.png" alt="The New tab, with the picture column and crops of a picture shape"></td>
+    <td width="52%"><img align="top" src="assets/readme/progress.png" alt="The Progress tab, down to the log of one row"></td>
   </tr>
   <tr>
-    <td><img src="assets/readme/results.png" alt="The Results tab, with three finished runs"></td>
+    <td><img align="top" src="assets/readme/results.png" alt="The Results tab, with three finished runs"></td>
   </tr>
 </table>
 
