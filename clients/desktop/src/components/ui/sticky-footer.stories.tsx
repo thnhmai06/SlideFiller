@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/ui/button";
-import { StickyFooter } from "@/components/ui/sticky-footer";
+import { Shine, StickyFooter } from "@/components/ui/sticky-footer";
 import { dark, keptColors, width } from "@/components/ui/story-setup";
 
 const meta = {
@@ -15,7 +15,12 @@ const meta = {
         <span>96 slide</span>
       </>
     ),
-    children: <Button variant="primary">Chạy</Button>,
+    children: (
+      <Button variant="primary">
+        Chạy
+        <Shine />
+      </Button>
+    ),
     style: { border: "1px solid var(--border)", borderRadius: "var(--radius-panel) var(--radius-panel) 0 0" },
   },
   decorators: [width(640)],
@@ -27,6 +32,13 @@ type Story = StoryObj<typeof meta>;
 export const Totals: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("button", { name: "Chạy" })).toBeVisible();
+    // Moving anything but these two paints the page again in every frame, also while it scrolls.
+    const moved = canvasElement
+      .querySelector(".sg-footbar")
+      ?.getAnimations({ subtree: true })
+      .flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes())
+      .flatMap(({ offset, computedOffset, easing, composite, ...properties }) => Object.keys(properties));
+    await expect([...new Set(moved)].sort()).toEqual(["opacity", "transform"]);
   },
 };
 
@@ -42,6 +54,7 @@ export const Sending: Story = {
       <StickyFooter {...args} busy={busy}>
         <Button variant="primary" disabled={busy} onClick={run}>
           Chạy
+          <Shine />
         </Button>
       </StickyFooter>
     );
