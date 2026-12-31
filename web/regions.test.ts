@@ -13,7 +13,7 @@ for (const [language, folder] of Object.entries(GUIDES))
   test(`${language}: the region types have the descriptions and links of the app`, () => {
     const words = read(`../clients/desktop/src/i18n/${language === "English" ? "en" : "vi"}/rules.ts`);
     const expected = links.map(([type, link]) => [type, words.match(`\\n {6}${type}: "(.+)",`)?.[1] ?? "", link]);
-    const rows = read(`${folder}/pictures.md`).matchAll(/^\| \*\*(\w+)\*\* \| (.+) \| \[.+\]\((https:.+smartcrop.+)\) \|$/gm);
+    const rows = read(`${folder}/features/new/template-slide/pictures/crops/region.md`).matchAll(/^\| \*\*(\w+)\*\* \| (.+) \| \[.+\]\((https:.+smartcrop.+)\) \|$/gm);
     expect(links).toHaveLength(5);
     expect([...rows].map(([, ...cells]) => cells)).toEqual(expected);
   });

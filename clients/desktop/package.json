@@ -15,7 +15,7 @@
     "test:unit": "vitest run --project unit",
     "test:stories": "vitest run --project stories",
     "test:e2e": "playwright test",
-    "shots": "playwright test -c playwright.shots.config.ts --project=guide",
+    "shots": "playwright test -c playwright.shots.config.ts --project=guide --project=films --workers=1",
     "shots:home": "playwright test -c playwright.shots.config.ts --project=home --workers=1",
     "pack": "bun scripts/pack.ts",
     "storybook": "storybook dev -p 6006 --no-open"

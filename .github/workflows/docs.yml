@@ -1,15 +1,17 @@
 name: "Docs"
 
-# Tests and builds the site (home page and user guide) on every branch, and publishes it from main.
+# Tests and builds the site (home page and documentation) on every branch, and publishes it from main.
 on:
   workflow_dispatch:
   push:
     paths:
       - "web/**"
       - "docs/guide/**"
-      # A new problem of the app needs its entry in the guide.
+      # The changelog is a page of the documentation.
+      - "CHANGELOG.md"
+      # A new problem of the app needs its entry in the documentation.
       - "clients/desktop/src/i18n/en/problems.ts"
-      # The guide describes the region types with the words and links of the app.
+      # The documentation describes the region types with the words and links of the app.
       - "clients/desktop/src/features/create/crop-editor.tsx"
       - "clients/desktop/src/i18n/*/rules.ts"
       - ".github/workflows/docs.yml"

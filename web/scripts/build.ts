@@ -1,4 +1,4 @@
-// Builds the whole site into build/, which is what BASE shows: the home page, the guide, the samples and the redirects.
+// Builds the whole site into build/, which is what BASE shows: the home page, the documentation, the samples and the redirects.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { $, Glob } from "bun";

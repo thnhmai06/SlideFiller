@@ -27,7 +27,7 @@ A problem is an expected failure with a name and data. The daemon holds no text 
 2. Name it in `ProblemNames` (the wire) and in `ProblemJsonConverter` (the stored error).
 3. Add an example to `tests/fixtures/protocol/problems.json`, and a row to the table in PROTOCOL.md.
 4. Add its type to `contract.ts`, and its texts to `src/i18n/en/problems.ts` and `src/i18n/vi/problems.ts`.
-5. Explain it to users in `errors.md` of the guide, in both languages. The test of the site fails until you do.
+5. Explain it to users in `troubleshooting.md` of the documentation, in both languages. The test of the site fails until you do.
 
 See [Problems](architecture.md#problems).
 

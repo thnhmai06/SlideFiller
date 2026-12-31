@@ -16,7 +16,7 @@ export const en = {
     results: "Results",
     settings: "Settings",
     about: "About",
-    docs: "User guide",
+    docs: "Documentation",
     freshResults: "New results",
     updateWaiting: "Update available",
     theme: { light: "Light", dark: "Dark", system: "System" },

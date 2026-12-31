@@ -23,8 +23,8 @@ export async function startCamera(page: Page) {
   await session.send("Page.startScreencast", { format: "jpeg", quality: 95, maxWidth: WIDTH, maxHeight: HEIGHT });
 
   return {
-    /** Writes `path`.mp4 and its first picture, `path`.webp, and answers the length in seconds. */
-    async stop(path: string): Promise<number> {
+    /** Writes `path`.mp4, `height` pixels high, and answers the length in seconds. `poster` adds its first picture, `path`.webp. */
+    async stop(path: string, { height = HEIGHT, poster = true } = {}): Promise<number> {
       const end = Date.now() / 1000;
       const length = (end - taken[0]) / PACE;
       await session.send("Page.stopScreencast");
@@ -37,11 +37,11 @@ export async function startCamera(page: Page) {
       const encode =
         "-c:v libx264 -preset slow -crf 21 -tune animation -pix_fmt yuv420p -movflags +faststart -an".split(" ");
       const input = ["-f", "concat", "-i", join(folder, "frames.txt")];
-      const filter = `fps=30,scale=${WIDTH}:${HEIGHT}:out_range=tv:out_color_matrix=bt709`;
+      const filter = `fps=30,scale=${(height * WIDTH) / HEIGHT}:${height}:out_range=tv:out_color_matrix=bt709`;
       const colors = "-colorspace bt709 -color_primaries bt709 -color_trc bt709".split(" ");
       // The list needs its last frame twice, which would hold it for twice as long.
       ffmpeg([...input, "-t", length.toFixed(3), "-vf", filter, ...encode, ...colors, `${path}.mp4`]);
-      ffmpeg(["-i", join(folder, file(0)), "-quality", "82", `${path}.webp`]);
+      if (poster) ffmpeg(["-i", join(folder, file(0)), "-quality", "82", `${path}.webp`]);
       rmSync(folder, { recursive: true });
       return length;
     },

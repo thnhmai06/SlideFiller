@@ -1,43 +1,55 @@
 ---
-title: FAQ
+title: Frequently asked questions
+sidebar_position: 8
 ---
 
-## Do I need PowerPoint or Excel?
+## Do I need PowerPoint or Excel? {#do-i-need-powerpoint-or-excel}
 
-No. You need a program that can edit `.pptx` files to design the template, and that can be another one than PowerPoint.
+SlideFiller runs without Microsoft Office. You need a program to make the `.pptx` template file, which can be PowerPoint, LibreOffice, or Google Slides.
 
-## Are my files uploaded?
+## Are my files uploaded? {#are-my-files-uploaded}
 
-No. Everything happens on your computer. SlideFiller connects to the addresses of the pictures in your workbook and to GitHub for updates.
+No. Everything happens on your computer. SlideFiller goes online only to download pictures from the links in your workbook, and to look for new versions on GitHub.
 
-## How many slides can I make?
+## How many slides can I make? {#how-many-slides-can-i-make}
 
-Runs of tens of thousands of slides work. PowerPoint itself becomes slow with very large files, so consider splitting the data over several worksheets.
+A run of tens of thousands of slides works. PowerPoint becomes slow when it opens very large files, so split the data over several worksheets to get smaller files.
 
-## Can one row make several slides?
+## Can one row make several slides? {#can-one-row-make-several-slides}
 
-Not in one presentation, where a row makes one slide. For two different slides per row, add both template slides to the run and give them the same workbook. You get a presentation for each. **Copy to…** saves you setting it up twice.
+Not in one presentation, where each row makes one slide.
 
-## Can several worksheets go into one presentation?
+If each person needs two different slides, add two template slides to the run and use the same workbook. You get two presentations. Use [**Copy to…**](features/new/template-slides.md#copy) so you don't have to set it up twice.
 
-No, each worksheet becomes a file of its own. Put the rows into one worksheet, or merge the files in PowerPoint.
+## Can several worksheets go into one presentation? {#can-several-worksheets-go-into-one-presentation}
 
-## Why does `{{{Name}}}` still appear on my slides?
+No. Collect the rows in one worksheet before the run, or merge the files in PowerPoint after the run.
 
-The braces in that text box do not match, or it is in the speaker notes and **Replace in notes too** is off. See [Unreplaced text](prepare-template.md#unreplaced-text).
+## Why does `{{{Name}}}` still appear on my slides? {#why-does-name-still-appear-on-my-slides}
 
-## Why does a preview look different from PowerPoint?
+Usually the braces don't match, or the placeholder is in the notes. See [When braces still appear on a slide](features/prepare/template.md#unreplaced-text).
 
-The preview is drawn without PowerPoint. Fonts your computer lacks are replaced, and SmartArt in finished files is not drawn. Open the presentation to see how it really looks.
+## Why does a preview look different from PowerPoint? {#why-does-a-preview-look-different-from-powerpoint}
 
-## Why was the wrong part of a photo cut off?
+SlideFiller draws the pictures itself, without PowerPoint. Fonts your computer doesn't have are replaced with [another font](settings.md#fallback-font), and some things, such as SmartArt, might not show. The presentations you create aren't affected.
 
-Change the [crop methods](pictures.md#crops) of that picture. The log of the row says when no face was found.
+## Why was the wrong part of a photo cut off? {#why-was-the-wrong-part-of-a-photo-cut-off}
 
-## Where does the app keep its data?
+Change the [crop methods](features/new/template-slide/pictures/crops/index.md) of that picture shape. The [log of the row](features/progress/log.md#lines-about-a-row) shows whether a face was found.
 
-In a folder beside the app. **Settings > Diagnostics** shows and opens it. See also [Data folder](install.md#data).
+## Can I stop partway and continue tomorrow? {#can-i-continue-tomorrow}
 
-## Bug reports
+Yes. Click **Pause**, or close the app. The next day, open it again and click **Resume** in [Progress](features/progress/controls.md). Don't move the workbook or the template file in the meantime.
 
-Open **About** and click **Report an issue**. Write what you did, what you expected and what happened. The [exported logs](settings.md#diagnostics) help, and so does a small template and workbook that show the problem. For a problem with how the app looks, add a screenshot. Reports are public, so remove personal data first.
+## Where does the app keep its data? {#where-does-the-app-keep-its-data}
+
+In a folder next to the app. See [Where data is kept](install.md#data). You can open this folder from **Settings > Diagnostics**.
+
+## Report a bug {#bug-reports}
+
+1. Open **Settings > Diagnostics** and click [**Export logs**](settings.md#diagnostics).
+2. Open **About** and click **Report an issue**. You need a GitHub account.
+3. Write what you did, what you expected, and what happened.
+4. Attach the log file. If you can, also attach a small template file and workbook that cause the problem.
+
+Bug reports are public, so remove personal data from the files first.

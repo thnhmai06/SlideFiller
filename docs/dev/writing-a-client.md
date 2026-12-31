@@ -22,7 +22,7 @@ It runs until you press Ctrl+C or Ctrl+D.
 ## 2. Get the files
 
 Take [`Staff.xlsx`](../guide/samples/Staff.xlsx) and [`TeamCard.pptx`](../guide/samples/TeamCard.pptx), the
-samples of the user guide. The worksheet *Design* has four rows, and the slide has the placeholders `{{{Name}}}`, `{{{Role}}}`,
+samples of the documentation. The worksheet *Design* has four rows, and the slide has the placeholders `{{{Name}}}`, `{{{Role}}}`,
 `{{{City}}}` and `{{{Email}}}` and a picture named *Photo*.
 
 ## 3. Write the client

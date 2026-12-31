@@ -16,7 +16,7 @@ export const vi: Words = {
     results: "Kết quả",
     settings: "Cài đặt",
     about: "Giới thiệu",
-    docs: "Hướng dẫn sử dụng",
+    docs: "Tài liệu",
     freshResults: "Có kết quả mới",
     updateWaiting: "Có bản cập nhật",
     theme: { light: "Sáng", dark: "Tối", system: "Hệ thống" },

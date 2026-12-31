@@ -1,93 +1,111 @@
 ---
 title: Settings
+sidebar_position: 6
 ---
 
-Open the settings with the gear at the top right or with <kbd>Ctrl</kbd>+<kbd>,</kbd>.
+Open **Settings** with the gear button in the upper-right corner, or press <kbd>Ctrl</kbd>+<kbd>,</kbd>. The default values suit most people, so change them only when you have a reason.
 
-![The settings](/img/en/settings.png)
+![The Settings window](/img/en/settings.png)
 
-## Settings window
+## Parts {#settings-window}
 
-On the left are the groups. A dot beside one means that it has changes you have not saved. On the right are the settings of the group.
+| No. | Part | Use it to |
+|---|---|---|
+| 1 | Groups | Click to switch groups. A dot next to a name means the group has unsaved changes |
+| 2 | **Restore defaults** | Put **Network**, **Performance**, and **Preview** back to their defaults, after you confirm. **Appearance** doesn't change |
+| 3 | **Discard changes** | Drop what you haven't saved |
+| 4 | **Save** | Apply the changes, including to the run in progress |
 
-| Button | What it does |
-|---|---|
-| **Save** | Applies the changes, also to runs that are at work |
-| **Discard changes** | Goes back to what was saved |
-| **Restore defaults** | Puts network, performance and preview back to their defaults, after a question |
+Settings under **Appearance** take effect right away, without **Save**. For the other groups, click **Save**. If you close the window with unsaved changes, the app asks whether to save them.
 
-Settings under **Appearance** apply at once, without **Save**. If you close the window with changes left, you are asked whether to save them. A number that is not allowed is marked, with the reason under it.
+## Appearance {#appearance}
 
-## Appearance
-
-| Setting | Default | Meaning |
+| Setting | Default | What it does |
 |---|---|---|
 | **Language** | English | English or Vietnamese |
-| **Theme** | System | **Light**, **Dark**, or **System** to follow your computer. The button at the top right of the app changes this too |
-| **Close to tray**, on macOS **Close to Dock** | Off | Closing the window [keeps the app running](controls.md#closed-window-and-exit) |
-| **Turn off motion** | Off | Everything changes at once, the theme too. Only the opening animation and the logo still move |
+| **Theme** | System | **Light**, **Dark**, or **System** to follow your computer |
+| **Close to tray** (macOS: **Close to Dock**) | Off | When on, the app [keeps running](interface.md#closing) after you close the window |
+| **Turn off motion** | Off | When on, everything changes at once. Only the opening screen and the logo still move |
 
-If your system has no tray, **Close to tray** is off and cannot be changed.
+On some Linux computers without a system tray, you can't turn on **Close to tray**.
 
-## Network
+## Network {#network}
 
-### Retries
+### Retries {#retries}
 
-| Setting | Default | Meaning |
+When a picture fails to download, SlideFiller waits a moment and tries again.
+
+| Setting | Default | What it does |
 |---|---|---|
-| **Number of retries** | 3 | How often a picture that failed to download is tried again. 0 means never |
-| **Download timeout** | 30 seconds | How long to wait for a server that sends nothing. At least 1 |
-| **Retry delay** | 16 seconds | The longest wait before the next try. 0 means at once |
+| **Number of retries** | 3 | Extra tries for each picture. 0 means no retries |
+| **Download timeout (seconds)** | 30 | If the server is silent longer than this, the download counts as failed. At least 1 |
+| **Retry delay (seconds)** | 16 | The longest wait before the next try. 0 means try again right away |
 
-### Downloads
+If your network often drops, raise **Number of retries** to 5 or more.
 
-| Setting | Default | Meaning |
+### Downloads {#downloads}
+
+| Setting | Default | What it does |
 |---|---|---|
-| **Maximum picture size** | 50 MB | Larger pictures are skipped. 0 means no limit |
-| **Download speed limit** | 0 | For all picture downloads together, in KB per second. 0 means no limit |
+| **Maximum picture size (MB)** | 50 | Larger pictures are skipped. 0 means no limit |
+| **Download speed limit (KB per second)** | 0 | The limit for all pictures downloading together. 0 means no limit |
 
-### Proxy
+Set **Download speed limit (KB per second)** when you need the network for something else, for example an online meeting.
 
-Switch on **Use a proxy** if your network needs one. More fields appear:
+### Proxy {#proxy}
 
-| Field | What to enter |
+A proxy is a computer in between that some companies and schools use to connect to the internet. If you don't know whether you need one, you usually don't. The IT department where you work gives you the values to enter.
+
+Turn on **Use a proxy** to show the boxes:
+
+| Box | Enter |
 |---|---|
-| **Proxy address** | The address and port, such as `proxy.local:8080` |
-| **Username**, **Password** | Only if the proxy asks for them. The eye shows the password |
-| **Domain** | The Windows domain, if your company uses one |
+| **Proxy address** | The address and port, for example `proxy.local:8080` |
+| **Username**, **Password** | Only if the proxy asks for them |
+| **Domain** | The Windows domain, if your workplace uses one |
 
-The proxy is used for pictures and for updates.
+The proxy applies to picture downloads and app updates. The password is stored in readable form in the [data folder](install.md#data).
 
-## Performance
+## Performance {#performance}
 
-**Worksheets at once** is how many worksheets are made at the same time, 5 by default and at least 1. A higher number needs more memory and is rarely much faster. If your computer has little memory or becomes slow during a run, lower it to 2 or 3.
+**Worksheets at once** is how many worksheets are processed at the same time. The default is 5, and the minimum is 1.
 
-If you lower it during a run, the worksheets that have to give way save their slides and wait for their turn.
+- If your computer slows down or reports that it's out of memory during a run, lower it to 2 or 3.
+- A higher value uses more memory and is rarely much faster.
 
-## Preview
+When you lower it during a run, the worksheets that have to give up their place save their slides and wait for their turn.
 
-**Fallback font** replaces fonts your computer does not have, Arial by default. It only affects the previews in the app. The presentations keep the fonts of the template.
+## Preview {#preview}
 
-**Slides drawn at once** is how many slides of one file the previews draw at the same time, 2 by default. More is faster and needs more memory.
+This group affects only the slide pictures shown in the app, not the presentations you create.
 
-## Diagnostics
+### Fallback font {#fallback-font}
 
-**Folders** shows where SlideFiller keeps its settings, runs, previews and logs. Click the path to copy it, or **Open folder** to go there.
+The font used to draw a picture when your computer doesn't have the template's font. The default is Arial. The presentations you create keep the template's fonts.
 
-**Log** is the log of the app itself, and is added to while you look. Click the number of warnings or errors to go through them, and **Copy the log** to take it with you.
+### Slides drawn at once {#slides-drawn-at-once}
 
-**Export logs** saves the logs of the app and of every run in one `.zip` file and opens its folder. Attach it when you [report a bug](faq.md#bug-reports). It contains the names and paths of your files, so look through it first.
+How many slides of one file are drawn at the same time. The default is 2. A higher value shows pictures faster but uses more memory.
 
-## Keyboard shortcuts
+## Diagnostics {#diagnostics}
 
-| Keys | Action |
+Use this group when something goes wrong.
+
+- **Folders** shows where SlideFiller keeps settings, runs, and logs. Click the path to copy it, or click **Open folder**.
+- **Export logs** saves the logs of the app and of every run in one `.zip` file. Attach this file when you [report a bug](faq.md#bug-reports).
+- **Log** is the log of the app itself. New lines appear while you watch. Click the number of warnings or errors to go to each one.
+
+:::caution[Review before you send]
+
+The exported file contains the names and paths of your files.
+
+:::
+
+## Messages {#messages}
+
+| Message | What to do |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> | Open New, Progress, Results |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Open the settings |
-| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | [Start the run](start.md#run-button) |
-| <kbd>Alt</kbd>+<kbd>↑</kbd>, <kbd>↓</kbd> | Move a line in [Progress](controls.md#order-and-priority) or a [crop](pictures.md#crops) |
-| <kbd>Ctrl</kbd>+<kbd>A</kbd> | [Select all](controls.md#several-at-once), while selecting |
-| <kbd>Shift</kbd>+click on a count | Go to the previous warning or problem |
-| <kbd>Esc</kbd> | Close a dialog, stop selecting |
-
-The boxes for columns have [shortcuts of their own](placeholders.md#columns-of-a-placeholder).
+| Enter at least … | The number is too small. Correct it and click **Save** again |
+| This value is too large | The number is too large. Correct it and click **Save** again |
+| Not saved: there is no connection to the SlideFiller service | Wait a few seconds and click **Save** again. If it still happens, quit the app and open it again |
+| Couldn't export the logs | Try another name or folder |

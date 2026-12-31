@@ -1,5 +1,6 @@
 ---
-title: Tải về
+title: Cài ứng dụng
+sidebar_position: 2
 ---
 
 SlideFiller không có trình cài đặt. Bạn tải một gói về, giải nén vào nơi muốn để ứng dụng rồi mở từ đó.
@@ -64,7 +65,7 @@ Cài đặt, lượt chạy, nhật ký và những gì bạn đã nhập ở **
 | macOS | `SlideFiller-Data`, bên cạnh ứng dụng |
 | Linux | `SlideFiller-Data`, bên cạnh file `.AppImage` |
 
-Để chuyển SlideFiller sang thư mục khác, USB hoặc máy khác, hãy thoát ứng dụng rồi chuyển ứng dụng cùng với thư mục này. Lượt chạy và bản nháp chỉ tìm thấy file dữ liệu và template nếu chúng nằm ở cùng đường dẫn. Thư mục có thể chứa mật khẩu ở dạng đọc được, nên đừng gửi cho người khác.
+Để chuyển SlideFiller sang thư mục khác, USB hoặc máy khác, hãy thoát ứng dụng rồi chuyển ứng dụng cùng với thư mục này. Lượt chạy và bản nháp chỉ tìm thấy file dữ liệu và file mẫu nếu chúng nằm ở cùng đường dẫn. Thư mục có thể chứa mật khẩu ở dạng đọc được, nên đừng gửi cho người khác.
 
 Nếu SlideFiller báo không lưu được ở vị trí hiện tại, ứng dụng không ghi được vào bên cạnh nó. Hãy chuyển ứng dụng vào một thư mục của bạn rồi mở từ đó.
 
@@ -72,6 +73,18 @@ Các phiên bản đến 2.0.0-beta.1 lưu dữ liệu trong tài khoản của 
 
 ## Cách gỡ ứng dụng {#removal}
 
-Thoát SlideFiller rồi xóa ứng dụng. Nếu không muốn giữ cài đặt, lượt chạy và nhật ký, xóa cả [thư mục dữ liệu](#data). Trên Windows, thư mục này nằm trong thư mục của ứng dụng.
+1. Thoát SlideFiller. Nếu ứng dụng đang nằm ở khay, chọn **Thoát** trong menu ở đó.
+2. Xóa ứng dụng.
+3. Nếu không muốn giữ cài đặt, lượt chạy và nhật ký, xóa cả [thư mục dữ liệu](#data). Trên Windows, thư mục này nằm trong thư mục của ứng dụng nên đã mất theo.
+
+Một vài thứ nhỏ còn lại trong tài khoản của bạn. Để lại cũng không sao; muốn sạch hẳn thì xóa:
+
+| Hệ điều hành | Còn lại |
+|---|---|
+| Windows | Thư mục `%LOCALAPPDATA%\com.thnhmai06.slidefiller` và `%LOCALAPPDATA%\SlideFiller`, cùng một mục trong registry: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\com.thnhmai06.slidefiller` |
+| macOS | Thư mục `~/Library/Application Support/SlideFiller` |
+| Linux | Mục trong menu ứng dụng `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, biểu tượng `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, và thư mục `~/.local/share/SlideFiller` |
+
+Nếu từng dùng bản 2.0.0-beta.1 trở về trước, thư mục `SlideFiller` ở trên còn chứa cài đặt và lượt chạy của bản đó.
 
 Các presentation đã tạo nằm ở vị trí lưu bạn chọn. Gỡ ứng dụng không ảnh hưởng tới chúng.

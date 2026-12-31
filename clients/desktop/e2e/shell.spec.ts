@@ -41,12 +41,12 @@ test("a dialog keeps the keyboard and gives it back", async ({ app }) => {
 test("the guide opens in the language of the app", async ({ app }) => {
   const opened = () =>
     app.evaluate(() => window.shellCalls.filter(([call]) => call === "openPage").map(([, address]) => address));
-  await app.getByRole("button", { name: "User guide" }).click();
+  await app.getByRole("button", { name: "Documentation" }).click();
   expect(await opened()).toEqual(["https://thnhmai06.github.io/SlideFiller/docs/en/"]);
 
   await app.evaluate(() => localStorage.setItem("preferences", '{"language":"vi"}'));
   await app.reload();
-  await app.getByRole("button", { name: "Hướng dẫn sử dụng" }).click();
+  await app.getByRole("button", { name: "Tài liệu" }).click();
   expect(await opened()).toEqual(["https://thnhmai06.github.io/SlideFiller/docs/vi/"]);
 });
 
