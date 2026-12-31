@@ -321,3 +321,14 @@
     padding: 8px 16px 8px 12px;
   }
 }
+.run .n small {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 400;
+  opacity: 0.65;
+}
+/* The note above the install steps: one line where the page is wide enough, else it wraps. */
+#sys + .lead {
+  max-width: none;
+  font-size: 16px;
+}
