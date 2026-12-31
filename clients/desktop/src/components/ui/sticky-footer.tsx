@@ -29,3 +29,6 @@ export function StickyFooter({ summary, busy = false, className, children, ...re
     </div>
   );
 }
+
+/** The light that crosses the primary action while it is ready. It goes inside the button. */
+export const Shine = () => <span className="sg-footbar__shine" aria-hidden="true" />;
