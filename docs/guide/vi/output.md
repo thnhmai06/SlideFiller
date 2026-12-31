@@ -12,11 +12,11 @@ Bước 5, **Kết quả**, liệt kê các file mà slide mẫu này sẽ cho r
 |---|---|
 | Biểu tượng | **Ổn**, **Cảnh báo** hoặc **Vấn đề** |
 | Đường dẫn | Nơi file sẽ được lưu |
-| **Từ worksheet** | Worksheet tạo ra file này. Bấm vào tên để xem nó ở bước 2 |
+| **Từ trang tính** | Trang tính tạo ra file này. Bấm vào tên để xem nó ở bước 2 |
 | Số slide | Mỗi hàng được lấy là một slide |
 | Dòng chữ bên dưới | Điều chưa ổn và cách xử lý |
 
-Worksheet không cho ra hàng nào thì không có trong danh sách.
+Trang tính không cho ra hàng nào thì không có trong danh sách.
 
 ## Cảnh báo và vấn đề {#list-of-files-and-checks}
 
@@ -30,7 +30,7 @@ SlideFiller kiểm tra file ngay khi bạn thiết lập.
 | Nội dung | Loại | Cách xử lý |
 |---|---|---|
 | Cần ít nhất 1 thiết lập Thay thế để tiếp tục | Vấn đề | Gắn một cột ở bước 3 hoặc 4 |
-| Không thấy file workbook | Vấn đề | Đưa file về chỗ cũ, hoặc bỏ workbook ở bước 2 |
+| Không thấy file dữ liệu | Vấn đề | Đưa file về chỗ cũ, hoặc bỏ file dữ liệu ở bước 2 |
 | Không thấy file mẫu | Vấn đề | Đưa file về chỗ cũ, hoặc chọn mẫu khác ở bước 1 |
 | File sẽ tạo trùng với file đầu vào | Vấn đề | Đổi vị trí lưu |
 | Một lượt chạy đang chạy cũng ghi vào file này | Vấn đề | Chờ lượt chạy đó xong hoặc đổi vị trí lưu. Bấm vào liên kết để tới lượt chạy đó |

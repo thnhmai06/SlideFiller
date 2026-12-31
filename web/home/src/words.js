@@ -3,11 +3,11 @@
 export const WORDS = [
   [
     "The Replace Text step: the whole app window, with columns assigned to text placeholders brought forward",
-    "Bước Thay thế Văn bản: cả cửa sổ ứng dụng, nổi bật phần gắn cột vào placeholder",
+    "Bước Thay thế Văn bản: cả cửa sổ ứng dụng, nổi bật phần gắn cột vào chỗ điền",
   ],
   [
     "The Replace Pictures step: the whole app window, with the template slide and its chosen picture shape brought forward",
-    "Bước Thay thế Hình ảnh: cả cửa sổ ứng dụng, nổi bật slide mẫu với shape hình ảnh đã chọn",
+    "Bước Thay thế Hình ảnh: cả cửa sổ ứng dụng, nổi bật slide mẫu với khung ảnh đã chọn",
   ],
   [
     "The Progress tab: the whole app window, with the run and its progress bars brought forward",
@@ -320,7 +320,7 @@ export const RULES = [
   ["^Row (\\d+): filling in the job$", "Hàng $1: điền chức vụ"],
   ["^Row (\\d+): filling in the city$", "Hàng $1: điền thành phố"],
   ["^Row (\\d+): placing the photo, aligned to the face$", "Hàng $1: đặt ảnh, căn theo khuôn mặt"],
-  ["^Row (.+): no picture, the shape of the template stays$", "Hàng $1: không có ảnh, giữ hình của mẫu"],
+  ["^Row (.+): no picture, the shape of the template stays$", "Hàng $1: không có ảnh, giữ ảnh của mẫu"],
   ["^Download for (.+)$", "Tải cho $1"],
 ].map(([a, b]) => [new RegExp(a), b]);
 

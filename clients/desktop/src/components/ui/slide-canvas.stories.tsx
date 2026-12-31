@@ -20,9 +20,9 @@ export const Blank: Story = {
 };
 
 export const Picking: Story = {
-  args: { pick: { selected: "photo", label: (name) => `Chọn shape hình ảnh ${name}`, onPick: fn() } },
+  args: { pick: { selected: "photo", label: (name) => `Chọn khung ảnh ${name}`, onPick: fn() } },
   play: async ({ args, canvasElement }) => {
-    const shape = within(canvasElement).getByRole("button", { name: "Chọn shape hình ảnh Ảnh học sinh" });
+    const shape = within(canvasElement).getByRole("button", { name: "Chọn khung ảnh Ảnh học sinh" });
     await expect(shape).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(shape);
     await expect(args.pick?.onPick).toHaveBeenCalledWith("photo");

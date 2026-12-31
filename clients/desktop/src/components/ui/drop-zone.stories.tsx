@@ -7,12 +7,12 @@ import { dark, keptColors, width } from "@/components/ui/story-setup";
 const meta = {
   component: DropZone,
   args: {
-    label: "Kéo workbook dữ liệu vào đây",
+    label: "Kéo file dữ liệu vào đây",
     hint: "Cho phép thả nhiều file. Hỗ trợ: .xls, .xlsx, .xltx, .xlsb, .csv, .tsv",
     action: (
       <>
         <Icon name="add" size={16} />
-        <span>Thêm workbook</span>
+        <span>Thêm file dữ liệu</span>
       </>
     ),
     onPick: fn(),
@@ -27,11 +27,11 @@ type Story = StoryObj<typeof meta>;
 export const PickAndDrop: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Thêm workbook" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Thêm file dữ liệu" }));
     await expect(args.onPick).toHaveBeenCalledOnce();
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(new File([""], "DiemHK2.xlsx"));
-    const target = canvas.getByText("Kéo workbook dữ liệu vào đây");
+    const target = canvas.getByText("Kéo file dữ liệu vào đây");
     target.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
     await waitFor(() => expect(args.onFiles).toHaveBeenCalledWith(["DiemHK2.xlsx"]));
   },

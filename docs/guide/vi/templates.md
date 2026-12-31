@@ -20,7 +20,7 @@ Slide mẫu có file ngay khi bạn [thêm nó vào lượt chạy](run.md#list-
 | **Thay đổi** | Chọn mẫu khác |
 | **Thử lại** | Hiện ra khi không đọc được file |
 
-Khi đổi sang mẫu khác, placeholder cùng tên giữ các cột đã gắn. Hình ảnh thì phải thiết lập lại. Dữ liệu vẫn còn.
+Khi đổi sang mẫu khác, chỗ điền cùng tên giữ các cột đã gắn. Hình ảnh thì phải thiết lập lại. Dữ liệu vẫn còn.
 
 Nếu bạn lưu mẫu trong PowerPoint khi ứng dụng đang mở, ứng dụng tự đọc lại file.
 
@@ -53,9 +53,9 @@ Bấm **Xem trước**, hoặc bấm thêm lần nữa vào slide đang chọn.
 | **Lưu** | Lưu hình của slide này thành tệp PNG | |
 | **Dùng** | Dùng slide này để chép. Nút ghi **Đang dùng** khi slide đã được chọn, hoặc **đang sử dụng** khi slide mẫu khác của lượt chạy đã dùng nó | |
 | **Slide trước**, **Slide sau**, ô số | Chuyển sang slide khác mà không chọn nó | <kbd>←</kbd>, <kbd>→</kbd> |
-| **Placeholder văn bản** | Các placeholder tìm thấy trên slide này | |
-| **Shape hình ảnh** | Các ảnh tìm thấy trên slide này. Rê chuột vào tên để thấy vị trí của ảnh | |
+| **Chỗ điền** | Các chỗ điền tìm thấy trên slide này | |
+| **Khung ảnh** | Các ảnh tìm thấy trên slide này. Rê chuột vào tên để thấy vị trí của ảnh | |
 
-Nếu thiếu một placeholder trong danh sách, hãy kiểm tra dấu ngoặc của nó trong PowerPoint.
+Nếu thiếu một chỗ điền trong danh sách, hãy kiểm tra dấu ngoặc của nó trong PowerPoint.
 
 Hình xem trước không do PowerPoint vẽ nên có thể hơi khác, và bị mờ khi bạn phóng to nhiều. Nếu máy thiếu font, xem [Xem trước](settings.md#preview) trong cài đặt.

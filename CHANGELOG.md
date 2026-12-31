@@ -19,6 +19,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- The Vietnamese app uses everyday words: *file dữ liệu* for workbook, *trang tính* for worksheet, *chỗ điền* for placeholder
+  and *khung ảnh* for picture shape. The tips of **Anchor** and **Pivot** say in plain words what the numbers do.
 - A crash of the app pauses the runs and saves them. Before, they kept running in the background.
 - For scripts and other clients: `serve` stops when its standard input ends. `serve --detached` keeps it running. The daemon
   no longer stops after five minutes without a client.

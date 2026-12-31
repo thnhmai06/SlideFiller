@@ -8,7 +8,7 @@ Lượt chạy chuyển sang thẻ **Kết quả** khi đã xong, đã dừng ho
 
 Phần lớn trang này dùng giống Tiến độ:
 
-- [Các cấp](progress.md#levels) lượt chạy, slide mẫu, workbook, worksheet và hàng
+- [Các cấp](progress.md#levels) lượt chạy, slide mẫu, file dữ liệu, trang tính và hàng
 - [Tìm và lọc](progress.md#search-and-filter), ở đây với các trạng thái **Xong**, **Đã dừng** và **Lỗi**
 - [Dòng của lượt chạy](progress.md#line-of-a-run-workbook-or-worksheet), với giờ kết thúc thay cho giờ bắt đầu
 - [Mở file](progress.md#files) và [các hàng](progress.md#rows-of-a-worksheet)
@@ -24,15 +24,15 @@ Lượt chạy được xếp nhóm theo giờ kết thúc: **Hôm nay**, **Hôm
 
 Một lượt chạy có thể xong mà vẫn có cảnh báo, ví dụ có ảnh không tải được. Bấm vào số cảnh báo để tới đúng những hàng đó. [Lỗi và cảnh báo](errors.md) giải thích từng loại.
 
-## Worksheet bị lỗi {#failed-worksheets}
+## Trang tính bị lỗi {#failed-worksheets}
 
-Nếu một worksheet bị lỗi, các worksheet khác không bị ảnh hưởng.
+Nếu một trang tính bị lỗi, các trang tính khác không bị ảnh hưởng.
 
-1. Bấm vào trạng thái **Lỗi**. Worksheet mở ra và cho thấy lý do cùng cách xử lý.
+1. Bấm vào trạng thái **Lỗi**. Trang tính mở ra và cho thấy lý do cùng cách xử lý.
 2. Sửa nguyên nhân.
-3. Bấm **Tiếp tục** trên worksheet, workbook, slide mẫu hoặc lượt chạy. **Tiếp tục tất cả** ở thanh phía trên áp dụng cho mọi worksheet bị lỗi trong danh sách.
+3. Bấm **Tiếp tục** trên trang tính, file dữ liệu, slide mẫu hoặc lượt chạy. **Tiếp tục tất cả** ở thanh phía trên áp dụng cho mọi trang tính bị lỗi trong danh sách.
 
-Lượt chạy quay về **Tiến độ**, và ứng dụng chuyển sang đó cùng nó. Các slide đã tạo vẫn được giữ. Worksheet đã xong hoặc đã dừng không bị động tới.
+Lượt chạy quay về **Tiến độ**, và ứng dụng chuyển sang đó cùng nó. Các slide đã tạo vẫn được giữ. Trang tính đã xong hoặc đã dừng không bị động tới.
 
 ## Sửa lại vài hàng {#corrections-to-a-few-rows}
 
@@ -40,12 +40,12 @@ Không thể chạy lại một kết quả. Để sửa vài slide, hãy sửa 
 
 ## Xóa khỏi Kết quả {#deletion}
 
-Nút thùng rác trên một dòng xóa lượt chạy, slide mẫu, workbook hoặc worksheet đó khỏi Kết quả. **Xóa tất cả** làm trống danh sách, còn **Xóa (n)** xóa những gì bạn đã chọn.
+Nút thùng rác trên một dòng xóa lượt chạy, slide mẫu, file dữ liệu hoặc trang tính đó khỏi Kết quả. **Xóa tất cả** làm trống danh sách, còn **Xóa (n)** xóa những gì bạn đã chọn.
 
 Ứng dụng hỏi trước, và câu hỏi cho biết điều sẽ xảy ra:
 
 - Lịch sử và log bị xóa.
 - Các presentation vẫn còn trong thư mục, kể cả những file còn thiếu slide.
-- Worksheet bị lỗi không tiếp tục được nữa.
-- Lượt chạy không còn worksheet nào cũng bị xóa, và tên của nó dùng lại được.
-- Worksheet đang bị ẩn vì tìm hoặc lọc cũng bị xóa khi bạn xóa cả lượt chạy hoặc xóa tất cả. Câu hỏi cho biết có bao nhiêu.
+- Trang tính bị lỗi không tiếp tục được nữa.
+- Lượt chạy không còn trang tính nào cũng bị xóa, và tên của nó dùng lại được.
+- Trang tính đang bị ẩn vì tìm hoặc lọc cũng bị xóa khi bạn xóa cả lượt chạy hoặc xóa tất cả. Câu hỏi cho biết có bao nhiêu.

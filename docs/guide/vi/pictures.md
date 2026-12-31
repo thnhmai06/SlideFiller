@@ -2,7 +2,7 @@
 title: Thay thế Hình ảnh
 ---
 
-Ở bước 4, **Thay thế Hình ảnh**, bạn thay ảnh trên mẫu bằng ảnh mà workbook chỉ tới. Những gì ô có thể chứa nằm ở [Ô hình ảnh](prepare-workbook.md#picture-cells).
+Ở bước 4, **Thay thế Hình ảnh**, bạn thay ảnh trên mẫu bằng ảnh mà file dữ liệu chỉ tới. Những gì ô có thể chứa nằm ở [Ô hình ảnh](prepare-workbook.md#picture-cells).
 
 ![Bước 4 với cột Ảnh đã chọn](/img/vi/step-4.png)
 
@@ -10,7 +10,7 @@ Bước này cần có mẫu. Khi đóng, dòng của nó cho biết bao nhiêu 
 
 ## Ảnh trên slide {#picture-on-the-slide}
 
-Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách **Shape hình ảnh** bên cạnh. Bấm lần nữa để bỏ chọn. Khi các ảnh chồng lên nhau, bấm tiếp để chọn ảnh nằm dưới.
+Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách **Khung ảnh** bên cạnh. Bấm lần nữa để bỏ chọn. Khi các ảnh chồng lên nhau, bấm tiếp để chọn ảnh nằm dưới.
 
 Ảnh đã thiết lập có dấu riêng. Ảnh có cảnh báo có dấu `!` trước tên. Ảnh bạn không thiết lập thì giữ nguyên như trên mẫu.
 
@@ -23,7 +23,7 @@ Bấm vào một ảnh trên slide, hoặc vào tên của nó trong danh sách 
 | **Cột chứa ảnh** | Các cột có link hoặc đường dẫn. Cột đầu tiên có ảnh dùng được sẽ được chọn. Ô này dùng giống [ô của văn bản](placeholders.md#columns-of-a-placeholder) |
 | **Ảnh thay thế** | Ảnh trên máy cho những hàng không có ảnh dùng được, ví dụ hình bóng người màu xám. Gõ đường dẫn hoặc bấm **Chọn** |
 | **Bỏ ảnh** | Bỏ ảnh thay thế |
-| **Xóa tất cả** | Xóa các cột và ảnh thay thế của shape này |
+| **Xóa tất cả** | Xóa các cột và ảnh thay thế của khung này |
 
 Ứng dụng gợi ý các cột ngay dưới ô. Cột trùng tên với ảnh trên slide đứng đầu. Tiếp theo là những cột mà tên có một trong các từ sau, tiếng Việt hoặc tiếng Anh:
 
@@ -67,7 +67,7 @@ Kiểu này bám vào một điểm và đặt điểm đó vào chỗ cố đ�
 | **Pivot** x, y | Vị trí của điểm trong khung, từ 0 (trái hoặc trên) đến 1 (phải hoặc dưới). 0,5 và 0,5 là chính giữa |
 | Mũi tên cạnh x và y | Đưa các số về ban đầu |
 
-Khung bên phải có tỉ lệ của shape trên mẫu. Kéo điểm màu xanh trong đó để đặt pivot, hoặc dời nó bằng các phím mũi tên. Điểm tự bám vào các đường một phần ba và chính giữa. Các số phần trăm cho biết khung được chia thế nào. Với **Tỉ lệ ảnh**, có thêm một khung để đặt anchor theo cách tương tự.
+Khung bên phải có tỉ lệ của khung ảnh trên mẫu. Kéo điểm màu xanh trong đó để đặt pivot, hoặc dời nó bằng các phím mũi tên. Điểm tự bám vào các đường một phần ba và chính giữa. Các số phần trăm cho biết khung được chia thế nào. Với **Tỉ lệ ảnh**, có thêm một khung để đặt anchor theo cách tương tự.
 
 Lăn chuột trên một ô số để tăng giảm từng bước 0,05.
 
@@ -75,7 +75,7 @@ Cách cắt theo khuôn mặt bị bỏ qua khi không tìm thấy khuôn mặt.
 
 ### Vùng {#region}
 
-Kiểu này tìm phần đáng giữ lại. Ảnh ví dụ cho thấy mỗi **Loại vùng** cho ra gì với tỉ lệ của shape. **Chi tiết** mở đoạn code chọn phần giữ lại, trong thư viện ảnh libvips, giống link cùng tên trong ứng dụng.
+Kiểu này tìm phần đáng giữ lại. Ảnh ví dụ cho thấy mỗi **Loại vùng** cho ra gì với tỉ lệ của khung ảnh. **Chi tiết** mở đoạn code chọn phần giữ lại, trong thư viện ảnh libvips, giống link cùng tên trong ứng dụng.
 
 Tọa độ thấp là phía trái hoặc phía trên của ảnh, tọa độ cao là phía phải hoặc phía dưới.
 
@@ -91,9 +91,9 @@ Tọa độ thấp là phía trái hoặc phía trên của ảnh, tọa độ c
 
 | Thông báo | Cách xử lý |
 |---|---|
-| Không worksheet nào đã chọn có cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng worksheet ở bước 2 |
+| Không có trang tính nào đã chọn chứa cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng trang tính ở bước 2 |
 | Không tìm thấy ảnh thay thế của … | File đã bị di chuyển hoặc xóa. Hãy chọn lại |
-| Slide mẫu không còn shape … | Shape đã bị đổi tên hoặc xóa trong PowerPoint. Chọn shape mới ở **Chuyển sang shape khác…**, hoặc bấm **Bỏ quy tắc** |
+| Slide mẫu không còn khung ảnh … | Khung ảnh đã bị đổi tên hoặc xóa trong PowerPoint. Chọn khung ảnh mới ở **Chuyển sang khung ảnh khác…**, hoặc bấm **Bỏ quy tắc** |
 
 ## Chất lượng ảnh {#quality}
 

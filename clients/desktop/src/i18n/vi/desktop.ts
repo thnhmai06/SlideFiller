@@ -10,14 +10,14 @@ export const desktop: Words["desktop"] = {
   },
   failed: {
     title: (worksheet) => `${worksheet} đã dừng`,
-    body: (run, reason) => `${reason} Các worksheet khác của “${run}” vẫn chạy tiếp.`,
+    body: (run, reason) => `${reason} Các trang tính khác của “${run}” vẫn chạy tiếp.`,
   },
   ended: {
     done: (run) => `${run} đã hoàn thành`,
     failed: (run) => `${run} kết thúc có lỗi`,
     body: (slides, files) =>
       `${slides.toLocaleString("vi")} slide trong ${files.toLocaleString("vi")} bài trình chiếu.`,
-    failures: (count) => `${count.toLocaleString("vi")} worksheet bị lỗi.`,
+    failures: (count) => `${count.toLocaleString("vi")} trang tính bị lỗi.`,
     warnings: (count) => `${count.toLocaleString("vi")} cảnh báo cần xem.`,
   },
   update: {

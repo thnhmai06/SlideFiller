@@ -8,8 +8,8 @@ Trong bài này, bạn tạo thẻ nhân sự cho bảy người thuộc hai nh�
 
 Tải hai file sau về cùng một thư mục:
 
-- [`NhanSu.xlsx`](pathname:///SlideFiller/samples/NhanSu.xlsx) là workbook. File có hai worksheet *Thiết kế* và *Hỗ trợ*, với các cột Họ tên, Chức vụ, Thành phố, Email và Ảnh.
-- [`TheNhanSu.pptx`](pathname:///SlideFiller/samples/TheNhanSu.pptx) là mẫu. Slide trong file có các placeholder `{{{Họ tên}}}`, `{{{Chức vụ}}}`, `{{{Thành phố}}}`, `{{{Email}}}` và một ảnh tròn tên *Ảnh*.
+- [`NhanSu.xlsx`](pathname:///SlideFiller/samples/NhanSu.xlsx) là file dữ liệu. File có hai trang tính *Thiết kế* và *Hỗ trợ*, với các cột Họ tên, Chức vụ, Thành phố, Email và Ảnh.
+- [`TheNhanSu.pptx`](pathname:///SlideFiller/samples/TheNhanSu.pptx) là mẫu. Slide trong file có các chỗ điền `{{{Họ tên}}}`, `{{{Chức vụ}}}`, `{{{Thành phố}}}`, `{{{Email}}}` và một ảnh tròn tên *Ảnh*.
 
 Ảnh: [WOCinTech Chat](https://www.flickr.com/photos/wocintechchat/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), đã cắt.
 
@@ -29,17 +29,17 @@ Slide mẫu giờ hiện năm bước. Bước 1, **Mẫu**, đã chọn sẵn s
 
 ![Bước 1 với slide mẫu](/img/vi/step-1.png)
 
-## 3. Workbook {#3-workbook}
+## 3. File dữ liệu {#3-workbook}
 
-Mở bước 2, **Dữ liệu**, bấm **Thêm workbook** và chọn `NhanSu.xlsx`. Cả hai worksheet đã được chọn sẵn.
+Mở bước 2, **Dữ liệu**, bấm **Thêm file dữ liệu** và chọn `NhanSu.xlsx`. Cả hai trang tính đã được chọn sẵn.
 
-![Bước 2 với workbook và hai worksheet của nó](/img/vi/step-2.png)
+![Bước 2 với file dữ liệu và hai trang tính của nó](/img/vi/step-2.png)
 
 ## 4. Cột cho văn bản và hình ảnh {#4-columns-for-text-and-pictures}
 
-Mở bước 3, **Thay thế Văn bản**. Mỗi placeholder của slide có một ô. Bấm vào cột cần điền vào đó: **+ Họ tên** dưới *Họ tên*, **+ Chức vụ** dưới *Chức vụ*, và tương tự với các ô còn lại.
+Mở bước 3, **Thay thế Văn bản**. Mỗi chỗ điền của slide có một ô. Bấm vào cột cần điền vào đó: **+ Họ tên** dưới *Họ tên*, **+ Chức vụ** dưới *Chức vụ*, và tương tự với các ô còn lại.
 
-![Bước 3 với cột của từng placeholder](/img/vi/step-3.png)
+![Bước 3 với cột của từng chỗ điền](/img/vi/step-3.png)
 
 Mở bước 4, **Thay thế Hình ảnh**. Bấm vào ảnh tròn trên slide, rồi bấm **+ Ảnh** ở **Cột chứa ảnh**. Giữ nguyên phần cách cắt.
 
@@ -66,4 +66,4 @@ TheNhanSu/
 
 ## Bước tiếp theo {#next-steps}
 
-Thử với file của bạn. [Chuẩn bị Workbook](prepare-workbook.md) nói rõ dữ liệu cần trình bày thế nào, còn [Chuẩn bị Mẫu](prepare-template.md) chỉ cách biến một slide có sẵn thành mẫu.
+Thử với file của bạn. [Chuẩn bị File dữ liệu](prepare-workbook.md) nói rõ dữ liệu cần trình bày thế nào, còn [Chuẩn bị Mẫu](prepare-template.md) chỉ cách biến một slide có sẵn thành mẫu.

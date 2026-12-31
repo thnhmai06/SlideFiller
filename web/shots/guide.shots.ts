@@ -42,7 +42,7 @@ const GUIDES = [
     picture: "Ảnh",
     sheet: "Thiết kế",
     overview: {
-      labels: { workbook: "Workbook", template: "Mẫu", slide: (n: number) => `Slide từ hàng ${n}` },
+      labels: { workbook: "File dữ liệu", template: "Mẫu", slide: (n: number) => `Slide từ hàng ${n}` },
       table: [
         ["Họ tên", "Chức vụ", "Thành phố", "Ảnh"],
         ["Nguyễn Thu Hà", "Thiết kế sản phẩm", "Hà Nội", "https://…"],

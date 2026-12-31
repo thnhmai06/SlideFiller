@@ -2,15 +2,15 @@
 title: Lỗi và cảnh báo
 ---
 
-Trang này giải thích mọi thông báo của ứng dụng về file và lượt chạy, cùng cách xử lý. Tên file và worksheet ở đây chỉ là ví dụ; khi tra cứu, hãy tìm trên trang này theo phần còn lại của câu.
+Trang này giải thích mọi thông báo của ứng dụng về file và lượt chạy, cùng cách xử lý. Tên file và trang tính ở đây chỉ là ví dụ; khi tra cứu, hãy tìm trên trang này theo phần còn lại của câu.
 
-**Vấn đề** ngăn lượt chạy bắt đầu. **Lỗi** làm một worksheet dừng giữa chừng. Các worksheet khác vẫn chạy, và các slide đã tạo được giữ. Sửa xong nguyên nhân, bấm **Tiếp tục** ở worksheet đó. **Cảnh báo** không ngăn gì cả, nhưng một số slide có thể thiếu nội dung.
+**Vấn đề** ngăn lượt chạy bắt đầu. **Lỗi** làm một trang tính dừng giữa chừng. Các trang tính khác vẫn chạy, và các slide đã tạo được giữ. Sửa xong nguyên nhân, bấm **Tiếp tục** ở trang tính đó. **Cảnh báo** không ngăn gì cả, nhưng một số slide có thể thiếu nội dung.
 
-## Workbook
+## File dữ liệu {#workbook}
 
 ### Không tìm thấy "NhanSu.xlsx" {#workbook-notfound}
 
-Workbook đã bị di chuyển, đổi tên hoặc xóa, hoặc nằm trên ổ chưa kết nối. Đưa file về chỗ cũ. Nếu còn đang thiết lập, bạn cũng có thể bỏ nó ra rồi thêm lại từ chỗ mới.
+File dữ liệu đã bị di chuyển, đổi tên hoặc xóa, hoặc nằm trên ổ chưa kết nối. Đưa file về chỗ cũ. Nếu còn đang thiết lập, bạn cũng có thể bỏ nó ra rồi thêm lại từ chỗ mới.
 
 ### "NhanSu.xlsx" đang được mở ở chương trình khác {#workbook-locked}
 
@@ -30,13 +30,13 @@ Mật khẩu bị đổi sau khi lượt chạy bắt đầu. Đặt lại mật
 
 ### "NhanSu.xlsx" không có hàng nào để dùng {#workbook-norows}
 
-Không worksheet nào có dữ liệu, hoặc lựa chọn ở bước 2 không còn hàng nào. Kiểm tra dấu chọn và **Nội dung cần lấy**. Hàng tên cột không được tính.
+Không trang tính nào có dữ liệu, hoặc lựa chọn ở bước 2 không còn hàng nào. Kiểm tra dấu chọn và **Nội dung cần lấy**. Hàng tên cột không được tính.
 
-## Worksheet
+## Trang tính {#worksheet}
 
-### Không tìm thấy worksheet "Thiết kế" trong "NhanSu.xlsx" {#worksheet-notfound}
+### Không tìm thấy trang tính "Thiết kế" trong "NhanSu.xlsx" {#worksheet-notfound}
 
-Worksheet đã bị đổi tên hoặc xóa sau khi bạn thiết lập. Đặt lại tên cũ cho nó.
+Trang tính đã bị đổi tên hoặc xóa sau khi bạn thiết lập. Đặt lại tên cũ cho nó.
 
 ### Phần hàng chọn ở "Thiết kế" không hợp lệ {#worksheet-invalidrowfilter}
 
@@ -44,11 +44,11 @@ Trong **Nội dung cần lấy**, hàng đầu phải từ 1 trở lên và khô
 
 ### "Thiết kế" không có hàng nào để dùng {#worksheet-norows}
 
-Cảnh báo. Worksheet trống, hoặc khoảng đã chọn nằm ngoài dữ liệu. Ứng dụng không tạo file cho nó, các worksheet khác không bị ảnh hưởng.
+Cảnh báo. Trang tính trống, hoặc khoảng đã chọn nằm ngoài dữ liệu. Ứng dụng không tạo file cho nó, các trang tính khác không bị ảnh hưởng.
 
-### Không có cột "Họ tên" trong worksheet {#worksheet-columnnotfound}
+### Không có cột "Họ tên" trong trang tính {#worksheet-columnnotfound}
 
-Cảnh báo. Bước 3 hoặc bước 4 dùng một cột mà worksheet này không có, và các cột khác bạn gắn cho cùng chỗ đó cũng không có. Chữ sẽ để trống, còn ảnh là ảnh thay thế hoặc ảnh trên mẫu. Sửa tên cột trong workbook hoặc chọn cột khác.
+Cảnh báo. Bước 3 hoặc bước 4 dùng một cột mà trang tính này không có, và các cột khác bạn gắn cho cùng chỗ đó cũng không có. Chữ sẽ để trống, còn ảnh là ảnh thay thế hoặc ảnh trên mẫu. Sửa tên cột trong file dữ liệu hoặc chọn cột khác.
 
 ### Có hai cột "Họ tên", dùng cột đầu tiên {#worksheet-duplicatecolumn}
 
@@ -80,13 +80,13 @@ Slide bạn chọn đã bị xóa. Khôi phục slide đó, hoặc chọn slide 
 
 Mọi slide sẽ giống hệt nhau. Gắn ít nhất một cột ở bước 3 hoặc bước 4. Nếu đã gắn, có thể tên không còn khớp với slide: hãy xem cảnh báo ở hai bước đó.
 
-### Slide mẫu không có shape ảnh "Ảnh" {#template-shapenotfound}
+### Slide mẫu không có khung ảnh "Ảnh" {#template-shapenotfound}
 
 Cảnh báo. Ảnh đã bị đổi tên hoặc xóa trong file mẫu. Chọn lại ảnh ở bước 4.
 
-### Slide mẫu không có placeholder "Họ tên" {#template-placeholdernotfound}
+### Slide mẫu không có chỗ điền "Họ tên" {#template-placeholdernotfound}
 
-Cảnh báo. Placeholder đã bị đổi tên hoặc xóa trong file mẫu. Nội dung của cột sẽ không hiện ở đâu.
+Cảnh báo. Chỗ điền đã bị đổi tên hoặc xóa trong file mẫu. Nội dung của cột sẽ không hiện ở đâu.
 
 ### File mẫu "TheNhanSu.pptx" đã bị sửa {#template-changed}
 
@@ -158,11 +158,11 @@ Không cột nào có ảnh dùng được ở hàng này. Đây là cảnh báo
 
 ### Để trống {#texts-missing}
 
-Không cột nào của placeholder có chữ ở hàng này nên chỗ đó trên slide để trống. Các dòng phía trên cho biết ô trống hay bị lỗi Excel như `#N/A`. Hãy điền ô, sửa công thức, hoặc gắn thêm một cột dự phòng. Nếu chữ này có thể vắng, hãy đặt nó trong [khối điều kiện](prepare-template.md#placeholder-syntax) mang chính tên nó: khi đó ô trống không bị cảnh báo. Nếu nằm trong khối của tên khác, ô trống vẫn bị cảnh báo mỗi khi khối đó hiện.
+Không cột nào của chỗ điền có chữ ở hàng này nên chỗ đó trên slide để trống. Các dòng phía trên cho biết ô trống hay bị lỗi Excel như `#N/A`. Hãy điền ô, sửa công thức, hoặc gắn thêm một cột dự phòng. Nếu chữ này có thể vắng, hãy đặt nó trong [khối điều kiện](prepare-template.md#placeholder-syntax) mang chính tên nó: khi đó ô trống không bị cảnh báo. Nếu nằm trong khối của tên khác, ô trống vẫn bị cảnh báo mỗi khi khối đó hiện.
 
 ### Để trống trên mọi slide {#placeholder-unbound}
 
-Slide mẫu có placeholder chưa gắn cột nào nên chỗ đó để trống trên mọi slide. Cảnh báo, một lần cho mỗi file. Hãy gắn cột cho nó ở mục Tạo mới, hoặc xóa nó khỏi file mẫu.
+Slide mẫu có chỗ điền chưa gắn cột nào nên chỗ đó để trống trên mọi slide. Cảnh báo, một lần cho mỗi file. Hãy gắn cột cho nó ở mục Tạo mới, hoặc xóa nó khỏi file mẫu.
 
 ### File mới không có các liên kết tới slide khác của file mẫu {#slide-links-removed}
 
@@ -180,11 +180,11 @@ Chọn tên khác, hoặc xóa lượt chạy cũ ở Tiến độ hay Kết qu�
 
 ### Slide 1 của file "TheNhanSu.pptx" được dùng hai lần {#generation-templaterepeated}
 
-Hai slide mẫu của lượt chạy có cùng file và cùng slide. Chọn slide khác ở bước 1, hoặc bỏ một trong hai. Muốn điền một slide từ nhiều workbook, hãy thêm tất cả vào bước 2 của nó.
+Hai slide mẫu của lượt chạy có cùng file và cùng slide. Chọn slide khác ở bước 1, hoặc bỏ một trong hai. Muốn điền một slide từ nhiều file dữ liệu, hãy thêm tất cả vào bước 2 của nó.
 
-### Có worksheet chưa tạo được {#generation-checkfailed}
+### Có trang tính chưa tạo được {#generation-checkfailed}
 
-Có gì đó đã thay đổi từ lần kiểm tra trước nên lượt chạy không bắt đầu. Bước 5 cho biết worksheet nào bị và vì sao.
+Có gì đó đã thay đổi từ lần kiểm tra trước nên lượt chạy không bắt đầu. Bước 5 cho biết trang tính nào bị và vì sao.
 
 ## Ứng dụng {#the-app}
 

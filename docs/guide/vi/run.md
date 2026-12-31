@@ -16,13 +16,13 @@ Tên không được trùng. Muốn dùng lại một tên, hãy xóa lượt ch
 
 ## Vị trí lưu {#save-folder}
 
-Gõ đường dẫn đầy đủ như `D:\Slides`, hoặc bấm **Chọn…**. Thư mục chưa có sẽ được tạo. Trong đó, SlideFiller tạo một thư mục cho mỗi mẫu, bên trong là một thư mục cho mỗi workbook, rồi tới một file cho mỗi worksheet:
+Gõ đường dẫn đầy đủ như `D:\Slides`, hoặc bấm **Chọn…**. Thư mục chưa có sẽ được tạo. Trong đó, SlideFiller tạo một thư mục cho mỗi mẫu, bên trong là một thư mục cho mỗi file dữ liệu, rồi tới một file cho mỗi trang tính:
 
 ```text
 Vị trí lưu/
 └── TheNhanSu/              mẫu
-    └── NhanSu/             workbook
-        ├── Thiết kế.pptx   worksheet
+    └── NhanSu/             file dữ liệu
+        ├── Thiết kế.pptx   trang tính
         └── Hỗ trợ.pptx
 ```
 
@@ -52,7 +52,7 @@ Lựa chọn này áp dụng cho mọi file của lượt chạy.
 
 **Cho phép đường dẫn ảnh trên máy** cho phép ô chỉ tới ảnh bằng đường dẫn như `D:\Anh\ha.jpg`. Khi tắt, chỉ link được dùng.
 
-Mục này tắt sẵn để workbook của người khác không thể âm thầm đưa file của bạn lên slide.
+Mục này tắt sẵn để file dữ liệu của người khác không thể âm thầm đưa file của bạn lên slide.
 
 ## Danh sách slide mẫu {#list-of-template-slides}
 
@@ -60,11 +60,11 @@ Bên dưới thông tin lượt chạy là các slide mẫu được dùng, kèm
 
 **Thêm slide mẫu.** Kéo file mẫu vào cửa sổ, hoặc bấm **Thêm file mẫu**. Bạn thêm được nhiều file cùng lúc. Muốn dùng thêm một slide của cùng file, bấm **Thêm file mẫu** rồi chọn file đó trong danh sách: ứng dụng chọn sẵn slide đầu tiên chưa được dùng. File đã dùng hết slide thì không có trong danh sách. Mục **Chọn file khác…** ở cuối danh sách mở hộp thoại chọn file. Trong một lượt chạy, mỗi slide chỉ dùng được một lần.
 
-Workbook kéo vào cửa sổ sẽ vào slide mẫu đang mở. File không đúng loại và workbook mà slide mẫu đó đã có sẽ bị bỏ qua, và ứng dụng báo cho bạn.
+File dữ liệu kéo vào cửa sổ sẽ vào slide mẫu đang mở. File không đúng loại và file dữ liệu mà slide mẫu đó đã có sẽ bị bỏ qua, và ứng dụng báo cho bạn.
 
 **Tìm slide mẫu** thu gọn danh sách ngay khi bạn gõ. Không cần gõ dấu hay gõ đủ chữ.
 
-**File vừa được sửa.** Khi bạn sửa workbook hoặc mẫu ở chương trình khác rồi quay lại, ứng dụng tự đọc lại file và báo cho bạn trong vài giây. Các thiết lập vẫn còn.
+**File vừa được sửa.** Khi bạn sửa file dữ liệu hoặc mẫu ở chương trình khác rồi quay lại, ứng dụng tự đọc lại file và báo cho bạn trong vài giây. Các thiết lập vẫn còn.
 
 ### Dòng tiêu đề của slide mẫu {#heading-of-a-template-slide}
 
@@ -88,8 +88,8 @@ Tìm theo tên file, đánh dấu những slide mẫu cần chép hoặc **Chọ
 
 | Phần được chép | Điều xảy ra |
 |---|---|
-| Dữ liệu | Workbook, worksheet đã chọn và nội dung cần lấy thay cho dữ liệu cũ của slide mẫu kia |
-| Thiết lập thay thế | Chỉ placeholder và ảnh trùng tên mới nhận được |
+| Dữ liệu | File dữ liệu, trang tính đã chọn và nội dung cần lấy thay cho dữ liệu cũ của slide mẫu kia |
+| Thiết lập thay thế | Chỉ chỗ điền và ảnh trùng tên mới nhận được |
 
 Bản thân slide mẫu kia giữ nguyên.
 

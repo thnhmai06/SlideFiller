@@ -11,24 +11,24 @@ Mẫu là một file PowerPoint bình thường. Với mỗi hàng dữ liệu, 
 ## Slide mẫu {#template-slide}
 
 1. Thiết kế slide trong PowerPoint đúng như bạn muốn, với nội dung ví dụ.
-2. Thay mỗi đoạn chữ sẽ thay đổi bằng một placeholder: một cái tên trong ba cặp ngoặc nhọn, ví dụ `{{{Họ tên}}}`.
-3. Chèn một ảnh vào mỗi chỗ cần ảnh từ workbook.
+2. Thay mỗi đoạn chữ sẽ thay đổi bằng một chỗ điền: một cái tên trong ba cặp ngoặc nhọn, ví dụ `{{{Họ tên}}}`.
+3. Chèn một ảnh vào mỗi chỗ cần ảnh từ file dữ liệu.
 4. Đặt tên cho các ảnh đó.
 5. Lưu file.
 
-![Slide mẫu với bốn placeholder và một ảnh tròn](/img/vi/template.png)
+![Slide mẫu với bốn chỗ điền và một ảnh tròn](/img/vi/template.png)
 
 File có thể có nhiều slide. Bạn chọn slide cần chép trong ứng dụng. Một lượt chạy cũng dùng được nhiều slide trong số đó, mỗi slide có dữ liệu riêng.
 
-## Placeholder văn bản {#text-placeholders}
+## Chỗ điền {#text-placeholders}
 
-Định dạng placeholder như chữ thường. Dữ liệu điền vào sẽ lấy font, cỡ và màu của chữ cái đầu tiên trong tên. Định dạng của dấu ngoặc không ảnh hưởng.
+Định dạng chỗ điền như chữ thường. Dữ liệu điền vào sẽ lấy font, cỡ và màu của chữ cái đầu tiên trong tên. Định dạng của dấu ngoặc không ảnh hưởng.
 
-Nên đặt tên placeholder giống tên cột cho dễ nhớ, nhưng không bắt buộc. Bạn gắn chúng với nhau ở [bước 3](placeholders.md).
+Nên đặt tên chỗ điền giống tên cột cho dễ nhớ, nhưng không bắt buộc. Bạn gắn chúng với nhau ở [bước 3](placeholders.md).
 
-Bạn có thể đặt placeholder trong:
+Bạn có thể đặt chỗ điền trong:
 
-- hộp văn bản và shape
+- hộp văn bản và hình vẽ
 - ô của bảng
 - SmartArt
 - tiêu đề, nhãn và hộp chữ của biểu đồ
@@ -38,13 +38,13 @@ Tên chuỗi dữ liệu và tên danh mục trong biểu đồ lấy từ dữ 
 
 ## Hình ảnh {#pictures}
 
-Ảnh nào cũng được, vì chỉ vị trí, kích thước và đường viền là quan trọng. Muốn ảnh tròn, dùng **Picture Format > Crop > Crop to Shape** trong PowerPoint. Shape được tô bằng ảnh cũng dùng được.
+Ảnh nào cũng được, vì chỉ vị trí, kích thước và đường viền là quan trọng. Muốn ảnh tròn, dùng **Picture Format > Crop > Crop to Shape** trong PowerPoint. Hình vẽ được tô bằng ảnh cũng dùng được.
 
 SlideFiller liệt kê ảnh theo tên trong PowerPoint, ban đầu là những tên như *Picture 7*. Đổi tên trong **Home > Arrange > Selection Pane** để dễ phân biệt. Các ảnh cùng tên trên một slide sẽ nhận cùng một ảnh.
 
-## Cú pháp placeholder {#placeholder-syntax}
+## Cú pháp chỗ điền {#placeholder-syntax}
 
-Placeholder theo cú pháp [Mustache](https://mustache.github.io/mustache.5.html). Phần lớn mẫu chỉ cần `{{{Họ tên}}}`. Các cách viết còn lại dành cho nội dung thay đổi theo dữ liệu.
+Chỗ điền theo cú pháp [Mustache](https://mustache.github.io/mustache.5.html). Phần lớn mẫu chỉ cần `{{{Họ tên}}}`. Các cách viết còn lại dành cho nội dung thay đổi theo dữ liệu.
 
 | Viết | Kết quả |
 |---|---|
@@ -87,13 +87,13 @@ Nếu ô chứa `{"City": "Huế", "Country": "Việt Nam"}` và cột đó đi�
 
 :::caution[Cẩn thận]
 
-Dấu chấm dùng để đọc một trường, nên tên placeholder không được có dấu chấm. Với cột tên `S.T.T`, hãy viết placeholder như `{{{STT}}}` rồi gắn cột đó vào.
+Dấu chấm dùng để đọc một trường, nên tên chỗ điền không được có dấu chấm. Với cột tên `S.T.T`, hãy viết chỗ điền như `{{{STT}}}` rồi gắn cột đó vào.
 
 :::
 
 ### Văn bản không được thay {#unreplaced-text}
 
-Nếu một khối được mở mà không đóng, ví dụ có `{{#Thẻ}}` nhưng thiếu `{{/Thẻ}}`, cả hộp văn bản được giữ nguyên. Khi thấy placeholder còn trên slide đã tạo, hãy kiểm tra dấu ngoặc trước.
+Nếu một khối được mở mà không đóng, ví dụ có `{{#Thẻ}}` nhưng thiếu `{{/Thẻ}}`, cả hộp văn bản được giữ nguyên. Khi thấy chỗ điền còn trên slide đã tạo, hãy kiểm tra dấu ngoặc trước.
 
 ## Nội dung của slide tạo ra {#content-of-the-made-slides}
 

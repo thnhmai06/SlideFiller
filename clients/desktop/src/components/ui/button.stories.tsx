@@ -6,7 +6,7 @@ import { dark, keptColors } from "@/components/ui/story-setup";
 
 const meta = {
   component: Button,
-  args: { children: "Thêm workbook", onClick: fn() },
+  args: { children: "Thêm file dữ liệu", onClick: fn() },
   parameters: keptColors,
 } satisfies Meta<typeof Button>;
 export default meta;
@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {
   args: { variant: "primary" },
   play: async ({ args, canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Thêm workbook" }));
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Thêm file dữ liệu" }));
     await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };

@@ -13,9 +13,9 @@ Có năm cấp. Bấm vào một dòng để mở nó và thấy cấp tiếp th
 | Cấp | Biểu tượng | Bên trong |
 |---|---|---|
 | Lượt chạy | Hai chấm nối nhau | Log và các slide mẫu |
-| Slide mẫu | Slide | Log và các workbook |
-| Workbook | Tờ giấy | Log và các worksheet |
-| Worksheet | Lưới ô | Log và các hàng. Mỗi worksheet tạo một presentation |
+| Slide mẫu | Slide | Log và các file dữ liệu |
+| File dữ liệu | Tờ giấy | Log và các trang tính |
+| Trang tính | Lưới ô | Log và các hàng. Mỗi trang tính tạo một presentation |
 | Hàng | Slide | Log của hàng đó. Mỗi hàng tạo một slide |
 
 ## Thanh phía trên {#upper-bar}
@@ -26,21 +26,21 @@ Thanh này luôn hiện khi bạn cuộn trang.
 |---|---|
 | Tổng số bên trái | Có bao nhiêu lượt chạy, và bao nhiêu lượt đang diễn ra |
 | **Tạm dừng tất cả**, **Tiếp tục tất cả**, **Dừng tất cả** | Áp dụng cho mọi lượt chạy trong danh sách. **Tiếp tục tất cả** hiện thay cho **Tạm dừng tất cả** khi không còn gì để tạm dừng. Xem [Điều khiển lượt chạy](controls.md) |
-| Ô tìm | [Tìm](#search-and-filter) lượt chạy, slide mẫu, workbook và worksheet |
+| Ô tìm | [Tìm](#search-and-filter) lượt chạy, slide mẫu, file dữ liệu và trang tính |
 | **Chọn** | [Chọn nhiều dòng](controls.md#several-at-once) để thao tác một lần |
 | Hình phễu | [Lọc](#search-and-filter) theo trạng thái |
 
 ## Tìm và lọc {#search-and-filter}
 
-**Ô tìm** tìm trong tên lượt chạy, slide mẫu, workbook, worksheet và presentation. Không cần gõ dấu hay gõ đủ chữ: `nhansu` tìm ra *Nhân sự*. Nếu tên lượt chạy khớp, bạn thấy toàn bộ lượt chạy đó. Nếu không, bạn chỉ thấy những worksheet khớp. Lượt chạy có tên khớp đứng trước.
+**Ô tìm** tìm trong tên lượt chạy, slide mẫu, file dữ liệu, trang tính và presentation. Không cần gõ dấu hay gõ đủ chữ: `nhansu` tìm ra *Nhân sự*. Nếu tên lượt chạy khớp, bạn thấy toàn bộ lượt chạy đó. Nếu không, bạn chỉ thấy những trang tính khớp. Lượt chạy có tên khớp đứng trước.
 
-**Hình phễu** chỉ giữ lại worksheet có trạng thái bạn đánh dấu: **Đang chạy**, **Đang chờ**, **Tạm dừng** hoặc **Lỗi**. Ô ở đầu danh sách chọn hoặc bỏ tất cả.
+**Hình phễu** chỉ giữ lại trang tính có trạng thái bạn đánh dấu: **Đang chạy**, **Đang chờ**, **Tạm dừng** hoặc **Lỗi**. Ô ở đầu danh sách chọn hoặc bỏ tất cả.
 
-Thanh phía trên cho biết tìm thấy bao nhiêu lượt chạy. Lượt chạy chỉ khớp một phần sẽ ghi có bao nhiêu worksheet khớp và bao nhiêu đang bị ẩn. Bấm **Hiện tất cả** trong đó để thấy cả phần bị ẩn. Nếu không có gì khớp, bấm **Xóa tìm kiếm và bộ lọc** để bắt đầu lại.
+Thanh phía trên cho biết tìm thấy bao nhiêu lượt chạy. Lượt chạy chỉ khớp một phần sẽ ghi có bao nhiêu trang tính khớp và bao nhiêu đang bị ẩn. Bấm **Hiện tất cả** trong đó để thấy cả phần bị ẩn. Nếu không có gì khớp, bấm **Xóa tìm kiếm và bộ lọc** để bắt đầu lại.
 
 Khi đang tìm hoặc lọc, bạn không đổi thứ tự được.
 
-## Dòng của lượt chạy, slide mẫu, workbook, worksheet {#line-of-a-run-workbook-or-worksheet}
+## Dòng của lượt chạy, slide mẫu, file dữ liệu, trang tính {#line-of-a-run-workbook-or-worksheet}
 
 Từ trái sang phải:
 
@@ -69,42 +69,42 @@ Từ trái sang phải:
 
 Trong lúc nút bạn bấm đang có tác dụng, bạn thấy **Đang tạm dừng…** hoặc **Đang dừng…**.
 
-Lượt chạy, slide mẫu và workbook mang trạng thái của những gì bên trong. Nếu có phần đang chạy thì là đang chạy; sau đó lần lượt xét đang chờ, tạm dừng, lỗi và đã dừng. Chỉ khi mọi thứ bên trong đều xong thì mới là xong. Dấu đỏ cạnh trạng thái cho biết có phần bên trong bị lỗi trong khi phần còn lại vẫn tiếp tục.
+Lượt chạy, slide mẫu và file dữ liệu mang trạng thái của những gì bên trong. Nếu có phần đang chạy thì là đang chạy; sau đó lần lượt xét đang chờ, tạm dừng, lỗi và đã dừng. Chỉ khi mọi thứ bên trong đều xong thì mới là xong. Dấu đỏ cạnh trạng thái cho biết có phần bên trong bị lỗi trong khi phần còn lại vẫn tiếp tục.
 
 ## Mở file {#files}
 
 | Nút | Có ở đâu | Mở gì |
 |---|---|---|
-| **Mở thư mục** | Lượt chạy, slide mẫu, workbook và worksheet đã kết thúc | Thư mục chứa presentation của chúng |
+| **Mở thư mục** | Lượt chạy, slide mẫu, file dữ liệu và trang tính đã kết thúc | Thư mục chứa presentation của chúng |
 | **Mở** … | Slide mẫu | File mẫu trong PowerPoint |
-| **Mở presentation** | Worksheet đã kết thúc hoặc đang tạm dừng, và có ít nhất một slide | File trong PowerPoint |
+| **Mở presentation** | Trang tính đã kết thúc hoặc đang tạm dừng, và có ít nhất một slide | File trong PowerPoint |
 
 Nếu thư mục không còn, ứng dụng mở thư mục gần nhất còn lại và báo cho bạn.
 
-## Các hàng của worksheet {#rows-of-a-worksheet}
+## Các hàng của trang tính {#rows-of-a-worksheet}
 
-Mở một worksheet để thấy các hàng của nó. Khi worksheet đang chạy, hàng mới nhất luôn hiện ra. Danh sách hiện mười hàng, nhiều hơn thì cuộn.
+Mở một trang tính để thấy các hàng của nó. Khi trang tính đang chạy, hàng mới nhất luôn hiện ra. Danh sách hiện mười hàng, nhiều hơn thì cuộn.
 
-![Các hàng của một worksheet, trong đó một hàng đang mở](/img/vi/rows.png)
+![Các hàng của một trang tính, trong đó một hàng đang mở](/img/vi/rows.png)
 
 | Thành phần | Ý nghĩa |
 |---|---|
 | Số bên trái | Số thứ tự của slide trong presentation |
-| **Hàng** … | Số thứ tự của hàng trong worksheet, không tính hàng tên cột. Số này khác số slide khi bạn chỉ lấy một khoảng hàng |
+| **Hàng** … | Số thứ tự của hàng trong trang tính, không tính hàng tên cột. Số này khác số slide khi bạn chỉ lấy một khoảng hàng |
 | Cảnh báo | Số cảnh báo của hàng này |
 | Tình trạng | Xem bên dưới |
 
 Bấm vào một hàng để xem log của nó: từng đoạn chữ, từng ảnh lấy từ cột nào.
 
-Tình trạng của hàng đang làm cho biết việc đang diễn ra: **Đang tải ảnh**, **Đang chờ mạng**, **Đang cắt ảnh**, **Đang lưu**, hoặc chỉ là **Đang xử lý**. Hàng đã làm là **Xong**, hoặc **Lỗi** nếu worksheet bị lỗi ở hàng đó.
+Tình trạng của hàng đang làm cho biết việc đang diễn ra: **Đang tải ảnh**, **Đang chờ mạng**, **Đang cắt ảnh**, **Đang lưu**, hoặc chỉ là **Đang xử lý**. Hàng đã làm là **Xong**, hoặc **Lỗi** nếu trang tính bị lỗi ở hàng đó.
 
 Ảnh của vài hàng kế tiếp được tải và cắt trước khi tới lượt, nên có thể có nhiều hàng cùng **Đang xử lý**. Ảnh sẵn sàng rồi thì hàng đó hiện **Đang chờ** cho tới lượt. Khi bạn tạm dừng hoặc dừng, các hàng chưa xong không còn trong danh sách.
 
 **Đến hàng** hiện ra khi có hơn mười hàng. Gõ số và danh sách tự cuộn theo; nhấn <kbd>Enter</kbd> để tới ngay. Ứng dụng cho biết khi hàng đó chưa được tạo hoặc không tồn tại.
 
-## Worksheet bị lỗi {#failed-worksheet}
+## Trang tính bị lỗi {#failed-worksheet}
 
-Mở worksheet bị lỗi để thấy lý do và cách xử lý trong khung màu đỏ. Các worksheet khác vẫn tiếp tục. Sửa nguyên nhân rồi bấm **Tiếp tục** để làm tiếp sau slide đã lưu cuối cùng. Nếu cả lượt chạy đã kết thúc, bạn tìm nó ở [Kết quả](results.md#failed-worksheets).
+Mở trang tính bị lỗi để thấy lý do và cách xử lý trong khung màu đỏ. Các trang tính khác vẫn tiếp tục. Sửa nguyên nhân rồi bấm **Tiếp tục** để làm tiếp sau slide đã lưu cuối cùng. Nếu cả lượt chạy đã kết thúc, bạn tìm nó ở [Kết quả](results.md#failed-worksheets).
 
 ## Khi lượt chạy kết thúc {#end-of-a-run}
 
