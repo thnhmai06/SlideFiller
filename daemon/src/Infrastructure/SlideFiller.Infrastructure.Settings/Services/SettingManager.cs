@@ -13,6 +13,7 @@
  */
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Settings.Ports;
 using SlideFiller.Domain.Settings;
@@ -34,7 +35,11 @@ namespace SlideFiller.Infrastructure.Settings.Services;
 internal sealed class SettingManager(ILogger<SettingManager>? logger = null, string? filePath = null)
 	: ISettingManager
 {
-	private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+	private static readonly JsonSerializerOptions JsonOptions = new()
+	{
+		WriteIndented = true,
+		Converters = { new JsonStringEnumConverter() }
+	};
 	private readonly SemaphoreSlim _gate = new(1, 1);
 
 	// The stored file could not be read: it is not written over before it has been.

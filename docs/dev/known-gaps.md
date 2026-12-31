@@ -42,4 +42,6 @@ These limits were checked in the code and are accepted for now. Open an issue be
 - On Windows the data folder has the permissions of the folder the app was unpacked in, so in a shared one others can read it.
   Permissions of its own would name an account of this machine and lock the user out of a drive taken to another one.
 - Installing an update was tried on Linux only, with a package put where the daemon downloads it to.
+- Velopack reads only the 10 newest releases of GitHub. With ten or more pre-releases after the last stable release, the
+  Stable channel does not see that release.
 - Linux has no taskbar progress without an end, and Windows reports a click on a notification only while it is on the screen.
