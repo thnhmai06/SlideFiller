@@ -270,7 +270,8 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 4%;
-  background: #111b61;
+  /* Navy would sink into the dark page. */
+  background: light-dark(#111b61, #1e90ff);
 }
 .page > b {
   position: absolute;
