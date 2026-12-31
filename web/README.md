@@ -6,7 +6,7 @@ The home page of SlideFiller and the documentation for people who use the app, p
 
 | Path | What it holds |
 |---|---|
-| `home/` | The home, download and about pages. `home/build.ts` builds them. They are written in English; the Vietnamese is in `home/src/words.js` |
+| `home/` | The home, download, about and acknowledgements pages. `home/build.ts` builds them, the last one from [`ACKNOWLEDGEMENTS.md`](../ACKNOWLEDGEMENTS.md). They are written in English; the Vietnamese is in `home/src/words.js` |
 | `i18n/vi/` | The Vietnamese words around the pages: menus, buttons, footer |
 | `sidebars.ts` | The sidebar, made from the folders of the documentation |
 | `shots/` | Takes the pictures of the app for the documentation, the README and the home page, and records the films |
@@ -26,7 +26,7 @@ All under `/SlideFiller/`. The app opens `docs/en/` or `docs/vi/`, by its langua
 
 | Address | What it shows |
 |---|---|
-| `/`, `download/`, `about/` | The home pages, one address each for both languages |
+| `/`, `download/`, `about/`, `acknowledgements/` | The home pages, one address each for both languages |
 | `docs/en/…`, `docs/vi/…` | The documentation |
 | `docs/…` without a language | Goes on to the language the visitor picked, else the browser's |
 | `<page>/`, `vi/<page>/`, and the old pages under `docs/` | The addresses of earlier documentation. They go on to the page that has their content now |

@@ -1,4 +1,4 @@
-/* The three addresses and what their heads say. The build writes it into the HTML; the router keeps it current. */
+/* The addresses and what their heads say. The build writes it into the HTML; the router keeps it current. */
 
 export const ORIGIN = "https://thnhmai06.github.io";
 
@@ -23,5 +23,10 @@ export const PAGES = {
     path: "/SlideFiller/about/",
     vi: ["Giới thiệu | SlideFiller", "Câu chuyện của SlideFiller, và cách ủng hộ, đóng góp cho dự án."],
     en: ["About | SlideFiller", "The story of SlideFiller, and how to support and contribute to the project."],
+  },
+  acknowledgements: {
+    path: "/SlideFiller/acknowledgements/",
+    vi: ["Lời cảm ơn | SlideFiller", "Các dự án mà SlideFiller sử dụng, kèm giấy phép của từng dự án."],
+    en: ["Acknowledgements | SlideFiller", "The projects that SlideFiller is built on, with their licenses."],
   },
 };

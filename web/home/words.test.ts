@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { PAGES } from "./src/pages.js";
 import { RULES, WORDS, vietnamese } from "./src/words.js";
+import { readThanks } from "./thanks";
 
 /** Names, which read the same in both languages. */
 const SAME = ["Mai Thành", "© Mai Thành.", "Nguyễn Hoàng Văn", "Mai Trần", "Linh Phạm", "Nguyễn Hoàng Bảo Ngọc"];
@@ -16,7 +17,8 @@ const read = (name: string) => Bun.file(join(import.meta.dir, name)).text();
 
 const markup = async () => {
   const drop = { element: (e: HTMLRewriterTypes.Element) => void e.remove() };
-  const html = new HTMLRewriter().on("[data-keep], script, style", drop).transform(await read("index.html"));
+  const page = (await read("index.html")).replace("<!--thanks-->", await readThanks());
+  const html = new HTMLRewriter().on("[data-keep], script, style", drop).transform(page);
   const texts: string[] = [];
   let text = "";
   new HTMLRewriter()
@@ -76,8 +78,7 @@ const NAMES = [
   "@thnhmai06",
   "@NAV-adsf23fd",
   "Apache License 2.0",
-  "WOCinTech Chat",
-  "CC BY 2.0",
+  "Daemon",
 ];
 
 test("markup", async () => {

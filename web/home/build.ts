@@ -2,6 +2,7 @@
 import { cp, mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { ORIGIN, PAGES } from "./src/pages.js";
+import { readThanks } from "./thanks";
 
 const BLOCKS = "h[1-6]|p|li|div|section|blockquote|figcaption|figure|td|th|tr|table|thead|tbody|ol|ul|nav|main|footer";
 
@@ -31,10 +32,11 @@ export async function buildHome(outDir: string): Promise<void> {
   const script = await bundle("src/main.js", "browser");
   /* The "bun" target leaves the CSS as written: the browser one rewrites light-dark() into a polyfill. */
   const style = await bundle("styles/main.css", "bun");
+  const thanks = await readThanks();
   const read = (name: string) => Bun.file(join(import.meta.dir, name)).text();
   /* The head keeps its lines: its script has // comments to lose otherwise. */
   const [head, body] = (await read("index.html")).split("<body>");
-  const source = head + "<body>" + squeeze(body.replace("<!--icons-->", await read("icons.svg")));
+  const source = head + "<body>" + squeeze(body.replace("<!--icons-->", await read("icons.svg")).replace("<!--thanks-->", () => thanks));
 
   for (const [view, page] of Object.entries(PAGES)) {
     const [title, description] = page.en;

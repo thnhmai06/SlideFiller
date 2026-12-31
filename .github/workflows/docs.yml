@@ -9,6 +9,8 @@ on:
       - "docs/guide/**"
       # The changelog is a page of the documentation.
       - "CHANGELOG.md"
+      # The page of the acknowledgements is made from it.
+      - "ACKNOWLEDGEMENTS.md"
       # A new problem of the app needs its entry in the documentation.
       - "clients/desktop/src/i18n/en/problems.ts"
       # The documentation describes the region types with the words and links of the app.
