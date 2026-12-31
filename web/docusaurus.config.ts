@@ -17,9 +17,9 @@ const LANGUAGE = process.env.DOCUSAURUS_CURRENT_LOCALE === "vi" ? "vi" : "en";
 const PAGES = `../docs/guide/${LANGUAGE}`;
 
 // The page of the changelog is the file of the repository, in English in both languages. Git ignores the copy.
-const CHANGELOG = readFileSync(join(import.meta.dirname, "../CHANGELOG.md"), "utf8").replace(/^# .*\n/, "");
+const CHANGELOG = readFileSync(join(__dirname, "../CHANGELOG.md"), "utf8").replace(/^# .*\n/, "");
 writeFileSync(
-  join(import.meta.dirname, PAGES, "changelog.md"),
+  join(__dirname, PAGES, "changelog.md"),
   `---
 title: ${LANGUAGE === "vi" ? "Lịch sử thay đổi" : "Changelog"}
 sidebar_position: 9

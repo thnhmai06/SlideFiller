@@ -12,8 +12,24 @@ const HEIGHT = 720;
 const TOP = 142;
 
 const LANGUAGES = [
-  { language: "en", words: en, workbook: "Staff.xlsx", template: "TeamCard.pptx", text: "Name", spare: "Email", picture: "Photo" },
-  { language: "vi", words: vi, workbook: "NhanSu.xlsx", template: "TheNhanSu.pptx", text: "Họ tên", spare: "Email", picture: "Ảnh" },
+  {
+    language: "en",
+    words: en,
+    workbook: "Staff.xlsx",
+    template: "TeamCard.pptx",
+    text: "Name",
+    spare: "Email",
+    picture: "Photo",
+  },
+  {
+    language: "vi",
+    words: vi,
+    workbook: "NhanSu.xlsx",
+    template: "TheNhanSu.pptx",
+    text: "Họ tên",
+    spare: "Email",
+    picture: "Ảnh",
+  },
 ];
 
 const films = test.extend<{ language: string }>({
@@ -48,7 +64,8 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
       films.setTimeout(120_000);
       const { create, rules } = words;
       for (const name of await readdir(join(SITE, "../samples")))
-        if (name === workbook || name === template) await copyFile(join(SITE, "../samples", name), join(files.documents, name));
+        if (name === workbook || name === template)
+          await copyFile(join(SITE, "../samples", name), join(files.documents, name));
       const button = (name: string | RegExp) => app.getByRole("button", { name }).first();
       const step = (number: number, name: string) => button(new RegExp(`^${number} ${name}`));
       const hand = new Hand(app);
@@ -62,6 +79,21 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
 
       await expect(app.locator(".kit-splash")).toHaveCount(0);
       await app.addStyleTag({ content: ".kit { min-height: 0 }" });
+      // The folder of the test says nothing to a reader.
+      await app.evaluate(
+        ([from, to]) => {
+          const hide = () => {
+            for (const input of document.querySelectorAll("input"))
+              if (input.value.includes(from)) input.value = input.value.replace(from, to);
+            const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            for (let text = texts.nextNode(); text; text = texts.nextNode())
+              if (text.nodeValue?.includes(from)) text.nodeValue = text.nodeValue.replace(from, to);
+            requestAnimationFrame(hide);
+          };
+          hide();
+        },
+        [files.documents, "/home/laura/Documents"],
+      );
       await hand.show();
 
       await film("drop-files", async () => {

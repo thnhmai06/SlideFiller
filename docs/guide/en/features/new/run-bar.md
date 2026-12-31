@@ -11,7 +11,7 @@ The **run bar** is at the bottom of the window. It shows how many files the run 
 
 ## Parts {#parts}
 
-| Number | Part | What it's for |
+| No. | Part | What it's for |
 |---|---|---|
 | 1 | Totals | The number of template slides, presentations and slides that will be made |
 | 2 | Warning count | [Go to each place worth checking](#warnings-and-problems) |

@@ -1,5 +1,5 @@
 ---
-title: Get started
+title: Getting started
 sidebar_position: 3
 ---
 

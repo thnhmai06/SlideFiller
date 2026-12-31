@@ -22,6 +22,7 @@ const GUIDES = [
     words: en,
     workbook: "Staff.xlsx",
     template: "TeamCard.pptx",
+    another: "Certificate.pptx",
     texts: ["Name", "Role", "City", "Email"],
     picture: "Photo",
     sheet: "Design",
@@ -41,6 +42,7 @@ const GUIDES = [
     words: vi,
     workbook: "NhanSu.xlsx",
     template: "TheNhanSu.pptx",
+    another: "GiayKhen.pptx",
     texts: ["Họ tên", "Chức vụ", "Thành phố", "Email"],
     picture: "Ảnh",
     sheet: "Thiết kế",
@@ -82,7 +84,7 @@ const shots = test.extend<{ language: string }>({
   },
 });
 
-for (const { language, words, workbook, template, texts, picture, sheet, overview } of GUIDES) {
+for (const { language, words, workbook, template, another, texts, picture, sheet, overview } of GUIDES) {
   shots.describe(language, () => {
     shots.use({ language, viewport: VIEWPORT });
 
@@ -142,7 +144,12 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       const footer = app.locator(".sg-footbar");
       const totals = footer.locator(".sg-footbar__sum");
       const run = footer.getByRole("button", { name: create.footer.run, exact: true });
-      await shot("run-problem", footer, [totals, footer.locator(".kit-jump--warn"), footer.locator(".kit-jump--block"), run]);
+      await shot("run-problem", footer, [
+        totals,
+        footer.locator(".kit-jump--warn"),
+        footer.locator(".kit-jump--block"),
+        run,
+      ]);
 
       const box = app.locator(".kit-box");
       const dialog = app.getByRole("dialog");
@@ -246,7 +253,12 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       });
       await step(5, create.steps.output, async () => {
         const file = app.locator(".sg-preflight").first();
-        return [file.locator(".sg-preflight__icon"), file.locator(".sg-preflight__path"), file.locator(".kit-sheetgo"), [file.locator(".sg-preflight__aside"), 1, 0]];
+        return [
+          file.locator(".sg-preflight__icon"),
+          file.locator(".sg-preflight__path"),
+          file.locator(".kit-sheetgo"),
+          [file.locator(".sg-preflight__aside"), 1, 0],
+        ];
       });
       const head = box.locator(".sg-disc__head").first();
       await shot("template-slide", box, [
@@ -276,6 +288,28 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
         options.locator(".kit-inputs__local"),
       ]);
       await shot("run-ready", footer);
+      await app.setViewportSize({ width: 1200, height: 2100 });
+      const other = join(files.documents, another);
+      await copyFile(join(SAMPLES, template), other);
+      files.next([other]);
+      await button(create.addBox).click();
+      const added = box.nth(1);
+      await expect(added.locator(".sg-thumb img.sg-canvas__picture").first()).toBeVisible({ timeout: 20_000 });
+      for (const one of await box.all()) {
+        const fold = one.locator(".sg-disc__btn").first();
+        if ((await fold.getAttribute("aria-expanded")) === "true") await fold.click();
+      }
+      const books = app.locator(".kit-books");
+      await shot("template-slides", books, [
+        books.locator(".kit-bookshead strong"),
+        books.locator(".kit-bookshead .kit-find"),
+        box,
+        books.locator(".sg-drop"),
+      ]);
+      await added.locator(".kit-destroy").click();
+      await expect(box).toHaveCount(1);
+      await box.locator(".sg-disc__btn").first().click();
+      await app.setViewportSize(VIEWPORT);
 
       // One worksheet after the other, and slow enough to be seen at work.
       await daemon.ask("settings.update", {
@@ -364,9 +398,9 @@ for (const { language, words, workbook, template, texts, picture, sheet, overvie
       ]);
       await app.keyboard.press("Escape");
       await button(new RegExp(`^${shell.about}`)).click();
-      await shot("about", app, [
-        dialog.locator(".kit-links").first(),
-        dialog.locator(".kit-links").last(),
+      await app.setViewportSize({ width: 1200, height: 1500 });
+      await shot("about", dialog, [
+        dialog.locator(".kit-links"),
         dialog.locator(".kit-verline"),
         dialog.locator(".kit-updwrap"),
         dialog.locator(".kit-sup"),

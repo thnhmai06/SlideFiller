@@ -9,7 +9,7 @@ The **New** tab is where you set up a **run**: one job you give SlideFiller. You
 
 ## Parts {#parts}
 
-| Number | Part | What it's for |
+| No. | Part | What it's for |
 |---|---|---|
 | 1 | [Run information](run-info.md) | Name the run, choose the save folder and file format |
 | 2 | [Template slide list](template-slides.md) | Add, find, copy and remove template slides |

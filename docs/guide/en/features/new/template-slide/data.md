@@ -5,7 +5,7 @@ sidebar_position: 2
 
 In step 2, **Data**, you add data files (workbooks), and then choose which worksheets and rows become slides. Each chosen worksheet creates one presentation, and each row creates one slide.
 
-How to lay out a workbook is described on [Prepare a workbook](../../prepare/data-file.md).
+How to lay out a workbook is described on [Workbook](../../prepare/data-file.md).
 
 ![Step 2 with a workbook, two worksheets, and the preview](/img/en/step-2.png)
 

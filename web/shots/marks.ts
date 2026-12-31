@@ -31,7 +31,8 @@ export async function drawMarks(page: Page, marks: Mark[], within?: Locator): Pr
       layer.id = "marks";
       // A popover stands above everything, dialogs included.
       layer.popover = "manual";
-      layer.style.cssText = "position:fixed;inset:0;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none";
+      layer.style.cssText =
+        "position:fixed;inset:0;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none";
       for (const [index, [x, y]] of places.entries()) {
         const mark = document.createElement("span");
         mark.textContent = String(index + 1);

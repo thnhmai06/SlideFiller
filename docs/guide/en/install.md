@@ -1,5 +1,5 @@
 ---
-title: Install the app
+title: Installation
 sidebar_position: 2
 ---
 

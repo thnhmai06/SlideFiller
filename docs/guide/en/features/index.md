@@ -13,4 +13,4 @@ This section describes everything SlideFiller does, in the order you see it in t
 | [Results](results.md) | Review and open what was made |
 | [About](about.md) | Version, updates and links |
 
-If you're new to the app, follow [Get started](../getting-started.md) first. It walks through the whole process with sample files.
+If you're new to the app, follow [Getting started](../getting-started.md) first. It walks through the whole process with sample files.

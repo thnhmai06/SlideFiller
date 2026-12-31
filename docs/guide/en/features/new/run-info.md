@@ -9,7 +9,7 @@ The top part of the **New** tab holds what applies to the whole run: the name, w
 
 ## Parts {#parts}
 
-| Number | Part | At first |
+| No. | Part | At first |
 |---|---|---|
 | 1 | [**Run name**](#run-name) | The name of the first template file |
 | 2 | [**Save folder**](#save-folder) | Empty, you have to choose |

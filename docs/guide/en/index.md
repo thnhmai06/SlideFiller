@@ -1,6 +1,6 @@
 ---
 slug: /
-title: Overview
+title: Introduction
 sidebar_position: 1
 ---
 
@@ -41,7 +41,7 @@ For example, an HR team has a list of 200 people, and each person needs a card w
 
 | You want to | Read |
 |---|---|
-| Use it for the first time | [Install the app](install.md), then [Get started](getting-started.md) with sample files, about ten minutes |
+| Use it for the first time | [Install the app](install.md), then [Getting started](getting-started.md) with sample files, about ten minutes |
 | Make your own data file and template file | [Prepare your files](features/prepare/index.md) |
 | Understand a particular part of the app | [Features](features/index.md) |
 | Deal with an error or a warning | [Troubleshooting](troubleshooting.md) |

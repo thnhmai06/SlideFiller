@@ -11,7 +11,7 @@ Most runs need only one template slide. You need more when you want to make seve
 
 ## Parts {#parts}
 
-| Number | Part | What it's for |
+| No. | Part | What it's for |
 |---|---|---|
 | 1 | **Template slides (n)** | Shows how many template slides there are |
 | 2 | **Search template slides** | [Narrow down the list](#search) |

@@ -27,7 +27,7 @@ No. Collect the rows in one worksheet before the run, or merge the files in Powe
 
 ## Why does `{{{Name}}}` still appear on my slides? {#why-does-name-still-appear-on-my-slides}
 
-Usually the braces don't match, or the placeholder is in the notes. See [When braces still appear on a slide](features/prepare/template.md#unreplaced-text).
+Usually the braces don't match, or the placeholder is in the notes. See [When braces are still on the slide](features/prepare/template.md#unreplaced-text).
 
 ## Why does a preview look different from PowerPoint? {#why-does-a-preview-look-different-from-powerpoint}
 
@@ -43,7 +43,7 @@ Yes. Click **Pause**, or close the app. The next day, open it again and click **
 
 ## Where does the app keep its data? {#where-does-the-app-keep-its-data}
 
-In a folder next to the app. See [Where data is kept](install.md#data). You can open this folder from **Settings > Diagnostics**.
+In a folder next to the app. See [Where your data is saved](install.md#data). You can open this folder from **Settings > Diagnostics**.
 
 ## Report a bug {#bug-reports}
 

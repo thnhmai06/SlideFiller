@@ -33,7 +33,7 @@ When this step is closed, its title row shows how many picture shapes are set up
 ## Special cases {#special-cases}
 
 - **No template yet.** The step shows *Choose a template in step 1 to choose picture shapes*. Go back to [step 1](../template/index.md) to choose a template file and slide.
-- **The slide has no picture shapes.** The step shows *This slide has no picture shapes*. Open the template file in PowerPoint, insert a picture where you want one, and save. See [Prepare a template](../../../prepare/template.md#pictures).
+- **The slide has no picture shapes.** The step shows *This slide has no picture shapes*. Open the template file in PowerPoint, insert a picture where you want one, and save. See [Template file](../../../prepare/template.md#pictures).
 - **You edited the template file and a picture shape is gone.** Its settings are kept so you can move them to another shape. See [Lost rules](../lost-rules.md).
 
 ## Picture quality {#quality}

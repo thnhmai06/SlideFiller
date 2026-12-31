@@ -1,5 +1,5 @@
 ---
-title: Interface
+title: User interface
 sidebar_position: 4
 ---
 

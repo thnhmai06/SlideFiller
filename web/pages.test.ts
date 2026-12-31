@@ -1,5 +1,6 @@
+import { Glob } from "bun";
 import { expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const read = (path: string) => readFileSync(join(import.meta.dirname, path), "utf8");
@@ -22,9 +23,9 @@ for (const [language, folder] of Object.entries(GUIDES))
 
 /** The pages written by hand; the changelog is made by the build. */
 const pagesOf = (folder: string) =>
-  readdirSync(join(import.meta.dirname, folder), { recursive: true, encoding: "utf8" })
+  [...new Glob("**/*.md").scanSync(join(import.meta.dirname, folder))]
     .map((page) => page.replaceAll("\\", "/"))
-    .filter((page) => page.endsWith(".md") && page !== "changelog.md")
+    .filter((page) => page !== "changelog.md")
     .sort();
 
 test("both languages have the same pages", () => {
@@ -33,6 +34,6 @@ test("both languages have the same pages", () => {
 
 for (const page of pagesOf(VIETNAMESE))
   test(`${page} has the same headings in both languages`, () => {
-    const ids = (folder: string) => [...read(`${folder}/${page}`).matchAll(/\{#([\w-]+)\}/g)].map(([, id]) => id);
+    const ids = (folder: string) => [...read(`${folder}/${page}`).matchAll(/\{#([\w-]+)\}$/gm)].map(([, id]) => id);
     expect(ids(GUIDES.English)).toEqual(ids(VIETNAMESE));
   });

@@ -21,4 +21,4 @@ If the file has several slides, click the slide you want in the row of thumbnail
 | 2 | [**Choose the template slide**](choose-slide.md) | Choose the slide to copy |
 | 3 | [**Preview**](preview.md) | Open large pictures of the slides |
 
-One template file can serve several template slides in the same run, and each takes a different slide of the file. See [Template slides](../../template-slides.md).
+One template file can serve several template slides in the same run, and each takes a different slide of the file. See [Template slide list](../../template-slides.md).
