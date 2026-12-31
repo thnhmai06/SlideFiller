@@ -5,8 +5,10 @@ The app holds no truth of its own: what it shows of runs, settings and updates i
 ## The mirror
 
 The mirror (`daemon/mirror.ts`) holds the runs, the settings and the update as the daemon tells them. It reads
-everything again after a lost connection and applies an event only when its revision is newer, and a lost connection
-drops what was not shown yet. Nothing guesses what the daemon will do.
+everything again after a lost connection and applies an event only when its revision is newer. Nothing guesses what the
+daemon will do.
+
+What was not shown yet when the connection is lost is dropped: it would pass for something read after it.
 
 ## Large runs
 
