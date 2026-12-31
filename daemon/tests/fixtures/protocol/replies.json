@@ -242,7 +242,8 @@
         "maxConcurrentPreviews": 2
       },
       "update": {
-        "autoUpdate": true
+        "autoUpdate": true,
+        "channel": "Stable"
       }
     }
   },
@@ -271,7 +272,8 @@
       "maxConcurrentPreviews": 2
     },
     "update": {
-      "autoUpdate": true
+      "autoUpdate": true,
+      "channel": "Stable"
     }
   },
   "settings.update": {},

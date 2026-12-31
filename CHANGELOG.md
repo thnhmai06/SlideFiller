@@ -8,6 +8,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 - The website has a page of [acknowledgements](https://thnhmai06.github.io/SlideFiller/acknowledgements/) with the projects that
   SlideFiller is built on and their licenses.
+- **About** lets you choose the update channel: **Stable** for finished versions only, or **Pre-release** for the
+  pre-releases too. A label beside the current version tells which of the two it is.
 - The About window has buttons for GitHub Sponsors and Ko-fi, and links to the user guide and the
   [About page](https://thnhmai06.github.io/SlideFiller/about/).
 - The slide preview zooms to any whole percent from 50% to 400%, by a slider or by typing it. A notch of the wheel is
@@ -49,6 +51,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Fixed
 
+- In the dark theme, the frames around cards, menus and dialogs show again.
 - In a low window, the parts of New that scroll away no longer show above the pinned headings.
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
   from Homebrew was installed.

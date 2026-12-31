@@ -13,6 +13,7 @@
  */
 
 using SlideFiller.Application.Settings.Ports;
+using SlideFiller.Domain.Settings;
 using SlideFiller.Domain.Updates;
 using SlideFiller.Infrastructure.Updates.Adapters;
 using Velopack;
@@ -29,13 +30,17 @@ internal sealed class VelopackSource(ISettingProvider settings) : IUpdateSource
 
 	// There is no locator, and no manager, in a process that did not start Velopack.
 	private readonly Lazy<UpdateManager?> _manager = new(() => VelopackLocator.IsCurrentSet
-		? new UpdateManager(new GithubSource(Repository, null, false, new ProxiedDownloader(settings)))
+		? Create(settings, UpdateChannel.Stable)
 		: null);
 
-	private UpdateInfo? _found;
+	// A manager reads one channel for good, so each check makes its own, and the download goes on with it.
+	private (UpdateManager Manager, UpdateInfo Update)? _found;
 
 	/// <inheritdoc />
 	public bool IsPackaged => _manager.Value is { IsInstalled: true };
+
+	/// <inheritdoc />
+	public string Version => _manager.Value!.CurrentVersion!.ToString();
 
 	/// <inheritdoc />
 	public Release? Waiting => IsPackaged && _manager.Value!.UpdatePendingRestart is { } asset
@@ -43,17 +48,31 @@ internal sealed class VelopackSource(ISettingProvider settings) : IUpdateSource
 		: null;
 
 	/// <inheritdoc />
-	public async Task<Release?> CheckAsync(CancellationToken cancellationToken)
+	public async Task<Release?> CheckAsync(UpdateChannel channel, CancellationToken cancellationToken)
 	{
 		// Velopack's check takes no token, so only the wait for it can be given up.
-		_found = await _manager.Value!.CheckForUpdatesAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
-		return _found is null ? null : ToRelease(_found.TargetFullRelease);
+		var manager = Create(settings, channel);
+		var update = await manager.CheckForUpdatesAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
+
+		// Velopack compares with this copy only, and another channel may have less than what is downloaded already.
+		if (manager.UpdatePendingRestart is { } waiting && update?.TargetFullRelease.Version <= waiting.Version)
+			update = null;
+
+		_found = update is null ? null : (manager, update);
+		return update is null ? null : ToRelease(update.TargetFullRelease);
 	}
 
 	/// <inheritdoc />
 	public Task DownloadAsync(Action<int> progress, CancellationToken cancellationToken)
 	{
-		return _manager.Value!.DownloadUpdatesAsync(_found!, progress, cancelToken: cancellationToken);
+		var (manager, update) = _found!.Value;
+		return manager.DownloadUpdatesAsync(update, progress, cancelToken: cancellationToken);
+	}
+
+	private static UpdateManager Create(ISettingProvider settings, UpdateChannel channel)
+	{
+		return new UpdateManager(new GithubSource(Repository, null, channel == UpdateChannel.Prerelease,
+			new ProxiedDownloader(settings)));
 	}
 
 	private static Release ToRelease(VelopackAsset asset)

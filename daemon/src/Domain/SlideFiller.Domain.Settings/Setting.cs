@@ -89,7 +89,11 @@ public sealed partial record Setting
 				MaxConcurrentPreviews = Number(patch.Preview?.MaxConcurrentPreviews, Preview.MaxConcurrentPreviews, 1,
 					$"{nameof(Preview)}.{nameof(Preview.MaxConcurrentPreviews)}")
 			},
-			Update = new UpdateSetting { AutoUpdate = patch.Update?.AutoUpdate ?? Update.AutoUpdate }
+			Update = new UpdateSetting
+			{
+				AutoUpdate = patch.Update?.AutoUpdate ?? Update.AutoUpdate,
+				Channel = patch.Update?.Channel ?? Update.Channel
+			}
 		};
 
 		return refused.Count == 0 ? setting : new SettingProblem.OutOfRange(refused);

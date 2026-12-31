@@ -67,6 +67,24 @@ public sealed class SettingManagerTests : IDisposable
 		_manager.Current.Preview.Should().Be(new Setting.PreviewSetting { FallbackFont = "Inter" });
 	}
 
+	/// <summary>The channel is stored by its name, and a file without one has no channel chosen.</summary>
+	[Fact]
+	public async Task Update_Channel_IsStoredByName()
+	{
+		_manager.Current.Update.Channel.Should().BeNull();
+
+		await _manager.Update(new SettingPatch
+		{
+			Update = new SettingPatch.UpdatePatch { Channel = UpdateChannel.Prerelease }
+		});
+
+		(await File.ReadAllTextAsync(_testFilePath, TestContext.Current.CancellationToken))
+			.Should().Contain("\"Channel\": \"Prerelease\"");
+		var reopened = new SettingManager(_logger, _testFilePath);
+		(await reopened.Load()).Should().BeTrue();
+		reopened.Current.Update.Channel.Should().Be(UpdateChannel.Prerelease);
+	}
+
 	/// <summary>A look at the settings reads what is stored, and a stored zero counts as one.</summary>
 	[Fact]
 	public async Task Peek_StoredSettings_Read()

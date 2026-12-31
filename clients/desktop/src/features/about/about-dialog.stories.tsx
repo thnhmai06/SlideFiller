@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { dark, keptColors } from "@/components/ui/story-setup";
-import type { UpdateState } from "@/daemon/contract";
+import type { Settings, UpdateChannel, UpdateState } from "@/daemon/contract";
 import { withServices } from "@/services/story-services";
 import { AboutDialog } from "./about-dialog";
 
@@ -18,13 +18,17 @@ const release = {
   security: [],
 };
 const openPage = fn(async () => {});
-const app = (update: Partial<UpdateState>, language: "en" | "vi" = "en") =>
+const changeSettings = fn(() => ({}));
+const app = (update: Partial<UpdateState>, language: "en" | "vi" = "en", channel: UpdateChannel = "Stable") =>
   withServices({
     language,
     shell: { openPage },
     replies: {
+      // The dialog reads nothing but the updates of the settings.
+      "settings.get": () => ({ revision: 0, settings: { update: { autoUpdate: true, channel } } as Settings }),
+      "settings.update": changeSettings,
       "daemon.getInfo": () => ({
-        version: "0.9.0",
+        version: channel === "Stable" ? "0.9.0" : "0.10.0-beta.1",
         releasedAt: "2026-12-12T00:00:00Z",
         folder: "/home/user/.local/share/SlideFiller",
         logPath: "/home/user/.local/share/SlideFiller/Logs/System/now.log",
@@ -80,9 +84,60 @@ export const Available: Story = {
   },
 };
 
-export const Downloading: Story = { decorators: [app({ status: "Downloading", release, downloaded: 30 * MB })] };
+/** The control of the channel, once the settings are read. */
+async function channelRow(canvasElement: HTMLElement, value: string) {
+  const canvas = within(canvasElement);
+  const channel = await canvas.findByRole("group", { name: "Update channel" });
+  const trigger = within(channel).getByRole("button", { name: value });
+  return { canvas, trigger };
+}
 
-export const RestartRequired: Story = { decorators: [app({ status: "RestartRequired", release })] };
+export const StableChannel: Story = {
+  decorators: [app({ status: "UpToDate", lastChecked: new Date().toISOString() })],
+  play: async ({ canvasElement }) => {
+    const { canvas, trigger } = await channelRow(canvasElement, "Stable");
+    await expect(canvas.getByText("Stable", { selector: ".sg-pill" })).toHaveClass("sg-pill--success");
+    await waitFor(() => expect(trigger).toBeEnabled());
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("option", { name: "Pre-release" }));
+    await waitFor(() => expect(changeSettings).toHaveBeenLastCalledWith({ update: { channel: "Prerelease" } }));
+  },
+};
+
+export const PrereleaseChannel: Story = {
+  decorators: [app({ status: "UpToDate", lastChecked: new Date().toISOString() }, "en", "Prerelease")],
+  play: async ({ canvasElement }) => {
+    const { canvas, trigger } = await channelRow(canvasElement, "Pre-release");
+    await expect(canvas.getByText("Pre-release", { selector: ".sg-pill" })).toHaveClass("sg-pill--warning");
+    await waitFor(() => expect(trigger).toBeEnabled());
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("option", { name: "Stable" }));
+    await waitFor(() => expect(changeSettings).toHaveBeenLastCalledWith({ update: { channel: "Stable" } }));
+  },
+};
+
+const locked: Story["play"] = async ({ canvasElement }) => {
+  const { canvas, trigger } = await channelRow(canvasElement, "Stable");
+  await canvas.findByText(/^(Downloading the update|Restart to apply)/);
+  await expect(trigger).toBeDisabled();
+};
+
+export const Downloading: Story = {
+  decorators: [app({ status: "Downloading", release, downloaded: 30 * MB })],
+  play: locked,
+};
+
+/** A check in between does not unlock it. */
+export const CheckingWhileWaiting: Story = {
+  decorators: [app({ status: "Checking", release, downloaded: release.size })],
+  play: async ({ canvasElement }) => {
+    const { canvas, trigger } = await channelRow(canvasElement, "Stable");
+    await canvas.findByText(/^Checking for updates/);
+    await expect(trigger).toBeDisabled();
+  },
+};
+
+export const RestartRequired: Story = { decorators: [app({ status: "RestartRequired", release })], play: locked };
 
 export const CheckFailed: Story = {
   decorators: [app({ status: "Failed", error: { type: "Update.CheckFailed", message: "m" } })],

@@ -81,7 +81,8 @@ a name in `ProblemNames` (wire) and in `ProblemJsonConverter` (stored error); te
 6. `DaemonHost.RunAsync`: compose the container → attach the log to the event relay → load settings →
    `Runtime.RecoverAsync()` → `Runtime.DeleteOrphans()` (the folders under `Runs/Cache` and `Runs/Working` and the logs in
    `Logs/Runs` of no stored run; skipped when a run could not be read) → listen on the pipe (logs `Ready on pipe X`) →
-   start the `Updater` (looks for an update at start and every six hours when `autoUpdate` is on).
+   start the `Updater` (looks for an update at start and every six hours when `autoUpdate` is on, and at once after a
+   change of the update channel).
 
 The daemon stops on SIGINT/SIGTERM, on `daemon.shutdown`, or when its standard input ends, unless it was started with
 `--detached`. No system ends a child with its parent, but each closes the pipes of a process that is gone, so the app holds

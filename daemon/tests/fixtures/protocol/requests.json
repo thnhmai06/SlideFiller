@@ -243,7 +243,8 @@
       "maxConcurrentPreviews": 3
     },
     "update": {
-      "autoUpdate": false
+      "autoUpdate": false,
+      "channel": "Prerelease"
     }
   },
   "settings.update (one field)": {
