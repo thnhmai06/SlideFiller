@@ -30,9 +30,14 @@ namespace SlideFiller.Application.Workflows.Services;
 public abstract class Workflow
 {
 	private readonly Dictionary<DomainJob, Job> _byModel = [];
+	private readonly Dictionary<string, Job> _byName = new(Naming.Names);
 
 	// Replaced as a whole, so it can be read while the runtime removes or moves jobs.
-	private volatile Job[] _jobs = [];
+	// Adding a job only empties it: jobs are added before the run is shared, and copying it for each would be quadratic.
+	private volatile Job[]? _jobs;
+
+	private bool _removed;
+	private int _version;
 
 	/// <summary>Creates the run.</summary>
 	protected Workflow(string name, string kind, object input)
@@ -53,7 +58,7 @@ public abstract class Workflow
 	public object Input => Model.Input;
 
 	/// <summary>Where it stands.</summary>
-	public Status Status => _jobs.Select(job => job.Status).Combine();
+	public Status Status => Jobs.Select(job => job.Status).Combine();
 
 	/// <summary>Position among the runs; <see langword="null" /> while it is not in the queue.</summary>
 	public long? Order => Model.Order;
@@ -68,7 +73,7 @@ public abstract class Workflow
 	public DateTimeOffset? Finished => Model.Finished;
 
 	/// <summary>The jobs, in queue order.</summary>
-	public IReadOnlyList<Job> Jobs => _jobs;
+	public IReadOnlyList<Job> Jobs => _jobs ?? Refresh();
 
 	/// <summary>How many groups the jobs are in, for a run that tells them apart.</summary>
 	public virtual int Groups => 1;
@@ -87,7 +92,8 @@ public abstract class Workflow
 		job.Workflow = this;
 		job.Reset();
 		_byModel.Add(job.Model, job);
-		Refresh();
+		_byName.Add(job.Name, job);
+		_jobs = null;
 		return job;
 	}
 
@@ -96,11 +102,23 @@ public abstract class Workflow
 		return _byModel[model];
 	}
 
+	internal Job? Find(string name)
+	{
+		return _byName.GetValueOrDefault(name);
+	}
+
 	internal void Remove(Job job)
 	{
 		Model.Remove(job.Model);
 		_byModel.Remove(job.Model);
-		Refresh();
+		_byName.Remove(job.Name);
+		_removed = true;
+	}
+
+	// Takes the removed jobs out of the list: once after many, for it is copied whole.
+	internal void Settle()
+	{
+		if (_removed) Refresh();
 	}
 
 	internal Outcome Move(IReadOnlyList<string> moved, string? before)
@@ -110,15 +128,28 @@ public abstract class Workflow
 		return outcome;
 	}
 
+	/// <summary>Another number whenever the jobs or their attempts are others.</summary>
+	protected int Version => Volatile.Read(ref _version);
+
+	internal void Resume(Job job)
+	{
+		job.Model.Resume();
+		Interlocked.Increment(ref _version);
+	}
+
 	internal void Sort()
 	{
 		Model.Sort();
 		Refresh();
 	}
 
-	private void Refresh()
+	private Job[] Refresh()
 	{
-		_jobs = [.. Model.Jobs.Select(Of)];
+		_removed = false;
+		Job[] jobs = [.. Model.Jobs.Select(Of)];
+		_jobs = jobs;
+		Interlocked.Increment(ref _version); // last, so nobody keeps what the old jobs gave under the new number
+		return jobs;
 	}
 
 	/// <summary>

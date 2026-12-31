@@ -271,7 +271,7 @@ The crops are tried in turn: the second is used for a picture in which no face i
   refuse with `Generation.CheckFailed`.
 - The answer to a command is not its result. `generation.run` answers as soon as the run is in the queue. What happens next
   comes as events, to every client.
-- Read all the time. An event can come before the answer you wait for, and a client that falls 10,000 events behind is
+- Read all the time. An event can come before the answer you wait for, and a client that falls 100,000 events behind is
   disconnected.
 - Show your own texts. A problem has a `type` and data such as `path`. Write the sentence from those. `message` is for logs.
 

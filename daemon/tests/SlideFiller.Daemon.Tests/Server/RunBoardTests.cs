@@ -226,6 +226,16 @@ public sealed class RunBoardTests
 			foreach (var e in late) joined.Apply(e);
 			joined.ToString().Should().Be(early.ToString(), "round {0}", round);
 			new ClientTree(board.List()).ToString().Should().Be(early.ToString(), "round {0}", round);
+
+			foreach (var template in board.List().Runs.SelectMany(run => run.Templates))
+			{
+				var worksheets = template.Workbooks.SelectMany(book => book.Worksheets).ToList();
+				(template.Status, template.Warnings).Should()
+					.Be((worksheets.Select(sheet => sheet.Status).Combine(), worksheets.Sum(sheet => sheet.Warnings)));
+				foreach (var book in template.Workbooks)
+					(book.Status, book.Warnings).Should().Be((book.Worksheets.Select(sheet => sheet.Status).Combine(),
+						book.Worksheets.Sum(sheet => sheet.Warnings)));
+			}
 		}
 	}
 

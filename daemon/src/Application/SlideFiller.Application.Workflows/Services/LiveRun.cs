@@ -26,6 +26,9 @@ internal sealed class LiveRun(Workflow workflow, RunFile file)
 	// Executions of its jobs.
 	public int Active { get; set; }
 
+	// Those of them that only drop the unfinished work of an idle job.
+	public int Dropping { get; set; }
+
 	// When the first of them began, and how long there were any before that.
 	public long Since { get; set; }
 
