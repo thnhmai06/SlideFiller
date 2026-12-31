@@ -33,7 +33,7 @@ body:
     attributes:
       label: App version / Phiên bản app
       description: Shown in About. / Xem trong Giới thiệu.
-      placeholder: 2.0.0-beta.2
+      placeholder: 2.0.0
     validations:
       required: true
   - type: input

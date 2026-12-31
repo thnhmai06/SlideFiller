@@ -32,7 +32,9 @@ A pre-release takes what is under `[Unreleased]`, so a final version after it wo
 publish the final one, give it a section of its own in a pull request, such as `[2.0.0]`, with the changes of its
 pre-releases and what is still under `[Unreleased]`. `release.yml` uses that section as it is.
 
-Publish `2.0.0-beta.3` as **Latest**, not as a pre-release: `2.0.0-beta.2` does not see pre-releases.
+Publish `2.0.0-beta.3` as a **Pre-release** and try its packages as a new installation. `2.0.0-beta.2` does not see
+pre-releases, so nobody is offered an update yet. Then edit the release, make it **Latest**, and try the update from
+`2.0.0-beta.2`. The edit does not start `release.yml` again.
 
 Before you take the pictures of the guide (`bun run shots`), give the files the coming version with
 `bun scripts/release.ts stamp <version>` in `clients/desktop`, and build the daemon. Otherwise About shows `0.0.1-dev`.
