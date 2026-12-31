@@ -6,7 +6,12 @@ on:
   push:
     paths:
       - "web/**"
-      - "docs/guide/**"
+      - "docs/**"
+      # The developer documentation and the wiki made from it: their links are checked.
+      - ".devin/**"
+      - "**/README.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
       # The changelog is a page of the documentation.
       - "CHANGELOG.md"
       # The page of the acknowledgements is made from it.

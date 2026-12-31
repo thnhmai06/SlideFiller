@@ -113,7 +113,6 @@ named `SlideFiller.{Layer}.{Module}`.
 
 ```
 ├── daemon/                             — the whole .NET solution; every path below is relative to it
-│   ├── PROTOCOL.md                 — the wire contract, for client authors
 │   ├── SlideFiller.slnx, Directory.Build.props, global.json, nuget.config, Taskfile.yml, .editorconfig
 │   ├── src/
 │   │   ├── SlideFiller.Daemon/         — the exe: Program picks the mode and hands over to its host; the version, release date and publish settings
@@ -148,6 +147,7 @@ named `SlideFiller.{Layer}.{Module}`.
 ├── .env(.example)                      — GitHub Packages credentials (`.env` is git-ignored)
 ├── docs/                               — what people read: `dev/` explains the code, `guide/` is the documentation for users (`en/`, `vi/`, its pictures and sample files)
 ├── web/                                — the code of the website: `home/` (home page), Docusaurus for the guide, `shots/` (takes the pictures and the film of the app)
+├── .devin/wiki.json                    — the pages DeepWiki makes from `docs/dev`
 ├── CHANGELOG.md                        — what users notice, per version; the source of the release notes
 ├── assets/                             — logos and other artwork; the app and the daemon only hold links to them (`logo/icons` holds `app-icon.*` and what `bunx tauri icon` makes from `app-icon.svg`). Git on Windows needs the Developer Mode and `core.symlinks` for the links
 ├── clients/desktop/                    — Tauri 2 + Vite + React + TypeScript (Bun) UI; a client of the daemon, outside `daemon/`
@@ -158,8 +158,8 @@ named `SlideFiller.{Layer}.{Module}`.
 There are no `Utilities` files: a helper is named for what it does and lives in its module, or in `SlideFiller.Shared` when
 it is general.
 
-The UI is a separate client of the daemon: `clients/desktop`, described in [desktop-app.md](docs/dev/desktop-app.md). Nothing in `daemon/` may
-depend on it. A change to a message, a field, a problem or the pipe updates `daemon/PROTOCOL.md` in the same commit.
+The UI is a separate client of the daemon: `clients/desktop`, described in [The desktop app](docs/dev/desktop/README.md). Nothing in `daemon/` may
+depend on it. A change to a message, a field, a problem or the pipe updates `docs/dev/protocol` in the same commit.
 
 Removed in the past and not to be reintroduced by accident: WorkflowCore (and Elsa), `Cryptography`, `Coordinator`,
 `Acquisition`, `Collector`, the Recipe `Node`/`Edge` graph model, DbUp and Dapper (EF Core replaced them), the generic
@@ -168,24 +168,29 @@ dependencies and conditions between jobs, workflows inside workflows, `JobGate`,
 
 ## How it works
 
-The explanations live in [`docs/dev`](docs/dev/README.md). **Read the page of an area before you change it**, and update it in
-the same commit. This file holds only the rules.
+The explanations live in [`docs/dev`](docs/dev/README.md), and DeepWiki (`thnhmai06/SlideFiller`, <https://deepwiki.com/thnhmai06/SlideFiller>) is made from them.
+**Ask DeepWiki first** when you look for how something works, then read the page in `docs/dev` and the code to be sure: DeepWiki
+knows `main` as it was when it was last indexed. **Read the page of an area before you change it**, and update it in the same
+commit. A new, moved or removed page also changes the index and `.devin/wiki.json`. This file holds only the rules.
 
 | Area | Page |
 |---|---|
-| The ideas, the rings, problems, start and stop | [architecture.md](docs/dev/architecture.md) |
-| `Domain.Workflows`, `Application.Workflows`: queue, order, statuses | [workflows.md](docs/dev/workflows.md) |
-| `Hosts.Server`, `Protocol`, messages and events | [messages.md](docs/dev/messages.md), [PROTOCOL.md](daemon/PROTOCOL.md) |
-| `Application.Generation`: checker, jobs, texts, pictures, network, recipe | [generation.md](docs/dev/generation.md) |
-| `Infrastructure.Documents`: reading, copying and saving files | [presentation-files.md](docs/dev/presentation-files.md) |
-| `Infrastructure.Images` | [images.md](docs/dev/images.md) |
-| `render`: `Hosts.Renderer`, `Application.Renderer`, `Infrastructure.Renderer` | [architecture.md](docs/dev/architecture.md#the-slide-renderer), [PROTOCOL.md](daemon/PROTOCOL.md#the-slide-renderer) |
-| Logs, database, stored JSON | [storage.md](docs/dev/storage.md) |
-| `clients/desktop` | [desktop-app.md](docs/dev/desktop-app.md) |
-| Packaging, updates, versions | [releases.md](docs/dev/releases.md) |
-| Limits that are known: do not "fix" them silently, raise them with the user | [known-gaps.md](docs/dev/known-gaps.md) |
+| The ideas, the rings, processes, problems, what is trusted | [Architecture](docs/dev/architecture/README.md) |
+| Why it is like this, and what was given up | [Decisions](docs/dev/architecture/decisions.md) |
+| `Domain.Workflows`, `Application.Workflows`: queue, order, statuses | [Workflows](docs/dev/daemon/workflows/README.md) |
+| `Hosts.Server`, `Protocol`, messages and events | [The server](docs/dev/daemon/server.md), [The protocol](docs/dev/protocol/README.md) |
+| `Application.Generation`: checker, jobs, texts, pictures, network, recipe | [Slide generation](docs/dev/daemon/generation/README.md) |
+| `Infrastructure.Documents`: reading, copying and saving files | [Documents](docs/dev/daemon/documents/README.md) |
+| `Infrastructure.Images` | [Images](docs/dev/daemon/images.md) |
+| `render`: `Hosts.Renderer`, `Application.Renderer`, `Infrastructure.Renderer` | [The slide renderer](docs/dev/daemon/renderer.md), [its messages](docs/dev/protocol/slide-renderer.md) |
+| Settings, updates | [Settings and updates](docs/dev/daemon/settings-and-updates.md) |
+| Database, stored JSON, logs | [The database](docs/dev/daemon/database.md), [Logs](docs/dev/daemon/logs.md) |
+| `clients/desktop` | [The desktop app](docs/dev/desktop/README.md) |
+| Workflows of GitHub, packaging, versions, the website | [Continuous integration](docs/dev/delivery/ci.md), [Packages](docs/dev/delivery/packages.md), [Releasing](docs/dev/delivery/releasing.md), [The website](docs/dev/delivery/website.md) |
+| The documentation itself | [Writing documentation](docs/dev/contributing/writing-documentation.md) |
+| Limits that are known: do not "fix" them silently, raise them with the user | [Known gaps](docs/dev/known-gaps.md) |
 
-[common-changes.md](docs/dev/common-changes.md) lists every place a new message, problem, setting or table column has to reach.
+[Common changes](docs/dev/contributing/common-changes.md) lists every place a new message, problem, setting or table column has to reach.
 
 The code of the website is in [`web`](web/README.md), and the documentation for users in English and Vietnamese in [`docs/guide`](docs/guide). A change a
 user notices updates it in both languages in the same pull request.
@@ -314,7 +319,7 @@ versions already used in the sibling test projects. `Directory.Build.props` adds
 
 `WorksheetJob` needs real `.xlsx`/`.pptx` files and real NetVips/OpenCV work, so it is covered by integration tests
 (`Infrastructure.Workflows.Tests/Integration`), which run the real `Runtime` and `GenerationRun`: pause, stop, resume,
-every row of the table in [Where a job goes on](docs/dev/generation.md#where-a-job-goes-on), changed sources, crashes. Do not write unit stubs that bypass that
+every row of the table in [Where a job goes on](docs/dev/daemon/generation/resume.md), changed sources, crashes. Do not write unit stubs that bypass that
 behaviour. The image tests skip when the faces fixtures are not downloaded.
 
 Safe to unit test directly: `ZipDirectory`, `SaveClock`, `WorksheetFiles`, `ImageSourcePolicy`, `ImageCache` with fake ports,
@@ -327,7 +332,8 @@ on CI, widen the suspected gap with a temporary `Thread.Sleep` in the code until
 
 - `RuntimeRandomTests` sends random commands and checks the rules of the queue after each.
 - `SlideFiller.Daemon.Tests/Server` runs an in-process daemon on a unique pipe with two clients; `DaemonProcessTests` starts the
-  real process. One test runs the Python example of `PROTOCOL.md`.
+  real process. Three tests run the examples of `docs/dev/protocol/write-a-client.md`; the one in C# is
+  `Examples/StaffCards.cs`, and the page has to show the same code.
 - `SlideFiller.Protocol.Tests` compares the JSON of every wire type with `fixtures/protocol`. A red test there means the
   contract changed.
 
@@ -381,30 +387,12 @@ filePath = Path.GetFullPath(filePath); // method entry — breaks the taint chai
 
 `NameAndPaths.UserPath` is `%LOCALAPPDATA%\SlideFiller` (the local application data folder on other systems), or the
 folder in the environment variable `SLIDEFILLER_USER_PATH`: the packaged app sets it to the data folder beside the package
-(see [releases.md](docs/dev/releases.md)), and the tests use it. Both are wrapped in `Path.GetFullPath`, so
+(see [Packages and updates](docs/dev/delivery/packages.md)), and the tests use it. Both are wrapped in `Path.GetFullPath`, so
 all derived paths inherit the sanitization. **Do not remove those wrappers.**
 
 `NameAndPaths` lives in `SlideFiller.Infrastructure.Storage/Services/NameAndPaths.cs`; Application code sees only
-`IWorkspace` (cache root, working root, run log folder). Layout under `UserPath`, which is also what `daemon.getInfo`
-answers as `folder`:
-
-```
-UserPath/                  — per-user, so other users of the machine cannot read or plant files in it (the shared OS
-│                            temp folder is deliberately not used; beside a package it is made with mode 700 on Unix)
-├── Settings/UserSettings.json   — SettingsFolder; the app keeps DesktopSettings.json and Draft.json there
-├── Previews/                    — PreviewsFolder: the pictures of the renderers. The app empties it; the daemon never touches it
-├── Runs/                        — RunsFolder
-│   ├── Data.db                  — SQLite: Workflows / Jobs
-│   ├── Cache/{run}/{hash(url)}  — IWorkspace.CacheRoot; ImageCache. Shared by the run's jobs, deleted when the run is
-│   │                              over (`OnIdleAsync`); a paused run keeps it
-│   └── Working/{run}/{template}/{workbook}/{worksheet}/ — IWorkspace.WorkingRoot; waiting slides and pictures and undo record of a worksheet
-├── Logs/System/                 — LogsFolder.SystemPath (the log of the daemon, one file per run)
-└── Logs/Runs/{run}.log          — LogsFolder.RunsPath (one NDJSON file per run)
-```
-
-`{run}` is `Naming.FolderName(name)`. The single-instance lock is a file at
-`{LocalApplicationData}/SlideFiller/{pipe name}.lock`, whatever `UserPath` is. Nothing is moved from the folders of
-earlier builds (`Data/`, `Cache/`, `Logs/Workflows/`), and they are not deleted.
+`IWorkspace` (cache root, working root, run log folder). The tree under `UserPath` is in
+[Processes, start and stop](docs/dev/architecture/runtime.md#the-data-folder).
 
 ### Resource injection (`cs/resource-injection`)
 

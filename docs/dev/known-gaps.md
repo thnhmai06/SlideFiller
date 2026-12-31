@@ -3,10 +3,10 @@
 These limits were checked in the code and are accepted for now. Open an issue before you change one.
 
 - A row inserted or deleted above the saved position during a pause shifts the rest, so a row can appear twice or be
-  missing. This is intended (see [Where a job goes on](generation.md#where-a-job-goes-on)).
+  missing. This is intended (see [Where a job goes on](daemon/generation/resume.md)).
 - After a power cut or a crash of the system, the slides since the last save can be lost and are made again, up to 5
   minutes of work with a very large file. A crash of the daemon alone keeps them (see
-  [presentation-files.md](presentation-files.md)).
+  [Saving a presentation](daemon/documents/saving.md)).
 - When a run is deleted while the drive with a half saved presentation is away, that save is not undone.
 - When a stopped run still has a save to undo and a newer run with the same presentation is cut off in a save too, the
   older undo runs first and can take saved slides of the newer run.
@@ -33,12 +33,14 @@ These limits were checked in the code and are accepted for now. Open an issue be
 - A full disk is told as `Daemon.DiskFull` only where the daemon writes files of a run; the database and the settings
   still give `Daemon.Failed`.
 - StreamJsonRpc sets no message-size limit; the pipe is protected only by `CurrentUserOnly`.
-- One daemon serves all copies of the app a user has. A copy opened while the daemon of another one runs shows the runs and the
-  daemon's settings of that one, and cannot show its logs. The daemon ends with the copy that started it, also while another one uses it.
+- One daemon serves all copies of the app a user has. A copy opened while the daemon of another one runs shows the runs and
+  the daemon's settings of that one, and cannot show its logs. The daemon ends with the copy that started it, also while
+  another one uses it.
 - A daemon that hangs cannot stop itself when the app is gone. It keeps the lock until it is killed.
 - The lock of the daemon, the cache of the web view and the entries for notifications and the menu stay on the machine and do
   not go with a portable copy.
-- The draft of New is saved 0.3 seconds after an edit, and quitting does not wait for it, so the last edit before it can be lost.
+- The draft of New is saved 0.3 seconds after an edit, and quitting does not wait for it, so the last edit before it can be
+  lost.
 - On Windows the data folder has the permissions of the folder the app was unpacked in, so in a shared one others can read it.
   Permissions of its own would name an account of this machine and lock the user out of a drive taken to another one.
 - Installing an update was tried on Linux only, with a package put where the daemon downloads it to.

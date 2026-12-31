@@ -45,7 +45,7 @@ Run them in this folder with [Bun](https://bun.sh).
 | `bun run start`, `bun run start:vi` | Shows one language of the documentation and follows your changes |
 | `bun run build` | Builds the whole site into `build/`. A broken link, anchor or picture stops it |
 | `bun run serve` | Shows what was built, at <http://localhost:3000/SlideFiller/>; `PORT` names another port |
-| `bun run test` | Checks the redirects, that both languages have the same pages and headings, that every problem of the app is explained, and that the region types have the descriptions and links of the app |
+| `bun run test` | Checks the redirects, that both languages have the same pages and headings, that every problem of the app is explained, that the region types have the descriptions and links of the app, and that the links of the developer documentation and its wiki lead somewhere |
 | `bun run typecheck` | Checks the types |
 
 The download page asks GitHub for the version and the sizes of the latest release when it is opened, so a release needs no
@@ -78,10 +78,10 @@ daemon, then run these in `clients/desktop`:
 | `bun run shots:home` | The film and the pictures of the home page, in `web/home/img/` |
 
 Both need the network, because the workbooks link to the photos on the published site. Without a Syncfusion key the
-previews of slides carry a watermark; see [CONTRIBUTING.md](../CONTRIBUTING.md#syncfusion-optional). `GUIDE_SAMPLES` names
+previews of slides carry a watermark; see [Build and run](../docs/dev/getting-started/build-and-run.md#the-syncfusion-key). `GUIDE_SAMPLES` names
 another folder with the sample files for `shots`.
 
-About shows the version of the daemon. Give it the coming one first, as in [releases.md](../docs/dev/releases.md).
+About shows the version of the daemon. Give it the coming one first, as in [Releasing a version](../docs/dev/delivery/releasing.md#steps).
 
 Both need `ffmpeg` too. They film in real time, so leave the computer alone
 while they run. `shots:home` films once for each language and theme. Its files are in the folder `SlideFiller` of the temporary folder of the system. It stops when that folder is

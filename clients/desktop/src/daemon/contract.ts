@@ -1,4 +1,4 @@
-/** What crosses the pipe, as `daemon/PROTOCOL.md` describes it. `contract.test.ts` checks it against the daemon's examples. */
+/** What crosses the pipe, as `docs/dev/protocol` describes it. `contract.test.ts` checks it against the daemon's examples. */
 
 export type Name = string;
 /** ISO 8601. */
