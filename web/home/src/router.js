@@ -1,4 +1,4 @@
-/* One document gives the three pages; moving between them uses the History API, with real links. */
+/* One document gives all pages; moving between them uses the History API, with real links. */
 import { $, $$ } from "./dom.js";
 import { en, onLanguage } from "./language.js";
 import { PAGES } from "./pages.js";

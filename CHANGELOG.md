@@ -6,6 +6,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Added
 
+- The website has a page of [acknowledgements](https://thnhmai06.github.io/SlideFiller/acknowledgements/) with the projects that
+  SlideFiller is built on and their licenses.
 - **About** lets you choose the update channel: **Stable** for finished versions only, or **Pre-release** for the
   pre-releases too. A label beside the current version tells which of the two it is.
 - The About window has buttons for GitHub Sponsors and Ko-fi, and links to the user guide and the

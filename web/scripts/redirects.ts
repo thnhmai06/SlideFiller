@@ -2,7 +2,7 @@ export const BASE = "/SlideFiller/";
 const ORIGIN = "https://thnhmai06.github.io";
 
 /** First folders of the site that are not old addresses of the guide. */
-const RESERVED = ["download", "about", "home", "docs", "samples", "vi"];
+const RESERVED = ["download", "about", "acknowledgements", "home", "docs", "samples", "vi"];
 
 /** The same rule as on the home page: the picked language, else the first of the browser's that is one of both. */
 const CHOOSE = `var l;try{l=localStorage.getItem("language")}catch(e){}

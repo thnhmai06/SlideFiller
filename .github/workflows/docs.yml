@@ -7,6 +7,8 @@ on:
     paths:
       - "web/**"
       - "docs/guide/**"
+      # The page of the acknowledgements is made from it.
+      - "ACKNOWLEDGEMENTS.md"
       # A new problem of the app needs its entry in the guide.
       - "clients/desktop/src/i18n/en/problems.ts"
       # The guide describes the region types with the words and links of the app.

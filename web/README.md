@@ -6,7 +6,7 @@ The home page of SlideFiller and the guide for people who use the app, published
 
 | Path | What it holds |
 |---|---|
-| `home/` | The home, download and about pages. `home/build.ts` builds them. They are written in English; the Vietnamese is in `home/src/words.js` |
+| `home/` | The home, download, about and acknowledgements pages. `home/build.ts` builds them, the last one from [`ACKNOWLEDGEMENTS.md`](../ACKNOWLEDGEMENTS.md). They are written in English; the Vietnamese is in `home/src/words.js` |
 | `i18n/vi/` | The Vietnamese words around the pages: menus, buttons, footer |
 | `sidebars.ts` | The order of the pages |
 | `shots/` | Takes the pictures of the app for the guide, the README and the home page, and records the film |
@@ -26,14 +26,14 @@ All under `/SlideFiller/`. The app opens `docs/en/` or `docs/vi/`, by its langua
 
 | Address | What it shows |
 |---|---|
-| `/`, `download/`, `about/` | The home pages, one address each for both languages |
+| `/`, `download/`, `about/`, `acknowledgements/` | The home pages, one address each for both languages |
 | `docs/en/…`, `docs/vi/…` | The guide |
 | `docs/…` without a language | Goes on to the language the visitor picked, else the browser's |
 | `<page>/`, `vi/<page>/` | The old addresses of the guide. They go on to `docs/en/<page>/` and `docs/vi/<page>/` |
 | `samples/…` | The files of the tutorial. Published workbooks link to them, so this address cannot move |
 
 `scripts/redirects.ts` makes a redirect page for every page of the built guide. A guide page cannot be named `download`,
-`about`, `home`, `docs`, `samples` or `vi`.
+`about`, `acknowledgements`, `home`, `docs`, `samples` or `vi`.
 
 ## Commands
 
