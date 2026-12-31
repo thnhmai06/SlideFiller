@@ -20,6 +20,16 @@ test("a line of another shape stops the build", () => {
   expect(() => thanksHtml("# T\n\n## G\n\n- A · [MIT](https://a.example)\n")).toThrow("is not");
 });
 
+test("a comment without an end stops the build", () => {
+  expect(() => thanksHtml("# T\n\n<!-- a note\n\n## G\n\n- [A](https://a.example) · [MIT](https://a.example)\n")).toThrow("-->");
+});
+
+test("the name of a project is kept, and a text that has a Vietnamese one is not", () => {
+  const html = thanksHtml("# T\n\n## G\n\n- [SQLite](https://a.example) · [Public domain](https://a.example/l)\n");
+  expect(html).toContain("<span data-keep>SQLite</span>");
+  expect(html).toContain("<span>Public domain</span>");
+});
+
 test("the file of the repository is read", async () => {
   expect((await readThanks()).match(/<li>/g)!.length).toBeGreaterThan(40);
 });
