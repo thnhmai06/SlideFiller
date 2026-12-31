@@ -34,7 +34,7 @@ A cell must hold a link or a path, not a picture inserted in the cell. See [Pict
 Columns that seem to hold pictures come first, so you don't have to look for them:
 
 1. A column with the same name as the picture shape.
-2. A column whose name has one of these words: *photo, picture, image, avatar, logo, link, url*, or Vietnamese words such as *ảnh, hình, chân dung, chữ ký, biểu tượng, liên kết, đường dẫn*.
+2. A column whose name has one of these words: *photo, picture, image, img, pic, avatar, portrait, headshot, logo, icon, thumbnail, signature, link, url*, or Vietnamese words such as *ảnh, hình, chân dung, chữ ký, biểu tượng, liên kết, đường dẫn*.
 3. The other columns.
 
 The word must stand on its own and have all its accents: *Staff photo* counts, but *Photographer* and *anh the* don't. This is only the order of suggestions. You can choose any column.
@@ -55,6 +55,8 @@ The alternative picture is always a file on your computer, and you don't need to
 ## Supported picture types {#formats}
 
 JPEG, PNG, WebP, TIFF, AVIF, BMP, and HEIC (photos taken with an iPhone). SlideFiller looks at the content of the file, not the extension, so a file with the wrong extension still works.
+
+The **Alternative picture** box is stricter. It goes by the extension and accepts `.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.tif`, `.tiff`, `.heic`, and `.heif`.
 
 Animated pictures (GIF, animated WebP) can't be used. Save them as PNG or JPEG.
 

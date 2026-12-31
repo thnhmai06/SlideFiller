@@ -83,7 +83,7 @@ A few small things stay in your user account. It's fine to leave them. To remove
 |---|---|
 | Windows | The folders `%LOCALAPPDATA%\com.thnhmai06.slidefiller` and `%LOCALAPPDATA%\SlideFiller`, and one registry entry: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\com.thnhmai06.slidefiller` |
 | macOS | The folder `~/Library/Application Support/SlideFiller` |
-| Linux | The app menu entry `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, the icon `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, and the folder `~/.local/share/SlideFiller` |
+| Linux | The app menu entry `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, the icon `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, and the folders `~/.local/share/com.thnhmai06.slidefiller` and `~/.local/share/SlideFiller` |
 
 If you ever used version 2.0.0-beta.1 or earlier, the `SlideFiller` folder above also holds that version's settings and runs.
 

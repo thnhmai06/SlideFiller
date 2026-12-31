@@ -108,4 +108,5 @@ File xuất ra có tên và đường dẫn các file của bạn.
 | Nhập tối thiểu … | Số quá nhỏ. Sửa rồi bấm **Lưu** lại |
 | Giá trị này quá lớn | Số quá lớn. Sửa rồi bấm **Lưu** lại |
 | Chưa lưu được: không kết nối được tới dịch vụ SlideFiller | Chờ vài giây rồi bấm **Lưu** lại. Nếu vẫn vậy, thoát ứng dụng rồi mở lại |
+| Cài đặt vừa được đổi ở nơi khác. Các thay đổi chưa lưu của bạn vẫn được giữ. | Một chương trình khác dùng dịch vụ SlideFiller vừa lưu cài đặt. Xem lại các giá trị rồi bấm **Lưu** |
 | Không xuất được log | Thử tên khác hoặc thư mục khác |

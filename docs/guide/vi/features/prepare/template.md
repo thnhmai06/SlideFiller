@@ -92,6 +92,20 @@ Bạn muốn ghi *Gọi 0912 345 678*, còn ai không có số thì ghi *Chưa c
 
 Bên trong đoạn, viết `{{{.}}}` thay vì lặp lại tên. Trong ứng dụng, `SĐT` vẫn chỉ là một chỗ điền, bạn gắn cột một lần.
 
+:::caution[Dấu phẩy tạo thành danh sách]
+
+Ô có dấu phẩy được tách thành [danh sách](#lists), và đoạn lặp lại cho từng mục. Với ô `12 Lê Lợi, Huế`, `{{#Địa chỉ}}Địa chỉ: {{{.}}}{{/Địa chỉ}}` cho ra `Địa chỉ: 12 Lê LợiĐịa chỉ: Huế`.
+
+Với nội dung có thể có dấu phẩy, như địa chỉ, hãy để một cột khác quyết định. Thêm cột *Có địa chỉ*, ghi *có* ở những hàng có địa chỉ, rồi viết:
+
+```text
+{{#Có địa chỉ}}Địa chỉ: {{{Địa chỉ}}}{{/Có địa chỉ}}
+```
+
+Đừng dùng `{{{Địa chỉ}}}` cùng với `{{#Địa chỉ}}` hoặc `{{^Địa chỉ}}` trong một hộp văn bản nếu ô có thể có dấu phẩy. Khi đó địa chỉ không hiện ra thành chữ.
+
+:::
+
 ### Danh sách {#lists}
 
 Viết các mục trong một ô, cách nhau bằng dấu phẩy, ví dụ `Figma, Sketch, Blender`. Trên slide, viết:

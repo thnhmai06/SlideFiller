@@ -34,7 +34,7 @@ Ví dụ: bạn gắn *Ảnh mới* rồi đến *Ảnh cũ*. Với mỗi ngư�
 Những cột có vẻ chứa ảnh được xếp lên đầu, để bạn khỏi phải tìm:
 
 1. Cột trùng tên với khung ảnh.
-2. Cột có tên chứa một trong các từ: *ảnh, hình, chân dung, chữ ký, biểu tượng, liên kết, đường dẫn*, hoặc tiếng Anh như *photo, picture, image, avatar, logo, link, url*.
+2. Cột có tên chứa một trong các từ: *ảnh, hình, chân dung, chữ ký, biểu tượng, liên kết, đường dẫn*, hoặc tiếng Anh *photo, picture, image, img, pic, avatar, portrait, headshot, logo, icon, thumbnail, signature, link, url*.
 3. Các cột còn lại.
 
 Từ đó phải đứng riêng và có đủ dấu: *Ảnh nhân viên* được tính, còn *anh the* thì không. Đây chỉ là thứ tự gợi ý. Bạn chọn được mọi cột.
@@ -55,6 +55,8 @@ Cả hai trường hợp đều có một [cảnh báo](../../../../troubleshoot
 ## Loại ảnh dùng được {#formats}
 
 JPEG, PNG, WebP, TIFF, AVIF, BMP và HEIC (ảnh chụp bằng iPhone). SlideFiller xem nội dung file chứ không xem phần mở rộng, nên file bị đặt sai đuôi vẫn dùng được.
+
+Riêng ô **Ảnh thay thế** thì xét theo phần mở rộng, và nhận `.png`, `.jpg`, `.jpeg`, `.bmp`, `.webp`, `.tif`, `.tiff`, `.heic` và `.heif`.
 
 Ảnh động (GIF, WebP động) không dùng được. Hãy lưu lại thành PNG hoặc JPEG.
 

@@ -204,9 +204,9 @@ for (const { language, words, workbook, template, another, texts, picture, sheet
         await columns.press("Enter");
         await columns.blur();
         await shot("column-box", first.locator(".sg-tags").first(), [
-          first.locator("[data-tag]"),
+          [first.locator("[data-tag]").last(), 1.22, 0.5],
           [columns, 0.1, 0.1],
-          first.locator(".sg-tags__sugg"),
+          [first.locator(".sg-tags__sugg button").last(), 1.22, 0.5],
         ]);
         await first.locator("[data-tag]").last().locator(".sg-tag__num").click();
         await columns.blur();
@@ -233,8 +233,8 @@ for (const { language, words, workbook, template, another, texts, picture, sheet
           choice(crop, 0),
           choice(crop, 1),
           choice(crop, 2),
-          numbers.getByText(rules.crop.anchor, { exact: true }),
-          numbers.getByText(rules.crop.pivot, { exact: true }),
+          [numbers.getByRole("button", { name: rules.crop.resetAnchor }), 1.4, 0.5],
+          [numbers.getByRole("button", { name: rules.crop.resetPivot }), 1.4, 0.5],
           crop.locator(".kit-face"),
           crop.locator(".kit-frame"),
         ]);
@@ -256,8 +256,8 @@ for (const { language, words, workbook, template, another, texts, picture, sheet
         return [
           file.locator(".sg-preflight__icon"),
           file.locator(".sg-preflight__path"),
-          file.locator(".kit-sheetgo"),
-          [file.locator(".sg-preflight__aside"), 1, 0],
+          [file.locator(".kit-sheetgo"), 1.35, 0.5],
+          [file.locator(".sg-preflight__aside"), -0.27, 0.5],
         ];
       });
       const head = box.locator(".sg-disc__head").first();

@@ -48,7 +48,7 @@ When several template slides use the same data, you only need to set it up once.
 | What's copied | What happens to the receiving template slide |
 |---|---|
 | Data | The data files, worksheets and chosen rows replace the old data |
-| Replace Text, Replace Pictures | Only placeholders and picture shapes with the same name get them |
+| Replace Text, Replace Pictures | The old settings of steps 3 and 4 are all replaced. Placeholders and picture shapes with the same name get the new ones. The others become empty, even if you had set them up |
 | **Replace in notes too** | Copied along |
 
 The slide of the receiving template slide doesn't change. If it already has settings, the app asks before overwriting them.

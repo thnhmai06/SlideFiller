@@ -27,6 +27,7 @@ Pictures you don't set up stay as they are on the template.
 | 2 | **Picture shapes** | A list of the picture shapes on the slide. You can click these too |
 | 3 | **Picture source** | Sets [where the picture comes from](source.md): which column, and which picture to use when there's none |
 | 4 | **Crop methods** | Sets [which part of the picture to keep](crops/index.md) when the picture doesn't fit the shape |
+|   | **Typing tips** | Open a summary of how to use the [column box](../column-box.md) |
 
 When this step is closed, its title row shows how many picture shapes are set up, such as *01 picture shape*.
 

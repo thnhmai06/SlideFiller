@@ -48,7 +48,7 @@ Khi nhiều slide mẫu dùng chung dữ liệu, bạn chỉ cần thiết lập
 | Phần được chép | Điều xảy ra ở slide mẫu nhận |
 |---|---|
 | Dữ liệu | File dữ liệu, trang tính và hàng đã chọn thay cho dữ liệu cũ |
-| Thay thế Văn bản, Thay thế Hình ảnh | Chỉ những chỗ điền và khung ảnh trùng tên mới nhận được |
+| Thay thế Văn bản, Thay thế Hình ảnh | Toàn bộ thiết lập cũ ở bước 3 và 4 bị thay. Chỗ điền và khung ảnh trùng tên nhận thiết lập mới. Những cái còn lại trở về trống, kể cả khi bạn đã thiết lập |
 | **Thay cả trong ghi chú** | Được chép theo |
 
 Bản thân slide của slide mẫu nhận không thay đổi. Nếu nó đã có thiết lập, ứng dụng hỏi lại trước khi ghi đè.

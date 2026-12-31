@@ -24,7 +24,7 @@ A template file or workbook that can't be opened stops every worksheet that need
 | No. | Part | Use it to |
 |---|---|---|
 | 1 | **Copy the log** | Copy all lines. This button appears only when the box is expanded |
-| 2 | **Collapse** | Shrink the box to the last three lines. Click the box to expand it again |
+| 2 | **Collapse** | Shrink the box to the last three lines. Click the box to expand it again. The log of a row has no such button: click the row again to close it |
 | 3 | Lines | The time, then the text. During a run, new lines appear on their own |
 |   | Number of warnings and errors | Click to go to the next line of that kind. Hold <kbd>Shift</kbd> and click to go back |
 
@@ -47,14 +47,21 @@ Each line says one thing. `Text` is a placeholder and `Image` is a picture shape
 | Started row 5 | |
 | Text "Name": taken from column "Name" | The text comes from this column |
 | Text "Phone": column "Phone" is blank | The cell in this column is empty |
+| Text "Phone": column "Phone" has the error #N/A | The cell has an Excel error. It counts as blank |
 | Text "Phone": moving on to column "Mobile" | The next column is tried |
 | Text "Phone": left empty (no column has a text: …) | Warning: no column has text |
 | Text "Notes": follows the conditional block of the template | The cell is blank, and the template has a [section for that case](../prepare/template.md#conditional-text) |
 | Image "Photo": downloading from column "Photo" | |
+| Image "Photo": downloaded (0.8 MB, 1.2 seconds) | |
 | Image "Photo": the server answered with error 404 | There's no picture at that address |
 | Image "Photo": trying again in 2 seconds (try 2/5) | The download failed, so it's tried again |
+| Image "Photo": could not load the picture from column "Photo" (…) | The app gives up on this link. The reason is in brackets, see [Pictures](../../troubleshooting.md#pictures) |
+| Image "Photo": cannot use column "Photo" (…) | What the cell leads to can't be used, for example because it's not a picture |
+| Image "Photo": waiting for the network | The picture is downloaded when the network is back |
 | Image "Photo": using the picture downloaded before | An earlier row has the same link |
 | Image "Photo": found no face | This crop method didn't work, so the next one is used |
+| Image "Photo": moving on to cropping … | The next crop method is tried |
+| Image "Photo": the app failed to crop … | A fault in SlideFiller. [Report the bug](../../faq.md#bug-reports) |
 | Image "Photo": used the alternative picture (…) | Warning: no column has a usable picture |
 | Image "Photo": kept the template picture (…) | Warning: no column has a usable picture, and there's no alternative picture |
 | Finished row 5 (slide 5, 3/4 text, 1/1 image, 1 warning, 1.8 seconds) | The slide is done. 3 of 4 placeholders have text |
@@ -65,6 +72,7 @@ Each line says one thing. `Text` is a placeholder and `Image` is a picture shape
 |---|---|
 | Waiting for its turn | Other worksheets are being processed |
 | Read 54 rows | |
+| The number of rows changed from 54 to 60 | After a resume: rows were added to or removed from the workbook |
 | Skipped column "Phone" (the worksheet does not have it) | An assigned column isn't in this worksheet |
 | Replaced the old file "Design.pptx" | The old file in the save folder was overwritten |
 | Saved 20/54 slides | A regular save. These slides aren't lost if the computer turns off |

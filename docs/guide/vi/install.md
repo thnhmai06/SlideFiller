@@ -83,7 +83,7 @@ Một vài thứ nhỏ còn lại trong tài khoản của bạn. Để lại c�
 |---|---|
 | Windows | Thư mục `%LOCALAPPDATA%\com.thnhmai06.slidefiller` và `%LOCALAPPDATA%\SlideFiller`, cùng một mục trong registry: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\com.thnhmai06.slidefiller` |
 | macOS | Thư mục `~/Library/Application Support/SlideFiller` |
-| Linux | Mục trong menu ứng dụng `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, biểu tượng `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, và thư mục `~/.local/share/SlideFiller` |
+| Linux | Mục trong menu ứng dụng `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, biểu tượng `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, và các thư mục `~/.local/share/com.thnhmai06.slidefiller`, `~/.local/share/SlideFiller` |
 
 Nếu từng dùng bản 2.0.0-beta.1 trở về trước, thư mục `SlideFiller` ở trên còn chứa cài đặt và lượt chạy của bản đó.
 

@@ -9,7 +9,7 @@ SlideFiller runs without Microsoft Office. You need a program to make the `.pptx
 
 ## Are my files uploaded? {#are-my-files-uploaded}
 
-No. Everything happens on your computer. SlideFiller goes online only to download pictures from the links in your workbook, and to look for new versions on GitHub.
+No. Everything happens on your computer. SlideFiller goes online only to download pictures from the links in your workbook, to look for new versions on GitHub, and to show the photos of the authors in **About**.
 
 ## How many slides can I make? {#how-many-slides-can-i-make}
 

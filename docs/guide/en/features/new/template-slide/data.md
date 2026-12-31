@@ -119,7 +119,7 @@ Save the file in Excel and go back to SlideFiller. The app reads the file again 
 | Message | What it means and what to do |
 |---|---|
 | There is no data to continue with | There's no file, no worksheet is chosen, or no worksheet has rows. You must fix it before the run can start |
-| Invalid filter | A number box is empty, or the first number is larger than the second. You must fix it before the run can start |
+| Invalid filter | A number box is empty, the first number is larger than the second, or **Part** is larger than **Number of parts**. You must fix it before the run can start |
 | The data of this worksheet is not used in step 3 or step 4 | There's a placeholder or picture shape that no column of this worksheet fills, while another worksheet can. Add a column of this worksheet to the [same box](column-box.md#several-columns), or clear the worksheet |
 | Only one column was read | Choose another [separator](#separator) |
 | The first row does not look like a row of column names | Half or more of the columns have no name. Usually there's a title line above the row of column names. Delete that line in Excel |

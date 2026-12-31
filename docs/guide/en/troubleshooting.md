@@ -115,7 +115,7 @@ The run would overwrite one of its own input files. Choose another save folder.
 
 ### Another run is creating "Design.pptx" {#presentation-usedbyanotherrun}
 
-A run that isn't finished, perhaps paused or failed, also writes to this file. Wait for it to finish, stop it, or choose another save folder.
+A run that isn't finished, perhaps paused or failed, also writes to this file. Wait for it to finish, or stop it in **Progress**. A failed run is in **Results**: resume it or delete it there. You can also choose another save folder.
 
 ### Replaces "Design.pptx" {#presentation-willoverwrite}
 
@@ -217,7 +217,7 @@ SlideFiller has a part that runs in the background, and after an update it's sti
 
 ### A setting is out of range {#settings-outofrange}
 
-A number in the settings is too small or too large. The box shows the limit.
+A number in the settings is too small or too large. The box says which, and gives the smallest number you can enter if yours is too small.
 
 ### Cannot check for updates {#update-checkfailed}
 

@@ -20,7 +20,7 @@ Ví dụ: phòng nhân sự có danh sách 200 người, mỗi người cần m�
 
 - Chạy trên Windows, macOS và Linux.
 - Không cần Microsoft Office.
-- File của bạn không rời khỏi máy. Ứng dụng chỉ lên mạng để tải ảnh từ các link trong file dữ liệu và để cập nhật.
+- File của bạn không rời khỏi máy. Ứng dụng lên mạng để tải ảnh từ các link trong file dữ liệu và để cập nhật. Xem [File của tôi có bị tải lên mạng không?](faq.md#are-my-files-uploaded)
 - Presentation tạo ra là file PowerPoint bình thường. Bạn sửa tiếp được.
 
 ## Các từ dùng trong tài liệu {#terms}
