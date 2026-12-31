@@ -130,6 +130,8 @@ internal sealed class SourceGroup<TFile>(
 		TFile? file;
 		lock (_lock)
 		{
+			if (_file is null) return;
+
 			// One that has a place may not have come for this file yet: a template is opened after the rows are read.
 			if (_users > 0 || worksheets().Any(other => other.Status == Status.Pending ||
 			                                            (other.Status == Status.Running &&

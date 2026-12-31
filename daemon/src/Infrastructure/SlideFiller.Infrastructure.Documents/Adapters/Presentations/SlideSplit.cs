@@ -57,7 +57,8 @@ internal sealed class SlideSplit
 
 		var uncopyable = SlideCopier.FindUncopyable(part);
 		SlideCopier.Strip(part, root);
-		var shapes = tree.ChildElements.ToList();
+		// XML comments are children too, and Rewrite counts elements only.
+		var shapes = tree.ChildElements.Where(child => child is not OpenXmlMiscNode).ToList();
 		var filled = shapes.Select(IsFilled).ToList();
 		var kept = new HashSet<string>(StringComparer.Ordinal);
 		var skipped = shapes.Where((_, i) => filled[i]).ToHashSet<OpenXmlElement>(ReferenceEqualityComparer.Instance);

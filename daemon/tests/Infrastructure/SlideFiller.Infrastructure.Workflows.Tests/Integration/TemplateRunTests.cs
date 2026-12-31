@@ -88,7 +88,7 @@ public sealed class TemplateRunTests : IAsyncDisposable
 		warnings.Count(line => line.Template == "Layouts").Should().Be(recovered.Worksheets[1].Warnings);
 		warnings.Where(line => line.Content.Contains("Nope")).Should().ContainSingle()
 			.Which.Template.Should().Be("Layouts");
-		warnings.Where(line => line.Content.Contains("ShouldDownload")).Should().ContainSingle()
+		warnings.Where(line => line.Content.Contains("\"Name\":\"ShouldDownload\"")).Should().ContainSingle()
 			.Which.Template.Should().Be("Template");
 	}
 

@@ -56,7 +56,6 @@ public sealed class Runtime(
 	private bool _closed;
 	private long _lastOrder;
 	private TaskCompletionSource? _quiet;
-	private bool _requeued;
 
 	/// <summary>Gets every live run.</summary>
 	public IReadOnlyCollection<Workflow> All
@@ -577,8 +576,6 @@ public sealed class Runtime(
 		{
 			// Each item is judged before anything starts, so one item cannot start what the next one is about.
 			Outcome[] outcomes = [.. items.Select(apply)];
-			if (_requeued) PublishQueue();
-			_requeued = false;
 			Dispatch();
 			return outcomes;
 		}
@@ -636,7 +633,6 @@ public sealed class Runtime(
 
 		if (run.Workflow.Jobs.All(other => other.Status is not (Status.Pending or Status.Running)))
 			run.Workflow.Model.Attempt++;
-		_requeued |= run.Workflow.Order is null;
 		job.Waiting = false;
 		job.Model.Resume();
 		job.Reset();

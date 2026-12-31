@@ -63,12 +63,12 @@ Các thông báo này là cảnh báo, không ngăn bạn chạy.
 
 | Thông báo | Ý nghĩa và cách xử lý |
 |---|---|
-| Chưa gắn cột vào chỗ điền | Chỗ này sẽ để trống trên mọi slide. Gắn một cột, hoặc xóa chỗ điền khỏi file mẫu |
+| Chưa gắn cột vào chỗ điền | Chỗ điền giữ nguyên trên mọi slide. Gắn một cột, hoặc xóa chỗ điền khỏi file mẫu |
 | Không có trang tính nào đã chọn chứa cột đã gắn, chữ sẽ để trống | Cột bị đổi tên, hoặc trang tính có cột đó không được chọn ở [bước 2](data.md) |
 | Slide mẫu không còn chỗ điền này, giá trị của cột sẽ không hiện ở đâu | Tên trên slide đã đổi. Xem [Quy tắc bị mất](lost-rules.md) |
 
 ## Sự cố liên quan {#related-problems}
 
 - [Chữ bị để trống](../../../troubleshooting.md#texts-missing)
-- [Chỗ điền để trống trên mọi slide](../../../troubleshooting.md#placeholder-unbound)
+- [Chỗ điền giữ nguyên trên mọi slide](../../../troubleshooting.md#placeholder-unbound)
 - [Dấu ngoặc vẫn còn trên slide đã tạo](../../prepare/template.md#unreplaced-text)

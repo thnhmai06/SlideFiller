@@ -513,7 +513,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 
 		var instructed = Plan.TextInstructions.SelectMany(text => text.Placeholders)
 			.ToHashSet(StringComparer.OrdinalIgnoreCase);
-		foreach (var name in FindPlaceholders(source).Shown.Where(name => !instructed.Contains(name)))
+		foreach (var name in FindPlaceholders(source).All.Where(name => !instructed.Contains(name)))
 			if (keys.Add($"Unbound:{name}") && told?.Contains($"Unbound:{name}") != true)
 				Log.Write(LogLevel.Warning, new ItemUnbound(new LogItem(LogItemKind.Text, name)));
 
