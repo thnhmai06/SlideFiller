@@ -1,3 +1,17 @@
+/*
+ * Copyright (C) 2027 Mai Thành (thnhmai06)
+ *
+ * Solution: SlideFiller
+ * Project: slidefiller-desktop
+ * File: notices.ts
+ *
+ * This file is part of this solution.
+ * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
+ *
+ * Licensed under the Apache License 2.0.
+ * See the LICENSE file in the project root for full license information.
+ */
+
 /**
  * Gathers the licenses of everything that a package contains, from the libraries themselves: the NuGet packages of the
  * published daemon, the crates of the app and the npm packages of its page. `licenses/` holds the texts of what brings

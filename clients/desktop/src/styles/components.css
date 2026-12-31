@@ -1,3 +1,17 @@
+/*
+ * Copyright (C) 2027 Mai Thành (thnhmai06)
+ *
+ * Solution: SlideFiller
+ * Project: slidefiller-desktop
+ * File: components.css
+ *
+ * This file is part of this solution.
+ * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
+ *
+ * Licensed under the Apache License 2.0.
+ * See the LICENSE file in the project root for full license information.
+ */
+
 /* Class primitives. The component INVENTORY comes from the product on develop
    (Resources/Controls.axaml — buttons, chips, nav items, pills, hairline rows, stepper dots,
    avatars, skeletons, canvas shape-overlay states, column pickers, progress).
