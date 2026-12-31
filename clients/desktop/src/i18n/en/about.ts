@@ -7,7 +7,6 @@ export const about = {
   about: "About",
   bug: "Report an issue",
   documentation: "Documentation",
-  support: "Support",
   version: "Version",
   current: "Current version",
   notes: "What's new",

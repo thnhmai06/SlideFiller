@@ -34,7 +34,7 @@ Bản cập nhật lấy từ GitHub Releases. Nếu ứng dụng không kết n
 - **Phiên bản hiện tại** là thông tin cần nêu khi bạn nhờ trợ giúp.
 - **Thư mục** và **Tệp nhật ký** cho biết ứng dụng lưu dữ liệu ở đâu. Bấm vào đường dẫn để sao chép, hoặc **Hiện** để tới đó.
 - **Báo lỗi** mở một báo cáo mới trên GitHub, đã điền sẵn phiên bản và hệ điều hành của bạn. Xem [Báo lỗi](faq.md#bug-reports).
-- **Giới thiệu**, **Tài liệu**, **Mã nguồn** và **Ủng hộ** mở trang tương ứng trong trình duyệt. Dòng bản quyền ở cuối mở giấy phép.
+- **Giới thiệu**, **Tài liệu** và **Mã nguồn** mở trang tương ứng trong trình duyệt. Dòng bản quyền ở cuối mở giấy phép.
 
 ## Người dùng SlideGenerator {#slidegenerator-users}
 

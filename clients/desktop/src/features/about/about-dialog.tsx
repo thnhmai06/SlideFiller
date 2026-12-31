@@ -84,7 +84,6 @@ export function AboutDialog({ onDismiss }: { onDismiss: () => void }) {
             <Page address={`${REPOSITORY}/issues/new?${report}`}>{text.bug}</Page>
             <Page address={guideOf(language)}>{text.documentation}</Page>
             <Page address={REPOSITORY}>{text.source}</Page>
-            <Page address={SPONSOR}>{text.support}</Page>
           </div>
         </div>
 
