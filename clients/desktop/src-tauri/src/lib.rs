@@ -9,6 +9,8 @@ pub mod daemon;
 pub mod files;
 pub mod folder;
 #[cfg(target_os = "linux")]
+mod frames;
+#[cfg(target_os = "linux")]
 pub mod linux;
 mod peer;
 pub mod pipe;
@@ -73,6 +75,10 @@ pub fn run() {
                 app.asset_protocol_scope().allow_directory(previews, true)?;
             }
             shell::set_up(app.handle());
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window("main") {
+                frames::follow_screen(&window.gtk_window()?);
+            }
             #[cfg(target_os = "linux")]
             if let (Some(app_image), Some(data)) = (env::var_os("APPIMAGE"), dirs::data_dir()) {
                 let identifier = &app.config().identifier;

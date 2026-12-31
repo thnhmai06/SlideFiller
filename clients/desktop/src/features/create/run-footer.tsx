@@ -3,7 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { isStill } from "@/components/ui/motion";
-import { ROUND, StickyFooter } from "@/components/ui/sticky-footer";
+import { ROUND, Shine, StickyFooter } from "@/components/ui/sticky-footer";
 import { Why } from "@/components/ui/why";
 import { ProblemError } from "@/daemon/client";
 import type { Problem } from "@/daemon/contract";
@@ -196,6 +196,7 @@ export function RunFooter({ confirm, onFail, onJump }: Props) {
       >
         <Icon name="play" size={16} filled />
         <span>{text.run}</span>
+        <Shine />
       </Button>
     </StickyFooter>
   );
