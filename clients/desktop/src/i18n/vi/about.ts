@@ -8,7 +8,6 @@ export const about: typeof en = {
   about: "Giới thiệu",
   bug: "Báo lỗi",
   documentation: "Tài liệu",
-  support: "Ủng hộ",
   version: "Phiên bản",
   current: "Phiên bản hiện tại",
   notes: "Có gì mới",
