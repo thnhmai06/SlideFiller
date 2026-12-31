@@ -54,15 +54,15 @@ Bật **Sử dụng Proxy** nếu mạng của bạn cần. Các ô sau hiện r
 |---|---|
 | **Địa chỉ proxy** | Địa chỉ và cổng, ví dụ `proxy.local:8080` |
 | **Tên đăng nhập**, **Mật khẩu** | Chỉ khi proxy yêu cầu. Nút hình con mắt hiện mật khẩu |
-| **Domain** | Domain Windows, nếu công ty bạn dùng |
+| **Tên miền** | Tên miền Windows, nếu công ty bạn dùng |
 
 Proxy dùng cho cả tải ảnh lẫn cập nhật.
 
 ## Hiệu năng {#performance}
 
-**Số worksheet đồng thời** là số worksheet được làm cùng lúc, mặc định là 5 và tối thiểu là 1. Số lớn hơn tốn nhiều bộ nhớ hơn mà hiếm khi nhanh hơn nhiều. Nếu máy ít bộ nhớ hoặc chậm đi khi đang chạy, hãy giảm xuống 2 hoặc 3.
+**Số trang tính đồng thời** là số trang tính được làm cùng lúc, mặc định là 5 và tối thiểu là 1. Số lớn hơn tốn nhiều bộ nhớ hơn mà hiếm khi nhanh hơn nhiều. Nếu máy ít bộ nhớ hoặc chậm đi khi đang chạy, hãy giảm xuống 2 hoặc 3.
 
-Nếu bạn giảm khi đang chạy, những worksheet phải nhường chỗ sẽ lưu slide của mình và chờ tới lượt.
+Nếu bạn giảm khi đang chạy, những trang tính phải nhường chỗ sẽ lưu slide của mình và chờ tới lượt.
 
 ## Xem trước {#preview}
 

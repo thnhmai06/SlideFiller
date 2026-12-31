@@ -5,14 +5,14 @@ import { dark } from "@/components/ui/story-setup";
 
 const meta = {
   component: Checkbox,
-  args: { checked: false, onChange: fn(), children: "Lấy worksheet Lop10A" },
+  args: { checked: false, onChange: fn(), children: "Lấy trang tính Lop10A" },
 } satisfies Meta<typeof Checkbox>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Unchecked: Story = {
   play: async ({ args, canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("checkbox", { name: "Lấy worksheet Lop10A" }));
+    await userEvent.click(within(canvasElement).getByRole("checkbox", { name: "Lấy trang tính Lop10A" }));
     await expect(args.onChange).toHaveBeenCalledWith(true);
   },
 };

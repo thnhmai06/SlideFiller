@@ -12,7 +12,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Ok: Story = {
-  args: { source: "Từ worksheet Lop10A" },
+  args: { source: "Từ trang tính Lop10A" },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("img", { name: "Hợp lệ" })).toBeVisible();
   },
@@ -33,8 +33,8 @@ export const Block: Story = {
   args: {
     level: "block",
     levelLabel: "Bị chặn",
-    problem: "Không tìm thấy workbook",
-    hint: "Không thấy file workbook. Đưa file về chỗ cũ, hoặc xóa workbook này rồi thêm file khác.",
+    problem: "Không tìm thấy file dữ liệu",
+    hint: "Không thấy file dữ liệu. Đưa file về chỗ cũ, hoặc xóa file dữ liệu này rồi thêm file khác.",
   },
 };
 

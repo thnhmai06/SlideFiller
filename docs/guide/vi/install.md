@@ -64,7 +64,7 @@ Cài đặt, lượt chạy, nhật ký và những gì bạn đã nhập ở **
 | macOS | `SlideFiller-Data`, bên cạnh ứng dụng |
 | Linux | `SlideFiller-Data`, bên cạnh file `.AppImage` |
 
-Để chuyển SlideFiller sang thư mục khác, USB hoặc máy khác, hãy thoát ứng dụng rồi chuyển ứng dụng cùng với thư mục này. Lượt chạy và bản nháp chỉ tìm thấy workbook và template nếu chúng nằm ở cùng đường dẫn. Thư mục có thể chứa mật khẩu ở dạng đọc được, nên đừng gửi cho người khác.
+Để chuyển SlideFiller sang thư mục khác, USB hoặc máy khác, hãy thoát ứng dụng rồi chuyển ứng dụng cùng với thư mục này. Lượt chạy và bản nháp chỉ tìm thấy file dữ liệu và template nếu chúng nằm ở cùng đường dẫn. Thư mục có thể chứa mật khẩu ở dạng đọc được, nên đừng gửi cho người khác.
 
 Nếu SlideFiller báo không lưu được ở vị trí hiện tại, ứng dụng không ghi được vào bên cạnh nó. Hãy chuyển ứng dụng vào một thư mục của bạn rồi mở từ đó.
 

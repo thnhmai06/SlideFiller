@@ -2,19 +2,19 @@
 title: Log
 ---
 
-Log cho biết điều gì đã xảy ra và vào lúc nào. Đây là nơi cần xem khi một slide không như ý. Lượt chạy, slide mẫu, workbook, worksheet và hàng đều có log riêng, ở cả **Tiến độ** lẫn **Kết quả**.
+Log cho biết điều gì đã xảy ra và vào lúc nào. Đây là nơi cần xem khi một slide không như ý. Lượt chạy, slide mẫu, file dữ liệu, trang tính và hàng đều có log riêng, ở cả **Tiến độ** lẫn **Kết quả**.
 
 ## Các cấp của log {#levels-of-the-log}
 
 | Log của | Chứa gì |
 |---|---|
 | Lượt chạy | Lúc bắt đầu, tạm dừng, mất mạng, và tổng kết ở cuối |
-| Slide mẫu | File mẫu có mở được không, dùng slide nào của file, và tổng kết khi mọi worksheet của mẫu đã xong |
-| Workbook | File có mở được hay không |
-| Worksheet | Đọc được bao nhiêu hàng, cột và placeholder nào không khớp, presentation được lưu lúc nào, vì sao bị lỗi |
+| Slide mẫu | File mẫu có mở được không, dùng slide nào của file, và tổng kết khi mọi trang tính của mẫu đã xong |
+| File dữ liệu | File có mở được hay không |
+| Trang tính | Đọc được bao nhiêu hàng, cột và chỗ điền nào không khớp, presentation được lưu lúc nào, vì sao bị lỗi |
 | Hàng | Từng bước: đã thử cột nào, tải và thử lại ra sao, cắt theo cách nào, và tổng kết ở cuối |
 
-File mẫu hoặc workbook không mở được sẽ làm dừng mọi worksheet cần đến nó. Lý do chỉ được ghi một lần, trong log của slide mẫu hoặc workbook đó.
+File mẫu hoặc file dữ liệu không mở được sẽ làm dừng mọi trang tính cần đến nó. Lý do chỉ được ghi một lần, trong log của slide mẫu hoặc file dữ liệu đó.
 
 ## Khung log {#log-box}
 
@@ -34,7 +34,7 @@ Cảnh báo nghĩa là kết quả khác với những gì bạn đã thiết l�
 
 ## Các dòng về một hàng {#lines-about-a-row}
 
-Mỗi dòng nói về một bước. `Text` là placeholder, `Image` là shape ảnh của file mẫu, kèm tên phía sau. Lý do và số liệu nằm trong ngoặc.
+Mỗi dòng nói về một bước. `Text` là chỗ điền, `Image` là khung ảnh của file mẫu, kèm tên phía sau. Lý do và số liệu nằm trong ngoặc.
 
 | Dòng | Ý nghĩa |
 |---|---|
@@ -48,7 +48,7 @@ Mỗi dòng nói về một bước. `Text` là placeholder, `Image` là shape �
 | Image "Ảnh": dùng lại ảnh đã tải | Một hàng trước đó có cùng ảnh |
 | Image "Ảnh": không thấy khuôn mặt | Cách cắt này không được, nên tới cách tiếp theo |
 | Image "Ảnh": giữ ảnh của file mẫu (…) | Cảnh báo: không cột nào có ảnh dùng được |
-| Đã xong hàng 5 (slide 5, 3/4 text, 1/1 image, 1 cảnh báo, 1.8 giây) | Slide đã xong. 3 trong 4 placeholder có chữ |
+| Đã xong hàng 5 (slide 5, 3/4 text, 1/1 image, 1 cảnh báo, 1.8 giây) | Slide đã xong. 3 trong 4 chỗ điền có chữ |
 
 Trên mọi máy, thời gian được ghi theo ngày/tháng/năm kèm múi giờ, và số dùng dấu chấm thập phân.
 
@@ -56,6 +56,6 @@ Số hàng không tính hàng tên cột. Nếu tên cột nằm ở hàng đầ
 
 ## Cách chia sẻ log {#log-sharing}
 
-Bấm **Sao chép log**. Log không chứa nội dung ô, kể cả link ảnh. Log có tên file, tên worksheet và tên cột của bạn, nên hãy đọc lại trước khi đăng ở đâu đó.
+Bấm **Sao chép log**. Log không chứa nội dung ô, kể cả link ảnh. Log có tên file, tên trang tính và tên cột của bạn, nên hãy đọc lại trước khi đăng ở đâu đó.
 
 Ứng dụng có log riêng ở **Cài đặt > [Chẩn đoán](settings.md#diagnostics)**.

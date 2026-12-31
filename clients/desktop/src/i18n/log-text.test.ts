@@ -53,11 +53,11 @@ test.each([
   ],
   [
     { type: "Run.Finished", templates: 2, worksheets: 12500, warnings: 2, failed: 0, seconds: 252.4 },
-    "Đã xong lượt chạy (2 slide mẫu, 12500 worksheet, 2 cảnh báo, 4 phút 12 giây)",
+    "Đã xong lượt chạy (2 slide mẫu, 12500 trang tính, 2 cảnh báo, 4 phút 12 giây)",
   ],
   [
     { type: "Template.Done", template: "GiayKhen", worksheets: 3, warnings: 0, failed: 1 },
-    'Đã xong phần ứng với mẫu "GiayKhen" (3 worksheet, 1 lỗi)',
+    'Đã xong phần ứng với mẫu "GiayKhen" (3 trang tính, 1 lỗi)',
   ],
   [{ type: "Template.Opened", path: "/d/GiayKhen.pptx", slide: 2 }, 'Đã mở "GiayKhen.pptx", dùng slide 2'],
 ])("logText_oneStep_isOneSentenceWithItsDetails (%#)", (content, expected) => {

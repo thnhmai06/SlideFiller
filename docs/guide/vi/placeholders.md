@@ -2,21 +2,21 @@
 title: Thay thế Văn bản
 ---
 
-Ở bước 3, **Thay thế Văn bản**, bạn cho biết cột nào điền vào placeholder nào của slide.
+Ở bước 3, **Thay thế Văn bản**, bạn cho biết cột nào điền vào chỗ điền nào của slide.
 
-![Bước 3 với cột của từng placeholder](/img/vi/step-3.png)
+![Bước 3 với cột của từng chỗ điền](/img/vi/step-3.png)
 
-Bước này cần có mẫu. Khi đóng, dòng của nó cho biết bao nhiêu placeholder đã có cột.
+Bước này cần có mẫu. Khi đóng, dòng của nó cho biết bao nhiêu chỗ điền đã có cột.
 
 ## Ghi chú {#notes}
 
-**Thay cả trong ghi chú** hiện ra khi ghi chú của slide có placeholder. Khi bật, các placeholder đó cũng được điền. Khi tắt, ghi chú được chép nguyên văn. Placeholder chỉ có trong ghi chú nằm ở mục **Trong ghi chú**.
+**Thay cả trong ghi chú** hiện ra khi ghi chú của slide có chỗ điền. Khi bật, các chỗ điền đó cũng được điền. Khi tắt, ghi chú được chép nguyên văn. Chỗ điền chỉ có trong ghi chú nằm ở mục **Trong ghi chú**.
 
-## Danh sách placeholder {#list-of-placeholders}
+## Danh sách chỗ điền {#list-of-placeholders}
 
-Mỗi dòng có tên placeholder ở bên trái và ô chứa các cột của nó ở bên phải. Placeholder dùng ở nhiều chỗ chỉ có một dòng. **Tìm placeholder** thu gọn danh sách, và danh sách dài thì cuộn được.
+Mỗi dòng có tên chỗ điền ở bên trái và ô chứa các cột của nó ở bên phải. Chỗ điền dùng ở nhiều chỗ chỉ có một dòng. **Tìm chỗ điền** thu gọn danh sách, và danh sách dài thì cuộn được.
 
-## Cột của placeholder {#columns-of-a-placeholder}
+## Cột của chỗ điền {#columns-of-a-placeholder}
 
 Có hai cách thêm cột:
 
@@ -43,12 +43,12 @@ Thường thì một cột là đủ. Nếu gắn nhiều cột, cột đầu ti
 | Mọi cột đã gắn đều trống ở hàng này | Để trống. Hàng này có một [cảnh báo](errors.md#texts-missing), trừ khi tên đó chỉ dùng trong [khối](prepare-template.md#placeholder-syntax) và slide không bị thiếu chỗ nào |
 | Chưa gắn cột nào | Để trống, kèm một [cảnh báo](errors.md#placeholder-unbound) cho file đó |
 
-Điều kiện, danh sách và trường của giá trị JSON được viết ngay trong mẫu. Xem [Cú pháp placeholder](prepare-template.md#placeholder-syntax).
+Điều kiện, danh sách và trường của giá trị JSON được viết ngay trong mẫu. Xem [Cú pháp chỗ điền](prepare-template.md#placeholder-syntax).
 
-## Thông báo về placeholder {#notices-about-a-placeholder}
+## Thông báo về chỗ điền {#notices-about-a-placeholder}
 
 | Thông báo | Cách xử lý |
 |---|---|
-| Chưa gắn cột vào placeholder | Thêm một cột, hoặc cứ để vậy nếu muốn chỗ đó trống |
-| Không worksheet nào đã chọn có cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng worksheet ở bước 2. Nếu không, chữ sẽ để trống |
-| Slide mẫu không còn placeholder này | Placeholder đã bị đổi tên hoặc xóa trong PowerPoint. Chọn cái mới ở **Chuyển sang placeholder khác…**, hoặc bấm **Bỏ quy tắc** |
+| Chưa gắn cột vào chỗ điền | Thêm một cột, hoặc cứ để vậy nếu muốn chỗ đó trống |
+| Không có trang tính nào đã chọn chứa cột đã gắn | Kiểm tra tên cột, hoặc chọn đúng trang tính ở bước 2. Nếu không, chữ sẽ để trống |
+| Slide mẫu không còn chỗ điền này | Chỗ điền đã bị đổi tên hoặc xóa trong PowerPoint. Chọn cái mới ở **Chuyển sang chỗ điền khác…**, hoặc bấm **Bỏ quy tắc** |

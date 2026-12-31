@@ -1,19 +1,19 @@
 ---
-title: Chuẩn bị Workbook
+title: Chuẩn bị File dữ liệu
 ---
 
-Workbook chứa dữ liệu. Mỗi worksheet trong đó thành một presentation, và mỗi hàng thành một slide.
+File dữ liệu là nơi chứa nội dung sẽ điền vào slide. Mỗi trang tính trong đó thành một presentation, và mỗi hàng thành một slide.
 
 ## Loại file hỗ trợ {#supported-files}
 
 | File | Ghi chú |
 |---|---|
-| `.xlsx`, `.xls`, `.xlsb`, `.xltx` | Workbook và mẫu của Excel |
-| `.csv`, `.tsv` | File văn bản, được coi là workbook có một worksheet |
+| `.xlsx`, `.xls`, `.xlsb`, `.xltx` | File dữ liệu và mẫu của Excel |
+| `.csv`, `.tsv` | File văn bản, được coi là file dữ liệu có một trang tính |
 
-File có macro (`.xlsm`) phải lưu lại thành `.xlsx` trước. SlideFiller không bao giờ sửa workbook của bạn.
+File có macro (`.xlsm`) phải lưu lại thành `.xlsx` trước. SlideFiller không bao giờ sửa file dữ liệu của bạn.
 
-## Bố cục worksheet {#worksheet-layout}
+## Bố cục trang tính {#worksheet-layout}
 
 Hàng đầu tiên có nội dung là hàng tên cột. Mỗi hàng bên dưới thành một slide.
 
@@ -25,7 +25,7 @@ Hàng đầu tiên có nội dung là hàng tên cột. Mỗi hàng bên dưới
 - **Không đặt tiêu đề phía trên hàng tên cột.** Tiêu đề như "Danh sách nhân sự 2026" sẽ bị coi là tên cột.
 - **Mỗi cột một tên khác nhau.** Nếu hai cột trùng tên, chỉ cột đầu tiên được dùng. Chữ hoa và chữ thường được coi là như nhau.
 - **Cột nào cần dùng thì phải có tên.** Cột không tên không dùng được.
-- **Mỗi presentation một worksheet.** Những hàng thuộc các file khác nhau thì đặt ở các worksheet khác nhau. Tên worksheet thành tên file.
+- **Mỗi presentation một trang tính.** Những hàng thuộc các file khác nhau thì đặt ở các trang tính khác nhau. Tên trang tính thành tên file.
 
 ## Ô văn bản {#text-cells}
 
@@ -60,4 +60,4 @@ Ghi vào ô nơi có ảnh. Ảnh chèn thẳng vào ô trong Excel không đọ
 
 ## Mật khẩu {#passwords}
 
-Workbook có mật khẩu vẫn dùng được. SlideFiller [hỏi mật khẩu](data.md#workbook-with-a-password) khi bạn thêm file.
+File dữ liệu có mật khẩu vẫn dùng được. SlideFiller [hỏi mật khẩu](data.md#workbook-with-a-password) khi bạn thêm file.
