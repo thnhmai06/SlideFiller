@@ -6,6 +6,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Added
 
+- The website has a page of [acknowledgements](https://thnhmai06.github.io/SlideFiller/acknowledgements/) with the projects that
+  SlideFiller is built on and their licenses.
 - The About window has buttons for GitHub Sponsors and Ko-fi, and links to the user guide and the
   [About page](https://thnhmai06.github.io/SlideFiller/about/).
 - The slide preview zooms to any whole percent from 50% to 400%, by a slider or by typing it. A notch of the wheel is

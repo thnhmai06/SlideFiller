@@ -141,7 +141,9 @@ Bug reports and pull requests are welcome too. Start with [CONTRIBUTING.md](CONT
 
 ## 📄 License
 
-Copyright © 2027 Mai Thành. Licensed under the [Apache License 2.0](LICENSE). Each package lists the libraries it contains in `THIRD-PARTY-NOTICES.txt`.
+Copyright © 2027 Mai Thành. Licensed under the [Apache License 2.0](LICENSE).
+
+SlideFiller is built on the work of many other projects: see the [Acknowledgements](https://thnhmai06.github.io/SlideFiller/acknowledgements/).
 
 ## ⭐ Star history
 

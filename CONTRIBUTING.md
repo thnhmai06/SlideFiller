@@ -68,6 +68,7 @@ bun run lint
 
 - Branch from `main` and open the pull request against `main`.
 - Read the page about the area you change in the [developer documentation](docs/dev/README.md). [Common changes](docs/dev/common-changes.md) lists the places a new message, problem or setting has to reach.
+- When you add or remove a library, a tool, a font or a picture, change [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) too.
 - Keep the rules in [AGENTS.md](AGENTS.md): the dependencies between projects, the coding style and the checklist. It is written for coding agents, but it holds for everyone.
 - Add a test that fails without your change.
 - If you change a message, a field or an error that clients see, update [PROTOCOL.md](daemon/PROTOCOL.md) in the same commit.
