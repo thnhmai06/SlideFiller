@@ -68,6 +68,10 @@ files of the tag:
    and makes the release what was chosen: latest, pre-release or neither. When a release published later is the latest by
    then, it stays the latest.
 
+A pre-release takes what is under `[Unreleased]`, so a final version after it would tell only what came later. Before you
+publish the final one, give it a section of its own in a pull request, such as `[2.0.0]`, with the changes of its
+pre-releases and what is still under `[Unreleased]`. `release.yml` uses that section as it is.
+
 Publish `2.0.0-beta.3` as **Latest**, not as a pre-release: `2.0.0-beta.2` does not see pre-releases.
 
 Before you take the pictures of the guide (`bun run shots`), give the files the coming version with
