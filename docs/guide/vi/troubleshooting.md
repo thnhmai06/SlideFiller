@@ -77,7 +77,7 @@ File bị hỏng hoặc không phải bài thuyết trình. Mở bằng PowerPoi
 
 ### File mẫu "TheNhanSu.pptx" có mật khẩu {#template-passwordprotected}
 
-SlideFiller không mở được bài thuyết trình có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect File trình chiếu**.
+SlideFiller không mở được bài thuyết trình có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
 
 ### File mẫu "TheNhanSu.pptx" không còn slide 3 {#template-invalidslide}
 
@@ -99,7 +99,7 @@ Cảnh báo. Chỗ điền đã bị đổi tên hoặc xóa trong file mẫu. N
 
 File trình chiếu đang làm dở được bắt đầu với phiên bản khác của mẫu, và slide mới không còn khớp vào đó. Khôi phục file mẫu cũ rồi tiếp tục, hoặc dừng lượt chạy này và tạo lượt mới.
 
-## File trình chiếu
+## File trình chiếu {#presentation}
 
 ### "Thiết kế.pptx" đang được mở ở chương trình khác {#presentation-locked}
 

@@ -34,7 +34,7 @@ Ví dụ: phòng nhân sự có danh sách 200 người, mỗi người cần m�
 | Slide mẫu | Slide trong file mẫu mà bạn chọn để chép |
 | Chỗ điền | Chỗ trên slide mẫu sẽ được thay bằng chữ, viết như `{{{Họ tên}}}` |
 | Khung ảnh | Ảnh trên slide mẫu sẽ được thay bằng ảnh khác |
-| File trình chiếu | File thuyết trình được tạo ra |
+| File trình chiếu | File PowerPoint được tạo ra |
 | Lượt chạy | Một lần giao việc cho SlideFiller, từ lúc bấm **Chạy** tới khi xong |
 
 ## Bắt đầu từ đâu {#first-steps}
