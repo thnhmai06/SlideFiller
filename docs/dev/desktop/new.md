@@ -1,4 +1,6 @@
-# The New tab
+---
+title: The New tab
+---
 
 The feature `src/features/create` holds the form of a run. Until **Run** is pressed, the form exists in the app only.
 

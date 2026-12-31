@@ -1,12 +1,14 @@
-# State and messages
+---
+title: State and messages
+---
 
 The app holds no truth of its own: what it shows of runs, settings and updates is a copy of what the daemon says.
 
 ## The mirror
 
 The mirror (`daemon/mirror.ts`) holds the runs, the settings and the update as the daemon tells them. It reads
-everything again after a lost connection and applies an event only when its revision is newer. Nothing guesses what the
-daemon will do.
+everything again after a lost connection. Of the events that come during that read, it applies those with a newer revision
+than the answer. Nothing guesses what the daemon will do.
 
 ## Large runs
 

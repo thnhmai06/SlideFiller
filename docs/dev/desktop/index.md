@@ -1,4 +1,6 @@
-# The desktop app
+---
+title: The desktop app
+---
 
 `clients/desktop` is a Tauri 2 app. Its Rust side only does what a web page cannot: it carries the messages of the pipe as
 opaque text, starts the daemon and the slide renderers, opens files and dialogs, and draws the tray, the taskbar and the
@@ -32,12 +34,12 @@ flowchart LR
 
 | Page | What it explains |
 |---|---|
-| [State](state.md) | The copy of the daemon's state, and how it stays fast with large runs |
-| [New](new.md) | The form of a run |
-| [Slide previews](previews.md) | Who draws the slides, and when |
-| [Progress and Results](runs.md) | The tree of a run |
-| [Texts and look](texts-and-look.md) | Languages, theme, motion |
-| [Window, quitting and stored data](window.md) | How the app ends, and what it keeps |
+| [State](/desktop/state) | The copy of the daemon's state, and how it stays fast with large runs |
+| [New](/desktop/new) | The form of a run |
+| [Slide previews](/desktop/previews) | Who draws the slides, and when |
+| [Progress and Results](/desktop/runs) | The tree of a run |
+| [Texts and look](/desktop/texts-and-look) | Languages, theme, motion |
+| [Window, quitting and stored data](/desktop/window) | How the app ends, and what it keeps |
 
 ## The Rust side
 

@@ -1,4 +1,6 @@
-# Packages and updates
+---
+title: Packages and updates
+---
 
 What people download, where its data lies, and how a new version takes the place of the old one.
 

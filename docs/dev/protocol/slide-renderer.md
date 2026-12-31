@@ -1,4 +1,6 @@
-# The slide renderer
+---
+title: The slide renderer
+---
 
 The pictures of the slides are not made by the daemon. A client starts `SlideFiller.Daemon render --file <path.pptx>`,
 one process for each file, and talks to it over stdin and stdout: UTF-8 without BOM, one JSON object a line. Its logs go

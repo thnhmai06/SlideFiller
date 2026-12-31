@@ -1,6 +1,8 @@
-# Requests that read documents
+---
+title: Requests that read documents
+---
 
-`WorkbookFile` and `RowFilter` are described in [Requests that make presentations](generation.md).
+`WorkbookFile` and `RowFilter` are described in [Requests that make presentations](/protocol/requests/generation).
 
 ```ts
 document.workbook.summarize      WorkbookFile

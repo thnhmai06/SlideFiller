@@ -1,4 +1,6 @@
-# Modules and dependencies
+---
+title: Modules and dependencies
+---
 
 How the code of the daemon is divided, and which part may use which.
 
@@ -42,16 +44,16 @@ holds what every ring needs: names, hashes, geometry, `Problem` and `Result`.
 
 | Module | What it is about | Libraries in Infrastructure | Page |
 |---|---|---|---|
-| Workflows | Runs, jobs, the queue | EF Core with SQLite | [Workflows](../daemon/workflows/README.md) |
-| Generation | Making presentations | `Microsoft.Extensions.Http` | [Slide generation](../daemon/generation/README.md) |
-| Documents | Workbooks and presentations | Open XML SDK, ExcelDataReader, ExcelNumberFormat, Stubble | [Documents](../daemon/documents/README.md) |
-| Images | Reading, cropping, finding faces | NetVips, OpenCvSharp, Magick.NET | [Images](../daemon/images.md) |
-| Cloud | Downloads and links for sharing | none | [Downloads and the network](../daemon/generation/network.md) |
-| Settings | The settings of the daemon | none | [Settings and updates](../daemon/settings-and-updates.md) |
-| Updates | New versions | Velopack | [Settings and updates](../daemon/settings-and-updates.md) |
-| Logging | The log of a run | Serilog | [Logs](../daemon/logs.md) |
-| Storage | Files, and where the data folder is | `Microsoft.Data.Sqlite` | [Processes, start and stop](runtime.md#the-data-folder) |
-| Renderer | Pictures of slides | Syncfusion, SkiaSharp | [The slide renderer](../daemon/renderer.md) |
+| Workflows | Runs, jobs, the queue | EF Core with SQLite | [Workflows](/daemon/workflows) |
+| Generation | Making presentations | `Microsoft.Extensions.Http` | [Slide generation](/daemon/generation) |
+| Documents | Workbooks and presentations | Open XML SDK, ExcelDataReader, ExcelNumberFormat, Stubble | [Documents](/daemon/documents) |
+| Images | Reading, cropping, finding faces | NetVips, OpenCvSharp, Magick.NET | [Images](/daemon/images) |
+| Cloud | Downloads and links for sharing | none | [Downloads and the network](/daemon/generation/network) |
+| Settings | The settings of the daemon | none | [Settings and updates](/daemon/settings-and-updates) |
+| Updates | New versions | Velopack | [Settings and updates](/daemon/settings-and-updates) |
+| Logging | The log of a run | Serilog | [Logs](/daemon/logs) |
+| Storage | Files, and where the data folder is | `Microsoft.Data.Sqlite` | [Processes, start and stop](/architecture/runtime#the-data-folder) |
+| Renderer | Pictures of slides | Syncfusion, SkiaSharp | [The slide renderer](/daemon/renderer) |
 
 Logging and Storage have no Domain project, and Renderer has none either: they are about running, not about the business.
 
@@ -84,7 +86,7 @@ use each other, except for the helpers `Infrastructure.Persistence` and `Infrast
 `SlideFiller.Architecture.Tests` reads the project files and the built assemblies, and fails when a reference points the
 wrong way, when a workflow project knows documents, images or generation, when a project other than the renderer's uses
 Syncfusion or SkiaSharp, and when the Domain holds a task or a lock. The whole list is in
-[AGENTS.md](../../../AGENTS.md#dependency-rules-enforced-by-slidefillerarchitecturetests).
+[AGENTS.md](https://github.com/thnhmai06/SlideFiller/blob/main/AGENTS.md#dependency-rules-enforced-by-slidefillerarchitecturetests).
 
 Every `ProjectReference` carries `PrivateAssets="all"`, so packages do not flow to whoever references a project. Each project
 names the packages it uses, and a test project does so too.

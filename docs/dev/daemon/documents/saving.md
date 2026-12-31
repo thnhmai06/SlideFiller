@@ -1,4 +1,6 @@
-# Saving a presentation
+---
+title: Saving a presentation
+---
 
 How finished slides wait, and how a save adds them to the file without reading or rewriting the slides already there.
 

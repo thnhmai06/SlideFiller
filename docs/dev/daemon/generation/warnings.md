@@ -1,7 +1,9 @@
-# Log lines and warnings
+---
+title: Log lines and warnings
+---
 
-What a run tells of its slides. The form of a line is in [Logs](../logs.md), and every kind of line in
-[Log files](../../protocol/log-files.md).
+What a run tells of its slides. The form of a line is in [Logs](/daemon/logs), and every kind of line in
+[Log files](/protocol/log-files).
 
 ## What a warning means
 

@@ -1,4 +1,6 @@
-# Slide generation
+---
+title: Slide generation
+---
 
 `Application.Generation` makes the presentations of a run. It is the only module that knows the workflow module and the
 documents, the images and the network at the same time.
@@ -14,16 +16,16 @@ flowchart TB
 
 | Page | What it explains |
 |---|---|
-| [The check before a run](check.md) | What `generation.check` finds, and how presentations are named |
-| [Where a job goes on](resume.md) | How a job continues after a pause, a failure or a crash |
-| [Making the slides](slides.md) | The loop over the rows, the working folder, memory, when it saves |
-| [Texts](texts.md) | Which column fills a placeholder, and when a blank is a warning |
-| [Pictures](pictures.md) | Which picture a shape gets, and what is prepared ahead |
-| [Downloads and the network](network.md) | The cache, cloud links, a lost network, the speed limit |
-| [Log lines and warnings](warnings.md) | What a warning means, and who writes which line |
+| [The check before a run](/daemon/generation/check) | What `generation.check` finds, and how presentations are named |
+| [Where a job goes on](/daemon/generation/resume) | How a job continues after a pause, a failure or a crash |
+| [Making the slides](/daemon/generation/slides) | The loop over the rows, the working folder, memory, when it saves |
+| [Texts](/daemon/generation/texts) | Which column fills a placeholder, and when a blank is a warning |
+| [Pictures](/daemon/generation/pictures) | Which picture a shape gets, and what is prepared ahead |
+| [Downloads and the network](/daemon/generation/network) | The cache, cloud links, a lost network, the speed limit |
+| [Log lines and warnings](/daemon/generation/warnings) | What a warning means, and who writes which line |
 
-How a presentation is written is in [Saving a presentation](../documents/saving.md), and how a picture is cut in
-[Images](../images.md).
+How a presentation is written is in [Saving a presentation](/daemon/documents/saving), and how a picture is cut in
+[Images](/daemon/images).
 
 ## The recipe
 

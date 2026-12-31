@@ -1,4 +1,6 @@
-# Requests about updates
+---
+title: Requests about updates
+---
 
 ```ts
 type UpdateState = {

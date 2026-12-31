@@ -1,4 +1,6 @@
-# Images
+---
+title: Images
+---
 
 `SlideFiller.Infrastructure.Images` uses **NetVips** (the Domain's abstract `Image`, implemented by `VipsImage`), loaded via
 `IImageLoader.Open(path)`. The crop pipeline is fully in-memory and the result goes straight into

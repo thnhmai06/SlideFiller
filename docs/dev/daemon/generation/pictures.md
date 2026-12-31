@@ -1,7 +1,9 @@
-# Pictures
+---
+title: Pictures
+---
 
-How the picture of a shape is found and got ready. How it is cut is in [Images](../images.md), and how it is downloaded in
-[Downloads and the network](network.md).
+How the picture of a shape is found and got ready. How it is cut is in [Images](/daemon/images), and how it is downloaded in
+[Downloads and the network](/daemon/generation/network).
 
 ## Which picture wins
 

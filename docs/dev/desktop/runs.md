@@ -1,4 +1,6 @@
-# Progress and Results
+---
+title: Progress and Results
+---
 
 Both tabs are the feature `src/features/runs`: the same tree with other commands and another order.
 

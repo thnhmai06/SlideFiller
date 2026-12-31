@@ -1,0 +1,148 @@
+{
+  "$schema": "https://context7.com/schema/docs7.json",
+  "theme": "mint",
+  "name": "SlideFiller for developers",
+  "description": "How SlideFiller works, for people who change it, write a client for its daemon or release it.",
+  "colors": {
+    "primary": "#0F6FD1",
+    "light": "#4AA6FF",
+    "dark": "#0F6FD1"
+  },
+  "logo": {
+    "light": "https://thnhmai06.github.io/SlideFiller/home/img/logo.svg",
+    "dark": "https://thnhmai06.github.io/SlideFiller/home/img/logo.svg",
+    "href": "/"
+  },
+  "favicon": "https://thnhmai06.github.io/SlideFiller/home/img/logo.svg",
+  "navbar": {
+    "links": [
+      {
+        "label": "Documentation for users",
+        "href": "https://thnhmai06.github.io/SlideFiller/docs/"
+      }
+    ],
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/thnhmai06/SlideFiller"
+    }
+  },
+  "filterSidebar": true,
+  "navigation": {
+    "groups": [
+      {
+        "group": "Start",
+        "pages": [
+          "index",
+          "getting-started/build-and-run",
+          "getting-started/test-and-debug"
+        ]
+      },
+      {
+        "group": "Architecture",
+        "pages": [
+          "architecture/index",
+          "architecture/modules",
+          "architecture/runtime",
+          "architecture/problems",
+          "architecture/trust-boundaries",
+          "architecture/decisions"
+        ]
+      },
+      {
+        "group": "The daemon",
+        "pages": [
+          {
+            "group": "Workflows",
+            "pages": [
+              "daemon/workflows/index",
+              "daemon/workflows/queue",
+              "daemon/workflows/statuses"
+            ]
+          },
+          {
+            "group": "Slide generation",
+            "pages": [
+              "daemon/generation/index",
+              "daemon/generation/check",
+              "daemon/generation/resume",
+              "daemon/generation/slides",
+              "daemon/generation/texts",
+              "daemon/generation/pictures",
+              "daemon/generation/network",
+              "daemon/generation/warnings"
+            ]
+          },
+          {
+            "group": "Documents",
+            "pages": [
+              "daemon/documents/index",
+              "daemon/documents/templates",
+              "daemon/documents/saving"
+            ]
+          },
+          "daemon/images",
+          "daemon/server",
+          "daemon/renderer",
+          "daemon/settings-and-updates",
+          "daemon/database",
+          "daemon/logs"
+        ]
+      },
+      {
+        "group": "The protocol",
+        "pages": [
+          "protocol/index",
+          "protocol/write-a-client",
+          "protocol/connection",
+          "protocol/types",
+          {
+            "group": "Requests",
+            "pages": [
+              "protocol/requests/runs",
+              "protocol/requests/generation",
+              "protocol/requests/documents",
+              "protocol/requests/settings",
+              "protocol/requests/updates",
+              "protocol/requests/daemon"
+            ]
+          },
+          "protocol/events",
+          "protocol/problems",
+          "protocol/log-files",
+          "protocol/slide-renderer"
+        ]
+      },
+      {
+        "group": "The desktop app",
+        "pages": [
+          "desktop/index",
+          "desktop/state",
+          "desktop/new",
+          "desktop/previews",
+          "desktop/runs",
+          "desktop/texts-and-look",
+          "desktop/window"
+        ]
+      },
+      {
+        "group": "Delivery",
+        "pages": [
+          "delivery/ci",
+          "delivery/packages",
+          "delivery/releasing",
+          "delivery/website"
+        ]
+      },
+      {
+        "group": "Contributing",
+        "pages": [
+          "contributing/pull-requests",
+          "contributing/common-changes",
+          "contributing/conventions",
+          "contributing/writing-documentation",
+          "known-gaps"
+        ]
+      }
+    ]
+  }
+}

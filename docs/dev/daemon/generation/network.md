@@ -1,4 +1,6 @@
-# Downloads and the network
+---
+title: Downloads and the network
+---
 
 How a link becomes a file, and what happens when none answers.
 

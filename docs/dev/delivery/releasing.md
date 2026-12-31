@@ -1,4 +1,6 @@
-# Releasing a version
+---
+title: Releasing a version
+---
 
 ## The changelog
 
