@@ -1,6 +1,6 @@
 ---
-title: Cài đặt
-sidebar_position: 6
+title: Thiết lập
+sidebar_position: 5
 ---
 
 Mở **Cài đặt** bằng nút bánh răng ở góc trên bên phải, hoặc nhấn <kbd>Ctrl</kbd>+<kbd>,</kbd>. Các giá trị ban đầu hợp với phần lớn mọi người, nên bạn chỉ cần đổi khi có lý do.
@@ -24,7 +24,7 @@ Mục trong **Giao diện** có hiệu lực ngay, không cần **Lưu**. Các n
 |---|---|---|
 | **Ngôn ngữ** | English | Tiếng Anh hoặc tiếng Việt |
 | **Màu giao diện** | Hệ thống | **Sáng**, **Tối**, hoặc **Hệ thống** để theo máy của bạn |
-| **Đóng xuống khay** (macOS: **Đóng xuống Dock**) | Tắt | Khi bật, đóng cửa sổ thì ứng dụng [vẫn chạy](interface.md#closing) |
+| **Đóng xuống khay** (macOS: **Đóng xuống Dock**) | Tắt | Khi bật, đóng cửa sổ thì ứng dụng [vẫn chạy](../interface.md#closing) |
 | **Tắt chuyển động** | Tắt | Khi bật, mọi thứ thay đổi tức thì. Chỉ màn hình mở đầu và logo còn chuyển động |
 
 Trên một số máy Linux không có khay hệ thống, mục **Đóng xuống khay** không bật được.
@@ -64,7 +64,7 @@ Bật **Sử dụng Proxy** để hiện các ô:
 | **Tên đăng nhập**, **Mật khẩu** | Chỉ khi proxy yêu cầu |
 | **Tên miền** | Tên miền Windows, nếu nơi bạn làm việc dùng |
 
-Proxy dùng cho cả việc tải ảnh và cập nhật ứng dụng. Mật khẩu được lưu ở dạng đọc được trong [thư mục dữ liệu](install.md#data).
+Proxy dùng cho cả việc tải ảnh và cập nhật ứng dụng. Mật khẩu được lưu ở dạng đọc được trong [thư mục dữ liệu](../install.md#data).
 
 ## Hiệu năng {#performance}
 
@@ -77,11 +77,11 @@ Khi bạn giảm trong lúc đang chạy, những trang tính phải nhường c
 
 ## Xem trước {#preview}
 
-Nhóm này chỉ ảnh hưởng tới hình slide hiện trong ứng dụng, không ảnh hưởng tới presentation được tạo.
+Nhóm này chỉ ảnh hưởng tới hình slide hiện trong ứng dụng, không ảnh hưởng tới file trình chiếu được tạo.
 
 ### Font thay thế {#fallback-font}
 
-Font dùng để vẽ hình khi máy bạn không có font của mẫu. Ban đầu là Arial. Presentation được tạo vẫn giữ font của mẫu.
+Font dùng để vẽ hình khi máy bạn không có font của mẫu. Ban đầu là Arial. File trình chiếu được tạo vẫn giữ font của mẫu.
 
 ### Số slide vẽ đồng thời {#slides-drawn-at-once}
 
@@ -92,7 +92,7 @@ Số slide của một file được vẽ cùng lúc. Ban đầu là 2. Nhiều 
 Nhóm này dùng khi có trục trặc.
 
 - **Thư mục** cho biết SlideFiller lưu cài đặt, lượt chạy và nhật ký ở đâu. Bấm vào đường dẫn để sao chép, hoặc bấm **Mở thư mục**.
-- **Xuất log** lưu nhật ký của ứng dụng và của mọi lượt chạy vào một file `.zip`. Hãy đính kèm file này khi [báo lỗi](faq.md#bug-reports).
+- **Xuất log** lưu nhật ký của ứng dụng và của mọi lượt chạy vào một file `.zip`. Hãy đính kèm file này khi [báo lỗi](../faq.md#bug-reports).
 - **Log** là nhật ký của chính ứng dụng, tự thêm dòng mới khi bạn đang xem. Bấm vào số cảnh báo hoặc số lỗi để tới từng chỗ.
 
 :::caution[Xem lại trước khi gửi]

@@ -1,6 +1,6 @@
 ---
 title: Settings
-sidebar_position: 6
+sidebar_position: 5
 ---
 
 Open **Settings** with the gear button in the upper-right corner, or press <kbd>Ctrl</kbd>+<kbd>,</kbd>. The default values suit most people, so change them only when you have a reason.
@@ -24,7 +24,7 @@ Settings under **Appearance** take effect right away, without **Save**. For the 
 |---|---|---|
 | **Language** | English | English or Vietnamese |
 | **Theme** | System | **Light**, **Dark**, or **System** to follow your computer |
-| **Close to tray** (macOS: **Close to Dock**) | Off | When on, the app [keeps running](interface.md#closing) after you close the window |
+| **Close to tray** (macOS: **Close to Dock**) | Off | When on, the app [keeps running](../interface.md#closing) after you close the window |
 | **Turn off motion** | Off | When on, everything changes at once. Only the opening screen and the logo still move |
 
 On some Linux computers without a system tray, you can't turn on **Close to tray**.
@@ -64,7 +64,7 @@ Turn on **Use a proxy** to show the boxes:
 | **Username**, **Password** | Only if the proxy asks for them |
 | **Domain** | The Windows domain, if your workplace uses one |
 
-The proxy applies to picture downloads and app updates. The password is stored in readable form in the [data folder](install.md#data).
+The proxy applies to picture downloads and app updates. The password is stored in readable form in the [data folder](../install.md#data).
 
 ## Performance {#performance}
 
@@ -92,7 +92,7 @@ How many slides of one file are drawn at the same time. The default is 2. A high
 Use this group when something goes wrong.
 
 - **Folders** shows where SlideFiller keeps settings, runs, and logs. Click the path to copy it, or click **Open folder**.
-- **Export logs** saves the logs of the app and of every run in one `.zip` file. Attach this file when you [report a bug](faq.md#bug-reports).
+- **Export logs** saves the logs of the app and of every run in one `.zip` file. Attach this file when you [report a bug](../faq.md#bug-reports).
 - **Log** is the log of the app itself. New lines appear while you watch. Click the number of warnings or errors to go to each one.
 
 :::caution[Review before you send]

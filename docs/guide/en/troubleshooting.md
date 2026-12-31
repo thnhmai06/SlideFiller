@@ -139,7 +139,7 @@ The link leads to a web page instead of the picture itself, or the cell holds on
 
 ### The picture is too large {#picture-toolarge}
 
-The file is larger than **Maximum picture size (MB)** in the [settings](settings.md#downloads). Raise the limit or use a smaller file.
+The file is larger than **Maximum picture size (MB)** in the [settings](features/settings.md#downloads). Raise the limit or use a smaller file.
 
 ### Not a full path {#picture-pathnotfull}
 
@@ -221,7 +221,7 @@ A number in the settings is too small or too large. The box says which, and give
 
 ### Cannot check for updates {#update-checkfailed}
 
-GitHub can't be reached. Check your network connection and the [proxy](settings.md#proxy).
+GitHub can't be reached. Check your network connection and the [proxy](features/settings.md#proxy).
 
 ### Cannot download the update {#update-downloadfailed}
 

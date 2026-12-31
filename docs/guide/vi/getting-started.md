@@ -3,7 +3,7 @@ title: Bắt đầu
 sidebar_position: 3
 ---
 
-Trong bài này, bạn tạo thẻ nhân sự cho bảy người thuộc hai nhóm. Kết quả là hai presentation, mỗi nhóm một file. Bài này mất khoảng mười phút.
+Trong bài này, bạn tạo thẻ nhân sự cho bảy người thuộc hai nhóm. Kết quả là hai file trình chiếu, mỗi nhóm một file. Bài này mất khoảng mười phút.
 
 Nếu chưa có ứng dụng, hãy [cài ứng dụng](install.md) trước.
 
@@ -26,7 +26,7 @@ Mở SlideFiller. Bạn đang ở thẻ **Tạo mới**.
 
 Bấm **Thêm file mẫu** và chọn `TheNhanSu.pptx`, hoặc kéo file vào cửa sổ. Tên file được lấy làm tên lượt chạy; bạn có thể gõ tên khác.
 
-Ở **Vị trí lưu**, bấm **Chọn…** và chọn nơi lưu các presentation.
+Ở **Vị trí lưu**, bấm **Chọn…** và chọn nơi lưu các file trình chiếu.
 
 Slide mẫu giờ hiện năm bước. Bước 1, **Mẫu**, đã chọn sẵn slide duy nhất của file nên bạn không cần làm gì ở đó.
 
@@ -34,7 +34,7 @@ Slide mẫu giờ hiện năm bước. Bước 1, **Mẫu**, đã chọn sẵn s
 
 ## 3. Thêm file dữ liệu {#3-workbook}
 
-Mở bước 2, **Dữ liệu**, bấm **Thêm file dữ liệu** và chọn `NhanSu.xlsx`. Cả hai trang tính đã được chọn sẵn. Mỗi trang tính sẽ thành một presentation.
+Mở bước 2, **Dữ liệu**, bấm **Thêm file dữ liệu** và chọn `NhanSu.xlsx`. Cả hai trang tính đã được chọn sẵn. Mỗi trang tính sẽ thành một file trình chiếu.
 
 ![Bước 2 với file dữ liệu và hai trang tính của nó](/img/vi/step-2.png)
 
@@ -52,7 +52,7 @@ Mở bước 4, **Thay thế Hình ảnh**. Bấm vào ảnh tròn trên slide, 
 
 Bước 5, **Kết quả**, liệt kê những file bạn sắp có: `Thiết kế.pptx` với 4 slide và `Hỗ trợ.pptx` với 3 slide.
 
-![Bước 5 với hai presentation](/img/vi/step-5.png)
+![Bước 5 với hai file trình chiếu](/img/vi/step-5.png)
 
 Bấm **Chạy**. Ứng dụng chuyển sang **Tiến độ** để bạn theo dõi các slide đang được tạo.
 
@@ -69,8 +69,8 @@ TheNhanSu/
 
 ## Bước tiếp theo {#next-steps}
 
-Mở một presentation và so với file dữ liệu: mỗi hàng là một slide. Sau đó thử với file của bạn:
+Mở một file trình chiếu và so với file dữ liệu: mỗi hàng là một slide. Sau đó thử với file của bạn:
 
 - [File dữ liệu](features/prepare/data-file.md) nói rõ bảng dữ liệu cần trình bày thế nào.
 - [File mẫu](features/prepare/template.md) chỉ cách biến một slide có sẵn thành mẫu.
-- [Tính năng](features/index.md) mô tả từng phần của ứng dụng.
+- [Chức năng](features/index.md) mô tả từng phần của ứng dụng.

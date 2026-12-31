@@ -17,11 +17,11 @@ Một lượt chạy vài chục nghìn slide vẫn làm được. PowerPoint th
 
 ## Một hàng có tạo được nhiều slide không? {#can-one-row-make-several-slides}
 
-Trong cùng một presentation thì không: mỗi hàng là một slide.
+Trong cùng một file trình chiếu thì không: mỗi hàng là một slide.
 
-Nếu mỗi người cần hai slide khác nhau, hãy thêm hai slide mẫu vào lượt chạy và dùng cùng một file dữ liệu. Bạn nhận được hai presentation. Dùng [**Chép sang…**](features/new/template-slides.md#copy) để khỏi thiết lập hai lần.
+Nếu mỗi người cần hai slide khác nhau, hãy thêm hai slide mẫu vào lượt chạy và dùng cùng một file dữ liệu. Bạn nhận được hai file trình chiếu. Dùng [**Chép sang…**](features/new/template-slides.md#copy) để khỏi thiết lập hai lần.
 
-## Có gộp nhiều trang tính vào một presentation được không? {#can-several-worksheets-go-into-one-presentation}
+## Có gộp nhiều trang tính vào một file trình chiếu được không? {#can-several-worksheets-go-into-one-presentation}
 
 Không. Hãy gom các hàng vào một trang tính trước khi chạy, hoặc gộp các file trong PowerPoint sau khi chạy.
 
@@ -31,7 +31,7 @@ Thường là do dấu ngoặc không khớp, hoặc chỗ điền nằm trong g
 
 ## Vì sao hình xem trước khác với PowerPoint? {#why-does-a-preview-look-different-from-powerpoint}
 
-SlideFiller tự vẽ hình, không dùng PowerPoint. Font mà máy bạn không có được thay bằng [font khác](settings.md#fallback-font), và một số thứ như SmartArt có thể không hiện. Presentation được tạo không bị ảnh hưởng.
+SlideFiller tự vẽ hình, không dùng PowerPoint. Font mà máy bạn không có được thay bằng [font khác](features/settings.md#fallback-font), và một số thứ như SmartArt có thể không hiện. File trình chiếu được tạo không bị ảnh hưởng.
 
 ## Vì sao ảnh bị cắt sai chỗ? {#why-was-the-wrong-part-of-a-photo-cut-off}
 
@@ -47,7 +47,7 @@ Trong một thư mục bên cạnh ứng dụng. Xem [Nơi lưu dữ liệu](ins
 
 ## Cách báo lỗi {#bug-reports}
 
-1. Mở **Cài đặt > Chẩn đoán** và bấm [**Xuất log**](settings.md#diagnostics).
+1. Mở **Cài đặt > Chẩn đoán** và bấm [**Xuất log**](features/settings.md#diagnostics).
 2. Mở **Giới thiệu** và bấm **Báo lỗi**. Bạn cần có tài khoản GitHub.
 3. Viết bạn đã làm gì, mong đợi điều gì, và điều gì đã xảy ra.
 4. Đính kèm file log. Nếu được, đính kèm thêm một file mẫu và file dữ liệu nhỏ gây ra lỗi.

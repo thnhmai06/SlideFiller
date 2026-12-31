@@ -1,6 +1,6 @@
 ---
 title: About
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 The **About** window shows which version you're using, helps you update, and links to the project's pages. Open it with the i button in the upper-right corner. The button has a dot when there's an update.
@@ -58,7 +58,7 @@ You can't change the channel while an update is downloading or while the app is 
 
 ### When an update fails {#update-problems}
 
-Updates come from GitHub. Check your network connection and the [proxy](../settings.md#proxy). If it still doesn't work, [download the latest package](../install.md#download) and replace the old one. The data folder is separate, so your settings and runs stay. On Windows, keep the `Data` folder.
+Updates come from GitHub. Check your network connection and the [proxy](settings.md#proxy). If it still doesn't work, [download the latest package](../install.md#download) and replace the old one. The data folder is separate, so your settings and runs stay. On Windows, keep the `Data` folder.
 
 ## SlideGenerator users {#slidegenerator-users}
 

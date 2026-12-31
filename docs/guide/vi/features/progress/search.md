@@ -7,7 +7,7 @@ Khi có nhiều lượt chạy, ô tìm kiếm và bộ lọc giúp bạn chỉ 
 
 ## Tìm kiếm {#search}
 
-Gõ vào **Tìm lượt chạy, slide mẫu, file dữ liệu, trang tính…**. Ứng dụng tìm theo tên lượt chạy, tên file mẫu, tên file dữ liệu, tên trang tính và tên presentation.
+Gõ vào **Tìm lượt chạy, slide mẫu, file dữ liệu, trang tính…**. Ứng dụng tìm theo tên lượt chạy, tên file mẫu, tên file dữ liệu, tên trang tính và tên file trình chiếu.
 
 - Không cần gõ dấu, và không cần gõ đủ chữ.
 - Nếu tên lượt chạy khớp, cả lượt chạy hiện ra. Nếu không, chỉ những trang tính khớp hiện ra.

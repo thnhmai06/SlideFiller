@@ -1,6 +1,6 @@
 ---
 title: Giới thiệu
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 Cửa sổ **Giới thiệu** cho biết bạn đang dùng phiên bản nào, giúp bạn cập nhật, và dẫn tới các trang của dự án. Mở bằng nút hình chữ i ở góc trên bên phải. Nút này có một chấm khi có bản cập nhật.
@@ -58,8 +58,8 @@ Bạn không đổi được kênh khi đang tải bản cập nhật hoặc khi
 
 ### Khi không cập nhật được {#update-problems}
 
-Bản cập nhật được lấy từ GitHub. Hãy kiểm tra mạng và [proxy](../settings.md#proxy). Nếu vẫn không được, [tải gói mới nhất](../install.md#download) và thay cho bản cũ. Thư mục dữ liệu nằm riêng nên cài đặt và lượt chạy vẫn còn; trên Windows, hãy giữ lại thư mục `Data`.
+Bản cập nhật được lấy từ GitHub. Hãy kiểm tra mạng và [proxy](settings.md#proxy). Nếu vẫn không được, [tải gói mới nhất](../install.md#download) và thay cho bản cũ. Thư mục dữ liệu nằm riêng nên cài đặt và lượt chạy vẫn còn; trên Windows, hãy giữ lại thư mục `Data`.
 
 ## Người dùng SlideGenerator {#slidegenerator-users}
 
-SlideFiller 2 là tên mới của SlideGenerator. Lượt chạy và cài đặt của phiên bản 1 không chuyển sang được. Các presentation đã tạo là file bình thường nên vẫn dùng được.
+SlideFiller 2 là tên mới của SlideGenerator. Lượt chạy và cài đặt của phiên bản 1 không chuyển sang được. Các file trình chiếu đã tạo là file bình thường nên vẫn dùng được.

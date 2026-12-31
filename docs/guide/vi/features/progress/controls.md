@@ -25,7 +25,7 @@ Muốn bỏ hẳn một lượt chạy, hãy dừng nó, rồi [xóa trong Kết
 
 ## Thứ tự ưu tiên {#order-and-priority}
 
-Danh sách là một hàng đợi: dòng ở trên được làm trước. Ban đầu, năm trang tính được làm cùng lúc. Bạn đổi được số này trong [Cài đặt](../../settings.md#performance).
+Danh sách là một hàng đợi: dòng ở trên được làm trước. Ban đầu, năm trang tính được làm cùng lúc. Bạn đổi được số này trong [Cài đặt](../settings.md#performance).
 
 | Muốn | Làm |
 |---|---|
@@ -62,8 +62,8 @@ Dòng đã đánh dấu rồi bị ẩn đi vì tìm kiếm vẫn được chọ
 Khi tạm dừng, bạn mở và sửa được các file của lượt chạy. Khi tiếp tục:
 
 - Nội dung mới của file dữ liệu được dùng từ slide kế tiếp. Slide đã tạo không đổi.
-- Những gì bạn sửa trong presentation vẫn còn.
-- Nếu bạn đã xóa presentation, nó được làm lại từ slide đầu tiên.
+- Những gì bạn sửa trong file trình chiếu vẫn còn.
+- Nếu bạn đã xóa file trình chiếu, nó được làm lại từ slide đầu tiên.
 - Nếu bạn đã sửa file mẫu, trang tính có thể báo [lỗi](../../troubleshooting.md#template-changed). Hãy khôi phục file cũ, hoặc tạo lượt chạy mới.
 
 :::caution[Đừng thêm hay xóa hàng phía trên chỗ đang làm]

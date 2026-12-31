@@ -17,7 +17,7 @@ This page covers what you find everywhere in the app: the top bar, closing the w
 | 4 | Theme button | Switch between **Light**, **Dark**, and **System**. **System** follows your computer's setting |
 | 5 | Documentation button | Open this documentation in your browser |
 | 6 | About button | Open [About](features/about.md). A dot shows when there's an update |
-| 7 | Settings button | Open [Settings](settings.md) |
+| 7 | Settings button | Open [Settings](features/settings.md) |
 
 ## When you open the app {#opening}
 
@@ -31,7 +31,7 @@ If you see *SlideFiller cannot save in its current location*, see [this section]
 
 By default, closing the window quits the app. The run in progress is paused, and the finished slides are saved. The next time you open the app, click **Resume** in **Progress**.
 
-To keep a run going after you close the window, turn on **Close to tray** in [Settings](settings.md#appearance). On macOS, the setting is **Close to Dock**.
+To keep a run going after you close the window, turn on **Close to tray** in [Settings](features/settings.md#appearance). On macOS, the setting is **Close to Dock**.
 
 | To | Windows, Linux | macOS |
 |---|---|---|

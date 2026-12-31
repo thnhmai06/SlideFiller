@@ -3,7 +3,7 @@ title: 2. Dữ liệu
 sidebar_position: 2
 ---
 
-Ở bước 2, **Dữ liệu**, bạn thêm file dữ liệu, rồi chọn trang tính nào và hàng nào sẽ thành slide. Mỗi trang tính được chọn tạo ra một presentation, mỗi hàng tạo ra một slide.
+Ở bước 2, **Dữ liệu**, bạn thêm file dữ liệu, rồi chọn trang tính nào và hàng nào sẽ thành slide. Mỗi trang tính được chọn tạo ra một file trình chiếu, mỗi hàng tạo ra một slide.
 
 Cách trình bày file dữ liệu nằm ở trang [Chuẩn bị file dữ liệu](../../prepare/data-file.md).
 

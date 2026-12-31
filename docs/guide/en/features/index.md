@@ -11,6 +11,7 @@ This section describes everything SlideFiller does, in the order you see it in t
 | [New](new/index.md) | Set up and start a run |
 | [Progress](progress/index.md) | Follow and control the runs in progress |
 | [Results](results.md) | Review and open what was made |
+| [Settings](settings.md) | Appearance, speed, network and diagnostics |
 | [About](about.md) | Version, updates and links |
 
 If you're new to the app, follow [Getting started](../getting-started.md) first. It walks through the whole process with sample files.

@@ -3,7 +3,7 @@ title: Kết quả
 sidebar_position: 4
 ---
 
-Thẻ **Kết quả** giữ lại những lượt chạy đã kết thúc: đã xong, bị lỗi hoặc đã dừng. Ở đây bạn mở presentation, tìm hiểu vì sao có cảnh báo, chạy tiếp phần bị lỗi, và xóa những gì không cần nữa.
+Thẻ **Kết quả** giữ lại những lượt chạy đã kết thúc: đã xong, bị lỗi hoặc đã dừng. Ở đây bạn mở file trình chiếu, tìm hiểu vì sao có cảnh báo, chạy tiếp phần bị lỗi, và xóa những gì không cần nữa.
 
 ![Thẻ Kết quả](/img/vi/results.png)
 
@@ -22,14 +22,14 @@ Phần không có số chỉ hiện khi cần đến.
 
 Chấm trên tên thẻ **Kết quả** cho biết có lượt chạy vừa kết thúc mà bạn chưa mở.
 
-## Mở presentation {#opening-presentations}
+## Mở file trình chiếu {#opening-presentations}
 
 1. Mở lượt chạy, slide mẫu và file dữ liệu.
-2. Ở trang tính, bấm nút mở presentation.
+2. Ở trang tính, bấm nút mở file trình chiếu.
 
 Muốn xem tất cả file trong File Explorer hoặc Finder, bấm nút **Mở thư mục** trên dòng của lượt chạy.
 
-Nếu bạn đã chuyển hoặc xóa file, ứng dụng báo *Không thấy presentation …* khi bạn bấm. Lượt chạy vẫn nằm trong danh sách.
+Nếu bạn đã chuyển hoặc xóa file, ứng dụng báo *Không thấy file trình chiếu …* khi bạn bấm. Lượt chạy vẫn nằm trong danh sách.
 
 ## Chạy tiếp phần bị lỗi {#resume}
 
@@ -46,7 +46,7 @@ Bấm **Xóa** trên một dòng, hoặc **Xóa tất cả** ở phía trên. �
 
 | Bị xóa | Vẫn còn |
 |---|---|
-| Lượt chạy trong danh sách | Các presentation đã tạo |
+| Lượt chạy trong danh sách | Các file trình chiếu đã tạo |
 | Nhật ký của nó | File dữ liệu và file mẫu |
 | Mật khẩu file dữ liệu được lưu cùng nó | |
 

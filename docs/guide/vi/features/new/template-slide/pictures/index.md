@@ -39,7 +39,7 @@ Khi bạn đóng bước này, dòng tiêu đề cho biết bao nhiêu khung ả
 
 ## Chất lượng ảnh {#quality}
 
-SlideFiller chỉ cắt ảnh, không thu nhỏ và không làm giảm chất lượng. Vì vậy một presentation có nhiều ảnh lớn có thể rất nặng.
+SlideFiller chỉ cắt ảnh, không thu nhỏ và không làm giảm chất lượng. Vì vậy một file trình chiếu có nhiều ảnh lớn có thể rất nặng.
 
 Thông tin máy ảnh, thời gian và địa điểm chụp không được chép vào slide.
 

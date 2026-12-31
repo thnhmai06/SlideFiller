@@ -87,4 +87,4 @@ Một vài thứ nhỏ còn lại trong tài khoản của bạn. Để lại c�
 
 Nếu từng dùng bản 2.0.0-beta.1 trở về trước, thư mục `SlideFiller` ở trên còn chứa cài đặt và lượt chạy của bản đó.
 
-Các presentation đã tạo nằm ở vị trí lưu bạn chọn. Gỡ ứng dụng không ảnh hưởng tới chúng.
+Các file trình chiếu đã tạo nằm ở vị trí lưu bạn chọn. Gỡ ứng dụng không ảnh hưởng tới chúng.
