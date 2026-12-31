@@ -37,6 +37,8 @@ test("the last section ends before the links", () => {
   expect(releaseNotes(CHANGELOG, "1.0.0", "2026-01-01")).toBe("Date: 2026-01-01\n\n- Old.\n");
 });
 
-test("a changelog without either is refused", () => {
-  expect(() => releaseNotes("# Changelog\n", "2.0.0", "2027-01-05")).toThrow("CHANGELOG.md");
+test("a changelog with nothing to tell gives the date only", () => {
+  for (const changelog of ["# Changelog\n", "## [Unreleased]", "## [Unreleased]\n\n## [1.0.0]\n\n- Old.\n"]) {
+    expect(releaseNotes(changelog, "2.0.0", "2027-01-05")).toBe("Date: 2027-01-05\n");
+  }
 });

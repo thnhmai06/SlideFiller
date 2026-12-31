@@ -8,6 +8,9 @@ on:
         description: "The day of the release, yyyy-MM-dd"
         type: string
         required: true
+      version:
+        description: "The version to give the app and the daemon; without it they keep 0.0.1-dev"
+        type: string
   workflow_dispatch:
 
 permissions:
@@ -56,6 +59,13 @@ jobs:
         run: |
           rustup target add x86_64-apple-darwin
           arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+      - name: Give the app and the daemon the version of the release
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bun scripts/release.ts stamp "$VERSION"
+        shell: bash # the default of Windows reads variables another way
+        working-directory: clients/desktop
       - run: bun run pack ${{ matrix.options }}
         working-directory: clients/desktop
         env:
