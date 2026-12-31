@@ -7,7 +7,7 @@ import { RULES, WORDS, vietnamese } from "./src/words.js";
 /** Names, which read the same in both languages. */
 const SAME = ["Mai Thành", "© Mai Thành.", "Nguyễn Hoàng Văn", "Mai Trần", "Linh Phạm", "Nguyễn Hoàng Bảo Ngọc"];
 /** The deck of the download page holds these with their English beside them. */
-const PAIRED = ["Tạo mới", "Tiến độ", "Kết quả"];
+const PAIRED = ["Thay thế Văn bản", "Thay thế Hình ảnh", "Tiến độ"];
 const VIETNAMESE = /[À-ỹĐđ]/;
 const flat = (s: string) => s.trim().replace(/\s+/g, " ");
 const foreign = (texts: string[]) =>

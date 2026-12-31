@@ -60,15 +60,36 @@ The title of a page is its name in the sidebar, and the pages of **New**, **Prog
 tabs and steps of the app. They go through every part of the screen; what is the same in **Results** as in **Progress** is
 only linked. What a workbook or template has to look like is in **Preparation**. Prefer nouns to verbs in headings: "Removal", not "Remove the app".
 
-## Taking the pictures again
+## Taking the pictures and the film again
 
-Build the daemon, then run this in `clients/desktop`:
+The pictures and the film show the real app with a real daemon. Take them again when a change shows on them. Build the
+daemon, then run these in `clients/desktop`:
+
+| Command | What it makes |
+|---|---|
+| `bun run shots` | The pictures of the guide, in `docs/guide/static/img/`, and those of the README of the repository, in `assets/readme/` |
+| `bun run shots:home` | The film and the pictures of the home page, in `web/home/img/` |
+
+Both need the network, because the workbooks link to the photos on the published site. Without a Syncfusion key the
+previews of slides carry a watermark; see [CONTRIBUTING.md](../CONTRIBUTING.md#syncfusion-optional). `GUIDE_SAMPLES` names
+another folder with the sample files for `shots`.
+
+`shots:home` also needs `ffmpeg`. It films in real time, once for each language and theme, so leave the computer alone
+while it runs. Its files are in the folder `SlideFiller` of the temporary folder of the system. It stops when that folder is
+already there; after a run you broke off, delete it. To make only some of them, name them: `bun run shots:home -g "vi-dark film"`. The files in `shots/home/`:
+
+| File | What it does |
+|---|---|
+| `home.shots.ts` | The story: what is clicked, in which order, and when a picture is taken |
+| `people.ts` | The names, columns and worksheets of the story in each language |
+| `hand.ts` | Moves the mouse like a person and draws the pointer |
+| `camera.ts` | Films the window and hands the frames to `ffmpeg` |
+| `workbook.ts` | Writes the workbooks |
+
+`app-new-ready.webp` (Vietnamese) and `app-new-ready-en.webp` on the download page are the pictures `new-ready.png` of the
+guide in another format. Make them again after `shots`, from the root of the repository:
 
 ```bash
-bun run shots
+ffmpeg -y -i docs/guide/static/img/vi/new-ready.png -quality 86 web/home/img/app-new-ready.webp
+ffmpeg -y -i docs/guide/static/img/en/new-ready.png -quality 86 web/home/img/app-new-ready-en.webp
 ```
-
-It sets up and starts a real run in both languages and writes to `docs/guide/static/img/` and, for the README of the repository, to
-`assets/readme/`. It needs the network, because the sample
-workbooks link to the published site. `GUIDE_SAMPLES` names another folder with the sample files. Without a Syncfusion key
-the previews of slides carry a watermark; see [CONTRIBUTING.md](../CONTRIBUTING.md#syncfusion-optional).

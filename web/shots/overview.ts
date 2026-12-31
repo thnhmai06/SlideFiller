@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Page } from "../../clients/desktop/e2e/test";
 
-const LOGO = resolve(import.meta.dirname, "../../../assets/logo/app-icon.png");
+const LOGO = resolve(import.meta.dirname, "../../assets/logo/app-icon.png");
 
 export interface Overview {
   /** The labels above the workbook, the template and each slide. */

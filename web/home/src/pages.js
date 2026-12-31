@@ -6,11 +6,11 @@ export const PAGES = {
   home: {
     path: "/SlideFiller/",
     vi: [
-      "SlideFiller - Tự động tạo bài thuyết trình hàng loạt từ mẫu",
+      "SlideFiller - Chỉ cần thiết kế, còn lại SlideFiller lo",
       "Tự động tạo bài thuyết trình hàng loạt từ mẫu. Mỗi hàng trong bảng tính thành một slide.",
     ],
     en: [
-      "SlideFiller - Make presentations in bulk from a template",
+      "SlideFiller - Just design, SlideFiller does the rest",
       "Make presentations in bulk from a template. Every row of your spreadsheet becomes a slide.",
     ],
   },

@@ -10,7 +10,9 @@ const BASE = "/SlideFiller/";
 const HOME = `pathname://${BASE}`;
 
 // The site is built once for each language, and each reads its own folder.
-const LANGUAGE = process.env.DOCUSAURUS_CURRENT_LOCALE ?? "en";
+// `docusaurus start` without a language sets it to the text "undefined".
+const LANGUAGE = process.env.DOCUSAURUS_CURRENT_LOCALE === "vi" ? "vi" : "en";
+const PAGES = `../docs/guide/${LANGUAGE}`;
 
 export default {
   title: "SlideFiller",
@@ -56,7 +58,7 @@ export default {
       "classic",
       {
         docs: {
-          path: `../docs/guide/${LANGUAGE}`,
+          path: PAGES,
           routeBasePath: "/",
           sidebarPath: "./sidebars.ts",
           editUrl: ({ locale, docPath }) => `${REPOSITORY}/edit/main/docs/guide/${locale}/${docPath}`,
@@ -70,7 +72,13 @@ export default {
   themes: [
     [
       "@easyops-cn/docusaurus-search-local",
-      { hashed: true, language: ["en", "vi"], indexBlog: false, docsRouteBasePath: "/" } satisfies Partial<SearchOptions>,
+      {
+        hashed: true,
+        docsDir: PAGES,
+        language: ["en", "vi"],
+        indexBlog: false,
+        docsRouteBasePath: "/",
+      } satisfies Partial<SearchOptions>,
     ],
   ],
 

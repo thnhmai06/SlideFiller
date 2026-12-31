@@ -2,16 +2,16 @@
 
 export const WORDS = [
   [
-    "The New tab: the whole app window, with columns assigned to placeholders under Replace Text brought forward",
-    "Tab Tạo mới: cả cửa sổ ứng dụng, nổi bật phần gắn cột vào placeholder trong Thay thế Văn bản",
+    "The Replace Text step: the whole app window, with columns assigned to text placeholders brought forward",
+    "Bước Thay thế Văn bản: cả cửa sổ ứng dụng, nổi bật phần gắn cột vào placeholder",
+  ],
+  [
+    "The Replace Pictures step: the whole app window, with the template slide and its chosen picture shape brought forward",
+    "Bước Thay thế Hình ảnh: cả cửa sổ ứng dụng, nổi bật slide mẫu với shape hình ảnh đã chọn",
   ],
   [
     "The Progress tab: the whole app window, with the run and its progress bars brought forward",
     "Tab Tiến độ: cả cửa sổ ứng dụng, nổi bật lượt chạy với các thanh tiến độ",
-  ],
-  [
-    "The Results tab: the whole app window, with the finished run's worksheets brought forward",
-    "Tab Kết quả: cả cửa sổ ứng dụng, nổi bật lượt đã xong với các worksheet",
   ],
   ["Tabs of the app", "Các tab của ứng dụng"],
   [

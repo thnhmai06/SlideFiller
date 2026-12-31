@@ -336,12 +336,10 @@ h3 a .ic {
   width: 86%;
   aspect-ratio: 16/9;
   border-radius: 14px;
-  transition: transform 0.8s cubic-bezier(0.16, 0.84, 0.44, 1);
-}
-.ghost3 > i {
-  transition: none;
 }
 .tabcard {
+  /* The hover lift only: deck.js moves the transform frame by frame. */
+  transition: translate 0.8s cubic-bezier(0.16, 0.84, 0.44, 1);
   background: var(--bg);
   box-shadow: 0 26px 60px rgb(20 30 50/0.35);
 }
