@@ -10,6 +10,8 @@ on:
       - "daemon/**"
       - "clients/desktop/**"
       - "web/shots/**"
+      - "docs/dev/protocol/write-a-client.md" # tests of the daemon run its examples
+      - "docs/guide/samples/**" # with these files
       - ".github/workflows/ci.yml"
       - ".github/workflows/daemon.yml"
       - ".github/workflows/desktop.yml"
@@ -68,7 +70,7 @@ jobs:
 
           if [ -n "$base" ]; then
             changed() { ! git diff --quiet "$base" HEAD -- "$@"; }
-            changed daemon .github/workflows/{ci,daemon}.yml || daemon=false
+            changed daemon docs/dev/protocol/write-a-client.md docs/guide/samples .github/workflows/{ci,daemon}.yml || daemon=false
             # The scripts that take the pictures of the website use the test kit of the app and are type-checked with it.
             # The examples of the protocol belong to the daemon, and the app is tested with them too.
             changed clients/desktop web/shots daemon/tests/fixtures/protocol .github/workflows/{ci,desktop}.yml || desktop=false

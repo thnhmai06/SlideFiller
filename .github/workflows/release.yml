@@ -1,7 +1,7 @@
 name: "Release"
 
 # A person writes a release on GitHub, with the version as its title and its tag, and publishes it. That makes the
-# packages, adds them to the release and gives the changelog its section. See docs/dev/releases.md.
+# packages, adds them to the release and gives the changelog its section. See docs/dev/delivery/releasing.md.
 on:
   release:
     types: [ published ]

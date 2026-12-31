@@ -101,7 +101,7 @@ The packages are not signed, so your system asks before it opens one:
 
 ### 🛠️ Build it from source
 
-You need the .NET 11 SDK, a GitHub token for one package feed, Bun and Rust. [CONTRIBUTING.md](CONTRIBUTING.md#set-up) explains them.
+You need the .NET 11 SDK, a GitHub token for one package feed, Bun and Rust. [Build and run](docs/dev/getting-started/build-and-run.md) explains them.
 
 ```bash
 dotnet build daemon/src/SlideFiller.Daemon/SlideFiller.Daemon.csproj
@@ -112,7 +112,7 @@ bun run pack
 
 The package is then in `clients/desktop/release`.
 
-The app is a client of a headless daemon, and you can [write your own](docs/dev/writing-a-client.md). The [developer documentation](docs/dev/README.md) explains how both work.
+The app is a client of a headless daemon, and you can [write your own](docs/dev/protocol/write-a-client.md). The [developer documentation](https://deepwiki.com/thnhmai06/SlideFiller) explains how both work; its source is in [`docs/dev`](docs/dev/README.md).
 
 ## 💙 Support
 

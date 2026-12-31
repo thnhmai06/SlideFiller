@@ -1,8 +1,8 @@
 # Developer documentation
 
-SlideFiller is two programs. The **daemon** (.NET, in `daemon/`) owns the runs, the settings and the database and makes the
-presentations. The **desktop app** (Tauri and React, in `clients/desktop/`) is one client of it. They talk over a named
-pipe on the same computer.
+SlideFiller fills PowerPoint templates with the rows of Excel workbooks. It is two programs. The **daemon** (.NET, in
+`daemon/`) owns the runs, the settings and the database and makes the presentations. The **desktop app** (Tauri and React, in
+`clients/desktop/`) is one client of it. They talk over a named pipe on the same computer.
 
 ```mermaid
 flowchart LR
@@ -13,31 +13,74 @@ flowchart LR
     D --> S["Data folder<br>runs, settings, logs"]
 ```
 
-The website has the home page and the guide for people who use the app: <https://thnhmai06.github.io/SlideFiller/>. Its code is
-in [`web`](../../web/README.md), and the pages of the guide are in [`docs/guide`](../guide).
+These pages are for people who change SlideFiller, write a client for it or release it. How to use the app is told in the
+[documentation for users](https://thnhmai06.github.io/SlideFiller/docs/). You can read these pages here or, with a search and
+a chat beside them, on [DeepWiki](https://deepwiki.com/thnhmai06/SlideFiller), which is made from them and the code. When the
+two differ, the pages here are right.
 
-## Write your own client
+## Where to start
 
-Start with [Make a presentation from your own program](writing-a-client.md). The full contract, with every message, event
-and problem, is in [PROTOCOL.md](../../daemon/PROTOCOL.md).
-
-## Work on SlideFiller
-
-[CONTRIBUTING.md](../../CONTRIBUTING.md) takes you from a clone to a pull request. [Common changes](common-changes.md)
-lists the places to touch for a new message, problem, setting or table column. The rules every change has to keep are in
-[AGENTS.md](../../AGENTS.md), written for coding agents and valid for people too.
-
-These pages explain how things work and why:
-
-| Page | Read it before you change |
+| You want to | Read |
 |---|---|
-| [Architecture](architecture.md) | Anything for the first time: the ideas, the rings, problems, start and stop |
-| [Workflows](workflows.md) | The queue, statuses, pausing and resuming |
-| [Slide generation](generation.md) | The checks before a run, texts, pictures, where a job goes on |
-| [Presentation files and workbooks](presentation-files.md) | How files are read, copied and saved |
-| [Images](images.md) | Loading, cropping, face detection |
-| [Messages and events](messages.md) | The server, routes, what clients are told |
-| [Logs and persistence](storage.md) | The logs, the database, migrations |
-| [The desktop app](desktop-app.md) | The app |
-| [Releases](releases.md) | Packaging, updates, the changelog |
-| [Known gaps](known-gaps.md) | Something that looks like a bug and may be a known limit |
+| Send a first change | [Build and run](getting-started/build-and-run.md), then [Pull requests](contributing/pull-requests.md) |
+| Understand how it is built | [Architecture](architecture/README.md) |
+| Write your own client | [Make a presentation from your own program](protocol/write-a-client.md) |
+| Add a message, a problem, a setting or a table column | [Common changes](contributing/common-changes.md) |
+| Publish a version | [Releasing a version](delivery/releasing.md) |
+| Know if a limit is a bug | [Known gaps](known-gaps.md) |
+
+## All pages
+
+- **Getting started**
+  - [Build and run](getting-started/build-and-run.md)
+  - [Test and debug](getting-started/test-and-debug.md)
+- **[Architecture](architecture/README.md)**
+  - [Modules and dependencies](architecture/modules.md)
+  - [Processes, start and stop](architecture/runtime.md)
+  - [Problems](architecture/problems.md)
+  - [Trust boundaries](architecture/trust-boundaries.md)
+  - [Decisions](architecture/decisions.md)
+- **The daemon**
+  - [Workflows](daemon/workflows/README.md): [the queue](daemon/workflows/queue.md),
+    [statuses and commands](daemon/workflows/statuses.md)
+  - [Slide generation](daemon/generation/README.md): [the check](daemon/generation/check.md),
+    [where a job goes on](daemon/generation/resume.md), [making the slides](daemon/generation/slides.md),
+    [texts](daemon/generation/texts.md), [pictures](daemon/generation/pictures.md),
+    [downloads and the network](daemon/generation/network.md), [log lines and warnings](daemon/generation/warnings.md)
+  - [Documents](daemon/documents/README.md): [templates and slides](daemon/documents/templates.md),
+    [saving a presentation](daemon/documents/saving.md)
+  - [Images](daemon/images.md)
+  - [The server](daemon/server.md)
+  - [The slide renderer](daemon/renderer.md)
+  - [Settings and updates](daemon/settings-and-updates.md)
+  - [The database](daemon/database.md)
+  - [Logs](daemon/logs.md)
+- **[The protocol](protocol/README.md)**, the contract with every client
+  - [Make a presentation from your own program](protocol/write-a-client.md)
+  - [Connecting](protocol/connection.md)
+  - [Conventions and shared types](protocol/types.md)
+  - Requests: [runs](protocol/requests/runs.md), [making presentations](protocol/requests/generation.md),
+    [documents](protocol/requests/documents.md), [settings](protocol/requests/settings.md),
+    [updates](protocol/requests/updates.md), [the daemon](protocol/requests/daemon.md)
+  - [Events](protocol/events.md)
+  - [Errors and problems](protocol/problems.md)
+  - [Log files](protocol/log-files.md)
+  - [The slide renderer](protocol/slide-renderer.md)
+- **[The desktop app](desktop/README.md)**
+  - [State](desktop/state.md)
+  - [New](desktop/new.md)
+  - [Slide previews](desktop/previews.md)
+  - [Progress and Results](desktop/runs.md)
+  - [Texts and look](desktop/texts-and-look.md)
+  - [Window, quitting and stored data](desktop/window.md)
+- **Delivery**
+  - [Continuous integration](delivery/ci.md)
+  - [Packages and updates](delivery/packages.md)
+  - [Releasing a version](delivery/releasing.md)
+  - [The website](delivery/website.md)
+- **Contributing**
+  - [Pull requests](contributing/pull-requests.md)
+  - [Common changes](contributing/common-changes.md)
+  - [Code conventions](contributing/conventions.md)
+  - [Writing documentation](contributing/writing-documentation.md)
+- **[Known gaps](known-gaps.md)**

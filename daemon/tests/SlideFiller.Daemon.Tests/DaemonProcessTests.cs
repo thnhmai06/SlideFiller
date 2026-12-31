@@ -22,6 +22,7 @@ using System.Diagnostics;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Client;
+using SlideFiller.Daemon.Tests.Examples;
 using Point = SlideFiller.Protocol.Contract.Point;
 using SlideFiller.Infrastructure.Logging.Tests;
 using Microsoft.Data.Sqlite;
@@ -347,44 +348,99 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 				m.Contains("a client asked for it", StringComparison.Ordinal));
 	}
 
-	/// <summary>The example of <c>PROTOCOL.md</c> lists the runs of a real daemon and follows it until it stops.</summary>
+	/// <summary>The client in Python that follows the events, on the page for client authors, works as it stands there.</summary>
 	[Fact]
-	public async Task ProtocolExample_RunsAgainstARealDaemon()
+	public async Task FollowExample_RunsAgainstARealDaemon()
 	{
 		Assert.SkipWhen(OperatingSystem.IsWindows(), "The example connects to a Unix socket.");
-		var root = new DirectoryInfo(AppContext.BaseDirectory);
-		while (root!.GetFiles("PROTOCOL.md").Length == 0) root = root.Parent;
-		var document = await File.ReadAllTextAsync(Path.Combine(root.FullName, "PROTOCOL.md"));
-		var code = document.Split("```python\n")[1].Split("\n```")[0];
-		Directory.CreateDirectory(_user);
-		var script = Path.Combine(_user, "example.py");
-		await File.WriteAllTextAsync(script, code);
 		await StartListeningDaemonAsync();
 
-		var start = new ProcessStartInfo("python3", [script]) { RedirectStandardOutput = true };
+		using var example = await StartPythonAsync(await ReadExampleAsync("## Follow every event", "python"));
+
+		(await example.StandardOutput.ReadLineAsync().WaitAsync(Timeout)).Should().Be("revision 0");
+		await using (var client = await DaemonClient.ConnectAsync(_pipe, Timeout))
+		{
+			await client.ShutdownAsync().WaitAsync(Timeout);
+		}
+
+		(await example.StandardOutput.ReadToEndAsync().WaitAsync(Timeout)).Should().EndWith("closed\n");
+		await example.WaitForExitAsync().WaitAsync(Timeout);
+		example.ExitCode.Should().Be(0);
+	}
+
+	/// <summary>The client in Python of the tutorial makes the presentation it promises.</summary>
+	[Fact]
+	public async Task TutorialInPython_MakesThePresentation()
+	{
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "The example connects to a Unix socket.");
+		await StartListeningDaemonAsync();
+		var code = (await ReadExampleAsync("## Write the client in Python", "python"))
+			.Replace("CoreFxPipe_play", $"CoreFxPipe_{_pipe}");
+
+		using var example = await StartPythonAsync(code, Sample("Staff.xlsx"), Sample("TeamCard.pptx"), InUser("out"),
+			"Staff 1");
+
+		(await example.StandardOutput.ReadToEndAsync().WaitAsync(Timeout))
+			.Should().EndWith("Complete 4 of 4\nThe run is Complete with 0 warnings\n");
+		File.Exists(InUser("out", "TeamCard", "Staff", "Design.pptx")).Should().BeTrue();
+	}
+
+	/// <summary>The client in C# of the tutorial makes the presentation it promises, and the page shows the code that ran.</summary>
+	[Fact]
+	public async Task TutorialInCSharp_MakesThePresentation()
+	{
+		await StartListeningDaemonAsync();
+		var output = new StringWriter { NewLine = "\n" };
+
+		await new StaffCards().MakeAsync(_pipe, "Staff 2", Sample("Staff.xlsx"), Sample("TeamCard.pptx"), InUser("out"), output)
+			.WaitAsync(Timeout);
+
+		output.ToString().Should().EndWith("Complete 4 of 4\nThe run is Complete with 0 warnings\n");
+		File.Exists(InUser("out", "TeamCard", "Staff", "Design.pptx")).Should().BeTrue();
+		var source = await ReadRepositoryAsync("daemon", "tests", "SlideFiller.Daemon.Tests", "Examples", "StaffCards.cs");
+		source.Replace("\t", "    ").TrimEnd().Should()
+			.EndWith(await ReadExampleAsync("## Write the client in C#", "csharp"));
+	}
+
+	private static string InRepository(params string[] parts)
+	{
+		var root = new DirectoryInfo(AppContext.BaseDirectory);
+		while (!File.Exists(Path.Combine(root!.FullName, "AGENTS.md"))) root = root.Parent;
+		return Path.Combine([root.FullName, .. parts]);
+	}
+
+	private static string Sample(string name)
+	{
+		return InRepository("docs", "guide", "samples", name);
+	}
+
+	private static async Task<string> ReadRepositoryAsync(params string[] parts)
+	{
+		return (await File.ReadAllTextAsync(InRepository(parts))).ReplaceLineEndings("\n");
+	}
+
+	/// <summary>Reads the first block of code in a language below a heading of the page for client authors.</summary>
+	private static async Task<string> ReadExampleAsync(string heading, string language)
+	{
+		var page = await ReadRepositoryAsync("docs", "dev", "protocol", "write-a-client.md");
+		return page.Split($"\n{heading}\n")[1].Split($"```{language}\n")[1].Split("\n```")[0];
+	}
+
+	private async Task<Process> StartPythonAsync(string code, params string[] arguments)
+	{
+		Directory.CreateDirectory(_user);
+		var script = InUser("example.py");
+		await File.WriteAllTextAsync(script, code);
+		var start = new ProcessStartInfo("python3", [script, .. arguments]) { RedirectStandardOutput = true };
 		start.Environment["SLIDEFILLER_PIPE"] = _pipe;
-		Process example;
 		try
 		{
-			example = Process.Start(start)!;
+			return Process.Start(start)!;
 		}
 		catch (Win32Exception)
 		{
 			Assert.Skip("python3 is not installed.");
-			return;
-		}
-
-		using (example)
-		{
-			(await example.StandardOutput.ReadLineAsync().WaitAsync(Timeout)).Should().Be("revision 0");
-			await using (var client = await DaemonClient.ConnectAsync(_pipe, Timeout))
-			{
-				await client.ShutdownAsync().WaitAsync(Timeout);
-			}
-
-			(await example.StandardOutput.ReadToEndAsync().WaitAsync(Timeout)).Should().EndWith("closed\n");
-			await example.WaitForExitAsync().WaitAsync(Timeout);
-			example.ExitCode.Should().Be(0);
+			throw;
 		}
 	}
 

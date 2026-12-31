@@ -14,7 +14,7 @@ it says and sends what the user does, and so can a client of your own.
 ## Commands
 
 Set `GITHUB_USERNAME` and `GITHUB_TOKEN` before the first restore, because the OpenCV packages are on GitHub Packages.
-[CONTRIBUTING.md](../CONTRIBUTING.md#github-packages) explains the token and the optional Syncfusion key.
+[Build and run](../docs/dev/getting-started/build-and-run.md#the-login-for-github-packages) explains the token and the optional Syncfusion key.
 
 Run these in this folder:
 
@@ -47,7 +47,7 @@ the last command.
 
 ## Read more
 
-- [Make a presentation from your own program](../docs/dev/writing-a-client.md) is the place to start for a client.
-  [PROTOCOL.md](PROTOCOL.md) lists every message, event and problem.
-- [Architecture](../docs/dev/architecture.md) explains the ideas behind the code. The other pages of the
+- [Make a presentation from your own program](../docs/dev/protocol/write-a-client.md) is the place to start for a client.
+  [The protocol](../docs/dev/protocol/README.md) lists every message, event and problem.
+- [Architecture](../docs/dev/architecture/README.md) explains the ideas behind the code. The other pages of the
   [developer documentation](../docs/dev/README.md) go through it area by area.
