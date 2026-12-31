@@ -62,7 +62,7 @@ export const rules: typeof en = {
     noneHasColumn: "Không có trang tính nào đã chọn chứa cột đã gắn",
     assigned: "Cột đã gắn:",
     move: (name) => `Chuyển quy tắc của ${name}`,
-    moveTo: (what) => `Chuyển sang ${what} khác…`,
+    moveTo: (what) => `Chuyển sang ${what === "shape" ? "khung ảnh" : "chỗ điền"} khác…`,
     drop: "Bỏ quy tắc",
     dropOf: (name) => `Bỏ quy tắc của ${name}`,
   },
@@ -212,7 +212,7 @@ export const rules: typeof en = {
         { image: "cỡ ảnh", eyes: "khoảng cách giữa hai mắt", mouth: "bề rộng miệng", face: "cỡ khuôn mặt" }[unit]
       }.`,
     pivot: "Pivot",
-    pivotTip: "Chỗ mốc đó nằm trong khung ảnh sau khi cắt. 0 là mép trái hoặc trên, 1 là mép phải hoặc dưới.",
+    pivotTip: "Vị trí của điểm mốc trong khung ảnh sau khi cắt. 0 là mép trái hoặc trên, 1 là mép phải hoặc dưới.",
     resetAnchor: "Đặt lại Anchor",
     resetPivot: "Đặt lại Pivot",
     anchorX: "Anchor x",

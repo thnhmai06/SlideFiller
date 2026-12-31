@@ -65,7 +65,7 @@ Hàng tên cột không được tính, nên hàng 1 là hàng dữ liệu đầ
 
 | Thông báo | Cách xử lý |
 |---|---|
-| Dữ liệu sheet này không được sử dụng ở Bước 3 hoặc Bước 4 | Chưa cột nào của nó được gắn vào đâu. Gắn một cột, hoặc bỏ trang tính ra |
+| Dữ liệu trang tính này không được sử dụng ở Bước 3 hoặc Bước 4 | Chưa cột nào của nó được gắn vào đâu. Gắn một cột, hoặc bỏ trang tính ra |
 | Chỉ đọc được một cột | Chọn **Dấu phân cách** khác |
 | Hàng đầu tiên có vẻ không phải hàng tên cột | Phần lớn cột không có tên. Bỏ tiêu đề phía trên hàng tên cột |
 | Có nhiều cột cùng tên … | Chỉ cột đầu tiên được dùng. Đổi tên các cột kia nếu bạn cần chúng |

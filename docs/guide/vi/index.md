@@ -18,7 +18,7 @@ SlideFiller hợp với những việc mà bình thường bạn phải chép sl
 | Từ | Nghĩa |
 |---|---|
 | File dữ liệu | File chứa dữ liệu, ví dụ `NhanSu.xlsx` |
-| Trang tính | Một trang tính trong file dữ liệu |
+| Trang tính | Một trang (sheet) trong file dữ liệu |
 | Mẫu | File PowerPoint có slide sẽ được chép |
 | Chỗ điền | Tên đặt trong ba cặp ngoặc nhọn trên slide đó, ví dụ `{{{Họ tên}}}` |
 | Presentation | File thuyết trình được tạo ra |
