@@ -391,6 +391,110 @@ public sealed class RuntimeCommandTests
 			.Select(job => job.Name).Should().Equal(run["B"].Name, run["E"].Name, run["C"].Name, run["D"].Name);
 	}
 
+	/// <summary>
+	///     The run is worked out from all of its jobs, so a command on many of them does that once: once for each job took
+	///     minutes in a run of 20,000.
+	/// </summary>
+	[Fact]
+	public async Task Command_ManyJobs_WorksOutTheRunOnce()
+	{
+		var host = new Host(1);
+		var run = await host.Start("A", "B", "C", "D");
+		JobRef[] idle = [new JobRef(run.Name, "b"), host.Ref(run, "C"), host.Ref(run, "D")];
+		var saves = host.Store.RunSaves;
+
+		host.Runtime.PauseJobs(idle).Should().AllBeEquivalentTo(Outcome.Accepted);
+		Letters(run).Should().Be("RSSS");
+		host.Store.RunSaves.Should().Be(saves + 1);
+
+		host.Runtime.ResumeJobs(idle).Should().AllBeEquivalentTo(Outcome.Accepted);
+		Letters(run).Should().Be("RPPP");
+		host.Store.RunSaves.Should().Be(saves + 2);
+
+		host.Runtime.StopJobs(idle).Should().AllBeEquivalentTo(Outcome.Accepted);
+		foreach (var name in (string[])["B", "C", "D"]) await host.Becomes(run[name], Status.Cancelled);
+		host.Runtime.Interrupted.Should().BeEmpty(); // waits for the lock under which the last job ended
+		host.Store.RunSaves.Should().Be(saves + 3);
+	}
+
+	/// <summary>Deleting many jobs works out the run once, and the run no longer has them.</summary>
+	[Fact]
+	public async Task Delete_ManyJobs_WorksOutTheRunOnce()
+	{
+		var host = new Host(1);
+		var run = await host.Start("A", "B", "C", "D");
+		JobRef[] idle = [host.Ref(run, "B"), host.Ref(run, "C"), host.Ref(run, "D")];
+		host.Runtime.StopJobs(idle);
+		foreach (var name in (string[])["B", "C", "D"]) await host.Becomes(run[name], Status.Cancelled);
+		host.Runtime.Interrupted.Should().BeEmpty(); // waits for the lock under which the last job ended
+		var saves = host.Store.RunSaves;
+
+		(await host.Runtime.DeleteJobsAsync(idle)).Should().AllBeEquivalentTo(Outcome.Accepted);
+
+		run.Jobs.Select(job => job.Name).Should().Equal("A");
+		host.Store.RunSaves.Should().Be(saves + 1);
+		host.Pause(run, "A").Should().Be(Outcome.Accepted);
+	}
+
+	/// <summary>A deleted job is no longer among the jobs when another one ends, nor when the run is cleaned up.</summary>
+	[Fact]
+	public async Task Delete_FailedJobs_AreNotSeenAgain()
+	{
+		var host = new Host(3);
+		var run = await host.Start("A", "B", "C");
+		var (a, b, c) = (run["A"], run["B"], run["C"]);
+		foreach (var job in (FakeJob[])[a, b])
+		{
+			await job.Started();
+			job.Fail(Broken);
+			await host.Becomes(job, Status.Failed);
+		}
+
+		await c.Started();
+		var gate = b.DiscardGate = new TaskCompletionSource();
+		await host.Runtime.DeleteJobsAsync([host.Ref(run, "A"), host.Ref(run, "B")]);
+		await host.Until(() => host.Events.All.OfType<JobDeleted>().Any(deleted => deleted.Job == "A"));
+		run.Seen.Clear();
+
+		c.Complete();
+		await host.Becomes(c, Status.Complete);
+		gate.SetResult();
+		await host.Until(() => host.Events.All.OfType<JobDeleted>().Any(deleted => deleted.Job == "B"));
+		await host.Runtime.WaitIdleAsync();
+		run.Seen.First().Should().Be("BC");
+
+		run.Seen.Clear();
+		await host.Runtime.DeleteJobsAsync([host.Ref(run, "C")]);
+		await host.Runtime.WaitIdleAsync();
+		run.Seen.Should().Equal("");
+	}
+
+	/// <summary>A run that a stop still works on does not get ahead of one that a later command names first.</summary>
+	[Fact]
+	public async Task Resume_WhileAStopIsUnderWay_KeepsTheOrderAskedFor()
+	{
+		var host = new Host(4);
+		var first = await host.StartAs("First", "A");
+		var second = await host.StartAs("Second", "B", "C", "D");
+		foreach (var job in (FakeJob[])[first["A"], second["B"], second["C"], second["D"]])
+		{
+			await job.Started();
+			job.Fail(Broken);
+			await host.Becomes(job, Status.Failed);
+		}
+
+		var gate = second["C"].DiscardGate = new TaskCompletionSource();
+		host.Runtime.StopJobs([host.Ref(second, "B"), host.Ref(second, "C")]);
+		await host.Becomes(second["B"], Status.Cancelled);
+		host.Runtime.Interrupted.Should().ContainSingle();
+
+		host.Runtime.Resume([first.Name, second.Name]);
+
+		first.Order.Should().BeLessThan(second.Order!.Value);
+		gate.SetResult();
+		await host.Becomes(second["C"], Status.Cancelled);
+	}
+
 	/// <summary>An idle job keeps its status until its unfinished work is dropped, and holds no place meanwhile.</summary>
 	[Fact]
 	public async Task Stop_IdleJob_DiscardsFirst()

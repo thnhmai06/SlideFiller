@@ -56,6 +56,7 @@ public sealed class Runtime(
 	private bool _closed;
 	private long _lastOrder;
 	private TaskCompletionSource? _quiet;
+	private readonly HashSet<LiveRun> _changed = [];
 
 	/// <summary>Gets every live run.</summary>
 	public IReadOnlyCollection<Workflow> All
@@ -264,7 +265,9 @@ public sealed class Runtime(
 		var rows = new List<(string Run, List<string> Jobs, TaskCompletionSource Erased)>();
 		lock (_lock)
 		{
+			TouchChanged();
 			outcomes.AddRange(jobs.Select(job => DeleteJob(job, marked)));
+			TouchChanged();
 			foreach (var group in marked.GroupBy(item => item.Run, item => item.Job))
 				if (group.Key.Workflow.Jobs.All(job => job.Deleting))
 					emptied.Add((group.Key.Workflow.Name, Erasing(group.Key)));
@@ -300,6 +303,7 @@ public sealed class Runtime(
 	{
 		lock (_lock)
 		{
+			TouchChanged();
 			var runs = _runs.Values.OrderBy(run => run.Workflow.Order ?? long.MaxValue).ToList();
 			var outcome = Queue.Move(runs, run => run.Workflow.Name, names, before,
 				run => run.Workflow.Status.IsQueued);
@@ -324,6 +328,7 @@ public sealed class Runtime(
 	{
 		lock (_lock)
 		{
+			TouchChanged();
 			if (!_runs.TryGetValue(workflow, out var run)) return Outcome.NotFound;
 
 			var outcome = run.Workflow.Move(names, before);
@@ -495,6 +500,7 @@ public sealed class Runtime(
 			foreach (var run in _runs.Values.ToList())
 				if (run.Workflow.Jobs.Count(job => PauseJob(run, job, false) == Outcome.Accepted) > 0)
 					run.Log.Write(LogLevel.Information, new WorkflowPaused());
+			TouchChanged();
 			Dispatch();
 		}
 
@@ -574,8 +580,11 @@ public sealed class Runtime(
 	{
 		lock (_lock)
 		{
+			// A stop may still be under way: what it did so far comes before what is asked now.
+			TouchChanged();
 			// Each item is judged before anything starts, so one item cannot start what the next one is about.
 			Outcome[] outcomes = [.. items.Select(apply)];
+			TouchChanged();
 			Dispatch();
 			return outcomes;
 		}
@@ -600,7 +609,7 @@ public sealed class Runtime(
 	private (LiveRun Run, Job Job)? Find(JobRef id)
 	{
 		return _runs.TryGetValue(id.Workflow, out var run) &&
-		       run.Workflow.Jobs.FirstOrDefault(job => Naming.Names.Equals(job.Name, id.Job)) is { } found
+		       run.Workflow.Find(id.Job) is { } found
 			? (run, found)
 			: null;
 	}
@@ -619,7 +628,7 @@ public sealed class Runtime(
 			job.Waiting = false;
 			Enter(job, Status.Paused);
 			if (alone) job.Log.Write(LogLevel.Information, new JobPaused());
-			Changed(run, job);
+			Change(run, job);
 		}
 
 		return Outcome.Accepted;
@@ -631,12 +640,13 @@ public sealed class Runtime(
 		if (run.Deleting || job.Deleting || !job.Status.CanResume || job.Execution is not null)
 			return Outcome.NotAllowed;
 
-		if (run.Workflow.Jobs.All(other => other.Status is not (Status.Pending or Status.Running)))
+		// Only for the first job of a command: after it, one is pending.
+		if (!_changed.Contains(run) && run.Workflow.Jobs.All(other => other.Status is not (Status.Pending or Status.Running)))
 			run.Workflow.Model.Attempt++;
 		job.Waiting = false;
-		job.Model.Resume();
+		run.Workflow.Resume(job);
 		job.Reset();
-		Changed(run, job);
+		Change(run, job);
 		return Outcome.Accepted;
 	}
 
@@ -685,6 +695,7 @@ public sealed class Runtime(
 
 		job.Waiting = false;
 		job.Execution = execution = new Execution(false, reason);
+		run.Dropping++;
 		Launch(run, job, execution);
 		return execution;
 	}
@@ -730,6 +741,7 @@ public sealed class Runtime(
 			Start(run, job);
 		}
 
+		TouchChanged();
 		foreach (var (run, job) in all)
 			if (!run.Deleting)
 				TellWaiting(job);
@@ -751,7 +763,7 @@ public sealed class Runtime(
 		job.Log.Write(LogLevel.Information, job.Ran ? new JobResumed() : new JobStarted());
 		job.Ran = true;
 		Launch(run, job, execution);
-		Changed(run, job);
+		Change(run, job);
 	}
 
 	private void Launch(LiveRun run, Job job, Execution execution)
@@ -833,6 +845,7 @@ public sealed class Runtime(
 		}
 
 		if (--run.Active == 0) run.Worked += clock.GetElapsedTime(run.Since);
+		if (!execution.HoldsPlace) run.Dropping--;
 
 		if (job.Deleting)
 		{
@@ -848,12 +861,16 @@ public sealed class Runtime(
 				job.Log.Write(LogLevel.Information, new JobPaused());
 			else if (execution.Alone && status == Status.Cancelled)
 				job.Log.Write(LogLevel.Information, new JobStopped());
+			run.Workflow.Settle(); // jobs that were deleted meanwhile are not counted
 			if (status.IsOver) run.Workflow.LogEnded(job);
-			Changed(run, job);
+			Change(run, job);
 		}
 
+		// A stop of a whole run ends all of its idle jobs one by one, so the run follows the last of them.
+		if (execution.HoldsPlace || run.Dropping == 0) TouchChanged();
 		if (run is { Deleting: true, Active: 0 }) Remove(run);
-		Dispatch();
+		// One that only dropped its work leaves no place to give.
+		if (execution.HoldsPlace || run.Active == 0) Dispatch();
 		if (run is { Active: 0, Removed: false })
 			GoIdle(run, run.Workflow.Status is Status.Complete or Status.Cancelled);
 		Done();
@@ -927,11 +944,19 @@ public sealed class Runtime(
 		job.Model.Enter(status, clock.GetUtcNow(), problem);
 	}
 
-	private void Changed(LiveRun run, Job job)
+	// Whoever calls this calls TouchChanged after the last job: a run is worked out from all of its jobs, so doing that
+	// for each of them takes minutes in a run of many thousands.
+	private void Change(LiveRun run, Job job)
 	{
 		store.Save(Record(run, job));
 		Publish(run, job);
-		Touch(run);
+		_changed.Add(run);
+	}
+
+	private void TouchChanged()
+	{
+		foreach (var run in _changed) Touch(run);
+		_changed.Clear();
 	}
 
 	private void Publish(LiveRun run, Job job)
@@ -956,6 +981,7 @@ public sealed class Runtime(
 
 	private void Touch(LiveRun run)
 	{
+		run.Workflow.Settle();
 		Place(run);
 		store.Save(Record(run));
 
@@ -981,13 +1007,16 @@ public sealed class Runtime(
 	{
 		run.Workflow.Remove(job);
 		events.Publish(new JobDeleted(run.Workflow.Name, job.Name));
-		if (run.Workflow.Jobs.Count > 0) Touch(run);
+		if (run.Workflow.Model.Jobs.Count > 0) _changed.Add(run);
 		else if (run.Active == 0) Remove(run);
 	}
 
 	private void Remove(LiveRun run)
 	{
 		if (!_runs.Remove(run.Workflow.Name)) return;
+
+		_changed.Remove(run); // a write of it now would bring its row back
+		run.Workflow.Settle();
 
 		run.Removed = true;
 		events.Publish(new WorkflowDeleted(run.Workflow.Name));

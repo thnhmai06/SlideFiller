@@ -156,6 +156,9 @@ internal sealed class TestWorkflow : Services.Workflow
 
 	public ConcurrentQueue<bool> Idles { get; } = new();
 
+	/// <summary>The jobs the run had each time one of them ended or it became idle.</summary>
+	public ConcurrentQueue<string> Seen { get; } = new();
+
 	public TaskCompletionSource? IdleGate { get; set; }
 
 	public FakeJob this[string name] => Jobs.Cast<FakeJob>().Single(job => job.Name == name);
@@ -165,11 +168,17 @@ internal sealed class TestWorkflow : Services.Workflow
 		OnEntered?.Invoke(job);
 	}
 
+	public override void LogEnded(Services.Job job)
+	{
+		Seen.Enqueue(string.Concat(Jobs.Select(other => other.Name)));
+	}
+
 	public override async ValueTask OnIdleAsync(bool over)
 	{
 		// Read first: a test sets the next gate as soon as it sees this clean-up.
 		var idleGate = IdleGate;
 		Idles.Enqueue(over);
+		Seen.Enqueue(string.Concat(Jobs.Select(job => job.Name)));
 		if (idleGate is not null) await idleGate.Task;
 	}
 }
@@ -179,6 +188,7 @@ internal sealed class MemoryStore : IWorkflowStore
 	private readonly Lock _lock = new();
 	public Dictionary<string, WorkflowRecord> Runs { get; } = new(Naming.Names);
 	public Dictionary<(string Run, string Job), JobRecord> Jobs { get; } = [];
+	public int RunSaves { get; private set; }
 	public Exception? SaveFailure { get; set; }
 	public Exception? AddFailure { get; set; }
 
@@ -202,6 +212,7 @@ internal sealed class MemoryStore : IWorkflowStore
 	{
 		lock (_lock)
 		{
+			RunSaves++;
 			if (Runs.ContainsKey(workflow.Name)) Runs[workflow.Name] = workflow;
 		}
 	}

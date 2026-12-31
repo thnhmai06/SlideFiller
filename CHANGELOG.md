@@ -72,6 +72,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
   from Homebrew was installed.
 - The log of the app no longer has the link of a Google Drive picture that could not be opened.
+- Pausing, resuming, stopping and starting a run with many thousands of worksheets takes about a second or a few, not
+  minutes. Closing the app during such a run no longer leaves SlideFiller busy in the background for minutes.
 
 ## [2.0.0-beta.2]
 
