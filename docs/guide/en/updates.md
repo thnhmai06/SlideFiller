@@ -21,6 +21,17 @@ The card in **About** shows how things stand, with one button for the next step:
 | **Restart to apply** | **Restart** |
 | **Couldn't check for updates**, **Couldn't download the update** | **Try again** |
 
+## Update channel
+
+Choose the channel in the list on the update card in **About**:
+
+- **Stable** offers finished versions only.
+- **Pre-release** offers these and the pre-releases, which come sooner but may still have bugs.
+
+Until you choose, the channel matches the version you run: **Pre-release** for a pre-release, **Stable** otherwise. A change checks for an update at once. Going back to **Stable** never installs an older version: a pre-release you already use stays until a newer finished version is out.
+
+The channel cannot be changed while an update downloads or waits for the restart.
+
 ## Manual updates
 
 Switch off **Update automatically** in **About**. You can still click **Check** there and download a new version when it suits you.
@@ -31,7 +42,7 @@ The updates come from GitHub Releases. If the app cannot reach them, check your 
 
 ## Other parts of About
 
-- **Current version** is what to name when you ask for help.
+- **Current version** is what to name when you ask for help. The label beside it says whether it is a **Stable** version or a **Pre-release**.
 - **Folder** and **Log file** show where the app keeps its data. Click a path to copy it, or **Show** to go there.
 - **Report an issue** opens a new report on GitHub with your version and system filled in. See [Bug reports](faq.md#bug-reports).
 - **About**, **Documentation** and **Source code** open their pages in your browser. The copyright line at the end opens the licence.
