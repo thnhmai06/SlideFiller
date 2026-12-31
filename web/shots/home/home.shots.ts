@@ -2,8 +2,8 @@ import { mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { TestFiles } from "../../../clients/desktop/e2e/files";
-import { expect, type Page, test } from "../../../clients/desktop/e2e/test";
-import { PACE, snap, startCamera } from "./camera";
+import { expect, type Page } from "../../../clients/desktop/e2e/test";
+import { filmed, snap, startCamera } from "./camera";
 import { Hand } from "./hand";
 import { type Language, STORIES, writeStory } from "./people";
 
@@ -13,7 +13,7 @@ const FOLDER = join(tmpdir(), "SlideFiller");
 /** Where a step stands below the header and the title of its template. */
 const TOP = 142;
 
-const shots = test.extend<{ language: Language; theme: "light" | "dark" }>({
+const shots = filmed.extend<{ language: Language; theme: "light" | "dark" }>({
   language: ["en", { option: true }],
   theme: ["light", { option: true }],
   page: async ({ page, language, theme }, use) => {
@@ -77,6 +77,7 @@ function screen(app: Page, files: TestFiles, language: Language) {
     line: (name: string) => app.getByRole("button", { name, exact: true }),
     // It follows the row that is being made, so no single row is sure to be on it.
     rows: (sheet: string) => app.getByRole("list", { name: log.rows.of(sheet) }),
+    log: (name: string) => app.getByRole("button", { name: log.box.expandOf(name), exact: true }),
     async open() {
       await expect(app.locator(".kit-splash")).toHaveCount(0);
       // The app asks for a window 760 high; the film is 16 : 9.
@@ -93,21 +94,34 @@ function screen(app: Page, files: TestFiles, language: Language) {
 
 type Screen = ReturnType<typeof screen>;
 
-/** Steps 1 to 5 of a new run, as a person does them. `shot` is called where the home page takes a picture. */
-async function prepare(on: Screen, hand: Hand, shot: (name: "texts" | "pictures") => Promise<void>) {
+/**
+ * Steps 1 to 5 of a new run, as a person does them. `shot` is called where the home page takes a picture, and `skip` waits
+ * for the app.
+ */
+async function prepare(
+  on: Screen,
+  hand: Hand,
+  {
+    shot = async () => {},
+    skip = async (until) => void (await until),
+  }: {
+    shot?: (name: "texts" | "pictures") => Promise<void>;
+    skip?: (until: Promise<unknown>) => Promise<void>;
+  },
+) {
   const { app, story, paths } = on;
   const { texts, columns } = story;
   const [first] = Object.keys(story.books);
 
   on.pick(paths.template);
   await hand.click(on.addTemplate);
-  await expect(on.preview).toBeVisible();
+  await skip(expect(on.preview).toBeVisible({ timeout: 20_000 }));
   await hand.bring(on.template, TOP);
-  await expect(app.locator(".sg-thumb img.sg-canvas__picture").first()).toBeVisible({ timeout: 20_000 });
+  await skip(expect(app.locator(".sg-thumb img.sg-canvas__picture").first()).toBeVisible({ timeout: 20_000 }));
 
   await hand.click(on.preview);
   const dialog = app.getByRole("dialog");
-  await expect(dialog.locator("img.sg-canvas__picture")).toBeVisible({ timeout: 20_000 });
+  await skip(expect(dialog.locator("img.sg-canvas__picture")).toBeVisible({ timeout: 20_000 }));
   await hand.rest(80);
   await hand.point(dialog.locator(".kit-slide__frame").first());
   await hand.rest(450);
@@ -120,7 +134,7 @@ async function prepare(on: Screen, hand: Hand, shot: (name: "texts" | "pictures"
   on.pick(...paths.books.toReversed());
   await hand.click(on.addBook);
   const book = on.book(first);
-  await expect(book.head).toBeVisible({ timeout: 20_000 });
+  await skip(expect(book.head).toBeVisible({ timeout: 20_000 }));
   await hand.rest(200);
   if ((await book.head.getAttribute("aria-expanded")) !== "true") await hand.click(book.head);
   await hand.rest(80);
@@ -189,10 +203,10 @@ async function unfold(on: Screen, hand: Hand, levels: number) {
     const line = on.line(name).first();
     await expect(line).toBeVisible();
     await hand.click(line);
+    // The app itself brings what was opened to the top.
+    await hand.rest(300);
     // The line can move away under the pointer when the run ends at that moment.
     if ((await line.getAttribute("aria-expanded")) !== "true") await hand.click(line);
-    await hand.rest(100);
-    await hand.bring(line, 230);
   }
 }
 
@@ -203,28 +217,36 @@ for (const language of ["en", "vi"] as const)
       shots.use({ language, theme });
 
       shots("film", async ({ app, daemon, files }) => {
-        shots.setTimeout(600_000);
+        shots.setTimeout(180_000);
         const on = screen(app, files, language);
         const hand = new Hand(app);
         await on.open();
-        // Slow enough for the run to be seen at work.
-        await daemon.ask("settings.update", { network: { maxBytesPerSecond: 5_500_000 / PACE } });
         await hand.show();
-        const camera = await startCamera(app);
+        const camera = await startCamera();
         await hand.rest(300);
-        await prepare(on, hand, async () => {});
+        await prepare(on, hand, { skip: camera.skip });
 
         await hand.click(on.run);
-        await expect(on.progress).toBeVisible();
-        await hand.rest(600);
+        await camera.skip(expect(on.progress).toBeVisible({ timeout: 20_000 }));
+        // Slow enough for the run to be seen at work.
+        await daemon.ask("settings.update", { network: { maxBytesPerSecond: 2_300_000 } });
+        await hand.rest(300);
         await unfold(on, hand, 4);
-        await hand.point(on.rows(Object.keys(Object.values(on.story.books)[0])[0]), [0.1, 0.3]);
+        const [sheet] = Object.keys(Object.values(on.story.books)[0]);
+        // Early, before the list is long enough to follow the rows that are being made.
+        const row = on.rows(sheet).locator('[data-logrow="2"]').getByRole("button").first();
+        await hand.click(row);
+        await expect(row).toHaveAttribute("aria-expanded", "true");
+        // The rest is quick, so nobody waits for the end.
+        await daemon.ask("settings.update", { network: { maxBytesPerSecond: 0 } });
+        await hand.rest(700);
         const total = app.getByText("44/44").first();
         await expect(total).toBeAttached({ timeout: 60_000 });
         await hand.rest(500);
         await hand.roll(app.locator(".kit-page:visible").first(), -10_000);
+        await hand.click(on.log(on.story.run));
         await hand.rest(1_500);
-        console.log(`${suffix}: ${await camera.stop(join(IMAGES, `demo-${suffix}`))} s`);
+        await camera.stop(join(IMAGES, `demo-${suffix}`));
       });
 
       shots("pictures", async ({ app, daemon, files }) => {
@@ -232,17 +254,19 @@ for (const language of ["en", "vi"] as const)
         const on = screen(app, files, language);
         const hand = new Hand(app);
         const picture = async (name: string) => {
-          await app.mouse.move(0, 0);
+          await hand.hide();
           await app.waitForTimeout(900); // the folds and fades end
           await snap(app, join(IMAGES, `tab-${name}-${suffix}.webp`));
         };
         await on.open();
         await daemon.ask("settings.update", { network: { maxBytesPerSecond: 900_000 } });
-        await prepare(on, hand, async (name) => {
-          // The whole slide with its chosen shape; the rule below it does not fit beside it.
-          if (name === "pictures") await hand.bring(on.app.locator(".kit-slide").filter({ has: on.shape }), 218);
-          else await hand.bring(on.text(on.story.texts.name).box, 226);
-          await picture(name);
+        await prepare(on, hand, {
+          shot: async (name) => {
+            // The whole slide with its chosen shape; the rule below it does not fit beside it.
+            if (name === "pictures") await hand.bring(on.app.locator(".kit-slide").filter({ has: on.shape }), 218);
+            else await hand.bring(on.text(on.story.texts.name).box, 226);
+            await picture(name);
+          },
         });
 
         await hand.click(on.run);

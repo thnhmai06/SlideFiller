@@ -1,9 +1,9 @@
 import { copyFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { expect, type Page, test } from "../../clients/desktop/e2e/test";
+import { expect, type Page } from "../../clients/desktop/e2e/test";
 import { en } from "../../clients/desktop/src/i18n/en";
 import { vi } from "../../clients/desktop/src/i18n/vi";
-import { startCamera } from "./home/camera";
+import { filmed, startCamera } from "./home/camera";
 import { Hand } from "./home/hand";
 
 const SITE = resolve(import.meta.dirname, "../../docs/guide/static");
@@ -32,7 +32,7 @@ const LANGUAGES = [
   },
 ];
 
-const films = test.extend<{ language: string }>({
+const films = filmed.extend<{ language: string }>({
   language: ["en", { option: true }],
   page: async ({ page, language }, use) => {
     await page.addInitScript(
@@ -43,7 +43,7 @@ const films = test.extend<{ language: string }>({
   },
 });
 
-/** Shows the file that the pointer carries, or nothing. */
+/** Shows the file that the pointer carries, or nothing. The desktop draws it, and there is none here. */
 const carry = (app: Page, name: string | null) =>
   app.evaluate((name) => {
     document.getElementById("carried")?.remove();
@@ -52,8 +52,13 @@ const carry = (app: Page, name: string | null) =>
     file.id = "carried";
     file.textContent = name;
     file.style.cssText =
-      "position:absolute;left:18px;top:22px;padding:8px 14px;border-radius:8px;background:#fff;color:#111;font:600 14px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgb(0 0 0/.3)";
-    [...document.querySelectorAll("[popover]")].at(-1)?.append(file);
+      "position:fixed;left:18px;top:22px;z-index:9999;pointer-events:none;padding:8px 14px;border-radius:8px;background:#fff;color:#111;font:600 14px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgb(0 0 0/.3)";
+    file.hidden = true;
+    document.body.append(file);
+    addEventListener("mousemove", ({ clientX, clientY }) => {
+      file.hidden = false;
+      file.style.transform = `translate(${clientX}px,${clientY}px)`;
+    });
   }, name);
 
 for (const { language, words, workbook, template, text, spare, picture } of LANGUAGES)
@@ -70,7 +75,7 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
       const step = (number: number, name: string) => button(new RegExp(`^${number} ${name}`));
       const hand = new Hand(app);
       const film = async (name: string, act: () => Promise<void>) => {
-        const camera = await startCamera(app);
+        const camera = await startCamera();
         await hand.rest(600);
         await act();
         await hand.rest(1_200);
@@ -98,13 +103,15 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
 
       await film("drop-files", async () => {
         const zone = app.locator(".sg-drop");
-        for (const [name, shown] of [
-          [template, step(1, create.steps.template)],
-          [workbook, app.locator(".kit-book")],
+        for (const [name, target, shown] of [
+          [template, zone, step(1, create.steps.template)],
+          [workbook, step(1, create.steps.template), app.locator(".kit-book")],
         ] as const) {
+          // It comes from beside the app, where the window of the files would be.
+          await hand.point(app.locator("body"), [0.97, 0.5]);
           await carry(app, name);
           await files.over();
-          await hand.point(zone, [0.5, 0.4]);
+          await hand.point(target, [0.5, 0.4]);
           await hand.rest(500);
           await files.drop([join(files.documents, name)]);
           await carry(app, null);
@@ -117,6 +124,7 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
       await hand.bring(step(3, create.steps.texts), TOP);
       const box = app.getByRole("combobox", { name: rules.text.columnsFor(text), exact: true });
       const tags = app.locator(".sg-tags", { has: box });
+      await hand.bring(box, 250);
       await film("columns", async () => {
         await hand.click(tags.getByRole("button", { name: spare, exact: true }));
         await hand.rest(500);
@@ -124,12 +132,14 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
         await hand.rest(700);
         await hand.drag(tags.locator(`[data-tag="${text}"]`), tags.locator(`[data-tag="${spare}"]`), [0.15, 0.5]);
         await hand.rest(900);
-        await hand.click(tags.locator(`[data-tag="${spare}"] .sg-tag__num`));
+        await hand.click(tags.locator(`[data-tag="${spare}"] .sg-tag__rank`));
       });
 
       await hand.click(step(4, create.steps.pictures));
       await hand.bring(step(4, create.steps.pictures), TOP);
-      await hand.click(button(rules.shapes.pick(picture)));
+      const shape = button(rules.shapes.pick(picture));
+      await hand.bring(shape, 300);
+      await hand.click(shape);
       const columns = app.locator(".sg-tags", {
         has: app.getByRole("combobox", { name: rules.picture.columnsFor(picture), exact: true }),
       });
@@ -137,11 +147,11 @@ for (const { language, words, workbook, template, text, spare, picture } of LANG
       await hand.click(columns.getByRole("button", { name: picture, exact: true }));
       const crops = app.locator("[data-crop]");
       const first = crops.first();
-      await hand.bring(first, 170);
+      await hand.bring(first, 230);
       await film("crop", async () => {
         const unfold = first.locator("[aria-expanded]").first();
         await hand.click(unfold);
-        await hand.bring(first, 150);
+        await hand.bring(first, 230);
         const dot = first.locator(".kit-frame__dot");
         const frame = first.locator(".kit-frame__box");
         await hand.drag(dot, frame, [0.5, 0.75]);
