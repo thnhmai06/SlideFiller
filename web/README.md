@@ -59,8 +59,8 @@ heading carries the id of the English one, such as `{#crops}`, so that links wor
 The readers work in offices and do not program. The language is based on the Microsoft Writing Style Guide, and the way the
 pages describe a function on ISO/IEC/IEEE 26514:
 
-- **Features** is a tree with the shape of the app: a tab, its parts, their parts. A page has the name of the part, letter
-  for letter. A part that stands in several places has one page, and the others link to it.
+- **Usage** is a tree with the shape of the app: a tab, its parts, their parts. A page has the name of the part, letter
+  for letter; only the Vietnamese page of the settings is called *Thiết lập*, not *Cài đặt*. A part that stands in several places has one page, and the others link to it.
 - A page says what the part is for, how to use it in steps, what each part does in a table, then the parts that need more,
   the special cases, and links to the problems.
 - A control that behaves in a way of its own gets a heading, with its first value, its limits and an example.
