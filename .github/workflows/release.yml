@@ -1,59 +1,110 @@
 name: "Release"
 
-# By hand: packages the branch and puts the packages in a draft, which a person publishes.
-# On a release published without packages: makes them and adds them.
+# A person writes a release on GitHub, with the version as its title and its tag, and publishes it. That makes the
+# packages, adds them to the release and gives the changelog its section. See docs/dev/releases.md.
 on:
-  workflow_dispatch:
   release:
     types: [ published ]
 
-permissions:
-  contents: read
-  packages: read
+permissions: { }
 
-concurrency:
-  group: release
-  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ github.event.release.tag_name }}
+  PRERELEASE: ${{ github.event.release.prerelease }} # what the owner chose; it stays so when a job is run again
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
-      needed: ${{ steps.check.outputs.needed }}
-      tag: ${{ steps.check.outputs.tag }}
-      date: ${{ steps.check.outputs.date }}
+      latest: ${{ steps.hold.outputs.latest }}
+      version: ${{ steps.version.outputs.version }}
+      date: ${{ steps.version.outputs.date }}
     steps:
-      - uses: actions/checkout@v7
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PUBLISHED: ${{ github.event.release.tag_name }}
+      # Until it has its packages, a release must not be the latest one, which the website offers for download.
+      - name: Hold the release as a pre-release
+        id: hold
         run: |
-          tag="v$(jq -r .version clients/desktop/src-tauri/tauri.conf.json)"
-          needed=true
-          if [ -n "$PUBLISHED" ]; then
-            if gh release view "$PUBLISHED" --json assets -q '.assets[].name' | grep -q '^releases\..*\.json$'; then
-              needed=false
-            elif [ "$PUBLISHED" != "$tag" ]; then
-              echo "::error::The release is $PUBLISHED, but the app at that commit is $tag."
-              exit 1
+          latest=false
+          if [ "$PRERELEASE" != true ]; then
+            held=$(gh release view "$TAG" --json isPrerelease -q .isPrerelease)
+            if [ "$held" = true ]; then
+              latest=true # held by an earlier attempt, so what it was can no longer be read
+            else
+              current=$(gh api "repos/$GH_REPO/releases/latest" -q .tag_name)
+              if [ "$current" = "$TAG" ]; then latest=true; fi
             fi
-          elif gh release view "$tag" >/dev/null 2>&1; then
-            echo "::error::There is already a release $tag. Raise the version, or delete the draft."
+          fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          gh release edit "$TAG" --prerelease
+      # Nothing here may fail for a moment only: to run this job again would lose what was chosen.
+      - name: Check the title and the tag
+        id: version
+        env:
+          TITLE: ${{ github.event.release.name }}
+        run: |
+          number='(0|[1-9][0-9]*)'
+          part="($number|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+          if [[ ! "$TITLE" =~ ^v$number\.$number\.$number(-$part(\.$part)*)?$ ]]; then
+            echo "::error::The title must be v and a version, such as v2.0.1 or v2.0.0-beta.3. It is: $TITLE"
             exit 1
           fi
-          {
-            echo "needed=$needed"
-            echo "tag=$tag"
-            echo "date=$(date -u +%F)"
-          } >> "$GITHUB_OUTPUT"
+          if [ "$TITLE" != "$TAG" ]; then
+            echo "::error::The title $TITLE and the tag $TAG differ."
+            exit 1
+          fi
+          echo "version=${TITLE#v}" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+  changelog:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          ssh-key: ${{ secrets.CHANGELOG_KEY }} # main takes pull requests only; this deploy key may bypass that
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Give the version its section in the changelog
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          bun clients/desktop/scripts/release.ts changelog "$VERSION"
+          if git diff --quiet; then
+            echo "Nothing to do."
+            exit 0
+          fi
+          git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          if ! git diff --quiet "refs/tags/$TAG" HEAD -- CHANGELOG.md; then
+            git checkout "refs/tags/$TAG" -- CHANGELOG.md
+            bun clients/desktop/scripts/release.ts changelog "$VERSION"
+            if git diff --quiet; then
+              echo "The release has nothing for the changelog; what main has came later."
+              exit 0
+            fi
+            echo "::error::CHANGELOG.md of main changed after $TAG. Give $VERSION its section by hand, in a pull request."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Give $VERSION its section in the changelog" CHANGELOG.md
+          git push origin HEAD:main
 
   package:
     needs: check
-    if: needs.check.outputs.needed == 'true'
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/package.yml
     with:
       date: ${{ needs.check.outputs.date }}
+      version: ${{ needs.check.outputs.version }}
     secrets: inherit
 
   upload:
@@ -67,12 +118,27 @@ jobs:
           pattern: package-*
           path: packages
           merge-multiple: true
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.check.outputs.tag }}
+      # The apps look for the lists, so these come after the packages they name.
+      - name: Add the packages
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "SlideFiller ${TAG#v}" --notes-file packages/notes.md
+          gh release upload "$TAG" packages/SlideFiller-* --clobber
+          gh release upload "$TAG" packages/releases.*.json --clobber
+      # The notes that the packaging made from the changelog of the tag, without their date.
+      - name: Add the notes of the changelog below the description
+        run: |
+          marker="<!-- changelog -->"
+          body=$(gh release view "$TAG" --json body -q .body)
+          notes=$(tail -n +3 packages/notes.md)
+          if [ -n "$notes" ] && [[ "$body" != *"$marker"* ]]; then
+            printf '%s\n%s\n' "${body:+$body$'\n\n'}$marker" "$notes" | gh release edit "$TAG" --notes-file -
           fi
-          gh release upload "$TAG" packages/SlideFiller-* packages/releases.*.json
+      - name: Make the release what its owner chose
+        env:
+          LATEST: ${{ needs.check.outputs.latest }}
+          PUBLISHED: ${{ github.event.release.published_at }}
+        run: |
+          if [ "$PRERELEASE" != true ]; then
+            # A release published after this one may be the latest by now, and stays it.
+            if [[ "$(gh api "repos/$GH_REPO/releases/latest" -q .published_at)" > "$PUBLISHED" ]]; then LATEST=false; fi
+            gh release edit "$TAG" --prerelease=false --latest="$LATEST"
+          fi

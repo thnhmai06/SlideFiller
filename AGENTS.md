@@ -223,8 +223,8 @@ Linux: it can end the process of WebKitGTK. Another address the page loads from 
 policy in `tauri.conf.json`.
 
 **Releases.** Changes a user notices go under `[Unreleased]` in `CHANGELOG.md` in the same pull request. The daemon is published
-trimmed, so work with a new library or file format belongs in `e2e/package.spec.ts`. A version is raised in
-`tauri.conf.json`, `Cargo.toml`, `package.json` and `SlideFiller.Daemon.csproj` together.
+trimmed, so work with a new library or file format belongs in `e2e/package.spec.ts`. The repository always holds
+the version `0.0.1-dev`: never raise it. Publishing a release on GitHub stamps the version of its title.
 
 ## Dependency rules (enforced by `SlideFiller.Architecture.Tests`)
 
