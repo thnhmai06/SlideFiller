@@ -10,7 +10,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   SlideFiller is built on and their licenses.
 - **About** lets you choose the update channel: **Stable** for finished versions only, or **Pre-release** for the
   pre-releases too. A label beside the current version tells which of the two it is.
-- The About window has buttons for GitHub Sponsors and Ko-fi, and links to the user guide and the
+- The About window has buttons for GitHub Sponsors and Ko-fi, and links to the documentation and the
   [About page](https://thnhmai06.github.io/SlideFiller/about/).
 - The slide preview zooms to any whole percent from 50% to 400%, by a slider or by typing it. A notch of the wheel is
   25%.
@@ -40,7 +40,9 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   log still warns of it.
 - After **Run** is clicked, nothing above it can be changed until the run has started or was refused. Sections still open
   and close, and previews can still be looked at.
-- **User guide** in the app opens the guide itself, at its new address.
+- **User guide** in the app is called **Documentation**, and opens it at its new address.
+- The documentation is written anew, with a page for every part of the app, numbered pictures, short films and the changelog.
+  Old addresses lead to the new pages.
 - **Report an issue**, before **Report a bug**, opens a form with your version and system filled in.
 - **Close to tray**, on macOS **Close to Dock**, is off by default, so closing the window quits the app and pauses the runs. It stays
   on if you changed a setting under **Appearance** in an earlier version.

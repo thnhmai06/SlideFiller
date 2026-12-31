@@ -1,8 +1,29 @@
 export const BASE = "/SlideFiller/";
 const ORIGIN = "https://thnhmai06.github.io";
 
-/** First folders of the site that are not old addresses of the guide. */
-const RESERVED = ["download", "about", "acknowledgements", "home", "docs", "samples", "vi"];
+/** Where the pages of the first guide are now. Their addresses are in published files and in older versions of the app. */
+export const MOVED: Record<string, string> = {
+  "": "",
+  "install/": "install/",
+  "first-run/": "getting-started/",
+  "prepare-workbook/": "features/prepare/data-file/",
+  "prepare-template/": "features/prepare/template/",
+  "run/": "features/new/run-info/",
+  "templates/": "features/new/template-slide/template/",
+  "data/": "features/new/template-slide/data/",
+  "placeholders/": "features/new/template-slide/texts/",
+  "pictures/": "features/new/template-slide/pictures/",
+  "output/": "features/new/template-slide/results/",
+  "start/": "features/new/run-bar/",
+  "progress/": "features/progress/",
+  "controls/": "features/progress/controls/",
+  "log/": "features/progress/log/",
+  "results/": "features/results/",
+  "settings/": "settings/",
+  "updates/": "features/about/",
+  "errors/": "troubleshooting/",
+  "faq/": "faq/",
+};
 
 /** The same rule as on the home page: the picked language, else the first of the browser's that is one of both. */
 const CHOOSE = `var l;try{l=localStorage.getItem("language")}catch(e){}
@@ -27,19 +48,23 @@ function page(to: string, choose: boolean): string {
 }
 
 /**
- * The redirect pages of the site, by their file under BASE. `en` and `vi` are the folders of the built guide that
- * hold a page, "" or ending in "/", such as "install/".
+ * The redirect pages of the site, by their file under BASE. `en` and `vi` are the folders of the built documentation
+ * that hold a page, "" or ending in "/", such as "install/".
  */
 export function redirects(en: string[], vi: string[]): Map<string, string> {
   const files = new Map<string, string>();
-  for (const path of en) {
-    if (RESERVED.includes(path.split("/")[0])) {
-      throw new Error(`The guide page "${path}" would take over ${BASE}${path}, which the site uses itself.`);
+  const languages = { en, vi };
+  // An address without a language goes on to the language of the visitor.
+  for (const path of en) files.set(`docs/${path}index.html`, page(path, true));
+  for (const [from, to] of Object.entries(MOVED)) {
+    for (const [language, pages] of Object.entries(languages)) {
+      if (!pages.includes(to)) throw new Error(`"${from}" moved to "${to}", which is no page of the ${language} documentation.`);
+      const root = language === "en" ? "" : "vi/";
+      // The start of the site is the home page.
+      if (root + from) files.set(`${root}${from}index.html`, page(`docs/${language}/${to}`, false));
+      if (from !== to) files.set(`docs/${language}/${from}index.html`, page(`docs/${language}/${to}`, false));
     }
-    files.set(`docs/${path}index.html`, page(path, true));
-    // The old address of the English guide. Its start is now the home page.
-    if (path) files.set(`${path}index.html`, page(`docs/en/${path}`, false));
+    if (from !== to) files.set(`docs/${from}index.html`, page(to, true));
   }
-  for (const path of vi) files.set(`vi/${path}index.html`, page(`docs/vi/${path}`, false));
   return files;
 }

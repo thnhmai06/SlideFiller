@@ -87,7 +87,7 @@ src/i18n/        en and vi, one file for each feature
   goes into the open one. A draft of an earlier build is not taken over.
 - **Columns are suggested by name.** The one named like the target comes first, then those that share the most letters with
   it. For a picture, the columns with a word such as *photo*, *ảnh* or *link* come before the latter (`isPictureColumn` in
-  `features/create/draft.ts`). The words are listed in the user guide too, so change both.
+  `features/create/draft.ts`). The words are listed in `source.md` of the documentation too, so change both.
 - **The save folder of a run starts empty**, and is empty again after each run. Without one nothing is checked.
 - **Quitting goes through `services/leaving.ts`**, from the tray, the window and an update. It asks nothing: it stops
   the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the

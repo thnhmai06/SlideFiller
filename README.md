@@ -6,7 +6,7 @@
 
 **A tool to automatically create presentations in bulk from templates.**
 
-**[Home page](https://thnhmai06.github.io/SlideFiller/)** · [Download](https://thnhmai06.github.io/SlideFiller/download/) · [User guide](https://thnhmai06.github.io/SlideFiller/docs/)
+**[Home page](https://thnhmai06.github.io/SlideFiller/)** · [Download](https://thnhmai06.github.io/SlideFiller/download/) · [Documentation](https://thnhmai06.github.io/SlideFiller/docs/)
 
 [![CI](https://img.shields.io/github/checks-status/thnhmai06/SlideFiller/main?label=CI&style=flat&labelColor=111B61)](https://github.com/thnhmai06/SlideFiller/actions?query=branch%3Amain)
 [![CodeFactor](https://img.shields.io/codefactor/grade/github/thnhmai06/SlideFiller?style=flat&labelColor=111B61&color=1E90FF&label=CodeFactor)](https://www.codefactor.io/repository/github/thnhmai06/SlideFiller)
@@ -87,7 +87,7 @@ On a Mac, choose *Apple silicon* for an M-series chip.
 
 **2. Install.** There is no installer: unpack the package where you want to keep it and open **SlideFiller**. The first time, your system may [ask before it opens it](#-opening-an-unsigned-package).
 
-**3. Follow** the [example](https://thnhmai06.github.io/SlideFiller/docs/en/first-run/) ([in Vietnamese](https://thnhmai06.github.io/SlideFiller/docs/vi/first-run/)). The user guide also has sample files, every setting and every error.
+**3. Follow** [Getting started](https://thnhmai06.github.io/SlideFiller/docs/en/getting-started/) ([in Vietnamese](https://thnhmai06.github.io/SlideFiller/docs/vi/getting-started/)). The documentation also has sample files, and describes every function, setting and error.
 
 SlideFiller updates itself.
 

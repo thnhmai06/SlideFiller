@@ -1,10 +1,12 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Options, ThemeConfig } from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 import type { PluginOptions as SearchOptions } from "@easyops-cn/docusaurus-search-local";
 
 const REPOSITORY = "https://github.com/thnhmai06/SlideFiller";
 
-// The guide lies under the home page. `pathname://` marks a page outside this site: a full load, no link check.
+// The documentation lies under the home page. `pathname://` marks a page outside this site: a full load, no link check.
 // Links to it also need `autoAddBaseUrl: false`, see src/theme.
 const BASE = "/SlideFiller/";
 const HOME = `pathname://${BASE}`;
@@ -13,6 +15,19 @@ const HOME = `pathname://${BASE}`;
 // `docusaurus start` without a language sets it to the text "undefined".
 const LANGUAGE = process.env.DOCUSAURUS_CURRENT_LOCALE === "vi" ? "vi" : "en";
 const PAGES = `../docs/guide/${LANGUAGE}`;
+
+// The page of the changelog is the file of the repository, in English in both languages. Git ignores the copy.
+const CHANGELOG = readFileSync(join(__dirname, "../CHANGELOG.md"), "utf8").replace(/^# .*\n/, "");
+writeFileSync(
+  join(__dirname, PAGES, "changelog.md"),
+  `---
+title: ${LANGUAGE === "vi" ? "Lịch sử thay đổi" : "Changelog"}
+sidebar_position: 9
+custom_edit_url: ${REPOSITORY}/edit/main/CHANGELOG.md
+toc_max_heading_level: 2
+---
+${CHANGELOG}`,
+);
 
 export default {
   title: "SlideFiller",
@@ -35,7 +50,7 @@ export default {
       useCssCascadeLayers: false,
     },
   },
-  // The pictures of the guide are beside its pages.
+  // The pictures of the documentation are beside its pages.
   staticDirectories: ["static", "../docs/guide/static"],
   // The fonts of the home page, for the header and the footer.
   headTags: [{ tagName: "link", attributes: { rel: "stylesheet", href: `${BASE}home/fonts/fonts.css` } }],

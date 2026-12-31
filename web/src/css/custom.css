@@ -33,7 +33,12 @@
   --search-local-hit-active-color: #0b1247;
 }
 
+.markdown video {
+  max-width: 100%;
+}
+
 /* The pictures of the app are light and need an edge on both themes; badges do not. */
+.markdown video,
 .markdown img:not([src^="https://img.shields.io/"]) {
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 8px;

@@ -523,3 +523,6 @@ daemon/tests/fixtures/faces/
 .idea
 # P-1 UX validation scratch (throwaway, delete after decisions recorded)
 .preview/
+
+# The page of the changelog, made from CHANGELOG.md
+docs/guide/*/changelog.md

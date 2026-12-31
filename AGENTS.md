@@ -95,7 +95,7 @@ dotnet test tests/Application/SlideFiller.Application.Generation.Tests/SlideFill
   TypeScript only), each when its code changed, and `integration.yml` with both together. A push is tested on Windows x64,
   Linux x64 and macOS arm64. A pull request that is ready for review, not a draft, is also tested on Windows arm64, Linux
   arm64 and macOS x64. A release starts no tests, only the packaging. `docs.yml` tests and builds the site (home page
-  and user guide) and publishes it from `main`. A change of `assets/` starts nothing. `daemon.yml` builds the solution in
+  and documentation) and publishes it from `main`. A change of `assets/` starts nothing. `daemon.yml` builds the solution in
   Release and runs its test projects in parallel (`--report-trx`).
 - Only `main` and pull requests save the caches of cargo: the caches of a repository share 10 GB. NuGet has none, because
   loading it took longer than the restore.
@@ -146,7 +146,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   └── fixtures/                        shared data; golden/ pins stored shapes, protocol/ pins the wire
 │   └── tools/ApplyCopyright/           — build-time tool (in the slnx, not a module)
 ├── .env(.example)                      — GitHub Packages credentials (`.env` is git-ignored)
-├── docs/                               — what people read: `dev/` explains the code, `guide/` is the user guide (`en/`, `vi/`, its pictures and sample files)
+├── docs/                               — what people read: `dev/` explains the code, `guide/` is the documentation for users (`en/`, `vi/`, its pictures and sample files)
 ├── web/                                — the code of the website: `home/` (home page), Docusaurus for the guide, `shots/` (takes the pictures and the film of the app)
 ├── CHANGELOG.md                        — what users notice, per version; the source of the release notes
 ├── assets/                             — logos and other artwork; the app and the daemon only hold links to them (`logo/icons` holds `app-icon.*` and what `bunx tauri icon` makes from `app-icon.svg`). Git on Windows needs the Developer Mode and `core.symlinks` for the links
@@ -187,8 +187,8 @@ the same commit. This file holds only the rules.
 
 [common-changes.md](docs/dev/common-changes.md) lists every place a new message, problem, setting or table column has to reach.
 
-The code of the website is in [`web`](web/README.md), and the user guide in English and Vietnamese in [`docs/guide`](docs/guide). A change a
-user notices updates the guide in both languages in the same pull request.
+The code of the website is in [`web`](web/README.md), and the documentation for users in English and Vietnamese in [`docs/guide`](docs/guide). A change a
+user notices updates it in both languages in the same pull request.
 
 ## Rules by area
 

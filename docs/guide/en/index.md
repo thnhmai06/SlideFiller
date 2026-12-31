@@ -1,31 +1,47 @@
 ---
 slug: /
-title: Overview
+title: Introduction
+sidebar_position: 1
 ---
 
-This guide covers SlideFiller from installing it to reading the results: how to prepare the workbook and the template, set up a run and follow it, and what each error and warning means.
+SlideFiller makes PowerPoint slides in bulk from one template slide and a table of data. You design one slide, prepare a list in Excel, and SlideFiller makes one slide for each row of the list.
 
-![A workbook and a template go into SlideFiller, and each row comes out as a slide](/img/en/overview.png)
+![A data file and a template file go into SlideFiller, and each row comes out as a slide](/img/en/overview.png)
 
 Photos: [WOCinTech Chat](https://www.flickr.com/photos/wocintechchat/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped.
 
-It suits anything you would otherwise make by copying a slide and typing over it: staff cards, certificates, name badges, product sheets, class lists.
+## What it's for {#uses}
 
-SlideFiller runs on Windows, macOS and Linux. It does not need Microsoft Office, and your files stay on your computer. It goes online for two things only: pictures your workbook links to, and updates of the app.
+SlideFiller suits jobs where you'd otherwise copy a slide and type over it many times: staff cards, certificates, name badges, invitations, product pages, class lists.
 
-## Terms
+For example, an HR team has a list of 200 people, and each person needs a card with a name, a role and a photo. You design one card, and SlideFiller makes 200 cards and crops the photos so that each face is in the right place.
+
+## Good to know {#good-to-know}
+
+- Runs on Windows, macOS and Linux.
+- Doesn't need Microsoft Office.
+- Your files don't leave your computer. The app goes online to download pictures from the links in your data file and to update itself. See [Are my files uploaded?](faq.md#are-my-files-uploaded)
+- The presentations it makes are ordinary PowerPoint files. You can go on editing them.
+
+## Words used in this documentation {#terms}
 
 | Word | Meaning |
 |---|---|
-| Workbook | The file with your data, such as `Staff.xlsx` |
-| Worksheet | One sheet of a workbook |
-| Template | The PowerPoint file with the slide to copy |
-| Placeholder | A name in triple braces on that slide, such as `{{{Name}}}` |
-| Template slide | The slide of a template that is copied for each row |
-| Run | One job you give SlideFiller. It can use several template slides, each with several workbooks |
+| Data file (workbook) | The Excel or CSV file with your content, such as `Staff.xlsx` |
+| Worksheet | One sheet of a workbook. Each worksheet becomes one presentation |
+| Row | One line of a worksheet. Each row becomes one slide |
+| Template file | The PowerPoint file with the slide to be copied, such as `TeamCard.pptx` |
+| Template slide | The slide in the template file that you choose to copy |
+| Placeholder | A spot on the template slide that is replaced with text, written like `{{{Name}}}` |
+| Picture shape | A picture on the template slide that is replaced with another picture |
+| Presentation | A presentation file that is made |
+| Run | One job you give SlideFiller, from clicking **Run** until it's done |
 
-## First steps
+## Where to start {#first-steps}
 
-[Install the app](install.md), then follow the [example](first-run.md). It takes about ten minutes and comes with sample files.
-
-If something went wrong, look up the message in [Errors and warnings](errors.md).
+| You want to | Read |
+|---|---|
+| Use it for the first time | [Install the app](install.md), then [Getting started](getting-started.md) with sample files, about ten minutes |
+| Make your own data file and template file | [Prepare your files](features/prepare/index.md) |
+| Understand a particular part of the app | [Features](features/index.md) |
+| Deal with an error or a warning | [Troubleshooting](troubleshooting.md) |

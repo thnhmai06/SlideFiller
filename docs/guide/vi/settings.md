@@ -1,93 +1,112 @@
 ---
 title: Cài đặt
+sidebar_position: 6
 ---
 
-Mở cài đặt bằng nút bánh răng ở góc trên bên phải hoặc nhấn <kbd>Ctrl</kbd>+<kbd>,</kbd>.
+Mở **Cài đặt** bằng nút bánh răng ở góc trên bên phải, hoặc nhấn <kbd>Ctrl</kbd>+<kbd>,</kbd>. Các giá trị ban đầu hợp với phần lớn mọi người, nên bạn chỉ cần đổi khi có lý do.
 
-![Cửa sổ cài đặt](/img/vi/settings.png)
+![Cửa sổ Cài đặt](/img/vi/settings.png)
 
-## Cửa sổ cài đặt {#settings-window}
+## Các phần {#settings-window}
 
-Bên trái là các nhóm. Dấu chấm cạnh một nhóm cho biết nhóm đó có thay đổi chưa lưu. Bên phải là các mục của nhóm.
+| Số | Phần | Dùng để |
+|---|---|---|
+| 1 | Các nhóm | Bấm để chuyển nhóm. Chấm cạnh tên cho biết nhóm đó có thay đổi chưa lưu |
+| 2 | **Khôi phục về mặc định** | Đưa **Mạng**, **Hiệu năng** và **Xem trước** về ban đầu, sau khi hỏi lại. **Giao diện** không đổi |
+| 3 | **Hủy thay đổi** | Bỏ những gì chưa lưu |
+| 4 | **Lưu** | Áp dụng các thay đổi, kể cả với lượt chạy đang làm |
 
-| Nút | Chức năng |
-|---|---|
-| **Lưu** | Áp dụng các thay đổi, kể cả với lượt chạy đang diễn ra |
-| **Hủy thay đổi** | Quay về những gì đã lưu |
-| **Khôi phục về mặc định** | Đưa mạng, hiệu năng và xem trước về mặc định, sau khi hỏi lại |
-
-Các mục trong **Giao diện** có hiệu lực ngay, không cần **Lưu**. Nếu bạn đóng cửa sổ khi còn thay đổi, ứng dụng hỏi có lưu không. Số không hợp lệ được đánh dấu, kèm lý do bên dưới.
+Mục trong **Giao diện** có hiệu lực ngay, không cần **Lưu**. Các nhóm khác cần bấm **Lưu**. Nếu bạn đóng cửa sổ khi còn thay đổi, ứng dụng hỏi có lưu không.
 
 ## Giao diện {#appearance}
 
-| Cài đặt | Mặc định | Ý nghĩa |
+| Cài đặt | Ban đầu | Ý nghĩa |
 |---|---|---|
 | **Ngôn ngữ** | English | Tiếng Anh hoặc tiếng Việt |
-| **Màu giao diện** | Hệ thống | **Sáng**, **Tối**, hoặc **Hệ thống** để theo máy của bạn. Nút ở góc trên bên phải của ứng dụng cũng đổi được mục này |
-| **Đóng xuống khay**, trên macOS là **Đóng xuống Dock** | Tắt | Đóng cửa sổ thì [ứng dụng vẫn chạy](controls.md#closed-window-and-exit) |
-| **Tắt chuyển động** | Tắt | Mọi thứ thay đổi tức thì, kể cả màu giao diện. Chỉ màn hình mở đầu và logo còn chuyển động |
+| **Màu giao diện** | Hệ thống | **Sáng**, **Tối**, hoặc **Hệ thống** để theo máy của bạn |
+| **Đóng xuống khay** (macOS: **Đóng xuống Dock**) | Tắt | Khi bật, đóng cửa sổ thì ứng dụng [vẫn chạy](interface.md#closing) |
+| **Tắt chuyển động** | Tắt | Khi bật, mọi thứ thay đổi tức thì. Chỉ màn hình mở đầu và logo còn chuyển động |
 
-Nếu hệ thống không có khay, mục **Đóng xuống khay** bị tắt và không đổi được.
+Trên một số máy Linux không có khay hệ thống, mục **Đóng xuống khay** không bật được.
 
 ## Mạng {#network}
 
 ### Thử lại {#retries}
 
-| Cài đặt | Mặc định | Ý nghĩa |
+Khi tải một ảnh không được, SlideFiller chờ một chút rồi thử lại.
+
+| Cài đặt | Ban đầu | Ý nghĩa |
 |---|---|---|
-| **Số lần thử lại** | 3 | Mỗi ảnh tải lỗi được thử lại bao nhiêu lần. 0 là không thử lại |
-| **Chờ tải xuống** | 30 giây | Chờ bao lâu khi máy chủ không gửi gì. Tối thiểu 1 |
-| **Chờ thử lại** | 16 giây | Thời gian chờ lâu nhất trước lần thử tiếp theo. 0 là thử lại ngay |
+| **Số lần thử lại** | 3 | Số lần thử thêm cho mỗi ảnh. 0 là không thử lại |
+| **Chờ tải xuống (giây)** | 30 | Nếu máy chủ im lặng lâu hơn số này thì coi như tải lỗi. Tối thiểu 1 |
+| **Chờ thử lại (giây)** | 16 | Thời gian chờ lâu nhất trước lần thử tiếp theo. 0 là thử lại ngay |
+
+Nếu mạng của bạn hay chập chờn, hãy tăng **Số lần thử lại** lên 5 hoặc hơn.
 
 ### Tải xuống {#downloads}
 
-| Cài đặt | Mặc định | Ý nghĩa |
+| Cài đặt | Ban đầu | Ý nghĩa |
 |---|---|---|
-| **Kích thước ảnh tối đa** | 50 MB | Ảnh lớn hơn bị bỏ qua. 0 là không giới hạn |
-| **Tốc độ tải tối đa** | 0 | Cho tất cả lượt tải ảnh cộng lại, tính bằng KB/giây. 0 là không giới hạn |
+| **Kích thước ảnh tối đa (MB)** | 50 | Ảnh lớn hơn bị bỏ qua. 0 là không giới hạn |
+| **Tốc độ tải tối đa (KB/giây)** | 0 | Tính chung cho mọi ảnh đang tải. 0 là không giới hạn |
+
+Đặt **Tốc độ tải tối đa** khi bạn cần dành mạng cho việc khác, ví dụ đang họp trực tuyến.
 
 ### Proxy {#proxy}
 
-Bật **Sử dụng Proxy** nếu mạng của bạn cần. Các ô sau hiện ra:
+Proxy là máy trung gian mà một số công ty và trường học dùng để kết nối ra mạng. Nếu không biết mình có cần không thì thường là không cần. Thông tin để điền do bộ phận kỹ thuật của nơi bạn làm việc cung cấp.
+
+Bật **Sử dụng Proxy** để hiện các ô:
 
 | Ô | Cần nhập |
 |---|---|
 | **Địa chỉ proxy** | Địa chỉ và cổng, ví dụ `proxy.local:8080` |
-| **Tên đăng nhập**, **Mật khẩu** | Chỉ khi proxy yêu cầu. Nút hình con mắt hiện mật khẩu |
-| **Tên miền** | Tên miền Windows, nếu công ty bạn dùng |
+| **Tên đăng nhập**, **Mật khẩu** | Chỉ khi proxy yêu cầu |
+| **Tên miền** | Tên miền Windows, nếu nơi bạn làm việc dùng |
 
-Proxy dùng cho cả tải ảnh lẫn cập nhật.
+Proxy dùng cho cả việc tải ảnh và cập nhật ứng dụng. Mật khẩu được lưu ở dạng đọc được trong [thư mục dữ liệu](install.md#data).
 
 ## Hiệu năng {#performance}
 
-**Số trang tính đồng thời** là số trang tính được làm cùng lúc, mặc định là 5 và tối thiểu là 1. Số lớn hơn tốn nhiều bộ nhớ hơn mà hiếm khi nhanh hơn nhiều. Nếu máy ít bộ nhớ hoặc chậm đi khi đang chạy, hãy giảm xuống 2 hoặc 3.
+**Số trang tính đồng thời** là số trang tính được làm cùng lúc. Ban đầu là 5, tối thiểu là 1.
 
-Nếu bạn giảm khi đang chạy, những trang tính phải nhường chỗ sẽ lưu slide của mình và chờ tới lượt.
+- Nếu máy chậm đi hoặc báo thiếu bộ nhớ khi chạy, giảm xuống 2 hoặc 3.
+- Tăng lên thì tốn thêm bộ nhớ mà hiếm khi nhanh hơn nhiều.
+
+Khi bạn giảm trong lúc đang chạy, những trang tính phải nhường chỗ lưu slide của mình và chờ tới lượt.
 
 ## Xem trước {#preview}
 
-**Font thay thế** dùng cho những font máy bạn không có, mặc định là Arial. Cài đặt này chỉ ảnh hưởng tới hình xem trước trong ứng dụng. Presentation vẫn giữ font của mẫu.
+Nhóm này chỉ ảnh hưởng tới hình slide hiện trong ứng dụng, không ảnh hưởng tới presentation được tạo.
 
-**Số slide vẽ đồng thời** là số slide của một file được vẽ cùng lúc cho hình xem trước, mặc định là 2. Càng nhiều càng nhanh nhưng tốn thêm bộ nhớ.
+### Font thay thế {#fallback-font}
+
+Font dùng để vẽ hình khi máy bạn không có font của mẫu. Ban đầu là Arial. Presentation được tạo vẫn giữ font của mẫu.
+
+### Số slide vẽ đồng thời {#slides-drawn-at-once}
+
+Số slide của một file được vẽ cùng lúc. Ban đầu là 2. Nhiều hơn thì hình hiện nhanh hơn nhưng tốn thêm bộ nhớ.
 
 ## Chẩn đoán {#diagnostics}
 
-**Thư mục** cho biết SlideFiller lưu cài đặt, lượt chạy, ảnh xem trước và nhật ký ở đâu. Bấm vào đường dẫn để sao chép, hoặc **Mở thư mục** để tới đó.
+Nhóm này dùng khi có trục trặc.
 
-**Nhật ký** là log của chính ứng dụng, và tự thêm dòng mới khi bạn đang xem. Bấm vào số cảnh báo hoặc số lỗi để lần lượt tới từng chỗ, và bấm **Sao chép log** để lấy nội dung.
+- **Thư mục** cho biết SlideFiller lưu cài đặt, lượt chạy và nhật ký ở đâu. Bấm vào đường dẫn để sao chép, hoặc bấm **Mở thư mục**.
+- **Xuất log** lưu nhật ký của ứng dụng và của mọi lượt chạy vào một file `.zip`. Hãy đính kèm file này khi [báo lỗi](faq.md#bug-reports).
+- **Log** là nhật ký của chính ứng dụng, tự thêm dòng mới khi bạn đang xem. Bấm vào số cảnh báo hoặc số lỗi để tới từng chỗ.
 
-**Xuất log** lưu log của ứng dụng và của mọi lượt chạy vào một file `.zip` rồi mở thư mục chứa nó. Hãy đính kèm file này khi [báo lỗi](faq.md#bug-reports). File chứa tên và đường dẫn các file của bạn, nên hãy xem lại trước.
+:::caution[Xem lại trước khi gửi]
 
-## Phím tắt {#keyboard-shortcuts}
+File xuất ra có tên và đường dẫn các file của bạn.
 
-| Phím | Việc |
+:::
+
+## Thông báo {#messages}
+
+| Thông báo | Cách xử lý |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> | Mở Tạo mới, Tiến độ, Kết quả |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Mở cài đặt |
-| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | [Bắt đầu chạy](start.md#run-button) |
-| <kbd>Alt</kbd>+<kbd>↑</kbd>, <kbd>↓</kbd> | Dời một dòng trong [Tiến độ](controls.md#order-and-priority) hoặc một [cách cắt](pictures.md#crops) |
-| <kbd>Ctrl</kbd>+<kbd>A</kbd> | [Chọn tất cả](controls.md#several-at-once), khi đang ở chế độ chọn |
-| <kbd>Shift</kbd>+bấm vào một con số | Tới cảnh báo hoặc vấn đề phía trước |
-| <kbd>Esc</kbd> | Đóng hộp thoại, thoát chế độ chọn |
-
-Các ô nhập cột có [phím tắt riêng](placeholders.md#columns-of-a-placeholder).
+| Nhập tối thiểu … | Số quá nhỏ. Sửa rồi bấm **Lưu** lại |
+| Giá trị này quá lớn | Số quá lớn. Sửa rồi bấm **Lưu** lại |
+| Chưa lưu được: không kết nối được tới dịch vụ SlideFiller | Chờ vài giây rồi bấm **Lưu** lại. Nếu vẫn vậy, thoát ứng dụng rồi mở lại |
+| Cài đặt vừa được đổi ở nơi khác. Các thay đổi chưa lưu của bạn vẫn được giữ. | Một chương trình khác dùng dịch vụ SlideFiller vừa lưu cài đặt. Xem lại các giá trị rồi bấm **Lưu** |
+| Không xuất được log | Thử tên khác hoặc thư mục khác |
