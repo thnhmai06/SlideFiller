@@ -74,6 +74,8 @@ Both need the network, because the workbooks link to the photos on the published
 previews of slides carry a watermark; see [CONTRIBUTING.md](../CONTRIBUTING.md#syncfusion-optional). `GUIDE_SAMPLES` names
 another folder with the sample files for `shots`.
 
+About shows the version of the daemon. Give it the coming one first, as in [releases.md](../docs/dev/releases.md).
+
 `shots:home` also needs `ffmpeg`. It films in real time, once for each language and theme, so leave the computer alone
 while it runs. Its files are in the folder `SlideFiller` of the temporary folder of the system. It stops when that folder is
 already there; after a run you broke off, delete it. To make only some of them, name them: `bun run shots:home -g "vi-dark film"`. The files in `shots/home/`:
