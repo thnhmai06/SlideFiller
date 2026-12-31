@@ -57,8 +57,8 @@ src/i18n/        en and vi, one file for each feature
   ended by itself are not tried again until no box has that file.
 - **The pictures are in `Previews`** of the data folder, which the app empties when it starts, in the one instance that
   stays. That folder is all the page may load with the asset protocol.
-- **The zoom of the preview** stretches the picture while the wheel or a pinch moves it and sets the real size once it
-  rests (`peek-zoom.ts`). There is one size of picture, so it blurs when zoomed far.
+- **The zoom of the preview** changes with every event and keeps the point under the pointer in place (`peek-zoom.ts`). A
+  notch of the wheel is 25 %, and a pinch scales freely. There is one size of picture, so it blurs when zoomed far.
 - **The splash can be skipped at any time**, with a click or any key. The app already runs behind it, and its screens
   show skeletons until the daemon answers.
 - **Run glows while a run can start.** Once pressed it is off, and the light goes clockwise around the footer (`busy` of

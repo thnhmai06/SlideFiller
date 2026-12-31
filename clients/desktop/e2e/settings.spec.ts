@@ -96,7 +96,7 @@ test("About tells of the daemon and opens pages outside", async ({ app }) => {
   const about = app.getByRole("dialog", { name: "About" });
   await expect(about.getByText("Current version:")).toBeVisible();
   await expect(about.getByText("Updates not checked")).toBeVisible();
-  await about.getByRole("link", { name: "Report a bug" }).click();
+  await about.getByRole("link", { name: "Report an issue" }).click();
   const calls = await app.evaluate(() => window.shellCalls);
   expect(calls.find(([call]) => call === "openPage")?.[1]).toMatch(
     /\/issues\/new\?template=bug_report\.yml&version=\d[^&]*&system=linux$/,

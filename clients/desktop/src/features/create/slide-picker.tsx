@@ -1,21 +1,23 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { AtRoot } from "@/components/ui/at-root";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
+import { Notice } from "@/components/ui/notice";
 import type { SlideShape } from "@/components/ui/slide-canvas";
 import { SlideThumb } from "@/components/ui/slide-thumb";
-import { WHOLE_ONLY } from "@/components/ui/whole-only";
 import type { SlideSummary } from "@/daemon/contract";
-import { formatCount, formatNumber } from "@/lib/format";
-import { useWords } from "@/services/services";
+import { formatCount } from "@/lib/format";
+import { stem } from "@/lib/paths";
+import { useServices, useWords } from "@/services/services";
 import { useDraft, useLocked } from "./draft-context";
+import { PagePill } from "./page-pill";
 import { usePeekZoom } from "./peek-zoom";
 import { useInView, useSlidePreview } from "./slide-previews";
 import { framesOf, ShapeList, SlideStage, slideRatio } from "./slide-stage";
-import { FIT, MAX_ZOOM, stepZoom } from "./zoom";
-import { ZoomMenu } from "./zoom-menu";
+import { FIT, stepZoom } from "./zoom";
+import { ZoomControl } from "./zoom-control";
 
 const inRange = (text: string, total: number) => {
   const number = Number(text);
@@ -106,6 +108,13 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
     else if (!text) setText(String(chosen || ""));
   };
 
+  /** Chooses the next slide on one side that no other box has. */
+  const beside = (step: 1 | -1) => {
+    let slide = chosen + step;
+    while (taken.has(slide)) slide += step;
+    return locked || slide < 1 || slide > total ? undefined : () => onSelect(slide);
+  };
+
   const strip = useRef<HTMLDivElement>(null);
   /** A clicked slide stays where it is: the strip must not move under the pointer. */
   const clicked = useRef(false);
@@ -148,22 +157,18 @@ export function SlidePicker({ path, modified, slides, chosen, taken, onSelect }:
     <>
       <div className="kit-slidepick">
         <strong className="kit-sec">{words.pick}</strong>
-        <input
-          {...WHOLE_ONLY}
-          className="kit-num"
-          type="number"
-          min={1}
-          max={total}
+        <PagePill
+          total={total}
+          onPrevious={beside(-1)}
+          onNext={beside(1)}
           disabled={locked}
           aria-label={words.number}
           aria-invalid={text ? !typed || used : !!chosen}
           value={text}
-          onFocus={(event) => event.target.select()}
           onChange={(event) => setText(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => event.key === "Enter" && commit()}
         />
-        <span className="muted">/ {formatNumber(total)}</span>
         {text && (!typed || used) ? (
           <span className="small kit-issues" role="alert">
             {used ? words.takenSlide(typed) : words.outOfRange(total)}
@@ -243,23 +248,29 @@ function SlidePeek({
   const words = useWords();
   const total = slides.length;
   const [at, setAt] = useState(Math.max(1, Math.min(chosen, total)));
-  const [hot, setHot] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [page, setPage] = useState(String(at));
   const slide = slides[at - 1];
-  const [picture, failed] = useSlidePreview({ path, modified }, total, at, true, true);
+  const [picture, failed, file] = useSlidePreview({ path, modified }, total, at, true, true);
+  const { files } = useServices();
+  const [unsaved, setUnsaved] = useState(false);
+  const save = async () => {
+    if (!file) return;
+    setUnsaved(false);
+    await files.savePreview(file, words.rules.peek.saveName(stem(path), at)).catch(() => setUnsaved(true));
+  };
 
   // The wheel zooms around the pointer, and dragging moves the zoomed slide.
   const view = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
-  const { zoom, zoomTo, settle, reset } = usePeekZoom(view, frame);
+  const { zoom, zoomTo, reset } = usePeekZoom(view, frame);
   const zoomBy = (steps: number) => zoomTo((now) => stepZoom(now, steps));
 
   const go = (to: number) => {
     if (to < 1 || to > total) return;
     setAt(to);
     setPage(String(to));
-    setHot(null);
+    setUnsaved(false);
     reset();
   };
   const jump = () => {
@@ -302,8 +313,6 @@ function SlidePeek({
   };
   const pan = (event: React.PointerEvent) => {
     dragged.current = false;
-    // At once: the drag starts from where the sharp slide lies.
-    flushSync(settle);
     const element = view.current;
     if (event.button !== 0 || !element) return;
     const from = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
@@ -347,6 +356,8 @@ function SlidePeek({
   };
 
   const texts = words.rules.peek;
+  /** The slide shown cannot be chosen now. */
+  const fixed = locked || at === chosen || taken.has(at);
   return (
     <Dialog
       className="kit-peek"
@@ -355,7 +366,9 @@ function SlidePeek({
       icon={<Icon name="eye" size={20} />}
       onDismiss={onClose}
       onKeyDown={(event) => {
-        if (event.target instanceof HTMLInputElement) return;
+        // A field takes every key, the slider only its arrows.
+        const input = event.target instanceof HTMLInputElement ? event.target : null;
+        if (input && (input.type !== "range" || event.key.startsWith("Arrow"))) return;
         if (event.key === "ArrowLeft") go(at - 1);
         else if (event.key === "ArrowRight") go(at + 1);
         else if (event.key === "+" || event.key === "=") zoomBy(1);
@@ -376,7 +389,9 @@ function SlidePeek({
               data-zoomed={zoom > 1 || undefined}
               onScroll={syncBars}
               onPointerDown={pan}
-              onDoubleClick={(event) => zoomTo((now) => (now > FIT ? FIT : 2), { x: event.clientX, y: event.clientY })}
+              onDoubleClick={(event) =>
+                zoomTo((now) => (Math.round(now * 100) === 100 ? 2 : FIT), { x: event.clientX, y: event.clientY })
+              }
               onClickCapture={(event) => {
                 // The second click of a double click zooms, and picks no shape.
                 if (event.detail > 1) return event.stopPropagation();
@@ -396,8 +411,7 @@ function SlidePeek({
                   loading={!picture && !failed}
                   failed={failed ? words.rules.template.noPreview : undefined}
                   label={words.rules.template.slide(at)}
-                  hot={hot}
-                  setHot={setHot}
+                  hot={null}
                   over={over}
                   setOver={setOver}
                 />
@@ -416,66 +430,40 @@ function SlidePeek({
             ))}
           </div>
           <div className="kit-peek__nav">
-            <span className="kit-peek__tools">
-              <Button
-                className="sg-btn--sm"
-                aria-label={texts.zoomOut}
-                title={`${texts.zoomOut} (-)`}
-                disabled={zoom === FIT}
-                onClick={() => zoomBy(-1)}
-              >
-                <Icon name="zoom-out" size={16} />
-              </Button>
-              <ZoomMenu zoom={zoom} onChoose={zoomTo} />
-              <Button
-                className="sg-btn--sm"
-                aria-label={texts.zoomIn}
-                title={`${texts.zoomIn} (+)`}
-                disabled={zoom === MAX_ZOOM}
-                onClick={() => zoomBy(1)}
-              >
-                <Icon name="zoom-in" size={16} />
-              </Button>
-            </span>
-            <Button variant="primary" disabled={locked || at === chosen || taken.has(at)} onClick={() => onSelect(at)}>
+            <ZoomControl zoom={zoom} onZoom={zoomTo} />
+            <Button
+              variant="primary"
+              className={at === chosen ? "kit-peek__use is-used" : "kit-peek__use"}
+              aria-disabled={fixed || undefined}
+              onClick={fixed ? undefined : () => onSelect(at)}
+            >
+              <Icon name={at === chosen ? "checkmark-circle-filled" : "checkmark-circle"} size={16} />
               {at === chosen ? texts.used : taken.has(at) ? words.rules.template.taken : texts.use}
             </Button>
-            <span className="kit-peek__pages">
-              <Button
-                className="sg-btn--sm"
-                aria-label={texts.previous}
-                title={texts.previous}
-                disabled={at <= 1}
-                onClick={() => go(at - 1)}
+            <span className="kit-peek__tools">
+              <IconButton
+                className="kit-peek__save"
+                label={texts.save}
+                title={texts.saveTip}
+                aria-disabled={!file || undefined}
+                onClick={() => void save()}
               >
-                <Icon name="chevron-left" size={16} />
-              </Button>
-              <input
-                {...WHOLE_ONLY}
-                className="kit-num"
-                type="number"
-                min={1}
-                max={total}
+                <Icon name="download" size={16} />
+              </IconButton>
+              <PagePill
+                total={total}
+                onPrevious={at > 1 ? () => go(at - 1) : undefined}
+                onNext={at < total ? () => go(at + 1) : undefined}
                 aria-label={texts.goTo}
                 aria-invalid={!inRange(page, total)}
                 value={page}
-                onFocus={(event) => event.target.select()}
                 onChange={(event) => setPage(event.target.value)}
                 onBlur={jump}
                 onKeyDown={(event) => event.key === "Enter" && jump()}
               />
-              <span className="small">/ {formatNumber(total)}</span>
-              <Button
-                className="sg-btn--sm"
-                aria-label={texts.next}
-                title={texts.next}
-                disabled={at >= total}
-                onClick={() => go(at + 1)}
-              >
-                <Icon name="chevron-right" size={16} />
-              </Button>
             </span>
           </div>
+          {unsaved ? <Notice tone="danger">{texts.saveFailed}</Notice> : null}
         </div>
         <div className="kit-peek__side">
           <section>
@@ -493,7 +481,7 @@ function SlidePeek({
             )}
           </section>
           <section>
-            <ShapeList slide={slide} hot={hot} setHot={setHot} over={over} setOver={setOver} />
+            <ShapeList slide={slide} hot={null} over={over} setOver={setOver} />
           </section>
         </div>
       </div>

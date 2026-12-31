@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Notice } from "@/components/ui/notice";
 import type { Words } from "@/i18n/en";
 import { problemText } from "@/i18n/problem-text";
@@ -65,23 +66,12 @@ export function TemplateStep({ box }: { box: Box }) {
           }}
           onPick={() => void pick()}
         >
-          <Button
-            className="sg-btn--sm"
-            aria-label={words.openFile}
-            title={words.openFile}
-            disabled={!!file?.problem}
-            onClick={() => void files.open(path)}
-          >
+          <IconButton size={32} label={words.openFile} disabled={!!file?.problem} onClick={() => void files.open(path)}>
             <Icon name="open" size={16} />
-          </Button>
-          <Button
-            className="sg-btn--sm"
-            aria-label={words.openFolder}
-            title={words.openFolder}
-            onClick={() => void files.reveal(folderOf(path))}
-          >
+          </IconButton>
+          <IconButton size={32} label={words.openFolder} onClick={() => void files.reveal(folderOf(path))}>
             <Icon name="folder-open" size={16} />
-          </Button>
+          </IconButton>
         </PathField>
       </div>
       {full ? (

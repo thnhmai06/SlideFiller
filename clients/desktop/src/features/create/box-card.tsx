@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Why } from "@/components/ui/why";
 import { formatCount } from "@/lib/format";
 import { nameKey } from "@/lib/names";
@@ -168,24 +168,23 @@ function Card({ box, onAsk, onCopy }: CardProps & { box: Box }) {
       tone={blocks ? "error" : undefined}
       actions={
         <>
-          <Button
-            className="sg-btn--sm"
-            aria-label={text.copy}
-            title={text.copy}
+          <IconButton
+            size={32}
+            label={text.copy}
             disabled={locked || alone || !usable(box) || !hasSettings(box)}
             onClick={() => onCopy(id)}
           >
             <Icon name="copy" size={16} />
-          </Button>
-          <Button
-            className="sg-btn--sm kit-destroy kit-destroy--head"
-            aria-label={text.remove(name)}
-            title={text.remove(name)}
+          </IconButton>
+          <IconButton
+            className="kit-destroy kit-destroy--head"
+            size={32}
+            label={text.remove(name)}
             disabled={locked}
             onClick={remove}
           >
             <Icon name="delete" size={16} />
-          </Button>
+          </IconButton>
         </>
       }
     >

@@ -66,7 +66,7 @@ Cài đặt, lượt chạy, nhật ký và những gì bạn đã nhập ở **
 
 Để chuyển SlideFiller sang thư mục khác, USB hoặc máy khác, hãy thoát ứng dụng rồi chuyển ứng dụng cùng với thư mục này. Lượt chạy và bản nháp chỉ tìm thấy workbook và template nếu chúng nằm ở cùng đường dẫn. Thư mục có thể chứa mật khẩu ở dạng đọc được, nên đừng gửi cho người khác.
 
-Nếu SlideFiller báo không lưu được ở đây, ứng dụng không ghi được vào bên cạnh nó. Hãy chuyển ứng dụng vào một thư mục của bạn rồi mở từ đó.
+Nếu SlideFiller báo không lưu được ở vị trí hiện tại, ứng dụng không ghi được vào bên cạnh nó. Hãy chuyển ứng dụng vào một thư mục của bạn rồi mở từ đó.
 
 Các phiên bản đến 2.0.0-beta.1 lưu dữ liệu trong tài khoản của bạn: `%LOCALAPPDATA%\SlideFiller` trên Windows, `~/Library/Application Support/SlideFiller` trên macOS và `~/.local/share/SlideFiller` trên Linux. Phiên bản mới hơn không chuyển dữ liệu từ đó sang.
 

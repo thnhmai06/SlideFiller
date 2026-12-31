@@ -1,6 +1,7 @@
 import { memo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Notice } from "@/components/ui/notice";
 import { Tip } from "@/components/ui/tip";
 import type { SlideSummary } from "@/daemon/contract";
@@ -62,7 +63,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
   const locked = useLocked();
   const row = useRef<HTMLDivElement>(null);
   const pick = async () => {
-    const [path] = await files.pick({ title: words.choose, kind: words.fallbackKind, extensions: EXTENSIONS.image });
+    const [path] = await files.pick({ title: words.pickTitle, kind: words.fallbackKind, extensions: EXTENSIONS.image });
     if (path) change(() => ({ fallback: path }));
   };
   return (
@@ -114,10 +115,10 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
               <span>{words.choose}</span>
             </Button>
             {fallback ? (
-              <Button
-                className="sg-btn--sm kit-destroy"
-                aria-label={words.removeFallback}
-                title={words.removeFallback}
+              <IconButton
+                className="kit-destroy"
+                size={32}
+                label={words.removeFallback}
                 disabled={locked}
                 onClick={() => {
                   row.current?.querySelector("input")?.focus();
@@ -125,7 +126,7 @@ const RuleEditor = memo(function RuleEditor({ shape, rule, ratio, suggestions, e
                 }}
               >
                 <Icon name="delete" size={16} />
-              </Button>
+              </IconButton>
             ) : null}
           </PathField>
         </div>

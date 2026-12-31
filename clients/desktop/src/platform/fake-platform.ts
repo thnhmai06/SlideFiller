@@ -25,6 +25,7 @@ export function fakePlatform(
       // Says nothing: the slides stay blank.
       renderer: () => ({ write: () => {}, end: () => {} }),
       previewUrl: (path) => path,
+      savePreview: async () => false,
       readLog: async (_, from) => ({ text: "", end: from }),
       onDrop: () => () => {},
       ...over.files,

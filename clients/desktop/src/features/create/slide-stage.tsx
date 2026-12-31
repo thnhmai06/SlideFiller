@@ -1,5 +1,6 @@
 import type { CSSProperties, PointerEvent } from "react";
 import { classNames } from "@/components/ui/class-names";
+import { ShapeOverlay } from "@/components/ui/shape-overlay";
 import { SlideCanvas, type SlideShape } from "@/components/ui/slide-canvas";
 import type { SlideSummary } from "@/daemon/contract";
 import { formatCount } from "@/lib/format";
@@ -11,15 +12,20 @@ const known = new WeakMap<SlideSummary, SlideShape[]>();
 export function framesOf(slide: SlideSummary): SlideShape[] {
   let frames = known.get(slide);
   if (!frames) {
-    frames = slide.shapes.map(({ name, x, y, width, height }, index) => ({
-      id: String(index),
-      group: name,
-      name,
-      x: x / slide.width,
-      y: y / slide.height,
-      w: width / slide.width,
-      h: height / slide.height,
-    }));
+    frames = slide.shapes.map(({ name, x, y, width, height }, index) => {
+      // A shape may reach past the slide; its frame stops at the edge.
+      const left = Math.max(0, x / slide.width);
+      const top = Math.max(0, y / slide.height);
+      return {
+        id: String(index),
+        group: name,
+        name,
+        x: left,
+        y: top,
+        w: Math.max(0, Math.min(1, (x + width) / slide.width) - left),
+        h: Math.max(0, Math.min(1, (y + height) / slide.height) - top),
+      };
+    });
     known.set(slide, frames);
   }
   return frames;
@@ -37,7 +43,8 @@ const boxOf = ({ x, y, w, h }: SlideShape) => ({
 /** What the canvas and the list of shapes beside it share: the chosen name and the one under the pointer. */
 export type ShapeMarks = {
   hot: string | null;
-  setHot: (name: string | null) => void;
+  /** Without it the shapes only light up under the pointer. */
+  setHot?: (name: string | null) => void;
   over: string | null;
   setOver: (name: string | null) => void;
   /** The shapes with a rule. */
@@ -61,7 +68,8 @@ type StageProps = ShapeMarks & {
 export function SlideStage(props: StageProps) {
   const { slide, picture, loading, failed, label, className, style, hot, setHot, over, setOver, ruled } = props;
   const words = useWords().rules.shapes;
-  const frames = framesOf(slide);
+  // One that lies wholly beside the slide has no frame on it, only its name in the list.
+  const frames = framesOf(slide).filter((f) => f.w > 0 && f.h > 0);
   /** The names under the pointer, topmost first. */
   const under = (event: PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -76,7 +84,7 @@ export function SlideStage(props: StageProps) {
       style={{ "--slide-ratio": slideRatio(slide), ...style } as CSSProperties}
       title={over ?? undefined}
       onClickCapture={(event) => {
-        if (!event.detail) return;
+        if (!setHot || !event.detail) return;
         const hits = under(event);
         if (!hits.length) return;
         event.stopPropagation();
@@ -91,8 +99,10 @@ export function SlideStage(props: StageProps) {
         loading={loading}
         failed={failed}
         label={label}
-        pick={{ selected: hot, label: words.pick, onPick: (name) => setHot(hot === name ? null : name) }}
+        pick={setHot && { selected: hot, label: words.pick, onPick: (name) => setHot(hot === name ? null : name) }}
       />
+      {/* A canvas that is picked from draws these itself, on its buttons. */}
+      {setHot ? null : frames.map((f) => <ShapeOverlay key={f.id} className="kit-slide__frame" style={boxOf(f)} />)}
       {frames.map((f) => (
         <span
           key={f.id}
@@ -139,30 +149,44 @@ export function ShapeList({
       <strong className="kit-sec">{words.title(formatCount(names.length))}</strong>
       {names.length ? (
         <div className="kit-chips">
-          {names.map((name) => (
-            <button
-              key={name}
-              type="button"
-              title={name}
-              className={classNames(
+          {names.map((name) => {
+            const chip = {
+              title: name,
+              className: classNames(
                 "sg-chip",
                 hot === name && "is-checked",
                 bad?.has(name) && "is-invalid",
                 over === name && "is-over",
                 ruled?.has(name) && "is-ruled",
-              )}
-              data-issue={bad?.has(name) ? "warn" : undefined}
-              aria-pressed={hot === name}
-              onPointerEnter={() => setOver(name)}
-              onPointerLeave={() => setOver(null)}
-              onFocus={() => setOver(name)}
-              onBlur={() => setOver(null)}
-              onClick={() => setHot(hot === name ? null : name)}
-            >
-              {bad?.has(name) ? "! " : ruled?.has(name) ? <span className="sr-only">{words.ruled} </span> : null}
-              {name}
-            </button>
-          ))}
+              ),
+              "data-issue": bad?.has(name) ? "warn" : undefined,
+              onPointerEnter: () => setOver(name),
+              onPointerLeave: () => setOver(null),
+            };
+            const label = (
+              <>
+                {bad?.has(name) ? "! " : ruled?.has(name) ? <span className="sr-only">{words.ruled} </span> : null}
+                {name}
+              </>
+            );
+            return setHot ? (
+              <button
+                key={name}
+                type="button"
+                {...chip}
+                aria-pressed={hot === name}
+                onFocus={() => setOver(name)}
+                onBlur={() => setOver(null)}
+                onClick={() => setHot(hot === name ? null : name)}
+              >
+                {label}
+              </button>
+            ) : (
+              <span key={name} {...chip}>
+                {label}
+              </span>
+            );
+          })}
         </div>
       ) : (
         <p className="small muted">{words.none}</p>

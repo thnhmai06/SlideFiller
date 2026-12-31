@@ -112,16 +112,16 @@ pub fn read_log(user: &Path, path: &Path, from: u64) -> io::Result<LogPart> {
     })
 }
 
-/// The chosen path with `.zip` at its end: the dialogs of Linux do not add it. The user was not asked about replacing a
+/// The chosen path with `extension` at its end: the dialogs of Linux do not add it. The user was not asked about replacing a
 /// file with the longer name, so one that is there is refused.
-pub fn zip_path(target: PathBuf) -> io::Result<PathBuf> {
+pub fn with_ending(target: PathBuf, extension: &str) -> io::Result<PathBuf> {
     if target
         .extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("zip"))
+        .is_some_and(|its| its.eq_ignore_ascii_case(extension))
     {
         return Ok(target);
     }
-    let target = target.with_added_extension("zip");
+    let target = target.with_added_extension(extension);
     if target.exists() {
         return Err(io::ErrorKind::AlreadyExists.into());
     }
@@ -245,8 +245,29 @@ pub async fn export_logs(window: WebviewWindow, name: String) -> Result<Option<P
         let Some(target) = dialog.blocking_save_file() else {
             return Ok(None);
         };
-        let target = zip_path(target.into_path().map_err(io::Error::other)?)?;
+        let target = with_ending(target.into_path().map_err(io::Error::other)?, "zip")?;
         pack_logs(folder::current(), &target).map(|()| Some(target))
+    })
+    .await?
+    .map_err(|error: io::Error| error.to_string())
+}
+
+/// Asks where to put a copy of a picture of a slide and makes it. `false`: the user chose no place.
+#[tauri::command]
+pub async fn save_preview(
+    window: WebviewWindow,
+    preview: PathBuf,
+    name: String,
+) -> Result<bool, String> {
+    blocking(move || {
+        let source = inside(&folder::current().join("Previews"), &preview)?;
+        let dialog = window.dialog().file().set_parent(&window);
+        let dialog = dialog.set_file_name(name).add_filter("PNG", &["png"]);
+        let Some(target) = dialog.blocking_save_file() else {
+            return Ok(false);
+        };
+        let target = with_ending(target.into_path().map_err(io::Error::other)?, "png")?;
+        fs::copy(source, target).map(|_| true)
     })
     .await?
     .map_err(|error: io::Error| error.to_string())

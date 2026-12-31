@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -226,38 +227,27 @@ export function WorkbookCard({ box, book, onAsk }: Props) {
         )
       }
       actions={
-        <Button
-          className="sg-btn--sm kit-destroy kit-destroy--head"
-          aria-label={text.remove(name)}
-          title={text.remove(name)}
+        <IconButton
+          className="kit-destroy kit-destroy--head"
+          size={32}
+          label={text.remove(name)}
           disabled={frozen}
           onClick={remove}
         >
           <Icon name="delete" size={16} />
-        </Button>
+        </IconButton>
       }
     >
       <div className="kit-pathrow">
         <strong className="kit-sec">{text.path}</strong>
         <Icon name="workbook" size={16} />
         <PathField path={path} kind="workbook" label={text.path} onSettle={replace} onPick={() => void pickOther()}>
-          <Button
-            className="sg-btn--sm"
-            aria-label={text.openFile}
-            title={text.openFile}
-            disabled={unread}
-            onClick={() => void files.open(path)}
-          >
+          <IconButton size={32} label={text.openFile} disabled={unread} onClick={() => void files.open(path)}>
             <Icon name="open" size={16} />
-          </Button>
-          <Button
-            className="sg-btn--sm"
-            aria-label={text.openFolder}
-            title={text.openFolder}
-            onClick={() => void files.reveal(path)}
-          >
+          </IconButton>
+          <IconButton size={32} label={text.openFolder} onClick={() => void files.reveal(path)}>
             <Icon name="folder-open" size={16} />
-          </Button>
+          </IconButton>
         </PathField>
       </div>
       {taken ? <Notice tone="danger">{text.taken(taken)}</Notice> : null}

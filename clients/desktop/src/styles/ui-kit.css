@@ -624,10 +624,15 @@
   text-wrap: pretty;
   margin: 0;
 }
-.kit-sup__hint {
-  font-size: var(--font-size-xs);
-  font-weight: var(--weight-medium);
-  color: var(--accent-muted-foreground);
+.kit-sup__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* Keeps the text of the button over the colour of a hovered link. */
+.kit-sup__ways a.sg-btn {
+  color: var(--text-on-accent);
+  text-decoration: none;
 }
 .kit-heart {
   justify-self: center;
@@ -1580,9 +1585,6 @@
   flex-wrap: wrap;
   margin-block: var(--space-3);
 }
-.kit-slidepick input {
-  width: 72px;
-}
 .kit-table th.kit-rowno {
   z-index: 2;
 }
@@ -1641,6 +1643,7 @@
   }
 }
 .kit-peek__stage {
+  container: peek / inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -1663,23 +1666,124 @@
   margin: auto;
   width: calc(var(--zoom) * min(100cqw, 100cqh * var(--slide-ratio)));
 }
-/* The zoom menu stands at the foot of the dialog, so it opens upwards. */
-.kit-peek__zoom .sg-dropdown__menu {
-  top: auto;
-  bottom: calc(100% + 4px);
-  right: auto;
-  min-width: 100px;
-}
+/* The controls under the slide: zoom, the choice of the template, and saving with the pages, each on its own. */
 .kit-peek__tools {
-  display: flex;
-  gap: 6px;
-  justify-self: start;
-}
-.kit-peek__pages {
   display: flex;
   align-items: center;
   gap: 8px;
   justify-self: end;
+}
+.kit-peek__zoom {
+  justify-self: start;
+}
+.kit-peek__pill {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.kit-peek__pill .sg-iconbtn {
+  border-radius: var(--radius-full);
+}
+.kit-peek__pill .sg-iconbtn:hover {
+  background: var(--surface);
+}
+.kit-peek__pill input[type="number"] {
+  width: 4ch;
+  min-height: 0;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-input);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  appearance: textfield;
+}
+.kit-peek__pill input[type="number"]:is(:hover, :focus) {
+  background: var(--surface);
+}
+.kit-peek__pill input[aria-invalid="true"] {
+  color: var(--danger);
+}
+.kit-peek__pill input[type="number"]:focus {
+  outline: 2px solid var(--accent);
+}
+.kit-peek__pill input::-webkit-inner-spin-button {
+  display: none;
+}
+.kit-peek__pages .small {
+  white-space: nowrap;
+  padding-inline: 2px 8px;
+}
+.kit-peek__pages input[type="number"] {
+  margin-left: 4px;
+}
+.kit-peek__percent {
+  display: inline-flex;
+  align-items: center;
+  margin-inline: 6px 2px;
+}
+.kit-peek__range {
+  appearance: none;
+  width: 96px;
+  height: 18px;
+  margin: 0 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.kit-peek__range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, var(--accent) calc(var(--fill) * 100%), var(--border-strong) 0);
+}
+.kit-peek__range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+.kit-peek__pill .kit-peek__range:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.kit-peek__range:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--focus-ring);
+}
+.kit-peek__save {
+  border-radius: var(--radius-full);
+  background: var(--surface-muted);
+}
+.kit-peek__save:hover {
+  background: var(--accent-muted);
+  color: var(--accent-muted-foreground);
+}
+.kit-peek__use {
+  height: 36px;
+  min-height: 0;
+  padding-block: 0;
+  border-radius: var(--radius-full);
+}
+/* The slide in use is a state, not a button that cannot be pressed. */
+.kit-peek__nav [aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.kit-peek__nav .kit-peek__use.is-used {
+  opacity: 1;
+  background: var(--accent-muted);
+  color: var(--accent-muted-foreground);
 }
 .kit-peek__name {
   position: absolute;
@@ -1851,6 +1955,17 @@
 .kit-slide {
   position: relative;
   container-type: inline-size;
+  /* A name or a frame at the edge must not widen the slide: the preview would scroll. */
+  overflow: clip;
+}
+/* Inside the frame of the shape, which covers the edge of the button. */
+.kit-slide .sg-canvas__pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -6px;
+  box-shadow: none;
+}
+span.sg-chip {
+  cursor: default;
 }
 .kit-slide .kit-peek__name.is-hot {
   z-index: 3;
@@ -1869,16 +1984,29 @@
 .kit-peek__view.is-dragging .sg-canvas__pick {
   cursor: grabbing;
 }
-@media (max-width: 760px) {
-  .kit-peek__nav {
-    grid-template-columns: 1fr;
-  }
-  .kit-peek__nav > * {
-    justify-self: center;
+/* By the width of the slide, not of the window: the lists stand beside it. */
+@container peek (max-width: 700px) {
+  .kit-peek__range {
+    width: 48px;
   }
 }
-.kit-peek__pages input {
-  width: 64px;
+@container peek (max-width: 580px) {
+  .kit-peek__nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+/* One row while it fits without the slider; the number and the wheel still zoom. */
+@container peek (min-width: 490px) and (max-width: 549px) {
+  .kit-peek__range {
+    display: none;
+  }
+}
+@container peek (max-width: 489px) {
+  .kit-peek__nav {
+    justify-content: center;
+  }
 }
 .kit-splash.is-out {
   opacity: 0;
@@ -1959,6 +2087,12 @@
   background: var(--accent-muted);
   color: var(--accent-muted-foreground);
 }
+.sg-iconbtn.kit-destroy {
+  color: var(--danger);
+}
+.sg-iconbtn.kit-destroy:hover {
+  background: color-mix(in oklch, var(--danger) 10%, transparent);
+}
 .kit-destroy--head {
   margin-inline-end: 24px;
 }
@@ -1990,6 +2124,15 @@
   .kit-imgstep__shapes {
     contain: size;
   }
+}
+/* The blue frame of the pointed shape covers the dashed one, so that one must not grow under it. */
+.kit-slide .sg-shape-overlay:hover {
+  border-width: 2px;
+}
+.kit-slide__frame {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
 }
 /* The shape under the pointer stands out a little, on the slide and in the list alike. */
 .kit-slide__over {
@@ -2466,8 +2609,9 @@
 /* The name of the open workbook and the heading of its open step stay in view while the page scrolls. */
 .kit-create {
   --pin: 46px;
+  --pin-top: var(--bar, 0px);
   padding-top: 0;
-  scroll-padding-top: var(--bar, 0px);
+  scroll-padding-top: var(--pin-top);
 }
 .kit-create > :first-child {
   margin-top: var(--space-8);
@@ -2480,12 +2624,12 @@
 }
 .kit-box.is-open > .sg-disc__head {
   position: sticky;
-  top: var(--bar, 0px);
+  top: var(--pin-top);
   z-index: 12;
   border-radius: calc(var(--radius-panel) - 4px) calc(var(--radius-panel) - 4px) 0 0;
 }
 .kit-steps > .sg-disc.is-open > .sg-disc__head {
-  top: calc(var(--bar, 0px) + var(--pin));
+  top: calc(var(--pin-top) + var(--pin));
   z-index: 11;
   border-radius: var(--radius-input) var(--radius-input) 0 0;
   box-shadow: 0 1px 0 var(--border);
@@ -2747,8 +2891,9 @@
   pointer-events: none;
 }
 /* A low window needs its height for the rows. */
+/* A low window has no room for a pinned bar, so what is pinned below it moves up. */
 @media (max-height: 639px) {
-  .kit-runpage {
+  :is(.kit-create, .kit-runpage) {
     --pin-top: 0px;
   }
   .kit-run__pin {
@@ -2760,11 +2905,6 @@
 }
 .kit-bookshead.kit-run__pin {
   margin-block: 0;
-}
-@media (max-height: 639px) {
-  .kit-create {
-    scroll-padding-top: 0;
-  }
 }
 .kit-run__top {
   display: flex;
@@ -3365,6 +3505,7 @@
 .kit-run__head.is-deleting > * {
   opacity: 0.5;
 }
+.kit-create .kit-peek__pill [aria-disabled="true"],
 .kit-run__ctl [aria-disabled="true"],
 .kit-run__files [aria-disabled="true"],
 .kit-run__actions [aria-disabled="true"] {

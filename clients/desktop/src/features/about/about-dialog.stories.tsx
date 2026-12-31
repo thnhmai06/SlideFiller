@@ -58,6 +58,16 @@ export const NotPackaged: Story = {
     await waitFor(() => expect(canvas.getByText("Updates not checked")).toBeVisible(), { timeout: 3000 });
     await userEvent.click(canvas.getByRole("link", { name: "Source code" }));
     await expect(openPage).toHaveBeenCalledWith("https://github.com/thnhmai06/SlideFiller");
+    await userEvent.click(canvas.getByRole("link", { name: "Documentation" }));
+    await expect(openPage).toHaveBeenCalledWith("https://thnhmai06.github.io/SlideFiller/docs/en/");
+    await userEvent.click(canvas.getByRole("link", { name: "About" }));
+    await expect(openPage).toHaveBeenCalledWith("https://thnhmai06.github.io/SlideFiller/about/");
+    await userEvent.click(canvas.getByRole("link", { name: /© \d+ Mai Thành/ }));
+    await expect(openPage).toHaveBeenCalledWith("https://github.com/thnhmai06/SlideFiller/blob/main/LICENSE");
+    await userEvent.click(canvas.getByRole("link", { name: /GitHub Sponsors/ }));
+    await expect(openPage).toHaveBeenCalledWith("https://github.com/sponsors/thnhmai06");
+    await userEvent.click(canvas.getByRole("link", { name: /Ko-fi/ }));
+    await expect(openPage).toHaveBeenCalledWith("https://ko-fi.com/thnhmai06");
   },
 };
 
