@@ -27,6 +27,7 @@ Ví dụ: slide thẻ nhân viên có một ảnh tròn, file dữ liệu có c�
 | 2 | **Khung ảnh** | Danh sách tên các khung ảnh trên slide, cũng bấm chọn được |
 | 3 | **Nguồn ảnh** | Cho biết [ảnh lấy từ đâu](source.md): cột nào, và dùng ảnh nào khi không có |
 | 4 | **Cách cắt** | Cho biết [giữ lại phần nào của ảnh](crops/index.md) khi ảnh không vừa khung |
+|   | **Mẹo nhập** | Mở bảng tóm tắt cách dùng [ô chọn cột](../column-box.md) |
 
 Khi bạn đóng bước này, dòng tiêu đề cho biết bao nhiêu khung ảnh đã được thiết lập, ví dụ *01 khung ảnh*.
 

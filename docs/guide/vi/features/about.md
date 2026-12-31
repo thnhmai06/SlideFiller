@@ -31,6 +31,7 @@ Ban đầu, ứng dụng tự kiểm tra khi khởi động và mỗi sáu giờ
 |---|---|
 | **Bạn đang dùng bản mới nhất** | Bấm **Kiểm tra lại** |
 | **Chưa kiểm tra bản cập nhật** | Bấm **Kiểm tra** |
+| **Đang kiểm tra bản cập nhật…** | Chờ một lát |
 | **Phiên bản mới: …** | Bấm **Cập nhật** để tải về. **Có gì mới** liệt kê các thay đổi, bằng tiếng Anh |
 | **Đang tải bản cập nhật…** | Chờ. Thanh tiến độ cho biết đã tải tới đâu |
 | **Khởi động lại để áp dụng** | Bấm **Khởi động lại** |

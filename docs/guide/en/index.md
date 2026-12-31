@@ -20,7 +20,7 @@ For example, an HR team has a list of 200 people, and each person needs a card w
 
 - Runs on Windows, macOS and Linux.
 - Doesn't need Microsoft Office.
-- Your files don't leave your computer. The app goes online only to download pictures from the links in your data file and to update itself.
+- Your files don't leave your computer. The app goes online to download pictures from the links in your data file and to update itself. See [Are my files uploaded?](faq.md#are-my-files-uploaded)
 - The presentations it makes are ordinary PowerPoint files. You can go on editing them.
 
 ## Words used in this documentation {#terms}

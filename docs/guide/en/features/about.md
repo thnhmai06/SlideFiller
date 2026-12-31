@@ -31,6 +31,7 @@ By default, the app checks for updates when it starts and every six hours, and d
 |---|---|
 | **You're on the latest version** | Click **Check again** |
 | **Updates not checked** | Click **Check** |
+| **Checking for updates…** | Wait a moment |
 | **New version: …** | Click **Update** to download it. **What's new** lists the changes, in English |
 | **Downloading the update…** | Wait. The progress bar shows how far it is |
 | **Restart to apply** | Click **Restart** |

@@ -55,7 +55,7 @@ Several columns also help when worksheets use different names. One worksheet has
 
 ## Keyboard shortcuts {#shortcuts}
 
-On macOS, use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>.
+On macOS, use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>, except in <kbd>Ctrl</kbd>+<kbd>Space</kbd>.
 
 | Key | What it does |
 |---|---|
@@ -71,7 +71,7 @@ On macOS, use <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>.
 | <kbd>Backspace</kbd> | Select the column before the cursor, press again to remove it |
 | <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> | Remove the column before the cursor right away |
 
-The **Typing tips** button in step 3 opens a summary of these actions in the app.
+The **Typing tips** button in steps 3 and 4 opens a summary of these actions in the app.
 
 ## Special cases {#special-cases}
 

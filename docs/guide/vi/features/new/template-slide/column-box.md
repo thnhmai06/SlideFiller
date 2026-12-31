@@ -55,7 +55,7 @@ Nhiều cột cũng tiện khi các trang tính đặt tên khác nhau. Trang t�
 
 ## Phím tắt {#shortcuts}
 
-Trên macOS, dùng <kbd>Cmd</kbd> thay cho <kbd>Ctrl</kbd>.
+Trên macOS, dùng <kbd>Cmd</kbd> thay cho <kbd>Ctrl</kbd>, trừ <kbd>Ctrl</kbd>+<kbd>Space</kbd>.
 
 | Phím | Tác dụng |
 |---|---|
@@ -71,7 +71,7 @@ Trên macOS, dùng <kbd>Cmd</kbd> thay cho <kbd>Ctrl</kbd>.
 | <kbd>Backspace</kbd> | Chọn cột phía trước, nhấn lần nữa để bỏ |
 | <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> | Bỏ ngay cột phía trước |
 
-Nút **Mẹo nhập** ở bước 3 mở bản tóm tắt các cách này ngay trong ứng dụng.
+Nút **Mẹo nhập** ở bước 3 và bước 4 mở bản tóm tắt các cách này ngay trong ứng dụng.
 
 ## Trường hợp đặc biệt {#special-cases}
 

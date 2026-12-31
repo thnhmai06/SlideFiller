@@ -9,7 +9,7 @@ SlideFiller không cần Microsoft Office để chạy. Bạn cần một chươ
 
 ## File của tôi có bị tải lên mạng không? {#are-my-files-uploaded}
 
-Không. Mọi việc diễn ra trên máy bạn. SlideFiller chỉ lên mạng để tải ảnh từ các link trong file dữ liệu, và để tìm phiên bản mới trên GitHub.
+Không. Mọi việc diễn ra trên máy bạn. SlideFiller chỉ lên mạng để tải ảnh từ các link trong file dữ liệu, để tìm phiên bản mới trên GitHub, và để hiện ảnh của các tác giả trong **Giới thiệu**.
 
 ## Tạo được bao nhiêu slide? {#how-many-slides-can-i-make}
 

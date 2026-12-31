@@ -92,6 +92,20 @@ Say you want to write *Call 0912 345 678*, and *No phone number* for people who 
 
 Inside the part, write `{{{.}}}` instead of repeating the name. In the app, `Phone` is still one placeholder, and you assign the column once.
 
+:::caution[A comma makes a list]
+
+A cell with a comma is split into a [list](#lists), and the part repeats for each item. With the cell `12 Main St, Lisbon`, `{{#Address}}Address: {{{.}}}{{/Address}}` gives `Address: 12 Main StAddress: Lisbon`.
+
+For text that can have commas, such as an address, let another column decide. Add a column *Has address* with *yes* in the rows that have one, and write:
+
+```text
+{{#Has address}}Address: {{{Address}}}{{/Has address}}
+```
+
+Don't use `{{{Address}}}` and `{{#Address}}` or `{{^Address}}` in the same text box if the cells can have commas. The address then doesn't come out as text.
+
+:::
+
 ### Lists {#lists}
 
 Write the items in one cell, separated by commas, such as `Figma, Sketch, Blender`. On the slide, write:

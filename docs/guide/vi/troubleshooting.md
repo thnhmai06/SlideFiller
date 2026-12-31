@@ -115,7 +115,7 @@ Lượt chạy sẽ ghi đè lên chính file đầu vào của nó. Chọn vị
 
 ### Lượt chạy khác đang tạo "Thiết kế.pptx" {#presentation-usedbyanotherrun}
 
-Một lượt chạy chưa kết thúc, có thể đang tạm dừng hoặc bị lỗi, cũng ghi vào file này. Chờ nó xong, dừng nó, hoặc chọn vị trí lưu khác.
+Một lượt chạy chưa kết thúc, có thể đang tạm dừng hoặc bị lỗi, cũng ghi vào file này. Chờ nó xong, hoặc dừng nó trong **Tiến độ**. Lượt chạy bị lỗi nằm trong **Kết quả**: hãy tiếp tục hoặc xóa nó ở đó. Bạn cũng có thể chọn vị trí lưu khác.
 
 ### Ghi đè "Thiết kế.pptx" {#presentation-willoverwrite}
 
@@ -217,7 +217,7 @@ SlideFiller có một phần chạy nền, và sau khi cập nhật phần đó 
 
 ### Có cài đặt nằm ngoài khoảng cho phép {#settings-outofrange}
 
-Một con số trong cài đặt quá nhỏ hoặc quá lớn. Ô nhập cho biết giới hạn.
+Một con số trong cài đặt quá nhỏ hoặc quá lớn. Ô nhập cho biết là trường hợp nào, và nếu số quá nhỏ thì ghi luôn số nhỏ nhất bạn nhập được.
 
 ### Không kiểm tra được bản cập nhật {#update-checkfailed}
 

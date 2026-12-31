@@ -13,13 +13,15 @@ Bạn tạm dừng, tiếp tục, dừng và đổi thứ tự được ở mọ
 | **Tiếp tục** | Làm tiếp sau slide cuối cùng đã lưu. Dùng được cả với trang tính bị lỗi | Không |
 | **Dừng** | Lưu các slide đã xong rồi kết thúc hẳn. Không tiếp tục được nữa | Có |
 
-Nút trên một dòng áp dụng cho mọi thứ bên trong dòng đó, kể cả trang tính đang bị ẩn vì tìm kiếm. Các nút **Tạm dừng tất cả**, **Tiếp tục tất cả** và **Dừng tất cả** ở phía trên áp dụng cho mọi lượt chạy.
+Nút trên một dòng áp dụng cho mọi thứ bên trong dòng đó, kể cả trang tính đang bị ẩn vì tìm kiếm. Các nút ở phía trên, như **Tạm dừng tất cả** và **Dừng tất cả**, áp dụng cho mọi lượt chạy.
+
+**Tạm dừng** và **Tiếp tục** dùng chung một chỗ. Chừng nào bên trong còn thứ tạm dừng được thì bạn thấy **Tạm dừng**. **Tiếp tục** hiện ra khi ở đó không còn gì đang chạy hoặc đang chờ.
 
 Slide đang làm dở lúc bạn tạm dừng sẽ bị bỏ, và được làm lại từ đầu khi tiếp tục.
 
-Khi một lượt chạy vừa có phần đang chạy vừa có phần bị lỗi, dòng của lượt chạy chỉ có nút **Tạm dừng**. Hãy bấm **Tiếp tục** ngay ở trang tính bị lỗi.
+Vì vậy, khi một trang tính đang tạm dừng hoặc bị lỗi mà các trang tính khác đang chạy, dòng của lượt chạy và phía trên chỉ có **Tạm dừng**. Hãy bấm **Tiếp tục** ngay ở trang tính đó, hoặc [chọn nó](#several-at-once) rồi bấm **Tiếp tục (n)**.
 
-Trong **Tiến độ** không có nút xóa. Muốn bỏ hẳn một lượt chạy, hãy dừng nó, rồi [xóa trong Kết quả](../results.md#deletion).
+Muốn bỏ hẳn một lượt chạy, hãy dừng nó, rồi [xóa trong Kết quả](../results.md#deletion). Lượt chạy kết thúc trong lúc bạn đang mở nó thì tạm ở lại **Tiến độ**, và khi đó các dòng của nó cũng có nút xóa.
 
 ## Thứ tự ưu tiên {#order-and-priority}
 

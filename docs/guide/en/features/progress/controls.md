@@ -13,13 +13,15 @@ You can pause, resume, stop, and reorder at every level: a whole run, a template
 | **Resume** | Continues after the last saved slide. Also works for a failed worksheet | No |
 | **Stop** | Saves the finished slides and ends for good. You can't resume | Yes |
 
-A button on a row applies to everything inside that row, including worksheets hidden by a search. **Pause all**, **Resume all**, and **Stop all** at the top apply to every run.
+A button on a row applies to everything inside that row, including worksheets hidden by a search. The buttons at the top, such as **Pause all** and **Stop all**, apply to every run.
+
+**Pause** and **Resume** share one place. As long as something inside can be paused, you see **Pause**. **Resume** appears when nothing there is running or waiting.
 
 The slide that's partly done when you pause is dropped, and is made again from the start when you resume.
 
-When a run has both a running part and a failed part, the run's row has only the **Pause** button. Click **Resume** on the failed worksheet itself.
+So when one worksheet is paused or failed while others are running, the row of the run and the top have only **Pause**. Click **Resume** on that worksheet itself, or [select it](#several-at-once) and click **Resume (n)**.
 
-**Progress** has no delete button. To remove a run for good, stop it, then [delete it in Results](../results.md#deletion).
+To remove a run for good, stop it, then [delete it in Results](../results.md#deletion). A run that ends while you have it open stays in **Progress** for the time being, and its rows then have the delete button too.
 
 ## Order and priority {#order-and-priority}
 

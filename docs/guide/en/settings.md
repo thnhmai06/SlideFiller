@@ -108,4 +108,5 @@ The exported file contains the names and paths of your files.
 | Enter at least … | The number is too small. Correct it and click **Save** again |
 | This value is too large | The number is too large. Correct it and click **Save** again |
 | Not saved: there is no connection to the SlideFiller service | Wait a few seconds and click **Save** again. If it still happens, quit the app and open it again |
+| Settings were changed elsewhere. Your unsaved changes are kept. | Another program that uses the SlideFiller service saved the settings. Check your values, then click **Save** |
 | Couldn't export the logs | Try another name or folder |

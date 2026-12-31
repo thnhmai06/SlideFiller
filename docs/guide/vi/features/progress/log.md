@@ -24,7 +24,7 @@ File mẫu hoặc file dữ liệu không mở được làm dừng mọi trang 
 | Số | Phần | Dùng để |
 |---|---|---|
 | 1 | **Sao chép log** | Sao chép mọi dòng. Nút này chỉ có khi khung đang mở rộng |
-| 2 | **Thu gọn** | Thu khung về ba dòng cuối. Bấm vào khung để mở rộng lại |
+| 2 | **Thu gọn** | Thu khung về ba dòng cuối. Bấm vào khung để mở rộng lại. Nhật ký của một hàng không có nút này: bấm lại vào hàng để đóng |
 | 3 | Các dòng | Giờ, rồi nội dung. Khi đang chạy, dòng mới tự hiện thêm |
 |   | Số cảnh báo, số lỗi | Bấm để tới dòng tiếp theo thuộc loại đó. Giữ <kbd>Shift</kbd> khi bấm để quay lại |
 
@@ -47,14 +47,21 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 | Bắt đầu hàng 5 | |
 | Text "Họ tên": lấy từ cột "Họ tên" | Chữ lấy từ cột này |
 | Text "SĐT": cột "SĐT" trống | Ô của cột này không có gì |
+| Text "SĐT": cột "SĐT" bị lỗi #N/A | Ô có lỗi của Excel. Ô này được coi như trống |
 | Text "SĐT": chuyển sang cột "Di động" | Thử cột tiếp theo |
 | Text "SĐT": để trống (mọi cột đều không có chữ: …) | Cảnh báo: không cột nào có chữ |
 | Text "Ghi chú": theo khối điều kiện của file mẫu | Ô trống, và mẫu đã có [đoạn dành cho trường hợp đó](../prepare/template.md#conditional-text) |
 | Image "Ảnh": đang tải từ cột "Ảnh" | |
+| Image "Ảnh": đã tải xong (0.8 MB, 1.2 giây) | |
 | Image "Ảnh": máy chủ báo lỗi 404 | Ảnh không có ở địa chỉ đó |
 | Image "Ảnh": thử lại sau 2 giây (lần 2/5) | Tải không được nên thử lại |
+| Image "Ảnh": không tải được từ cột "Ảnh" (…) | Ứng dụng thôi không thử link này nữa. Lý do nằm trong ngoặc, xem [Ảnh](../../troubleshooting.md#pictures) |
+| Image "Ảnh": không dùng được cột "Ảnh" (…) | Thứ mà ô dẫn tới không dùng được, ví dụ vì đó không phải là ảnh |
+| Image "Ảnh": đang chờ có mạng | Ảnh sẽ được tải khi có mạng lại |
 | Image "Ảnh": dùng lại ảnh đã tải | Một hàng trước đó có cùng link |
 | Image "Ảnh": không thấy khuôn mặt | Cách cắt này không được, nên chuyển sang cách tiếp theo |
+| Image "Ảnh": chuyển sang cắt … | Thử cách cắt tiếp theo |
+| Image "Ảnh": ứng dụng gặp lỗi khi cắt … | Lỗi của SlideFiller. Hãy [báo lỗi](../../faq.md#bug-reports) |
 | Image "Ảnh": dùng ảnh thay thế (…) | Cảnh báo: không cột nào có ảnh dùng được |
 | Image "Ảnh": giữ ảnh của file mẫu (…) | Cảnh báo: không cột nào có ảnh dùng được, và không có ảnh thay thế |
 | Đã xong hàng 5 (slide 5, 3/4 text, 1/1 image, 1 cảnh báo, 1.8 giây) | Slide đã xong. 3 trong 4 chỗ điền có chữ |
@@ -65,6 +72,7 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 |---|---|
 | Đang chờ tới lượt | Các trang tính khác đang được làm |
 | Đã đọc 54 hàng | |
+| Số hàng đổi từ 54 thành 60 | Sau khi tiếp tục: file dữ liệu đã được thêm hoặc bớt hàng |
 | Bỏ qua cột "SĐT" (trang tính không có cột này) | Cột đã gắn không có ở trang tính này |
 | Thay file cũ "Thiết kế.pptx" | File cũ ở vị trí lưu đã bị ghi đè |
 | Đã lưu 20/54 slide | Lưu định kỳ. Những slide này không mất nếu máy tắt |

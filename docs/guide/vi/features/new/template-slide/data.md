@@ -119,7 +119,7 @@ Lưu file trong Excel rồi quay lại SlideFiller. Ứng dụng tự đọc l�
 | Thông báo | Ý nghĩa và cách xử lý |
 |---|---|
 | Không có dữ liệu để tiếp tục | Chưa có file, chưa chọn trang tính nào, hoặc không trang tính nào có hàng. Phải sửa thì mới chạy được |
-| Bộ lọc chưa hợp lệ | Ô số bị trống, hoặc số đầu lớn hơn số sau. Phải sửa thì mới chạy được |
+| Bộ lọc chưa hợp lệ | Ô số bị trống, số đầu lớn hơn số sau, hoặc **Phần số** lớn hơn **Tổng số phần**. Phải sửa thì mới chạy được |
 | Dữ liệu trang tính này không được sử dụng ở Bước 3 hoặc Bước 4 | Có chỗ điền hoặc khung ảnh mà trang tính này không có cột nào để điền vào, trong khi trang tính khác thì có. Gắn thêm cột của trang tính này vào [cùng ô](column-box.md#several-columns), hoặc bỏ dấu trang tính |
 | Chỉ đọc được một cột | Chọn [dấu phân cách](#separator) khác |
 | Hàng đầu tiên có vẻ không phải hàng tên cột | Từ một nửa số cột trở lên không có tên. Thường là do có dòng tiêu đề phía trên hàng tên cột. Xóa dòng đó trong Excel |
