@@ -74,11 +74,21 @@ export const startWall = () => {
 
   const number = (n) => n.toLocaleString(en ? "en-US" : "vi-VN"),
     two = (n) => (n < 10 ? "0" + n : number(n));
+  const line = new Text(),
+    small = el("small");
+  small.append(new Text());
   const count = () => {
-    let text = `Done, ${number(total)} slides`;
-    if (saved < total && saving) text = `${two(saved)} / ${two(total)} slides (saving ${two(done - saved)})`;
-    else if (saved < total) text = `${two(saved)} / ${two(total)} slides (waiting to be saved: ${two(done - saved)})`;
-    $("#count").textContent = text;
+    /* What is not saved yet goes on its own line under the count; the line stays, so nothing jumps. */
+    let text = `Done, ${number(total)} slides`,
+      sub = "\u00a0";
+    if (saved < total) {
+      text = `${two(saved)} / ${two(total)} slides`;
+      sub = saving ? `Saving: ${two(done - saved)}` : `Unsaved: ${two(done - saved)}`;
+    }
+    /* The same two nodes are written again: language.js remembers every node it has translated. */
+    if (!line.isConnected) $("#count").replaceChildren(line, small);
+    if (line.data !== text) line.data = text;
+    if (small.firstChild.data !== sub) small.firstChild.data = sub;
   };
 
   const paint = () => {

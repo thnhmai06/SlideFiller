@@ -7,11 +7,11 @@ const PHOTOS = [
   ["Picture 2", "server", 684, 1024, 336, 251],
   ["Picture 3", "music", 684, 1024, 396, 308],
 ];
-/* Name, ratio, corners, and the share of the biggest frame. The app always takes the biggest one, but an upright frame
-   would then cover nearly all of these upright photos, and the three ways would look alike. */
+/* Name, ratio, corners, and the share of the biggest frame. The app always takes the biggest one, but an upright or
+   round frame would then cover so much of these upright photos that the three ways would look alike. */
 const SHAPES = [
   ["Wide", 16 / 9, "8px", 1],
-  ["Round", 1, "50%", 1],
+  ["Round", 1, "50%", 0.6],
   ["Tall", 3 / 4, "8px", 0.6],
 ];
 

@@ -130,3 +130,8 @@ input {
   border: 0;
   background: none;
 }
+/* A focused header control would count as covered by the root's scroll-padding, and the browser would scroll up:
+   the margin takes the padding back for these. */
+.nav :is(a, button, select, #theme) {
+  scroll-margin-top: -80px;
+}

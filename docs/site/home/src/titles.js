@@ -1,6 +1,6 @@
 /* The titles come once, when they are reached. */
 import { $, $$, el, still } from "./dom.js";
-import { L } from "./language.js";
+import { L, onLanguage } from "./language.js";
 import { giveFirst } from "./award.js";
 
 const nap = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -11,7 +11,9 @@ export const drop = async (h) => {
   h.dataset.busy = 1;
   h.style.opacity = 0;
   await Promise.race([document.fonts.ready, nap(1200)]);
-  const text = h.textContent,
+  /* The written nodes go back at the end: the language switch knows their English by node. */
+  const written = [...h.childNodes],
+    text = h.textContent,
     words = text.split(" ").map((w) => el("span", "", w));
   h.replaceChildren(...words.flatMap((w) => [w, " "]));
   const lines = [];
@@ -41,7 +43,7 @@ export const drop = async (h) => {
         .finished.catch(() => {}),
     ),
   );
-  h.textContent = text;
+  h.replaceChildren(...written);
   h.removeAttribute("aria-label");
   delete h.dataset.busy;
 };
@@ -50,7 +52,8 @@ export const drop = async (h) => {
 const type = async (h, stall = -1) => {
   if (still || h.dataset.busy) return;
   h.dataset.busy = 1;
-  const text = h.textContent,
+  const written = [...h.childNodes],
+    text = h.textContent,
     typed = el("span", "typed"),
     rest = el("span", "rest", text);
   h.setAttribute("aria-label", text);
@@ -67,10 +70,12 @@ const type = async (h, stall = -1) => {
     }
   }
   h.classList.add("caret");
-  h.textContent = text;
+  h.replaceChildren(...written);
   h.removeAttribute("aria-label");
   delete h.dataset.busy;
 };
+
+const WORDS = ["changes", "stays"];
 
 /* The words of the title about formats fly in and take the format of their place. */
 const fillIn = async (h) => {
@@ -126,7 +131,7 @@ const fillIn = async (h) => {
           time,
         )
         .finished.catch(() => {});
-      s.textContent = words[i];
+      s.textContent = L(WORDS[i]);
       gap.cancel();
       ghost.remove();
     }),
@@ -136,10 +141,11 @@ const fillIn = async (h) => {
 
 /* The title about formats: a template first, then its words fly in when it is well into view. */
 const fillLater = (h) => {
-  const spots = $$("[data-hole]", h),
-    words = ["changes", "stays"];
-  spots.forEach((s) => (s.textContent = L(s.dataset.hole)));
+  const spots = $$("[data-hole]", h);
   let done = false;
+  const word = () => spots.forEach((s, i) => (s.textContent = L(done ? WORDS[i] : s.dataset.hole)));
+  word();
+  onLanguage(word);
   const go = () => {
     const r = h.getBoundingClientRect();
     if (done || $("#home").hidden || r.top + r.height / 2 > innerHeight * 0.65) return;
@@ -148,7 +154,7 @@ const fillLater = (h) => {
     removeEventListener("scroll", go);
     removeEventListener("resize", go);
     h.style.minHeight = h.offsetHeight + "px";
-    spots.forEach((s, i) => (s.textContent = L(words[i])));
+    word();
     fillIn(h);
     giveFirst();
   };
