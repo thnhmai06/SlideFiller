@@ -1,9 +1,10 @@
 /* Enough of Mustache for the example of one column, and a check of its tags. No DOM here. */
 
-/* Tags, or braces that never close. A comment may hold single braces. */
+/* Tags, or braces that never close. A comment may hold single braces. The blanks around a name are cut off after, as
+   several ways to divide them would make braces that never close take very long. */
 const NOTE = String.raw`\s*!(?:[^{}]|\{(?!\{)|\}(?!\}))*`;
 const TAG = new RegExp(
-  String.raw`(\{\{\{${NOTE}\}\}\}|\{\{${NOTE}\}\})|\{\{\{\s*([^{}]+?)\s*\}\}\}|\{\{\s*([#^/&]?)\s*([^{}]+?)\s*\}\}|\{{2,}|\}{2,}`,
+  String.raw`(\{\{\{${NOTE}\}\}\}|\{\{${NOTE}\}\})|\{\{\{([^{}]*)\}\}\}|\{\{([^{}]*)\}\}|(?!\{+[^{}]*\}\})\{{2,}|\}{2,}`,
   "g",
 );
 
@@ -28,7 +29,7 @@ export const render = (template, cell, column, person) => {
       const value = valueOf(name) ?? "";
       blocks.push({ value, shown: (kind === "#") === !!value.trim() });
     } else if (kind === "/") blocks.pop();
-    else if (shown && kind !== "!") out += (name && valueOf(name)) ?? all;
+    else if (shown && kind !== "!") out += (name ? valueOf(name) : undefined) ?? all;
   }
   return out + template.slice(from);
 };
@@ -40,9 +41,10 @@ export const parse = (text) => {
   let wrong = "",
     unpaired = false;
   for (const match of text.matchAll(TAG)) {
-    const [all, note, raw, sign, name] = match,
+    const [all, note, raw, tag] = match,
+      [, sign, rest] = /^([#^/&]?)([^]*)$/.exec((tag ?? "").trim()),
       kind = note ? "!" : sign,
-      p = { from: match.index, to: match.index + all.length, all, name: name ?? raw, kind, cls: "" };
+      p = { from: match.index, to: match.index + all.length, all, name: (raw ?? rest).trim(), kind, cls: "" };
     parts.push(p);
     if (!note && !p.name) {
       p.cls = "bad";
@@ -52,7 +54,7 @@ export const parse = (text) => {
       p.cls = "tag";
       open.push(p);
     } else if (kind === "/") {
-      if (open.length && same(open.at(-1).name, name)) {
+      if (open.length && same(open.at(-1).name, p.name)) {
         p.cls = "tag";
         p.mate = open.pop();
         p.mate.mate = p;

@@ -255,9 +255,8 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 			var contentStart = i + closing.Length;
 			var closeIdx = flat.IndexOf(closing, contentStart, StringComparison.Ordinal);
 
-			// Braces that never close, or only after another tag opened, are plain text.
-			if (closeIdx < 0 || flat.IndexOf("{{", contentStart, closeIdx - contentStart, StringComparison.Ordinal) >=
-			    0)
+			// Braces that never close, or only after another tag, are plain text.
+			if (closeIdx < 0 || !IsTagContent(flat.AsSpan(contentStart, closeIdx - contentStart)))
 			{
 				i++;
 				continue;
@@ -287,6 +286,19 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	}
 
 	/// <summary>
+	///     Tells whether the engine reads what stands between two pairs of braces as a tag. Both have to agree on where a
+	///     tag starts, or a hidden block takes a marker with it.
+	/// </summary>
+	/// <param name="content">The text between the braces.</param>
+	/// <returns><see langword="true" /> for a comment without a pair of braces, or a name without a brace.</returns>
+	private static bool IsTagContent(ReadOnlySpan<char> content)
+	{
+		return content.TrimStart().StartsWith('!')
+			? !content.Contains("{{", StringComparison.Ordinal) && !content.Contains("}}", StringComparison.Ordinal)
+			: !content.ContainsAny('{', '}');
+	}
+
+	/// <summary>
 	///     Classifies the type of tag based on its content.
 	/// </summary>
 	/// <param name="tagContent">The raw content of the tag, including surrounding braces.</param>
@@ -300,9 +312,6 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 		if (tagContent.StartsWith("{{{", StringComparison.Ordinal)) return SegmentKind.RenderableTag;
 
 		var inner = tagContent.TrimStart('{').TrimEnd('}').Trim();
-		// With a brace in its name it is no tag for the engine, and only what is renderable stays when it is not filled.
-		if (inner.Contains('{') || inner.Contains('}')) return SegmentKind.RenderableTag;
-
 		return inner.StartsWith('#') || inner.StartsWith('^') || inner.StartsWith('/')
 			? SegmentKind.StructuralTag
 			: SegmentKind.RenderableTag;

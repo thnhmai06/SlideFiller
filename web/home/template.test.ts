@@ -15,6 +15,7 @@ test.each([
   ["{{#Phone}}{{{.}}}{{#Name}}{{.}}{{/Name}}{{/Phone}}[{{.}}]", "1", "1Laura Bennett[]"],
   ["{{! use {x} }}{{{! note }}}{{Phone}}", "1", "1"],
   ["{{Phone}} {{", "1", "1 {{"],
+  ["{{{Phone}} {{{{Phone}}}}", "1", "{1 {1}"],
   ["{{#Phone}}{{Phone}}", "1", "{{#Phone}}{{Phone}}"],
   ["{{Phone}}{{/Phone}}", "1", "{{Phone}}{{/Phone}}"],
 ])("%s with %p", (template, cell, slide) => {
@@ -23,4 +24,10 @@ test.each([
 
 test("a comment with single braces is no mistake", () => {
   expect(parse("{{! use {x} }}{{{! note }}}").wrong).toBe("");
+});
+
+test("braces that never close are read at once", () => {
+  const started = performance.now();
+  expect(parse(`{{${" ".repeat(3000)}`).wrong).not.toBe("");
+  expect(performance.now() - started).toBeLessThan(1000);
 });

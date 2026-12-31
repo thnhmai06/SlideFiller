@@ -395,6 +395,21 @@ public sealed class TextComposerTests
 		shape.ParagraphTexts.Should().Equal($"{tag} Hello An");
 	}
 
+	/// <summary>A brace too many does not hide where a tag starts or ends, and stays on the slide.</summary>
+	[Theory]
+	[InlineData("{{{#none}} a}}} b {{/none}}", "{")]
+	[InlineData("{{#none}}x{{{/none}} a}}}", " a}}}")]
+	[InlineData("{{{{name}}}}", "{An}")]
+	[InlineData("{{{! a } b }}}{{! {c} }}{{name}}", "An")]
+	public void Compose_StrayBraceBesideATag_IsKept(string text, string expected)
+	{
+		var shape = ShapeWithParagraphs([text]);
+
+		_composer.Compose(shape, Values(("name", "An")));
+
+		shape.AllText.Should().Be(expected);
+	}
+
 	/// <summary>A value with commas is one text, beside its block as well as in it.</summary>
 	[Fact]
 	public void Compose_ValueWithCommasBesideItsBlock_IsShownAsWritten()
