@@ -17,8 +17,8 @@ function link(text: string, line: string): string {
 export function thanksHtml(markdown: string): string {
   const [intro, ...groups] = markdown
     .replaceAll("\r", "")
-    .split(/<!--|-->/)
-    .filter((_, index) => index % 2 === 0) // what stands outside the comments
+    .split("<!--")
+    .map((part, index) => (index ? part.slice(part.indexOf("-->") + 3) : part)) // what stands outside the comments
     .join("")
     .split(/^## /m);
   const lead = intro.replace(/^# .*$/m, "").trim();
