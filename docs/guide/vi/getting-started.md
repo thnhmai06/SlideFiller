@@ -5,11 +5,11 @@ sidebar_position: 3
 
 Trong bài này, bạn tạo thẻ nhân sự cho bảy người thuộc hai nhóm. Kết quả là hai file trình chiếu, mỗi nhóm một file. Bài này mất khoảng mười phút.
 
-Nếu chưa có ứng dụng, hãy [cài ứng dụng](install.md) trước.
+Nếu chưa có ứng dụng, hãy [cài đặt ứng dụng](install.md) trước.
 
 ## 1. Tải file ví dụ {#1-sample-files}
 
-Tải hai file sau về cùng một thư mục:
+Tải xuống hai file sau vào cùng một thư mục:
 
 - [`NhanSu.xlsx`](pathname:///SlideFiller/samples/NhanSu.xlsx) là file dữ liệu. File có hai trang tính *Thiết kế* và *Hỗ trợ*, với các cột Họ tên, Chức vụ, Thành phố, Email và Ảnh.
 - [`TheNhanSu.pptx`](pathname:///SlideFiller/samples/TheNhanSu.pptx) là file mẫu. Slide trong file có các **chỗ điền**, tức là những chỗ sẽ được thay bằng chữ: `{{{Họ tên}}}`, `{{{Chức vụ}}}`, `{{{Thành phố}}}`, `{{{Email}}}` và một ảnh tròn tên *Ảnh*.

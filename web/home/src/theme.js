@@ -13,8 +13,9 @@
  */
 
 /* Light and dark: one button and the drop of the app. Until it is pressed the page follows the system. */
-import { $, ico, still, recall, remember } from "./dom.js";
+import { $, ico, recall, remember } from "./dom.js";
 import { L, onLanguage } from "./language.js";
+import { reveal } from "./reveal.js";
 
 /* Whole sentences, so that each one can be translated. */
 const SAYS = {
@@ -46,35 +47,16 @@ const repaint = () => {
   label();
   listeners.forEach((listener) => listener());
 };
-/* The new theme grows as a circle from where the button was pressed. */
-const reveal = (e, apply) => {
-  if (still || !document.startViewTransition) return apply();
-  const b = $("#theme").getBoundingClientRect(),
-    hit = e && (e.clientX || e.clientY),
-    x = hit ? e.clientX : b.left + b.width / 2,
-    y = hit ? e.clientY : b.top + b.height / 2,
-    r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)),
-    clip = (size) => `circle(${size}px at ${x}px ${y}px)`;
-  document.startViewTransition(apply).ready.then(
-    () =>
-      page.animate(
-        { clipPath: [clip(0), clip(r)] },
-        { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" },
-      ),
-    () => {},
-  );
-};
-
 export const startTheme = () => {
   wear();
   label();
   $("#theme").onclick = (e) => {
     chosen = dark() ? "light" : "dark";
     remember("theme", chosen);
-    reveal(e, repaint);
+    reveal($("#theme"), e, repaint);
   };
   night.addEventListener("change", () => {
-    if (!chosen) reveal(null, repaint);
+    if (!chosen) reveal($("#theme"), null, repaint);
   });
   onLanguage(label);
 };

@@ -168,7 +168,7 @@ dependencies and conditions between jobs, workflows inside workflows, `JobGate`,
 
 ## How it works
 
-The explanations live in [`docs/dev`](docs/dev/index.md). They are published on Docs7 (<https://slidefiller.docs7.io>), and
+The explanations live in [`docs/dev`](docs/dev/index.md). They are published on Docs7 (<https://thnhmai06-slidefiller.docs7.io>), and
 Context7 (`/thnhmai06/slidefiller`) answers questions about them and the documentation for users. A link such as `/daemon/logs` in
 them is the file `docs/dev/daemon/logs.md`, and `/architecture` is `docs/dev/architecture/index.md`.
 **Read the page of an area before you change it**, and update it in the same commit: Context7 knows `main` as it was when it was

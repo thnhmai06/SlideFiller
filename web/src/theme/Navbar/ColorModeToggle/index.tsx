@@ -15,6 +15,8 @@
 // The theme button of the home page: two states. Docusaurus's own button also offers "system".
 import { useColorMode } from "@docusaurus/theme-common";
 import { translate } from "@docusaurus/Translate";
+import { flushSync } from "react-dom";
+import { reveal } from "../../../../home/src/reveal.js";
 import { THEME_DARK, THEME_LIGHT } from "../../icons";
 
 export default function ColorModeToggle({ className }: { className?: string }) {
@@ -32,7 +34,7 @@ export default function ColorModeToggle({ className }: { className?: string }) {
       className={`header-theme ${className ?? ""}`}
       title={label}
       aria-label={label}
-      onClick={() => setColorMode(dark ? "light" : "dark")}
+      onClick={(e) => reveal(e.currentTarget, e.nativeEvent, () => flushSync(() => setColorMode(dark ? "light" : "dark")))}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d={dark ? THEME_DARK : THEME_LIGHT} />

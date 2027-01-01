@@ -4,7 +4,7 @@
     "description": "The label for version current"
   },
   "sidebar.guide.link.For developers": {
-    "message": "Dành cho nhà phát triển",
-    "description": "The label for link 'For developers' in sidebar 'guide', linking to 'https://slidefiller.docs7.io'"
+    "message": "Tài liệu cho nhà phát triển",
+    "description": "The label for link 'For developers' in sidebar 'guide', linking to 'https://thnhmai06-slidefiller.docs7.io'"
   }
 }

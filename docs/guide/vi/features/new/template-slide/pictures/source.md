@@ -60,7 +60,7 @@ Riêng ô **Ảnh thay thế** thì xét theo phần mở rộng, và nhận `.p
 
 Ảnh động (GIF, WebP động) không dùng được. Hãy lưu lại thành PNG hoặc JPEG.
 
-Ảnh tải về không được lớn hơn 50 MB. Bạn đổi được số này trong [Cài đặt](../../../settings.md#downloads).
+Ảnh tải xuống không được lớn hơn 50 MB. Bạn đổi được số này trong [Cài đặt](../../../settings.md#downloads).
 
 ## Tải ảnh từ mạng {#downloads}
 
