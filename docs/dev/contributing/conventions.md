@@ -16,7 +16,8 @@ check. Where a rule here and the code around you differ, follow the code around 
 - There is no `Utilities` and no `Helpers`. A helper is named for what it does and lives in its module, or in
   `SlideFiller.Shared` when it is general.
 - Every public type and member has XML documentation. `#region` divides a long file; plain comments do not.
-- Every source file carries the copyright header. `tools/ApplyCopyright` puts it in.
+- Every source file, C# or not (TypeScript, JavaScript, Rust, CSS, HTML), carries the copyright header.
+  `tools/ApplyCopyright` puts it in, and lists the files it leaves out because they are data of others.
 
 ### Folders
 

@@ -1,3 +1,17 @@
+/*
+ * Copyright (C) 2027 Mai Thành (thnhmai06)
+ *
+ * Solution: SlideFiller
+ * Project: slidefiller-desktop
+ * File: fonts.css
+ *
+ * This file is part of this solution.
+ * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
+ *
+ * Licensed under the Apache License 2.0.
+ * See the LICENSE file in the project root for full license information.
+ */
+
 /* Webfonts: exactly what the old app on main ships. Space Grotesk 400/500/600/700 for ALL UI text
    (headings included; a separate display face had no Vietnamese glyphs) and IBM Plex Mono 400/500 for paths, file names,
    log lines and table numbers. */

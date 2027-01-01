@@ -1,3 +1,17 @@
+/*
+ * Copyright (C) 2027 Mai Thành (thnhmai06)
+ *
+ * Solution: SlideFiller
+ * Project: slidefiller-docs
+ * File: build.ts
+ *
+ * This file is part of this solution.
+ * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
+ *
+ * Licensed under the Apache License 2.0.
+ * See the LICENSE file in the project root for full license information.
+ */
+
 // Builds the whole site into build/, which is what BASE shows: the home page, the documentation, the samples and the redirects.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

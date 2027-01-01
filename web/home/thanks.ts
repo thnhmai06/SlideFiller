@@ -1,3 +1,17 @@
+/*
+ * Copyright (C) 2027 Mai Thành (thnhmai06)
+ *
+ * Solution: SlideFiller
+ * Project: slidefiller-docs
+ * File: thanks.ts
+ *
+ * This file is part of this solution.
+ * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
+ *
+ * Licensed under the Apache License 2.0.
+ * See the LICENSE file in the project root for full license information.
+ */
+
 /* The page of the acknowledgements, made from ACKNOWLEDGEMENTS.md in the root of the repository. */
 import { join } from "node:path";
 import { vietnamese } from "./src/words.js";

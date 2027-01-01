@@ -40,7 +40,7 @@ tasks:
       - dotnet test {{.DAEMON_SOLUTION}} --no-restore --report-trx --results-directory {{.DAEMON_RESULTS_DIR}}
 
   apply-copyright:
-    desc: Apply daemon copyright headers.
+    desc: Apply the copyright headers of the repository.
     dir: "{{.TASKFILE_DIR}}"
     cmds:
-      - dotnet run --project tools/ApplyCopyright/ApplyCopyright.csproj
+      - dotnet run --project ../tools/ApplyCopyright/ApplyCopyright.csproj

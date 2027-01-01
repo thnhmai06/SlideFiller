@@ -1,3 +1,17 @@
+/*
+ * Copyright (C) 2027 Mai Thành (thnhmai06)
+ *
+ * Solution: SlideFiller
+ * Project: slidefiller-docs
+ * File: pages.js
+ *
+ * This file is part of this solution.
+ * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
+ *
+ * Licensed under the Apache License 2.0.
+ * See the LICENSE file in the project root for full license information.
+ */
+
 /* The addresses and what their heads say. The build writes it into the HTML; the router keeps it current. */
 
 export const ORIGIN = "https://thnhmai06.github.io";

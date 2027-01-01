@@ -1,3 +1,17 @@
+/*
+ * Copyright (C) 2027 Mai Thành (thnhmai06)
+ *
+ * Solution: SlideFiller
+ * Project: slidefiller-docs
+ * File: template.js
+ *
+ * This file is part of this solution.
+ * You can find the full source code here: https://github.com/thnhmai06/SlideFiller.
+ *
+ * Licensed under the Apache License 2.0.
+ * See the LICENSE file in the project root for full license information.
+ */
+
 /* Enough of Mustache for the example of one column, and a check of its tags. No DOM here. */
 
 /* Tags, or braces that never close. A comment may hold single braces. The blanks around a name are cut off after, as

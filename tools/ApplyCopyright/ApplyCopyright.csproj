@@ -12,5 +12,6 @@
 		<EmbeddedResource Include="Copyright.txt"/>
 	</ItemGroup>
 	<ItemGroup>
+		<InternalsVisibleTo Include="ApplyCopyright.Tests"/>
 	</ItemGroup>
 </Project>

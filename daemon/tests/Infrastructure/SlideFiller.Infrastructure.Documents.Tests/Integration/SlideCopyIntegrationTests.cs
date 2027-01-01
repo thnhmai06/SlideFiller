@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 /*
  * Copyright (C) 2027 Mai Thành (thnhmai06)
  *
@@ -13,6 +12,7 @@ using System.Xml.Linq;
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Xml.Linq;
 using System.Drawing;
 using System.Security.Cryptography;
 using System.Xml;

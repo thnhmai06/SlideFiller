@@ -40,7 +40,7 @@ the last command.
 | `src/SlideFiller.Client` | A client in C#, for programs of your own |
 | `src/SlideFiller.Shared` | Small types that all of them use |
 | `tests` | A test project for each project with logic, and `fixtures` with the data they share |
-| `tools/ApplyCopyright` | Puts the copyright header into the source files |
+| `../tools/ApplyCopyright` | Puts the copyright header into the source files of the repository |
 
 `Domain`, `Application` and `Infrastructure` are divided into the same modules, such as `Generation`, `Documents` and
 `Images`. References only point inward, toward `Domain`, and `SlideFiller.Architecture.Tests` fails when one does not.
