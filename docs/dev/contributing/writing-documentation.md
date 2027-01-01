@@ -64,7 +64,7 @@ page and run against a real daemon, so do not change one without `SlideFiller.Da
 
 ## The site
 
-Docs7 publishes `docs/dev` from `main` at [thnhmai06-slidefiller.docs7.io](https://thnhmai06-slidefiller.docs7.io), and shows a preview for
+Docs7 publishes `docs/dev` from `main` at [slidefiller.docs7.io](https://slidefiller.docs7.io), and shows a preview for
 a pull request that changes it, but not for one from a fork. The folder is the Docs path in the settings of the site.
 Docs7 reads the pages as MDX, where `<` and `{` begin code: write them as code, and give a bare address a text. On
 GitHub the pages can be read, but the links between them lead nowhere.

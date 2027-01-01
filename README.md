@@ -85,7 +85,7 @@ bun run pack
 
 The package is then in `clients/desktop/release`.
 
-The app is a client of a headless daemon, and you can [write your own](docs/dev/protocol/write-a-client.md). The [developer documentation](https://thnhmai06-slidefiller.docs7.io) explains how both work; its source is in [`docs/dev`](docs/dev/index.md).
+The app is a client of a headless daemon, and you can [write your own](docs/dev/protocol/write-a-client.md). The [developer documentation](https://slidefiller.docs7.io) explains how both work; its source is in [`docs/dev`](docs/dev/index.md).
 
 ## 💙 Support
 
