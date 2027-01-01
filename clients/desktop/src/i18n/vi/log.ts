@@ -58,7 +58,9 @@ const lines: typeof en.lines = {
   "Worksheet.Stopped": () => "Dừng trang tính",
   "Worksheet.Read": (c) => `Đã đọc ${c.rows} hàng`,
   "Worksheet.RowsChanged": (c) => `Số hàng đổi từ ${c.before} thành ${c.after}`,
-  "Worksheet.ColumnSkipped": (c) => `Bỏ qua cột "${c.column}" (trang tính không có cột này)`,
+  "Worksheet.FaceModelUnreadable": () =>
+    "Không dùng được nhận diện khuôn mặt (không mở được file model), các ảnh sẽ dùng kiểu cắt tiếp theo",
+  "Worksheet.FaceDetectionFailed": () => "Không dùng được nhận diện khuôn mặt, các ảnh sẽ dùng kiểu cắt tiếp theo",
   "Worksheet.Replaced": (c) => `Thay file cũ "${fileName(c.path)}"`,
   "Worksheet.SlidesFound": (c) => `Đã có ${c.slides} slide`,
   "Worksheet.StartedOver": () => "Không thấy các slide đã làm",
@@ -85,7 +87,13 @@ const lines: typeof en.lines = {
   "Item.Downloaded": (c) => `đã tải xong (${logSize(c.bytes)}, ${duration(c.seconds)})`,
   "Item.Reused": () => "dùng lại ảnh đã tải",
   "Item.CropSkipped": (c) => (isFace(c.crop) ? "không thấy khuôn mặt" : `không cắt được ${cropName(c.crop)}`),
-  "Item.CropFailed": (c) => `ứng dụng gặp lỗi khi cắt ${cropName(c.crop)}`,
+  "Item.CropFailed": (c) =>
+    `không cắt được ${cropName(c.crop)} (${c.reason === "FaceDetection" ? "nhận diện khuôn mặt bị lỗi" : "ứng dụng gặp lỗi"})`,
+  "Item.Cropped": (c) => `đã cắt ${cropName(c.crop)}`,
+  "Item.DownloadedAhead": (c) => `đã tải trước từ cột "${c.column}" (${logSize(c.bytes)}, ${duration(c.seconds)})`,
+  "Item.AheadFailed": (c) =>
+    `không tải được từ cột "${c.column}" (${c.status ? `lỗi ${c.status}` : "máy chủ không trả lời"}, đã thử khi tải trước)`,
+  "Item.StandIn": (c) => `dùng cột ${quoted(c.columns)} (trang tính không có cột ${quoted(c.missing)})`,
   "Item.NextCrop": (c) => `chuyển sang cắt ${cropName(c.crop)}`,
   "Item.Filled": (c) => `lấy từ cột "${c.column}"`,
   "Item.Conditional": () => "theo khối điều kiện của file mẫu",

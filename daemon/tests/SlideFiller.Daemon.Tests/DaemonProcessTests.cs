@@ -95,14 +95,16 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 	private Process StartDaemon(params string[] options)
 	{
 		var host = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } path ? path : "dotnet";
-		var info = new ProcessStartInfo(host)
-		{
-			// Held open: the daemon stops when its standard input ends.
-			RedirectStandardInput = true,
-			RedirectStandardError = true,
-			RedirectStandardOutput = true
-		};
-		info.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "SlideFiller.Daemon.dll"));
+		return StartDaemon(new ProcessStartInfo(host, [Path.Combine(AppContext.BaseDirectory, "SlideFiller.Daemon.dll")]),
+			options);
+	}
+
+	private Process StartDaemon(ProcessStartInfo info, params string[] options)
+	{
+		// Held open: the daemon stops when its standard input ends.
+		info.RedirectStandardInput = true;
+		info.RedirectStandardError = true;
+		info.RedirectStandardOutput = true;
 		info.ArgumentList.Add("--pipe");
 		info.ArgumentList.Add(_pipe);
 		foreach (var option in options) info.ArgumentList.Add(option);
@@ -226,12 +228,48 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 	[Fact]
 	public async Task Stdin_HeldOpen_DoesNotHangTheFirstFaceCrop()
 	{
+		await StartListeningDaemonAsync();
+
+		(await CropAroundFaceAsync()).Status.Should().Be(Status.Complete);
+	}
+
+	/// <summary>
+	///     The face detector loads from a folder whose name has accents. Only the daemon's own program carries the manifest
+	///     that Windows needs for it, so this test does not start it through <c>dotnet</c>.
+	/// </summary>
+	[Fact]
+	public async Task FaceCrop_ProgramInFolderWithAccents_LoadsTheDetector()
+	{
+		var folder = InUser("Máy tính");
+		foreach (var file in Directory.EnumerateFiles(AppContext.BaseDirectory, "*", SearchOption.AllDirectories))
+		{
+			var copy = Path.Combine(folder, Path.GetRelativePath(AppContext.BaseDirectory, file));
+			Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+			File.Copy(file, copy);
+		}
+
+		var program = Path.Combine(folder, OperatingSystem.IsWindows() ? "SlideFiller.Daemon.exe" : "SlideFiller.Daemon");
+		var daemon = StartDaemon(new ProcessStartInfo(program));
+		var run = await CropAroundFaceAsync();
+
+		run.Status.Should().Be(Status.Complete);
+		var log = await File.ReadAllTextAsync(run.LogPath, TestContext.Current.CancellationToken);
+		log.Should().Contain("Item.CropSkipped", "the detector looked at the picture, which has no face")
+			.And.NotContain("Item.CropFailed");
+
+		// Windows deletes no program that still runs.
+		daemon.StandardInput.Close();
+		await ExitCodeAsync(daemon);
+	}
+
+	/// <summary>Runs one row whose picture is cropped around a face, until the run is over.</summary>
+	private async Task<Contract.Run> CropAroundFaceAsync()
+	{
 		var picture = Path.Combine(AppContext.BaseDirectory, "fixtures", "pictures", "drawing.bmp");
 		var workbook = InUser("Grades.csv");
 		WriteFile(workbook, $"Provider,Photo\nAlpha,\"{picture}\"\n");
 		Directory.CreateDirectory(InUser("out"));
 		var template = Path.Combine(AppContext.BaseDirectory, "fixtures", "data", "Template.pptx");
-		await StartListeningDaemonAsync();
 		await using var client = await DaemonClient.ConnectAsync(_pipe, Timeout);
 		await client.RunAsync(new Contract.GenerationRequest("Faces", InUser("out"), Contract.ResultType.Pptx, true,
 			new Contract.Recipe([
@@ -242,15 +280,15 @@ public sealed class DaemonProcessTests : IAsyncLifetime
 			]))).WaitAsync(Timeout);
 
 		var clock = Stopwatch.StartNew();
-		Status status;
-		while (!(status = (await client.ListRunsAsync().WaitAsync(Timeout)).Runs.Single().Status).IsOver)
+		Contract.Run run;
+		while (!(run = (await client.ListRunsAsync().WaitAsync(Timeout)).Runs.Single()).Status.IsOver)
 		{
 			clock.Elapsed.Should().BeLessThan(Timeout,
 				"the run that crops around a face has to end while standard input is held open");
 			await Task.Delay(100, TestContext.Current.CancellationToken);
 		}
 
-		status.Should().Be(Status.Complete);
+		return run;
 	}
 
 	/// <summary>

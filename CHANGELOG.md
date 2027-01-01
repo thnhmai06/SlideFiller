@@ -4,6 +4,18 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Changed
+
+- The log of a run says more precisely what happened: which column stands in for a missing one, which crop was used and
+  why one failed, and whether a picture was downloaded ahead or reused from another row. A face detection that does not
+  work is one warning for the worksheet.
+
+### Fixed
+
+- On Windows, pictures are cropped around the face and the eyes again when the folder of SlideFiller has letters with
+  accents in its path, such as `OneDrive\Máy tính`. This needs Windows 10 1903 or later.
+- On Linux, SlideFiller also starts for a user who has no `~/.local/share` folder yet.
+
 ## [2.0.0-beta.4]
 
 ### Added

@@ -32,7 +32,12 @@ namespace SlideFiller.Application.Generation.Services;
 /// <summary>The picture one image instruction gives for one row.</summary>
 /// <param name="Image">The picture for the slide, or <see langword="null" /> when the template keeps its own.</param>
 /// <param name="Column">The column the picture came from, or <see langword="null" /> without one.</param>
-internal readonly record struct PickedPicture(SlidePicture? Image, string? Column, StagedPicture? Staged = null);
+/// <param name="Staged">The file the picture waits in for its slide.</param>
+/// <param name="FaceModelUnreadable">
+///     <see langword="null" /> unless the face detector did not work; then whether its model could not be opened.
+/// </param>
+internal readonly record struct PickedPicture(SlidePicture? Image, string? Column, StagedPicture? Staged = null,
+	bool? FaceModelUnreadable = null);
 
 /// <summary>Picks a picture: the columns in order, then the fallback.</summary>
 internal sealed class PicturePicker(
@@ -60,6 +65,8 @@ internal sealed class PicturePicker(
 	{
 		// Columns the worksheet does not have were told once for the whole worksheet.
 		var columns = instruction.Columns.Where(row.ContainsKey).ToList();
+		bool? faces = null;
+		var failedAhead = false;
 		foreach (var column in columns)
 		{
 			if (column != columns[0]) tell(new ItemNextColumn(item, column.Name));
@@ -73,11 +80,14 @@ internal sealed class PicturePicker(
 					break;
 
 				case ImageSourceKind.Url:
+					failedAhead = false;
 					var fetched = await cache.FetchAsync(url!, step => Follow(step, column.Name), ct).ConfigureAwait(false);
 					if (!fetched.TryGet(out var file, out var failure))
 					{
-						tell(new ItemColumnFailed(item,
-							failure is PictureProblem picture ? picture with { Column = column.Name } : failure));
+						// A failure from before the row came was told as that.
+						if (!failedAhead)
+							tell(new ItemColumnFailed(item,
+								failure is PictureProblem picture ? picture with { Column = column.Name } : failure));
 						continue;
 					}
 
@@ -99,11 +109,12 @@ internal sealed class PicturePicker(
 
 			if (await CropAsync(path, column.Name).ConfigureAwait(false) is not { } image) continue;
 			tell(new ItemFilled(item, column.Name));
-			return new PickedPicture(image, column.Name);
+			return new PickedPicture(image, column.Name, FaceModelUnreadable: faces);
 		}
 
-		if (instruction.FallbackImagePath is not { } fallback) return default;
-		return new PickedPicture(await CropAsync(fallback, null).ConfigureAwait(false), null);
+		if (instruction.FallbackImagePath is not { } fallback) return new PickedPicture(null, null, FaceModelUnreadable: faces);
+		var alternative = await CropAsync(fallback, null).ConfigureAwait(false);
+		return new PickedPicture(alternative, null, FaceModelUnreadable: faces);
 
 		async Task<SlidePicture?> CropAsync(string path, string? column)
 		{
@@ -111,7 +122,8 @@ internal sealed class PicturePicker(
 			await Places.WaitAsync(ct).ConfigureAwait(false);
 			try
 			{
-				var cut = await CutAsync(path, column, size, instruction.Edit, item, tell, log).ConfigureAwait(false);
+				var cut = await CutAsync(path, column, size, instruction.Edit, item, tell,
+						unreadable => faces = unreadable || faces == true, log).ConfigureAwait(false);
 				if (cut.TryGet(out var image, out var problem)) return image;
 				tell(new ItemColumnFailed(item, problem));
 				return null;
@@ -124,6 +136,7 @@ internal sealed class PicturePicker(
 
 		void Follow(DownloadStep step, string column)
 		{
+			failedAhead |= step is DownloadStep.FailedAhead;
 			if (step.IsWork) enter(step.Stage);
 			tell(step switch
 			{
@@ -133,13 +146,15 @@ internal sealed class PicturePicker(
 				DownloadStep.NetworkLost => new ItemNetworkLost(item),
 				DownloadStep.NetworkBack => new ItemNetworkBack(item),
 				DownloadStep.Finished file => new ItemDownloaded(item, file.Bytes, file.Time),
+				DownloadStep.DoneAhead file => new ItemDownloadedAhead(item, column, file.Bytes, file.Time),
+				DownloadStep.FailedAhead failed => new ItemAheadFailed(item, column, failed.Status),
 				_ => new ItemReused(item)
 			});
 		}
 	}
 
 	private async Task<Result<SlidePicture>> CutAsync(string path, string? column, Size size, ImageEditInstruction edit,
-		LogItem item, Action<ItemContent> tell, ILog log)
+		LogItem item, Action<ItemContent> tell, Action<bool> facesFailed, ILog log)
 	{
 		try
 		{
@@ -178,15 +193,23 @@ internal sealed class PicturePicker(
 				if (fits) return Finish(path, image, image);
 
 				using var cropped = await cropper.CropAsync(image, size, option).ConfigureAwait(false);
-				if (cropped is not null) return Finish(path, image, cropped);
+				if (cropped is not null)
+				{
+					var picture = Finish(path, image, cropped);
+					tell(new ItemCropped(item, option));
+					return picture;
+				}
+
 				tell(new ItemCropSkipped(item, option));
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				Explain(log, path, ex);
 				// Pixels that cannot be read are the fault of the file, and no other crop can help.
-				if (!IsReadable(image)) break;
-				tell(new ItemCropFailed(item, option));
+				var detector = ex as FaceDetectorException;
+				if (detector is null && !IsReadable(image)) break;
+				if (detector is not null) facesFailed(detector.ModelUnreadable);
+				tell(new ItemCropFailed(item, option, detector is not null));
 				failed = true;
 			}
 		}

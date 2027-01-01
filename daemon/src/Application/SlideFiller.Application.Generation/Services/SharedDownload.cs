@@ -23,7 +23,7 @@ internal abstract record DownloadStep
 	public RowStage Stage => this is NetworkLost ? RowStage.WaitingForNetwork : RowStage.Downloading;
 
 	/// <summary>Whether a row is told to be at this step; a file that is there is no work.</summary>
-	public bool IsWork => this is not (Finished or Reused);
+	public bool IsWork => this is not (Finished or Reused or DoneAhead or FailedAhead);
 
 	/// <summary>The link is asked, or someone already asks it.</summary>
 	public sealed record Started : DownloadStep;
@@ -51,11 +51,20 @@ internal abstract record DownloadStep
 
 	/// <summary>The file was already there.</summary>
 	public sealed record Reused : DownloadStep;
+
+	/// <summary>The file was downloaded before its row came for it.</summary>
+	/// <param name="Bytes">Its size.</param>
+	/// <param name="Time">How long the download took.</param>
+	public sealed record DoneAhead(long Bytes, TimeSpan Time) : DownloadStep;
+
+	/// <summary>The link failed before its row came for it.</summary>
+	/// <param name="Status">The HTTP status, when the server answered.</param>
+	public sealed record FailedAhead(int? Status) : DownloadStep;
 }
 
 /// <summary>
-///     Work several rows wait for, which starts once. Everyone who waits sees its steps. The first one also gets those
-///     from before it came, because a download that was started ahead was started for its row.
+///     Work several rows wait for, which starts once. Everyone who waits sees its steps. Work ahead and the first row also
+///     get those from before they came, because a download that was started ahead was started for that row.
 /// </summary>
 /// <param name="work">The work, given where to tell its steps.</param>
 internal sealed class SharedDownload<T>(Func<Action<DownloadStep>, Task<T>> work)
@@ -91,14 +100,24 @@ internal sealed class SharedDownload<T>(Func<Action<DownloadStep>, Task<T>> work
 		}
 	}
 
-	/// <summary>Tells the steps from now on, and to the first one also those from before.</summary>
+	/// <summary>Whether the work is over and no row has seen it, so it was all done ahead.</summary>
+	public bool IsDoneUnseen
+	{
+		get
+		{
+			lock (_lock) return _untold is not null && _task is { IsCompleted: true };
+		}
+	}
+
+	/// <summary>Tells the steps from now on, and until a row has watched also those from before.</summary>
 	/// <param name="watch">Receives each step, one at a time.</param>
-	public void Watch(Action<DownloadStep> watch)
+	/// <param name="isAhead">Whether no row waits yet, so the first row still has to be told.</param>
+	public void Watch(Action<DownloadStep> watch, bool isAhead = false)
 	{
 		lock (_lock)
 		{
 			foreach (var step in _untold ?? []) watch(step);
-			_untold = null;
+			if (!isAhead) _untold = null;
 			if (_task is not { IsCompleted: true }) _watchers.Add(watch);
 		}
 	}

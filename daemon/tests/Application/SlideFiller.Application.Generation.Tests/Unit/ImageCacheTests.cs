@@ -146,6 +146,30 @@ public sealed class ImageCacheTests : IDisposable
 		late.Should().Equal(new DownloadStep.Reused());
 	}
 
+	/// <summary>A download that was over before its row came is told as one made ahead, and only to the first row.</summary>
+	[Fact]
+	public async Task FetchAsync_DownloadedAhead_IsToldToTheFirstRowOnly()
+	{
+		var uri = new Uri("https://example.com/ahead.png");
+		var cloud = Substitute.For<ICloudClient>();
+		cloud.InspectAsync(uri, Arg.Any<HttpClient?>(), Arg.Any<CancellationToken>())
+			.Returns(new ContentInformation(uri, "image/png", 1));
+		cloud.DownloadToFileAsync(uri, Arg.Any<string>(), Arg.Any<long>(), Arg.Any<HttpClient?>(),
+				Arg.Any<CancellationToken>(), Arg.Any<Func<uint>?>())
+			.Returns(call => File.WriteAllBytesAsync((string)call[1]!, [1]));
+		using var cache = new ImageCache(new LocalFileStore(), CreateCacheFolder(), cloud, MakeLoader(true),
+			MakeHttpClientFactory(), MakeSettings(0, 1), Substitute.For<ILog>());
+		var ct = TestContext.Current.CancellationToken;
+		List<DownloadStep> first = [], second = [];
+
+		await cache.Prefetch(uri, _ => { });
+		await cache.FetchAsync(uri, first.Add, ct);
+		await cache.FetchAsync(uri, second.Add, ct);
+
+		first.Should().ContainSingle().Which.Should().BeOfType<DownloadStep.DoneAhead>().Which.Bytes.Should().Be(1);
+		second.Should().Equal(new DownloadStep.Reused());
+	}
+
 	/// <summary>Whoever comes while a download ends is told how it ended, whichever of the two is first.</summary>
 	[Fact]
 	public async Task FetchAsync_ComesAsTheDownloadEnds_IsToldThatThePictureIsThere()

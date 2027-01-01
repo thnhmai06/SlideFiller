@@ -58,10 +58,14 @@ Each line says one thing. `Text` is a placeholder and `Image` is a picture shape
 | Image "Photo": could not load the picture from column "Photo" (…) | The app gives up on this link. The reason is in brackets, see [Pictures](../../troubleshooting.md#pictures) |
 | Image "Photo": cannot use column "Photo" (…) | What the cell leads to can't be used, for example because it's not a picture |
 | Image "Photo": waiting for the network | The picture is downloaded when the network is back |
-| Image "Photo": using the picture downloaded before | An earlier row has the same link |
+| Image "Photo": downloaded ahead from column "Photo" (55.9 KB, 0.6 seconds) | The picture was fetched while earlier rows were being processed |
+| Image "Photo": could not download from column "Photo" (error 404, tried while downloading ahead) | The same, and the link failed |
+| Image "Photo": using the picture downloaded before | Another row, or an earlier session, had the same link |
+| Image "Photo": cropped … | The crop method that was used. No line if the picture already fits the frame |
 | Image "Photo": found no face | This crop method didn't work, so the next one is used |
 | Image "Photo": moving on to cropping … | The next crop method is tried |
-| Image "Photo": the app failed to crop … | A fault in SlideFiller. [Report the bug](../../faq.md#bug-reports) |
+| Image "Photo": could not crop … (face detection failed) | Face detection doesn't work, so the next crop method is used |
+| Image "Photo": could not crop … (the app failed) | A fault in SlideFiller. [Report the bug](../../faq.md#bug-reports) |
 | Image "Photo": used the alternative picture (…) | Warning: no column has a usable picture |
 | Image "Photo": kept the template picture (…) | Warning: no column has a usable picture, and there's no alternative picture |
 | Finished row 5 (slide 5, 3/4 text, 1/1 image, 1 warning, 1.8 seconds) | The slide is done. 3 of 4 placeholders have text |
@@ -73,7 +77,8 @@ Each line says one thing. `Text` is a placeholder and `Image` is a picture shape
 | Waiting for its turn | Other worksheets are being processed |
 | Read 54 rows | |
 | The number of rows changed from 54 to 60 | After a resume: rows were added to or removed from the workbook |
-| Skipped column "Phone" (the worksheet does not have it) | An assigned column isn't in this worksheet |
+| Text "Name": uses column "Nickname" (the worksheet does not have column "Name") | Another assigned column stands in for the missing one |
+| Face detection does not work (the model file cannot be opened), pictures get their next crop | Warning, once per worksheet. [Report the bug](../../faq.md#bug-reports) |
 | Replaced the old file "Design.pptx" | The old file in the save folder was overwritten |
 | Saved 20/54 slides | A regular save. These slides aren't lost if the computer turns off |
 | Found 20 finished slides, Going on from slide 21 | After a resume |

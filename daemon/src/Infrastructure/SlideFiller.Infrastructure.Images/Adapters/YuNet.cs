@@ -85,7 +85,14 @@ internal sealed class YuNet : IFaceDetector
 
 		lock (_detectLock)
 		{
-			_core.Detect(processedMat, result);
+			try
+			{
+				_core.Detect(processedMat, result);
+			}
+			catch (Exception ex)
+			{
+				throw new FaceDetectorException(false, ex);
+			}
 		}
 
 		if (result.Empty() || result.Rows == 0 || result.Cols < 15)

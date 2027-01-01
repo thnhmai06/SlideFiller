@@ -101,8 +101,10 @@ internal sealed class ImageCache(
 	///     Told what happens until the picture is there, one step at a time; <see langword="null" /> for work ahead.
 	/// </param>
 	/// <param name="ct">Token to cancel THIS caller's wait — does not cancel the shared work.</param>
+	/// <param name="isAhead">Whether no row waits for the picture yet.</param>
 	/// <exception cref="OperationCanceledException">Propagated when <paramref name="ct" /> is cancelled.</exception>
-	public async Task<Result<string>> FetchAsync(Uri source, Action<DownloadStep>? watch, CancellationToken ct)
+	public async Task<Result<string>> FetchAsync(Uri source, Action<DownloadStep>? watch, CancellationToken ct,
+		bool isAhead = false)
 	{
 		// The shared work goes on after the wait of this caller was cancelled.
 		var (result, forget) = await FetchOnceAsync(source,
@@ -111,26 +113,30 @@ internal sealed class ImageCache(
 				: step =>
 				{
 					if (!ct.IsCancellationRequested) watch(step);
-				}, ct).ConfigureAwait(false);
+				}, isAhead, ct).ConfigureAwait(false);
 		// Without an answer there is nothing to remember: the next row that needs the link asks again.
 		if (result.Problem is PictureProblem.LinkUnreachable { Status: null }) forget();
 		return result;
 	}
 
 	private async Task<(Result<string> Result, Action Forget)> FetchOnceAsync(Uri source, Action<DownloadStep>? watch,
-		CancellationToken ct)
+		bool isAhead, CancellationToken ct)
 	{
 		var key = Normalize(source);
 		var (begun, ended) = (false, false);
+		DownloadStep.Finished? before = null;
 		var inspection = _inspections.GetOrAdd(
 			key,
 			_ => new SharedDownload<Inspection>(tell => Shared(() => InspectAsync(source, tell))));
-		Watch(inspection);
+		var lookedUpAhead = Watch(inspection);
 
 		var inspected = await FollowAsync(inspection.Task, watch, ct).ConfigureAwait(false);
 		if (inspected.Content is not { } info)
+		{
+			if (lookedUpAhead) watch?.Invoke(new DownloadStep.FailedAhead(inspected.Status));
 			return (new PictureProblem.LinkUnreachable(null, inspected.Status),
 				() => _inspections.TryRemove(KeyValuePair.Create(key, inspection)));
+		}
 
 		// Relaxed MIME filter: only reject known non-image types. Unknown / null / octet-stream still download —
 		// validation after the download decides whether the bytes are usable.
@@ -140,23 +146,35 @@ internal sealed class ImageCache(
 		var download = _downloads.GetOrAdd(
 			target,
 			_ => new SharedDownload<Result<string>>(tell => Shared(() => DownloadAsync(source, info, target, tell))));
-		Watch(download);
+		var downloadedAhead = Watch(download);
 
 		var result = await FollowAsync(download.Task, watch, ct).ConfigureAwait(false);
 		// It was over before this caller came, or ended just as it did.
-		if (!ended && result.Problem is null) watch?.Invoke(new DownloadStep.Reused());
+		if (downloadedAhead && result.Problem is PictureProblem.LinkUnreachable unreachable)
+			watch?.Invoke(new DownloadStep.FailedAhead(unreachable.Status));
+		else if (result.Problem is null && before is not null)
+			watch?.Invoke(new DownloadStep.DoneAhead(before.Bytes, before.Time));
+		else if (!ended && result.Problem is null) watch?.Invoke(new DownloadStep.Reused());
 		return (result, () => _downloads.TryRemove(KeyValuePair.Create(target, download)));
 
-		void Watch<T>(SharedDownload<T> shared)
+		// Whether the work was all done before this row came, which is told in one line at the end.
+		bool Watch<T>(SharedDownload<T> shared)
 		{
-			if (watch is null || !shared.HasNews) return;
+			if (watch is null || !shared.HasNews) return false;
+			if (!isAhead && shared.IsDoneUnseen)
+			{
+				shared.Watch(step => before = step as DownloadStep.Finished ?? before);
+				return true;
+			}
+
 			if (!begun) watch(new DownloadStep.Started());
 			begun = true;
 			shared.Watch(step =>
 			{
 				ended |= step is DownloadStep.Finished or DownloadStep.Reused;
 				watch(step);
-			});
+			}, isAhead);
+			return false;
 		}
 	}
 
@@ -440,7 +458,7 @@ internal sealed class ImageCache(
 		try
 		{
 			// Its failure is kept for the row it was fetched for.
-			await FetchOnceAsync(source, watch, _cts.Token).ConfigureAwait(false);
+			await FetchOnceAsync(source, watch, true, _cts.Token).ConfigureAwait(false);
 		}
 		catch (Exception ex)
 		{

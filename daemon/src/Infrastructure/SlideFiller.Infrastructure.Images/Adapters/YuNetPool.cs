@@ -33,7 +33,18 @@ internal sealed class YuNetPool(Func<uint> limitResolver, Func<IFaceDetector>? d
 	/// <inheritdoc />
 	public async Task<IReadOnlyList<DetectedFace>> DetectAsync(Image image)
 	{
-		var detector = await AcquireAsync().ConfigureAwait(false);
+		IFaceDetector detector;
+		try
+		{
+			detector = await AcquireAsync().ConfigureAwait(false);
+		}
+		catch (Exception ex) when (ex is not (OperationCanceledException or ObjectDisposedException))
+		{
+			// To make a detector is to open the model, unless the native library is what does not load.
+			throw new FaceDetectorException(ex is not (TypeInitializationException or DllNotFoundException
+				or EntryPointNotFoundException or BadImageFormatException), ex);
+		}
+
 		try
 		{
 			return await detector.DetectAsync(image).ConfigureAwait(false);

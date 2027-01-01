@@ -52,7 +52,9 @@ internal static class WireModels
 		Add<WorkbookOpened>(_ => new PlainContent("Workbook.Opened"));
 		Add<WorksheetRead>(c => new RowsContent("Worksheet.Read", c.Rows));
 		Add<WorksheetRowsChanged>(c => new ChangeContent("Worksheet.RowsChanged", c.Before, c.After));
-		Add<WorksheetColumnSkipped>(c => new ColumnContent("Worksheet.ColumnSkipped", c.Column));
+		Add<WorksheetFacesUnavailable>(c => new PlainContent(c.ModelUnreadable
+			? "Worksheet.FaceModelUnreadable"
+			: "Worksheet.FaceDetectionFailed"));
 		Add<WorksheetReplaced>(c => new PathContent("Worksheet.Replaced", c.Path));
 		Add<WorksheetSlidesFound>(c => new SlidesContent("Worksheet.SlidesFound", c.Slides));
 		Add<WorksheetWentOn>(c => new SlideContent("Worksheet.WentOn", c.Slide));
@@ -77,7 +79,13 @@ internal static class WireModels
 		Add<ItemDownloaded>(c => new ItemDownloadContent("Item.Downloaded", Of(c.Item), c.Bytes, Seconds(c.Time)));
 		Add<ItemReused>(c => new Protocol.Contract.ItemContent("Item.Reused", Of(c.Item)));
 		Add<ItemCropSkipped>(c => new ItemCropContent("Item.CropSkipped", Of(c.Item), CropOf(c.Crop)));
-		Add<ItemCropFailed>(c => new ItemCropContent("Item.CropFailed", Of(c.Item), CropOf(c.Crop)));
+		Add<ItemCropFailed>(c => new ItemCropFailedContent("Item.CropFailed", Of(c.Item), CropOf(c.Crop),
+			c.FaceDetection ? CropFailure.FaceDetection : CropFailure.Processing));
+		Add<ItemCropped>(c => new ItemCropContent("Item.Cropped", Of(c.Item), CropOf(c.Crop)));
+		Add<ItemDownloadedAhead>(c => new ItemColumnDownloadContent("Item.DownloadedAhead", Of(c.Item), c.Column,
+			c.Bytes, Seconds(c.Time)));
+		Add<ItemAheadFailed>(c => new ItemColumnStatusContent("Item.AheadFailed", Of(c.Item), c.Column, c.Status));
+		Add<ItemStandIn>(c => new ItemStandInContent("Item.StandIn", Of(c.Item), c.Columns, c.Missing));
 		Add<ItemNextCrop>(c => new ItemCropContent("Item.NextCrop", Of(c.Item), CropOf(c.Crop)));
 		Add<ItemFilled>(c => new ItemColumnContent("Item.Filled", Of(c.Item), c.Column));
 		Add<ItemConditional>(c => new Protocol.Contract.ItemContent("Item.Conditional", Of(c.Item)));

@@ -44,6 +44,10 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 	// A picture being cut is decoded, so fewer rows are cut ahead than are downloaded.
 	private const int CropRows = 1;
 
+	// Among the warned slides, what is about the worksheet: 0 for the links of the template, this for face detection.
+	// shortcut: stored with the next save, so a process that dies before it loses this count; store it at once if that matters.
+	private const int FacesWarning = -1;
+
 	private readonly WorksheetFiles _files;
 	private readonly WorksheetServices _services;
 
@@ -388,6 +392,14 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 				var (picked, shapes, unplaced) = await PickPicturesAsync(pictures.Frames, NextPictureAsync, records[i], log)
 					.ConfigureAwait(false);
 
+				// Told here, on the one thread of the worksheet, so once whatever the pictures do at once.
+				if (picked.Any(picture => picture.FaceModelUnreadable is not null) && !warned.Contains(FacesWarning))
+				{
+					Log.Write(LogLevel.Warning, new WorksheetFacesUnavailable(
+						picked.Any(picture => picture.FaceModelUnreadable == true)));
+					warned.Add(FacesWarning);
+				}
+
 				// Added once nothing has to be waited for any more, so a save in between finds whole slides only.
 				var slide = working.AddSlide(source);
 				FillTexts(slide, values);
@@ -518,12 +530,34 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 				Log.Write(LogLevel.Warning, new ItemUnbound(new LogItem(LogItemKind.Text, name)));
 
 		// Another column of the same instruction stands in for these, so they are no warning and are told at the start only.
-		if (told is null)
-			foreach (var column in Plan.TextInstructions.SelectMany(text => text.Columns)
-				         .Concat(Plan.ImageInstructions.SelectMany(image => image.Columns)).Distinct(WorksheetRows.Columns))
-				if (!sheet.Headers.ContainsKey(column) && !keys.Contains($"Column:{column.Name}"))
-					Log.Write(LogLevel.Information, new WorksheetColumnSkipped(column.Name));
+		if (told is null) TellStandIns(sheet, source, keys);
 		return [.. keys];
+	}
+
+	private void TellStandIns(SheetRows sheet, ReadOnlySlide source, HashSet<string> warned)
+	{
+		var placeholders = FindPlaceholders(source).All;
+		foreach (var instruction in Plan.TextInstructions)
+			Tell(instruction.Columns, LogItemKind.Text,
+				placeholders.Where(name => instruction.Placeholders.Contains(name, StringComparer.OrdinalIgnoreCase)));
+		foreach (var instruction in Plan.ImageInstructions)
+			Tell(instruction.Columns, LogItemKind.Image, source.Shapes
+				.Where(shape => shape.HasImage && instruction.Shapes.Contains(shape.Identifier))
+				.Select(shape => shape.Name).Distinct());
+		return;
+
+		void Tell(IReadOnlyList<ColumnIdentifier> columns, LogItemKind kind, IEnumerable<string> names)
+		{
+			string[] used = [.. columns.Where(sheet.Headers.ContainsKey).Select(column => column.Name)];
+			string[] missing =
+			[
+				.. columns.Where(column => !sheet.Headers.ContainsKey(column) && !warned.Contains($"Column:{column.Name}"))
+					.Select(column => column.Name)
+			];
+			if (used.Length == 0 || missing.Length == 0) return;
+			foreach (var name in names)
+				Log.Write(LogLevel.Information, new ItemStandIn(new LogItem(kind, name), used, missing));
+		}
 	}
 
 	// Every slide is a copy of the template slide, so its frames are those of all.

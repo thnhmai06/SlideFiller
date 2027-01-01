@@ -267,7 +267,8 @@ type ContentData = {
   "Worksheet.Stopped": object;
   "Worksheet.Read": { rows: number };
   "Worksheet.RowsChanged": { before: number; after: number };
-  "Worksheet.ColumnSkipped": { column: string };
+  "Worksheet.FaceModelUnreadable": object;
+  "Worksheet.FaceDetectionFailed": object;
   "Worksheet.Replaced": { path: string };
   "Worksheet.SlidesFound": { slides: number };
   "Worksheet.StartedOver": object;
@@ -291,7 +292,11 @@ type ContentData = {
   "Item.Downloaded": OfItem & { bytes: number; seconds: number };
   "Item.Reused": OfItem;
   "Item.CropSkipped": ItemCrop;
-  "Item.CropFailed": ItemCrop;
+  "Item.CropFailed": ItemCrop & { reason: "Processing" | "FaceDetection" };
+  "Item.Cropped": ItemCrop;
+  "Item.DownloadedAhead": ItemColumn & { bytes: number; seconds: number };
+  "Item.AheadFailed": ItemColumn & { status: number | null };
+  "Item.StandIn": OfItem & { columns: string[]; missing: string[] };
   "Item.NextCrop": ItemCrop;
   "Item.Filled": ItemColumn;
   "Item.Conditional": OfItem;
