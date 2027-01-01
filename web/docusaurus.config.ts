@@ -23,12 +23,13 @@ const REPOSITORY = "https://github.com/thnhmai06/SlideFiller";
 // The documentation lies under the home page. `pathname://` marks a page outside this site: a full load, no link check.
 // Links to it also need `autoAddBaseUrl: false`, see src/theme.
 const BASE = "/SlideFiller/";
-const HOME = `pathname://${BASE}`;
 
 // The site is built once for each language, and each reads its own folder.
 // `docusaurus start` without a language sets it to the text "undefined".
 const LANGUAGE = process.env.DOCUSAURUS_CURRENT_LOCALE === "vi" ? "vi" : "en";
 const PAGES = `../docs/guide/${LANGUAGE}`;
+// The home pages have an address for each language.
+const HOME = `pathname://${BASE}${LANGUAGE === "vi" ? "vi/" : ""}`;
 
 // The page of the changelog is the file of the repository, in English in both languages. Git ignores the copy.
 const CHANGELOG = readFileSync(join(__dirname, "../CHANGELOG.md"), "utf8").replace(/^# .*\n/, "");
@@ -95,6 +96,8 @@ export default {
         blog: false,
         pages: false,
         theme: { customCss: "./src/css/custom.css" },
+        // A page of results is nothing to find by a search engine.
+        sitemap: { ignorePatterns: [`${BASE}docs/*/search/`] },
       } satisfies Options,
     ],
   ],

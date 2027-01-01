@@ -26,7 +26,9 @@ All under `/SlideFiller/`. The app opens `docs/en/` or `docs/vi/`, by its langua
 
 | Address | What it shows |
 |---|---|
-| `/`, `download/`, `about/`, `acknowledgements/` | The home pages, one address each for both languages |
+| `/`, `download/`, `about/`, `acknowledgements/` | The home pages in English. A visitor who reads Vietnamese is taken to the same page under `vi/` |
+| `vi/`, `vi/download/`, `vi/about/`, `vi/acknowledgements/` | The home pages in Vietnamese. The build words them from the English ones with `home/src/words.js` |
+| `sitemap.xml`, `docs/en/sitemap.xml`, `docs/vi/sitemap.xml` | The pages for search engines |
 | `docs/en/…`, `docs/vi/…` | The documentation |
 | `docs/…` without a language | Goes on to the language the visitor picked, else the browser's |
 | `<page>/`, `vi/<page>/`, and the old pages under `docs/` | The addresses of earlier documentation. They go on to the page that has their content now |

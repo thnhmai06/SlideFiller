@@ -16,6 +16,7 @@
 
 export const ORIGIN = "https://thnhmai06.github.io";
 
+/* `path` is the English address. The Vietnamese one has vi/ in front: /SlideFiller/vi/download/. */
 export const PAGES = {
   home: {
     path: "/SlideFiller/",
@@ -44,3 +45,9 @@ export const PAGES = {
     en: ["Acknowledgements | SlideFiller", "The projects that SlideFiller is built on, with their licenses."],
   },
 };
+
+/** The address of the same page in the given language. */
+export const localize = (path, en) => path.replace(/^\/SlideFiller\/(vi\/)?/, en ? "/SlideFiller/" : "/SlideFiller/vi/");
+
+/** The page at an address of either language, or nothing. */
+export const viewAt = (path) => Object.keys(PAGES).find((view) => PAGES[view].path === localize(path, true));

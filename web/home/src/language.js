@@ -14,7 +14,8 @@
 
 /* The page is written in English. Vietnamese is swapped in place, and back, without a reload. */
 import { $, $$, el, remember } from "./dom.js";
-import { vietnamese } from "./words.js";
+import { localize, viewAt } from "./pages.js";
+import { ATTRS, OWN, english, vietnamese } from "./words.js";
 
 export let en = true;
 export const L = (s) => (en ? s : vietnamese(s) || s);
@@ -22,9 +23,6 @@ const listeners = [];
 /** What is drawn or simulated is made again in the new language. */
 export const onLanguage = (listener) => listeners.push(listener);
 
-/* Drawn elements make their own words with L(), and [data-keep] is never translated. */
-const OWN = "script,.slide,.award,.seg b,.chip,[data-keep]";
-const ATTRS = ["alt", "aria-label", "title", "placeholder"];
 /* Words that are set apart in running text: placeholders, names and terms. */
 const KEY =
   /\{\{\{[^}]+\}\}\}|(?<![\p{L}\d])(?:Mustache|[Pp]laceholder|worksheet|GitHub|Apache 2\.0|Windows|macOS|Linux|JSON|Unsplash|SlideFiller|log)(?![\p{L}\d])/gu;
@@ -33,12 +31,16 @@ const texts = new Map(),
   attributes = new Map();
 let framed = [];
 
-const swap = (root) => {
+const textsOf = (root) => {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT),
     nodes = root.nodeType === Node.TEXT_NODE ? [root] : [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
-  for (const node of nodes) {
-    if (!node.parentElement || node.parentElement.closest(OWN)) continue;
+  return nodes.filter((node) => node.parentElement && !node.parentElement.closest(OWN));
+};
+const labelled = () => $$(ATTRS.map((name) => `[${name}]`).join());
+
+const swap = (root) => {
+  for (const node of textsOf(root)) {
     const vi = vietnamese(node.data);
     if (vi && vi !== node.data) {
       texts.set(node, [node.data, vi]);
@@ -111,7 +113,7 @@ export const speak = (toEnglish) => {
   if (!en) {
     swap(document.body);
     watch.observe(document.body, { childList: true, subtree: true, characterData: true });
-    $$(ATTRS.map((name) => `[${name}]`).join()).forEach((element) => ATTRS.forEach((name) => tell(element, name)));
+    labelled().forEach((element) => ATTRS.forEach((name) => tell(element, name)));
     labels.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTRS });
   } else {
     for (const [node, [written, vi]] of texts) if (node.data === vi) node.data = written;
@@ -122,10 +124,29 @@ export const speak = (toEnglish) => {
     attributes.clear();
   }
   frame();
-  $$('a[href^="/SlideFiller/docs/"]').forEach((a) =>
-    a.setAttribute("href", a.getAttribute("href").replace(/docs\/(en|vi)\//, `docs/${en ? "en" : "vi"}/`)),
-  );
+  $$('a[href^="/SlideFiller/"]').forEach((a) => {
+    const to = a.getAttribute("href");
+    a.setAttribute(
+      "href",
+      viewAt(a.pathname) ? localize(to, en) : to.replace(/docs\/(en|vi)\//, `docs/${en ? "en" : "vi"}/`),
+    );
+  });
   listeners.forEach((listener) => listener());
+};
+
+/**
+ * A Vietnamese address arrives in Vietnamese. Every part of the page reads English, so the texts go back to it before
+ * the first part starts, and startLanguage() words them again before anything is painted.
+ */
+export const startEnglish = () => {
+  if (location.pathname !== localize(location.pathname, false)) return;
+  for (const node of textsOf(document.body)) node.data = english(node.data) ?? node.data;
+  for (const element of labelled())
+    if (!element.closest("[data-keep]"))
+      for (const name of ATTRS) {
+        const written = english(element.getAttribute(name) ?? "");
+        if (written) element.setAttribute(name, written);
+      }
 };
 
 /** The head of the page has already decided the language; this words the page and follows the picker. */
