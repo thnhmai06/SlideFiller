@@ -14,6 +14,7 @@
 		<Company>Mai Thành (thnhmai06)</Company>
 		<Copyright>© 2027 Mai Thành. Apache License 2.0</Copyright>
 		<ApplicationIcon>appicon.ico</ApplicationIcon>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
 	</PropertyGroup>
 
 	<!-- Published with its own runtime, the daemon leaves out what it does not use of .NET and of the libraries that say they
