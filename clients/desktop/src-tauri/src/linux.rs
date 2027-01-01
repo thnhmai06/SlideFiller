@@ -133,7 +133,8 @@ fn desktop_entry(identifier: &str, app_image: &Path) -> String {
     }
     let plain = path.replace('\\', "\\\\");
     format!(
-        "[Desktop Entry]\nType=Application\nName=SlideFiller\nExec=\"{quoted}\"\nTryExec={plain}\nIcon={identifier}\n\
+        "[Desktop Entry]\nType=Application\nName=SlideFiller\nComment=Make presentations in bulk from a template\n\
+         Comment[vi]=Tự động tạo bài thuyết trình hàng loạt từ mẫu\nExec=\"{quoted}\"\nTryExec={plain}\nIcon={identifier}\n\
          StartupWMClass={identifier}\nCategories=Office;Presentation;\nTerminal=false\n"
     )
 }

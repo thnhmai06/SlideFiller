@@ -35,6 +35,14 @@ fn the_desktop_entry_follows_the_app_image() {
     )
     .unwrap();
     assert_eq!(
+        line("Comment="),
+        "Comment=Make presentations in bulk from a template"
+    );
+    assert_eq!(
+        line("Comment[vi]="),
+        "Comment[vi]=Tự động tạo bài thuyết trình hàng loạt từ mẫu"
+    );
+    assert_eq!(
         line("Exec="),
         r#"Exec="/home/u/My apps/100%% \\$x.AppImage""#
     );

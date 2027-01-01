@@ -46,6 +46,8 @@ UserPath/                  — per-user, so other users of the machine cannot re
 │   ├── Cache/{run}/{hash(url)}  — IWorkspace.CacheRoot; ImageCache. Shared by the run's jobs, deleted when the run is
 │   │                              over (`OnIdleAsync`); a paused run keeps it
 │   └── Working/{run}/{template}/{workbook}/{worksheet}/ — IWorkspace.WorkingRoot; waiting slides and pictures and undo record of a worksheet
+├── WebView/                     — the data of the web view, written by the app; none on macOS
+├── icon.png                     — the icon of the notifications, written by the app; only on Windows
 ├── Logs/App/App.log             — the last failure of the desktop app's page, written by the app
 ├── Logs/System/                 — LogsFolder.SystemPath (the log of the daemon, one file per run)
 └── Logs/Runs/{run}.log          — LogsFolder.RunsPath (one NDJSON file per run)

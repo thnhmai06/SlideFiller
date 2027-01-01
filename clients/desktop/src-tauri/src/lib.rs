@@ -16,7 +16,7 @@
 
 use std::{env, sync::Mutex, time::Duration};
 
-use tauri::{Manager, RunEvent, webview::PageLoadEvent};
+use tauri::{App, Manager, RunEvent, WebviewWindowBuilder, webview::PageLoadEvent};
 use velopack::VelopackApp;
 
 pub mod daemon;
@@ -36,6 +36,22 @@ pub mod windows;
 
 /// How long the end of the app waits until the daemon has heard of it.
 const LAST_PATIENCE: Duration = Duration::from_secs(2);
+
+/// Makes the window of the config here, because only now is it known where the web view may keep its data: in the data
+/// folder, so that deleting that folder deletes all of it. A refused folder leaves the default, so that the page opens.
+fn open_window(app: &App) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::from_config(app.handle(), &app.config().app.windows[0])?;
+    // macOS gives no choice of the folder, so nothing is stored there.
+    #[cfg(target_os = "macos")]
+    let window = window.incognito(true);
+    #[cfg(not(target_os = "macos"))]
+    let window = match folder::folder_refused() {
+        None => window.data_directory(folder::current().join("WebView")),
+        Some(_) => window,
+    };
+    window.build()?;
+    Ok(())
+}
 
 /// Builds the app and runs it until it is closed.
 pub fn run() {
@@ -88,6 +104,7 @@ pub fn run() {
                 let previews = renderer::empty_previews(folder::current());
                 app.asset_protocol_scope().allow_directory(previews, true)?;
             }
+            open_window(app)?;
             shell::set_up(app.handle());
             #[cfg(target_os = "linux")]
             if let Some(window) = app.get_webview_window("main") {
@@ -99,10 +116,9 @@ pub fn run() {
                 let _ = linux::install_entry(&data, identifier, app_image.as_ref());
             }
             #[cfg(windows)]
-            if let Some(data) = dirs::data_local_dir() {
-                let identifier = &app.config().identifier;
-                let icon = data.join(identifier).join("icon.png");
-                let _ = windows::register(identifier, &icon);
+            if folder::folder_refused().is_none() {
+                let icon = folder::current().join("icon.png");
+                let _ = windows::register(&app.config().identifier, &icon);
             }
             Ok(())
         })

@@ -10,6 +10,9 @@
 		<AssemblyName>SlideFiller.Daemon</AssemblyName>
 		<RootNamespace>SlideFiller.Daemon</RootNamespace>
 		<PackageId>SlideFiller</PackageId>
+		<Product>SlideFiller</Product>
+		<Company>Mai Thành (thnhmai06)</Company>
+		<Copyright>© 2027 Mai Thành. Apache License 2.0</Copyright>
 		<ApplicationIcon>appicon.ico</ApplicationIcon>
 	</PropertyGroup>
 

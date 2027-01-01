@@ -38,8 +38,9 @@ These limits were checked in the code and are accepted for now. Open an issue be
   the daemon's settings of that one, and cannot show its logs. The daemon ends with the copy that started it, also while
   another one uses it.
 - A daemon that hangs cannot stop itself when the app is gone. It keeps the lock until it is killed.
-- The lock of the daemon, the cache of the web view and the entries for notifications and the menu stay on the machine and do
-  not go with a portable copy.
+- The lock of the daemon and the entries for notifications and the menu stay on the machine and do not go with a portable
+  copy. They hold no user data.
+- On macOS the web view keeps nothing from one start to the next, as macOS does not let an app choose where it is kept.
 - The draft of New is saved 0.3 seconds after an edit, and quitting does not wait for it, so the last edit before it can be
   lost.
 - On Windows the data folder has the permissions of the folder the app was unpacked in, so in a shared one others can read it.

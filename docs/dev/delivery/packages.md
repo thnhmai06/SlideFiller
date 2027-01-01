@@ -12,7 +12,8 @@ folder `daemon/`. The packages are not signed.
 ## The data
 
 The data goes with the package, outside of what an update replaces. The app chooses the folder (`folder.rs`) and gives it to
-the daemon it starts in `SLIDEFILLER_USER_PATH`.
+the daemon it starts in `SLIDEFILLER_USER_PATH`. The web view keeps its data in `WebView` of that folder, except on macOS,
+where it keeps nothing. So quitting the app and deleting the folder deletes all data of SlideFiller.
 
 | System | An update replaces | The data |
 |---|---|---|

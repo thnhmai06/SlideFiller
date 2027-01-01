@@ -25,4 +25,6 @@ test("the package of macOS asks for the system that its native libraries need", 
   expect(plist).toContain(entry("CFBundleExecutable", "SlideFiller"));
   expect(plist).toContain(entry("CFBundleShortVersionString", "2.1.0"));
   expect(plist).toContain(entry("CFBundleVersion", "2.1.0-beta.3"));
+  expect(plist).toContain(entry("NSHumanReadableCopyright", "© 2027 Mai Thành. Apache License 2.0"));
+  expect(plist).toContain(entry("LSApplicationCategoryType", "public.app-category.productivity"));
 });

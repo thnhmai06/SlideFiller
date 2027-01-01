@@ -55,13 +55,19 @@ const run = (name: string, status: Status, worksheets: Worksheet[], over: Partia
   ...over,
 });
 
-async function setUp({ os = "linux" as Machine["os"], tray = true, closeToTray = true, runs = [] as Run[] } = {}) {
+async function setUp({
+  os = "linux" as Machine["os"],
+  tray = true,
+  closeToTray = true,
+  updateTold = "",
+  runs = [] as Run[],
+} = {}) {
   const seen = { titles: [] as string[], progress: [] as unknown[], trays: [] as Tray[], notices: [] as Notice[] };
   const calls: string[] = [];
   let user = {} as ShellListener;
   const platform = fakePlatform({
     machine: { os, tray },
-    preferences: { load: async () => ({ closeToTray }) },
+    preferences: { load: async () => ({ closeToTray, updateTold }) },
     shell: {
       listen: (listener) => {
         user = listener;
@@ -85,12 +91,7 @@ async function setUp({ os = "linux" as Machine["os"], tray = true, closeToTray =
 let focused = false;
 beforeEach(() => {
   focused = false;
-  const stored = new Map<string, string>();
   vi.stubGlobal("document", { hasFocus: () => focused });
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => stored.get(key) ?? null,
-    setItem: (key: string, value: string) => stored.set(key, value),
-  });
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -251,5 +252,14 @@ describe("notifications", () => {
     services.mirror.setState({ settings: { update: { autoUpdate: false } } as never });
     update("Available", "2.2.0");
     expect(seen.notices.at(-1)?.title).toBe("SlideFiller 2.2.0 is available");
+    expect(services.preferences.getState().updateTold).toBe("2.2.0");
+  });
+
+  test("do not tell again of an update an earlier start told of", async () => {
+    const { seen, services } = await setUp({ updateTold: "2.1.0" });
+    services.mirror.setState({
+      update: { status: "RestartRequired", release: { version: "2.1.0" } } as UpdateState,
+    });
+    expect(seen.notices).toEqual([]);
   });
 });

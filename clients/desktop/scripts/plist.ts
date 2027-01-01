@@ -18,7 +18,7 @@ type App = {
   mainBinaryName: string;
   identifier: string;
   version: string;
-  bundle: { macOS: { minimumSystemVersion: string } };
+  bundle: { copyright: string; macOS: { minimumSystemVersion: string } };
 };
 
 /**
@@ -37,6 +37,8 @@ export function infoPlist(app: App, icon: string): string {
     CFBundleIconFile: icon,
     NSPrincipalClass: "NSApplication",
     LSMinimumSystemVersion: app.bundle.macOS.minimumSystemVersion,
+    NSHumanReadableCopyright: app.bundle.copyright,
+    LSApplicationCategoryType: "public.app-category.productivity",
   };
   const lines = Object.entries(entries).map(([key, value]) => `  <key>${key}</key>\n  <string>${value}</string>`);
   return `<?xml version="1.0" encoding="utf-8"?>

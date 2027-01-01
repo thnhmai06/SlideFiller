@@ -21,7 +21,6 @@ import type { Target } from "@/services/navigation";
 import { type Services, wordsOf } from "@/services/services";
 
 const NAME = "SlideFiller";
-const UPDATE_TOLD = "update-told";
 
 const isActive = ({ status }: Run) => status === "Running" || status === "Pending";
 
@@ -170,8 +169,8 @@ export function connectDesktop({ mirror, preferences, navigation, shell, leaving
     const auto = mirror.getState().settings?.update.autoUpdate ?? true;
     const isReady = status === "RestartRequired";
     if (!release || !(isReady || (status === "Available" && !auto))) return;
-    if (localStorage.getItem(UPDATE_TOLD) === release.version) return;
-    localStorage.setItem(UPDATE_TOLD, release.version);
+    if (preferences.getState().updateTold === release.version) return;
+    preferences.setState({ updateTold: release.version });
     const text = words().desktop.update;
     notify({
       id: "update",
