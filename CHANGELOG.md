@@ -4,7 +4,7 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
-## [2.0.0-beta.3]
+## [2.0.0-beta.4]
 
 ### Added
 
