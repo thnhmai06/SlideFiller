@@ -1,4 +1,6 @@
-# Window, quitting and stored data
+---
+title: Window, quitting and stored data
+---
 
 How the app ends, and what it leaves on the disk.
 
@@ -23,7 +25,7 @@ hides in the tray, and on macOS in the Dock, where the app has no tray icon.
 
 - The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon, and the draft of New
   is in `Settings/Draft.json`, without passwords. Nothing a user would miss belongs in the storage of the web view: it does
-  not go with a portable copy. [Packages and updates](../delivery/packages.md) says where the folder is.
+  not go with a portable copy. [Packages and updates](/delivery/packages) says where the folder is.
 - `SLIDEFILLER_PIPE`, `SLIDEFILLER_DAEMON` and `SLIDEFILLER_USER_PATH` let a build of your own use another
   daemon and data folder than the installed app. The two do not run at once: the second only brings up the window of the first.
 

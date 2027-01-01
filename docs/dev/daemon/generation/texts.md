@@ -1,4 +1,6 @@
-# Texts
+---
+title: Texts
+---
 
 `TextComposer` fills the placeholders of a slide from the cells of its row.
 

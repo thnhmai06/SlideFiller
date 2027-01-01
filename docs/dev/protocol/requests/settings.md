@@ -1,4 +1,6 @@
-# Requests about the settings
+---
+title: Requests about the settings
+---
 
 ```ts
 type Settings = {
@@ -22,7 +24,7 @@ settings.update       Partial<Settings>  ->  {}
 - Values out of range are refused with `Settings.OutOfRange`, which names every bad field by its path
   (`"performance.maxConcurrentWorksheets"`), and nothing is stored. `maxConcurrentWorksheets`, `maxConcurrentPreviews`
   and `timeout` are at least 1, all other numbers at least 0. An unknown field gives `Protocol.InvalidBody`.
-- `preview` is for [the slide renderer](../slide-renderer.md), which reads it when it starts. A blank `fallbackFont` counts
+- `preview` is for [the slide renderer](/protocol/slide-renderer), which reads it when it starts. A blank `fallbackFont` counts
   as `"Arial"`.
 - To restore the defaults, send what `settings.getDefaults` answers to `settings.update`.
 - A settings file that cannot be read is left as it is: the daemon runs on the defaults, and `settings.update` answers

@@ -1,4 +1,6 @@
-# Making the slides
+---
+title: Making the slides
+---
 
 What a `WorksheetJob` does from its first row to its last, and what it holds meanwhile.
 

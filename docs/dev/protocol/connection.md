@@ -1,4 +1,6 @@
-# Connecting
+---
+title: Connecting
+---
 
 The daemon listens on a named pipe called `SlideFiller-{hash}`, where `{hash}` is the first 16 characters of the
 lowercase hexadecimal SHA-256 of the operating system user name in UTF-8. The hash keeps different user names apart and

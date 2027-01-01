@@ -1,4 +1,6 @@
-# Log files
+---
+title: Log files
+---
 
 Both logs are NDJSON with the extension `.log`: UTF-8, one JSON object per line, with the same field names as on the wire.
 

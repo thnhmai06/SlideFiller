@@ -1,4 +1,6 @@
-# Problems
+---
+title: Problems
+---
 
 How the code tells of what can go wrong.
 

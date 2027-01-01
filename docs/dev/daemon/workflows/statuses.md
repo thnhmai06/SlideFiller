@@ -1,4 +1,6 @@
-# Statuses and commands
+---
+title: Statuses and commands
+---
 
 What the statuses of a job mean, how they follow each other and what a command does to them.
 

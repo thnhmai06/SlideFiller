@@ -1,4 +1,6 @@
-# Test and debug
+---
+title: Test and debug
+---
 
 Which test covers what, how to run it, and where to look when something goes wrong.
 
@@ -17,7 +19,7 @@ There is a test project for each project with logic, in the same place under `te
 |---|---|
 | `Unit/` in a project | Rules and policies, with fake ports |
 | `SlideFiller.Infrastructure.Workflows.Tests/Integration` | Whole runs with real files: pause, stop, resume, changed sources, crashes |
-| `SlideFiller.Daemon.Tests` | The composed container, a daemon in the test process with two clients, the real daemon process, and the examples of [the tutorial for clients](../protocol/write-a-client.md) |
+| `SlideFiller.Daemon.Tests` | The composed container, a daemon in the test process with two clients, the real daemon process, and the examples of [the tutorial for clients](/protocol/write-a-client) |
 | `SlideFiller.Protocol.Tests` | The JSON of every message against `fixtures/protocol`. A red test here means that the contract changed |
 | `SlideFiller.Architecture.Tests` | Which project may reference which, and that the Domain holds no locks and no tasks |
 
@@ -43,7 +45,7 @@ notifications are tried by hand.
 ## Tests of the website
 
 `bun run test` in `web/` checks both languages of the documentation for users against each other and against the app, and that
-the links of these pages and of the wiki resolve. See [The website](../delivery/website.md).
+the links of these pages resolve. See [The website](/delivery/website).
 
 ## Write a test
 
@@ -63,11 +65,11 @@ machine. Then fix the cause and take the sleep out.
 
 | What you see | Where to look |
 |---|---|
-| A run or a worksheet failed | Its log, `Logs/Runs/{run}.log` in [the data folder](../architecture/runtime.md#the-data-folder). Every line is JSON, described in [Log files](../protocol/log-files.md) |
+| A run or a worksheet failed | Its log, `Logs/Runs/{run}.log` in [the data folder](/architecture/runtime#the-data-folder). Every line is JSON, described in [Log files](/protocol/log-files) |
 | The daemon does not start or ends | The newest file in `Logs/System/`, or stderr when you started it yourself |
 | `Daemon.Failed` in the app | An exception nobody foresaw. The log of the daemon has its stack |
 | No previews | Run `render --file <path.pptx>` yourself, write `{"type":"need","slides":[1],"first":true}` and read the answer |
-| The app shows another state than the daemon | Compare with `run.list`. The [last example of the tutorial](../protocol/write-a-client.md#follow-every-event) prints every event |
+| The app shows another state than the daemon | Compare with `run.list`. The [last example of the tutorial](/protocol/write-a-client#follow-every-event) prints every event |
 
 The daemon's own log starts at `Information`. The setting `Logging:System:MinimumLevel` changes it, from the environment as
 `Logging__System__MinimumLevel=Debug`.

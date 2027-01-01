@@ -1,4 +1,6 @@
-# Architecture
+---
+title: Architecture
+---
 
 What SlideFiller is made of, for whom it is built that way, and which ideas hold it together. The description is organized
 after ISO/IEC/IEEE 42010: who has an interest in the system, what they need to know, and the view that answers it.
@@ -30,29 +32,29 @@ fetched from the network are linked pictures and updates.
 
 | Who | What they ask | Where it is answered |
 |---|---|---|
-| Contributor | Where does my code go, and what may it use? | [Modules and dependencies](modules.md) |
-| Contributor | What happens to a run, step by step? | [Workflows](../daemon/workflows/README.md), [Slide generation](../daemon/generation/README.md) |
-| Author of a client | What can I send, and what will I hear? | [The protocol](../protocol/README.md) |
-| Maintainer | Which processes run, and what do they leave on the disk? | [Processes, start and stop](runtime.md) |
-| Maintainer | How does a change reach the users? | [Continuous integration](../delivery/ci.md), [Packages and updates](../delivery/packages.md) |
-| Everyone | What is trusted, and what is checked? | [Trust boundaries](trust-boundaries.md) |
-| Everyone | Why is it like this, and what was tried before? | [Decisions](decisions.md) |
+| Contributor | Where does my code go, and what may it use? | [Modules and dependencies](/architecture/modules) |
+| Contributor | What happens to a run, step by step? | [Workflows](/daemon/workflows), [Slide generation](/daemon/generation) |
+| Author of a client | What can I send, and what will I hear? | [The protocol](/protocol) |
+| Maintainer | Which processes run, and what do they leave on the disk? | [Processes, start and stop](/architecture/runtime) |
+| Maintainer | How does a change reach the users? | [Continuous integration](/delivery/ci), [Packages and updates](/delivery/packages) |
+| Everyone | What is trusted, and what is checked? | [Trust boundaries](/architecture/trust-boundaries) |
+| Everyone | Why is it like this, and what was tried before? | [Decisions](/architecture/decisions) |
 
 What the design has to give, and what gives it:
 
 | Quality | What it means here | What gives it |
 |---|---|---|
-| No work is lost | A pause, a crash or a full disk keeps the slides that are saved | [Saving a presentation](../daemon/documents/saving.md), [Where a job goes on](../daemon/generation/resume.md) |
-| Large runs | 50,000 slides in a presentation, 20,000 worksheets in a run | [Making the slides](../daemon/generation/slides.md#memory), [State](../desktop/state.md#large-runs) |
-| The user sees the truth | Two windows, or a window opened late, show the same | [Revisions](../protocol/connection.md#revision-connecting-and-losing-the-connection) |
-| The user goes on working | A run leaves half of the processor alone | [Pictures](../daemon/generation/pictures.md#pictures-ahead) |
-| Files stay private | No cell text or password in a log | [Logs](../daemon/logs.md#no-cell-text-and-no-password-in-any-log) |
+| No work is lost | A pause, a crash or a full disk keeps the slides that are saved | [Saving a presentation](/daemon/documents/saving), [Where a job goes on](/daemon/generation/resume) |
+| Large runs | 50,000 slides in a presentation, 20,000 worksheets in a run | [Making the slides](/daemon/generation/slides#memory), [State](/desktop/state#large-runs) |
+| The user sees the truth | Two windows, or a window opened late, show the same | [Revisions](/protocol/connection#revision-connecting-and-losing-the-connection) |
+| The user goes on working | A run leaves half of the processor alone | [Pictures](/daemon/generation/pictures#pictures-ahead) |
+| Files stay private | No cell text or password in a log | [Logs](/daemon/logs#no-cell-text-and-no-password-in-any-log) |
 
 ## The ideas
 
 The ideas behind the contract (the daemon decides and a client shows, events for what is shared and requests for what one
 client asks, data instead of sentences, the log file as the record) are explained in [the
-protocol](../protocol/README.md#the-ideas). The ideas below are about the inside.
+protocol](/protocol#the-ideas). The ideas below are about the inside.
 
 **A workflow knows nothing about the business.** The workflow module knows runs, jobs, order, status, progress and logs,
 and no workbook, slide or picture, neither in names nor in logic. Another kind of work could use it unchanged. That files

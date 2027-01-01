@@ -15,7 +15,7 @@ Lấy file cho hệ điều hành của bạn từ [bản phát hành mới nh�
 | 🍎&nbsp;macOS | [![Intel .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Intel%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) | [![Apple silicon .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Apple%20silicon%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
 | 🐧&nbsp;Linux | [![x64 .AppImage](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-x64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-x64.AppImage) | [![arm64 .AppImage](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-arm64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-arm64.AppImage) |
 
-Trên máy Mac, chọn *Apple silicon* nếu máy dùng chip dòng M.
+Trên máy Mac, chọn *Apple silicon* nếu máy dùng chip dòng M. SlideFiller cần macOS 14 (Sonoma) trở lên.
 
 ## Lần mở đầu tiên {#first-launch}
 

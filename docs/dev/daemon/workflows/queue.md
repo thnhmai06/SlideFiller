@@ -1,4 +1,6 @@
-# The queue
+---
+title: The queue
+---
 
 Which worksheets run now, and what happens when the user changes the order.
 

@@ -45,7 +45,7 @@ Run them in this folder with [Bun](https://bun.sh).
 | `bun run start`, `bun run start:vi` | Shows one language of the documentation and follows your changes |
 | `bun run build` | Builds the whole site into `build/`. A broken link, anchor or picture stops it |
 | `bun run serve` | Shows what was built, at <http://localhost:3000/SlideFiller/>; `PORT` names another port |
-| `bun run test` | Checks the redirects, that both languages have the same pages and headings, that every problem of the app is explained, that the region types have the descriptions and links of the app, and that the links of the developer documentation and its wiki lead somewhere |
+| `bun run test` | Checks the redirects, that both languages have the same pages and headings, that every problem of the app is explained, that the region types have the descriptions and links of the app, and that the links of the developer documentation lead somewhere and its navigation has every page |
 | `bun run typecheck` | Checks the types |
 
 The download page asks GitHub for the version and the sizes of the latest release when it is opened, so a release needs no

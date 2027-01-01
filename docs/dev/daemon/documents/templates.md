@@ -1,4 +1,6 @@
-# Templates and slides
+---
+title: Templates and slides
+---
 
 How the slides of a run come from one slide of the template.
 

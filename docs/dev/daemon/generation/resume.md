@@ -1,9 +1,11 @@
-# Where a job goes on
+---
+title: Where a job goes on
+---
 
 A first run, a resume and a restart after a crash are one call, and the job finds out by itself where to go on.
 
 `WorksheetJob` counts the slides in its presentation, then takes over the whole slides of its spool
-([Saving a presentation](../documents/saving.md)), and goes on after them. The first chosen row is slide 1, and nothing
+([Saving a presentation](/daemon/documents/saving)), and goes on after them. The first chosen row is slide 1, and nothing
 checks this. The count of the file is right, not the stored number.
 
 After a crash the daemon shows the stored number plus the slides that wait in the spool. The stored number stays as it

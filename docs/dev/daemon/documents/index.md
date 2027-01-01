@@ -1,7 +1,9 @@
-# Documents
+---
+title: Documents
+---
 
 How workbooks and presentations are opened and shared. Two more pages explain what a run does with a presentation:
-[Templates and slides](templates.md) and [Saving a presentation](saving.md).
+[Templates and slides](/daemon/documents/templates) and [Saving a presentation](/daemon/documents/saving).
 
 ## Presentations
 
@@ -27,5 +29,5 @@ first read, which two jobs cannot do at once on one document.
 ## Summaries for the form
 
 `SummarizeWorkbookAsync` and `SummarizePresentationAsync` open a file, let the model describe itself and close it again.
-The daemon draws no slides. A [slide renderer](../renderer.md), another process of the same program,
+The daemon draws no slides. A [slide renderer](/daemon/renderer), another process of the same program,
 draws those the app shows.

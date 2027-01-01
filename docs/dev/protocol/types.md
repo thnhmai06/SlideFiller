@@ -1,4 +1,6 @@
-# Conventions and shared types
+---
+title: Conventions and shared types
+---
 
 ## Conventions
 
