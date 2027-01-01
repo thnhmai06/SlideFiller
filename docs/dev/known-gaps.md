@@ -24,9 +24,11 @@ These limits were checked in the code and are accepted for now. Open an issue be
   loading and its renderer keeps a processor busy until it is closed. A thread cannot be stopped from outside.
 - A preview that failed, also of a file that another program held locked, is not tried again until no box has the file or
   the fallback font changes.
-- A name used both as `{{{v}}}` and as a section `{{#v}}` in one text box can still print the name of a .NET type.
-- A dot in the name of a placeholder reads a property: `{{{S.T.T}}}` is offered as `S`. A column header with dots needs a
-  placeholder without them.
+- A name without a column that stands only inside a block leaves a gap where the block is shown, and nothing tells it.
+- A text box whose blocks and ends do not match stays as it is written, but the log tells its names as in any other box: as
+  filled when the cells have a text, as left empty when they are blank.
+- A placeholder with a line break or a paragraph break in its name is not offered, and it is empty on the slide without a
+  warning.
 - The password of a workbook is stored in plain text in the database, as part of the input of the run.
 - An image URL that points to a private network or the local machine is allowed: `ImageSourcePolicy` checks only the
   scheme and the host shape.

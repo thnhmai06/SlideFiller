@@ -51,15 +51,14 @@ public sealed class ParagraphFormatIntegrationTests
 			.Should().Be($"<a:p><a:r>{run}<a:t>Alice</a:t></a:r></a:p>");
 	}
 
-	/// <summary>Every paragraph a section repeats is formatted like the one it repeats.</summary>
+	/// <summary>A paragraph in a block keeps its format, and a value with commas stays one text.</summary>
 	[Fact]
-	public void Compose_RepeatedParagraph_EachCopyKeepsItsFormat()
+	public void Compose_ParagraphInBlock_KeepsItsFormat()
 	{
 		Fill("<a:p><a:r><a:t>{{#items}}</a:t></a:r></a:p>" +
 		     "<a:p><a:pPr algn=\"r\"/><a:r><a:t>{{.}}</a:t></a:r></a:p>" +
 		     "<a:p><a:r><a:t>{{/items}}</a:t></a:r></a:p>")
-			.Should().Be("<a:p><a:pPr algn=\"r\"/><a:r><a:t>a</a:t></a:r></a:p>" +
-			             "<a:p><a:pPr algn=\"r\"/><a:r><a:t>b</a:t></a:r></a:p>");
+			.Should().Be("<a:p><a:pPr algn=\"r\"/><a:r><a:t>a,b</a:t></a:r></a:p>");
 	}
 
 	/// <summary>A line break inside a paragraph stays where the template has it.</summary>
@@ -118,14 +117,12 @@ public sealed class ParagraphFormatIntegrationTests
 			             "<a:r><a:t> and </a:t></a:r><a:r><a:t>Alice</a:t></a:r></a:p>");
 	}
 
-	/// <summary>A section that does not close, or closes without opening, leaves its text box as it is written.</summary>
+	/// <summary>A block that does not close, or closes without opening, leaves its text box as it is written.</summary>
 	[Theory]
 	[InlineData("{{#items}}{{name}}")]
 	[InlineData("{{name}}{{/items}}")]
 	[InlineData("{{#items}}{{name}}{{/other}}")]
-	[InlineData("{{= name}} {{name}}")]
-	[InlineData("{{name}} {{=x}}")]
-	public void Compose_BrokenSection_KeepsTheTextAsWritten(string text)
+	public void Compose_BrokenBlock_KeepsTheTextAsWritten(string text)
 	{
 		Fill($"<a:p><a:r><a:t>{text}</a:t></a:r></a:p>").Should().Be($"<a:p><a:r><a:t>{text}</a:t></a:r></a:p>");
 	}
@@ -138,6 +135,16 @@ public sealed class ParagraphFormatIntegrationTests
 	{
 		Fill($"<a:p><a:r><a:t>{{{{name}}}} {braces}</a:t></a:r></a:p>").Should()
 			.Contain("<a:t>Alice</a:t>").And.Contain($"<a:t> {braces}</a:t>");
+	}
+
+	/// <summary>A tag the engine does not support stays as it is written, and the tag beside it is filled.</summary>
+	[Theory]
+	[InlineData("{{=x}}")]
+	[InlineData("{{&gt;x}}")]
+	public void Compose_UnsupportedTagAfterATag_FillsTheTag(string tag)
+	{
+		Fill($"<a:p><a:r><a:t>{{{{name}}}}{tag}</a:t></a:r></a:p>")
+			.Should().Be($"<a:p><a:r><a:t>Alice</a:t></a:r><a:r><a:t>{tag}</a:t></a:r></a:p>");
 	}
 
 	private static string Fill(string paragraphs)

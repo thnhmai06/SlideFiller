@@ -27,7 +27,6 @@ web/home/src/words.js.
 - [SkiaSharp](https://dotnet.github.io/SkiaSharp/) · [MIT](https://github.com/dotnet/SkiaSharp/blob/main/LICENSE.md)
 - [SQLite](https://www.sqlite.org) · [Public domain](https://www.sqlite.org/copyright.html)
 - [StreamJsonRpc](https://microsoft.github.io/vs-streamjsonrpc/) · [MIT](https://github.com/microsoft/vs-streamjsonrpc/blob/main/LICENSE)
-- [Stubble](https://github.com/StubbleOrg/Stubble) · [MIT](https://github.com/StubbleOrg/Stubble/blob/master/licence.md)
 - [Syncfusion PowerPoint Library](https://www.syncfusion.com/document-sdk/net-powerpoint-library) · [Syncfusion EULA](https://www.syncfusion.com/eula/es)
 - [Velopack](https://velopack.io) · [MIT](https://github.com/velopack/velopack/blob/develop/LICENSE)
 

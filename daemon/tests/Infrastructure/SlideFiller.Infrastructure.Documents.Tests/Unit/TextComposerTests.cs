@@ -271,43 +271,29 @@ public sealed class TextComposerTests
 
 	#endregion
 
-	#region Cross-paragraph section and placeholder
+	#region Cross-paragraph block and placeholder
 
 	/// <summary>
-	///     Verifies that a Mustache section whose open tag, body, and close tag each occupy a separate
-	///     paragraph is expanded into one output paragraph per list item. The section paragraph template
-	///     (body paragraph) is replicated once per item; the open and close tag paragraphs produce no
-	///     output since their content is structural and renders empty.
+	///     A block whose tags stand in paragraphs of their own shows its text once, also for a value with commas, and
+	///     the paragraphs of the tags go away.
 	/// </summary>
 	[Fact]
-	public void Compose_SectionSpanningMultipleParagraphs_ExpandsIntoSeparateParagraphs()
+	public void Compose_BlockSpanningParagraphs_ShowsItsParagraphOnce()
 	{
-		// Para 0: open tag; Para 1: body; Para 2: close tag
 		var shape = ShapeWithParagraphs(
 			["{{#items}}"],
-			["- {{.}}"],
+			["- {{items}}"],
 			["{{/items}}"]);
 
-		_composer.Compose(shape, Values(("items", "a,b")));
+		_composer.Compose(shape, Values(("items", "a, b")));
 
-		var paragraphs = shape.Paragraphs.Cast<FakeParagraph>().ToList();
-		shape.ParagraphCount.Should().Be(2);
-		paragraphs[0].AllText().Should().Be("- a");
-		paragraphs[1].AllText().Should().Be("- b");
+		shape.ParagraphTexts.Should().Equal("- a, b");
 	}
 
-	/// <summary>
-	///     Verifies that a Mustache section whose open tag is split across multiple <see cref="TextPart" />
-	///     instances in paragraph 0, and whose close tag is split across multiple <see cref="TextPart" />
-	///     instances in paragraph 2, is still correctly expanded — producing one output paragraph per list
-	///     item from the body paragraph (paragraph 1).
-	/// </summary>
+	/// <summary>A block works the same when PowerPoint has split its tags into several parts.</summary>
 	[Fact]
-	public void Compose_SectionTagSplitAcrossPartsAndSpansMultipleParagraphs_ExpandsCorrectly()
+	public void Compose_BlockWithSplitTags_ShowsItsParagraphOnce()
 	{
-		// Para 0: open tag split across two TextParts ("{{#ite" + "ms}}")
-		// Para 1: body with variable
-		// Para 2: close tag split across two TextParts ("{{/" + "items}}")
 		var shape = ShapeWithParagraphs(
 			["{{#ite", "ms}}"],
 			["item: {{.}} "],
@@ -315,15 +301,12 @@ public sealed class TextComposerTests
 
 		_composer.Compose(shape, Values(("items", "x,y")));
 
-		var paragraphs = shape.Paragraphs.Cast<FakeParagraph>().ToList();
-		shape.ParagraphCount.Should().Be(2);
-		paragraphs[0].AllText().Should().Be("item: x ");
-		paragraphs[1].AllText().Should().Be("item: y ");
+		shape.ParagraphTexts.Should().Equal("item: x,y ");
 	}
 
-	/// <summary>Each item of a list takes the format of the dot that stands for it.</summary>
+	/// <summary>The value of a block takes the format of the dot that stands for it.</summary>
 	[Fact]
-	public void Compose_SectionBodyWithSplitPlaceholder_EachItemTakesFormatOfName()
+	public void Compose_BlockWithSplitDot_ValueTakesFormatOfDot()
 	{
 		var shape = ShapeWithParagraphs(
 			["{{#items}}"],
@@ -332,38 +315,22 @@ public sealed class TextComposerTests
 
 		_composer.Compose(shape, Values(("items", "Alice,Bob")));
 
-		shape.ParagraphTexts.Should().Equal("Alice", "Bob");
-		shape.FormattedTexts.Should().Equal(("Alice", "."), ("Bob", "."));
+		shape.FormattedTexts.Should().Equal(("Alice,Bob", "."));
 	}
 
-	/// <summary>
-	///     Verifies that when the body paragraph of a cross-paragraph section contains a split
-	///     placeholder whose key is absent from the resolved-value dictionary, the placeholder
-	///     renders as empty and the static prefix text is preserved in each expanded paragraph.
-	///     Only the static-text part produces output; no TextPart is added for the empty placeholder.
-	/// </summary>
+	/// <summary>A name without a value inside a block leaves only the text beside it.</summary>
 	[Fact]
-	public void Compose_SectionBodyWithSplitPlaceholderAbsentFromValues_StaticPrefixPreserved()
+	public void Compose_BlockWithSplitPlaceholderAbsentFromValues_KeepsTheTextBesideIt()
 	{
-		// Para 0: section open; Para 1: "Static: " + split {{missing}}; Para 2: section close
-		// "missing" is not in values → Mustache renders it as "" → only static part survives
 		var shape = ShapeWithParagraphs(
 			["{{#items}}"],
 			["Static: {{", "missing}}"],
 			["{{/items}}"]);
 
-		_composer.Compose(shape, Values(("items", "x,y")));
+		_composer.Compose(shape, Values(("items", "x")));
 
-		var paragraphs = shape.Paragraphs.Cast<FakeParagraph>().ToList();
-		shape.ParagraphCount.Should().Be(2);
-
-		var parts0 = paragraphs[0].TextParts.Cast<FakeTextPart>().ToList();
-		parts0.Should().HaveCount(1);
-		parts0[0].Text.Should().Be("Static: ");
-
-		var parts1 = paragraphs[1].TextParts.Cast<FakeTextPart>().ToList();
-		parts1.Should().HaveCount(1);
-		parts1[0].Text.Should().Be("Static: ");
+		var paragraph = shape.Paragraphs.Cast<FakeParagraph>().Should().ContainSingle().Subject;
+		paragraph.TextParts.Should().ContainSingle().Which.Text.Should().Be("Static: ");
 	}
 
 	/// <summary>
@@ -385,15 +352,11 @@ public sealed class TextComposerTests
 
 	#endregion
 
-	#region Section expansion — edge cases
+	#region Blocks — edge cases
 
-	/// <summary>
-	///     Verifies that <see cref="TextComposer.Compose" /> produces no output paragraphs when
-	///     the resolved value for a section key is an empty string (Mustache falsy), causing the
-	///     entire section block to be suppressed regardless of how many paragraphs it spans.
-	/// </summary>
+	/// <summary>A block of a blank value disappears with every paragraph it spans.</summary>
 	[Fact]
-	public void Compose_SectionWithEmptyStringValue_ProducesNoParagraphs()
+	public void Compose_BlockWithBlankValue_ProducesNoParagraphs()
 	{
 		var shape = ShapeWithParagraphs(
 			["{{#items}}"],
@@ -405,52 +368,63 @@ public sealed class TextComposerTests
 		shape.ParagraphCount.Should().Be(0);
 	}
 
-	/// <summary>
-	///     Verifies that <see cref="TextComposer.Compose" /> produces exactly one output paragraph
-	///     when the section value is a JSON array containing a single element, iterating once.
-	/// </summary>
-	[Fact]
-	public void Compose_SectionWithSingleItemJsonArray_ProducesOneParagraph()
+	/// <summary>A sign inside three braces is part of the name, as in a column called <c>#STT</c>.</summary>
+	[Theory]
+	[InlineData("#STT")]
+	[InlineData("^STT")]
+	[InlineData("/STT")]
+	public void Compose_NameStartingWithASignInThreeBraces_IsReplaced(string name)
 	{
-		var shape = ShapeWithParagraphs(
-			["{{#items}}"],
-			["{{.}}"],
-			["{{/items}}"]);
+		var shape = ShapeWithParagraphs([$"No. {{{{{{{name}}}}}}}"]);
 
-		// JSON array with one element — SmartParse parses to List<object>{"Alice"}
-		_composer.Compose(shape, Values(("items", "[\"Alice\"]")));
+		_composer.Compose(shape, Values((name, "7")));
 
-		shape.ParagraphCount.Should().Be(1);
-		shape.AllText.Should().Be("Alice");
+		shape.ParagraphTexts.Should().Equal("No. 7");
 	}
 
-	/// <summary>
-	///     Verifies that a section whose open tag, body, and close tag are all within the same
-	///     paragraph produces a single output paragraph containing the concatenation of all expanded
-	///     items — no paragraph boundary is created between items when the section is inline.
-	/// </summary>
-	[Fact]
-	public void Compose_InlineSectionSameParagraph_AllItemsConcatenatedInOneParagraph()
+	/// <summary>A block tag with a stray brace in its name is no tag, so it stays beside a placeholder that is filled.</summary>
+	[Theory]
+	[InlineData("{{#a{b}}")]
+	[InlineData("{{/a}b}}")]
+	public void Compose_BlockTagWithAStrayBrace_StaysAsWritten(string tag)
 	{
-		var shape = ShapeWithParagraphs(["{{#items}}{{.}}{{/items}}"]);
+		var shape = ShapeWithParagraphs([$"{tag} Hello {{{{name}}}}"]);
 
-		_composer.Compose(shape, Values(("items", "a,b,c")));
+		_composer.Compose(shape, Values(("name", "An")));
 
-		shape.ParagraphCount.Should().Be(1);
-		shape.AllText.Should().Be("abc");
+		shape.ParagraphTexts.Should().Equal($"{tag} Hello An");
 	}
 
-	/// <summary>
-	///     Verifies that nested sections work correctly when the outer section spans multiple paragraphs
-	///     and the inner section is inline within the body paragraph. Each outer iteration produces one
-	///     output paragraph whose text is the concatenation of all inner items.
-	/// </summary>
-	[Fact]
-	public void Compose_NestedSectionsOuterSpanningParagraphs_EachOuterItemYieldsOneParagraph()
+	/// <summary>A brace too many does not hide where a tag starts or ends, and stays on the slide.</summary>
+	[Theory]
+	[InlineData("{{{#none}} a}}} b {{/none}}", "{")]
+	[InlineData("{{#none}}x{{{/none}} a}}}", " a}}}")]
+	[InlineData("{{{{name}}}}", "{An}")]
+	[InlineData("{{{! a } b }}}{{! {c} }}{{name}}", "An")]
+	public void Compose_StrayBraceBesideATag_IsKept(string text, string expected)
 	{
-		// Para 0: outer open; Para 1: inline inner section; Para 2: outer close
-		// outer=["x","y"] → 2 outer iterations; inner=["a","b"] → 2 inner items each
-		//  body para renders inner items concatenated → "ab"; 2 outer → 2 paragraphs "ab"
+		var shape = ShapeWithParagraphs([text]);
+
+		_composer.Compose(shape, Values(("name", "An")));
+
+		shape.AllText.Should().Be(expected);
+	}
+
+	/// <summary>A value with commas is one text, beside its block as well as in it.</summary>
+	[Fact]
+	public void Compose_ValueWithCommasBesideItsBlock_IsShownAsWritten()
+	{
+		var shape = ShapeWithParagraphs(["{{{items}}}{{#items}} ({{.}}){{/items}}{{^items}}none{{/items}}"]);
+
+		_composer.Compose(shape, Values(("items", "a, b, c")));
+
+		shape.ParagraphTexts.Should().Equal("a, b, c (a, b, c)");
+	}
+
+	/// <summary>A block inside a block that spans paragraphs shows its text once.</summary>
+	[Fact]
+	public void Compose_NestedBlocks_ShowTheirTextOnce()
+	{
 		var shape = ShapeWithParagraphs(
 			["{{#outer}}"],
 			["{{#inner}}{{.}}{{/inner}}"],
@@ -458,10 +432,7 @@ public sealed class TextComposerTests
 
 		_composer.Compose(shape, Values(("outer", "x,y"), ("inner", "a,b")));
 
-		var paragraphs = shape.Paragraphs.Cast<FakeParagraph>().ToList();
-		shape.ParagraphCount.Should().Be(2);
-		paragraphs[0].AllText().Should().Be("ab");
-		paragraphs[1].AllText().Should().Be("ab");
+		shape.ParagraphTexts.Should().Equal("a,b");
 	}
 
 	#endregion

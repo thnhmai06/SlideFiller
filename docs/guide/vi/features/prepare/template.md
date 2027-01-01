@@ -26,7 +26,7 @@ File có thể có nhiều slide. Bạn chọn slide cần dùng trong ứng d�
 **Chỗ điền** là một cái tên đặt trong ba cặp ngoặc nhọn, ví dụ `{{{Họ tên}}}`. Khi chạy, cả cụm đó được thay bằng nội dung lấy từ file dữ liệu.
 
 - Đặt tên giống tên cột thì thiết lập nhanh hơn, nhưng không bắt buộc.
-- Tên có dấu và khoảng trắng đều được. Tên không được có dấu chấm và không được xuống dòng.
+- Tên có dấu và khoảng trắng đều được. Tên không được xuống dòng.
 - Chữ hoa và chữ thường được coi như nhau.
 - Hai cặp ngoặc, như `{{Họ tên}}`, cũng dùng được và cho kết quả giống hệt.
 
@@ -64,25 +64,23 @@ Mỗi slide là một bản chép đầy đủ. Bố cục, hiệu ứng, biểu
 
 Phần này dành cho mẫu cần nhiều hơn việc thay chữ. Phần lớn mẫu chỉ cần `{{{Họ tên}}}`, và bạn có thể bỏ qua.
 
-Chỗ điền theo cách viết [Mustache](https://mustache.github.io/mustache.5.html), một cách viết mẫu phổ biến.
+Chỗ điền theo cách viết [Mustache](https://mustache.github.io/mustache.5.html), một cách viết mẫu phổ biến. SlideFiller chỉ hỗ trợ những gì có trong bảng này.
 
 | Viết | Kết quả |
 |---|---|
 | `{{{Tên}}}` | Nội dung của ô |
 | `{{#Tên}}…{{/Tên}}` | Đoạn ở giữa, chỉ hiện khi ô có nội dung |
 | `{{^Tên}}…{{/Tên}}` | Đoạn ở giữa, chỉ hiện khi ô trống |
-| `{{{.}}}` | Nội dung hiện tại, dùng bên trong một đoạn như trên |
-| `{{{Địa chỉ.City}}}` | Một phần của ô có nhiều phần |
 | `{{!ghi chú}}` | Không hiện gì. Đây là lời nhắc cho riêng bạn |
 
-Phần mở và đóng một đoạn chỉ có hai cặp ngoặc. Nếu viết ba cặp, đoạn đó không được ẩn đi hay lặp lại.
+Phần mở và đóng một đoạn chỉ có hai cặp ngoặc. Nếu viết ba cặp, đoạn đó không được ẩn đi.
 
 ### Hiện hoặc ẩn một đoạn {#conditional-text}
 
 Bạn muốn ghi *Gọi 0912 345 678*, còn ai không có số thì ghi *Chưa có số*:
 
 ```text
-{{#SĐT}}Gọi {{{.}}}{{/SĐT}}{{^SĐT}}Chưa có số{{/SĐT}}
+{{#SĐT}}Gọi {{{SĐT}}}{{/SĐT}}{{^SĐT}}Chưa có số{{/SĐT}}
 ```
 
 | Ô *SĐT* | Trên slide |
@@ -90,39 +88,9 @@ Bạn muốn ghi *Gọi 0912 345 678*, còn ai không có số thì ghi *Chưa c
 | 0912 345 678 | Gọi 0912 345 678 |
 | *(trống)* | Chưa có số |
 
-Bên trong đoạn, viết `{{{.}}}` thay vì lặp lại tên. Trong ứng dụng, `SĐT` vẫn chỉ là một chỗ điền, bạn gắn cột một lần.
+Trong ứng dụng, `SĐT` chỉ là một chỗ điền dù bạn viết bao nhiêu lần, và bạn gắn cột một lần.
 
-:::caution[Dấu phẩy tạo thành danh sách]
-
-Ô có dấu phẩy được tách thành [danh sách](#lists), và đoạn lặp lại cho từng mục. Với ô `12 Lê Lợi, Huế`, `{{#Địa chỉ}}Địa chỉ: {{{.}}}{{/Địa chỉ}}` cho ra `Địa chỉ: 12 Lê LợiĐịa chỉ: Huế`.
-
-Với nội dung có thể có dấu phẩy, như địa chỉ, hãy để một cột khác quyết định. Thêm cột *Có địa chỉ*, ghi *có* ở những hàng có địa chỉ, rồi viết:
-
-```text
-{{#Có địa chỉ}}Địa chỉ: {{{Địa chỉ}}}{{/Có địa chỉ}}
-```
-
-Đừng dùng `{{{Địa chỉ}}}` cùng với `{{#Địa chỉ}}` hoặc `{{^Địa chỉ}}` trong một hộp văn bản nếu ô có thể có dấu phẩy. Khi đó địa chỉ không hiện ra thành chữ.
-
-:::
-
-### Danh sách {#lists}
-
-Viết các mục trong một ô, cách nhau bằng dấu phẩy, ví dụ `Figma, Sketch, Blender`. Trên slide, viết:
-
-```text
-{{#Công cụ}}• {{{.}}} {{/Công cụ}}
-```
-
-Kết quả là `• Figma • Sketch • Blender`. Đoạn ở giữa lặp lại cho từng mục.
-
-Ô có dấu hai chấm thì không được tách thành danh sách.
-
-### Ô có nhiều phần {#json-fields}
-
-Nếu file dữ liệu được xuất từ một phần mềm khác, một ô có thể chứa nhiều phần viết theo kiểu JSON, ví dụ `{"City": "Huế", "Country": "Việt Nam"}`. Khi cột đó điền vào `Địa chỉ`, `{{{Địa chỉ.City}}}` cho ra *Huế*.
-
-Vì dấu chấm có nghĩa riêng như vậy, tên chỗ điền không được có dấu chấm. Với cột tên *S.T.T*, hãy viết `{{{STT}}}` trên slide rồi gắn cột *S.T.T* vào đó.
+Mọi ô đều là chữ, và SlideFiller điền đúng như trong ô. Ô có dấu phẩy, như `12 Lê Lợi, Huế`, vẫn là một dòng chữ. `0`, `FALSE` hay `Không` cũng tính là có nội dung, nên muốn ẩn đoạn thì hãy để trống ô.
 
 ## Khi dấu ngoặc vẫn còn trên slide {#unreplaced-text}
 
