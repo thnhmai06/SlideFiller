@@ -36,8 +36,12 @@ public static class NameAndPaths
 		Environment.GetEnvironmentVariable(UserPathVariable) is { Length: > 0 } overridden
 			? Path.GetFullPath(overridden)
 			: Path.GetFullPath(Path.Combine(
-				Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), // %LOCALAPPDATA%
+				LocalData, // %LOCALAPPDATA%
 				Application.Name));
+
+	// Not verified: a folder that does not exist yet would be an empty name, and the path one in the current folder.
+	private static string LocalData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+		Environment.SpecialFolderOption.DoNotVerify);
 
 	/// <summary>
 	///     Ensures that all required application directories exist on the disk.
@@ -78,7 +82,7 @@ public static class NameAndPaths
 		public static string LockPath(string pipeName)
 		{
 			return Path.GetFullPath(Path.Combine(
-				Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+				LocalData,
 				Application.Name, $"{pipeName}.lock"));
 		}
 	}

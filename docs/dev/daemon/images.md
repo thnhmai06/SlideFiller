@@ -56,6 +56,10 @@ more memory at the peak of a run. The region found is then cut from the original
 the crops of a list are tried one after the other. The default list asks for the eyes and then for the face, so a photo
 without a face would be searched twice otherwise.
 
+OpenCV opens the model by a UTF-8 path, which Windows reads in the code page of the system unless the program says
+otherwise. `app.manifest` of the daemon says so. Without it, no face is found when the folder of the app has letters with
+accents in its path.
+
 ## One thread for each picture
 
 Each picture gets one thread, in libvips and in OpenCV. The app already works on several pictures at once
