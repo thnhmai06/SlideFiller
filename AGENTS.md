@@ -133,7 +133,7 @@ named `SlideFiller.{Layer}.{Module}`.
 │   │   │   ├── Generation     Checker, Generator, GenerationRun, WorksheetJob, PicturePicker, ImageCache
 │   │   │   └── Workflows      Runtime, live Workflow and Job/Job<TState>, store/codec/factory ports
 │   │   ├── Infrastructure/             — implementations of Application ports that depend on a third-party library
-│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader + Stubble), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
+│   │   │   ├── Cloud, Documents (Open XML SDK + ExcelDataReader), Images (NetVips + OpenCV, Magick.NET or ImageIO for HEIC), Logging, Settings, Storage, Updates (Velopack)
 │   │   │   ├── Generation     JSON converters of the stored input
 │   │   │   ├── Renderer       Syncfusion, fonts and the pictures on the disk; the only project with Syncfusion and SkiaSharp
 │   │   │   ├── Workflows      WorkflowsDbContext (+ migrations), WorkflowStore, StateCodec

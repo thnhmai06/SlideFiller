@@ -246,63 +246,59 @@
                 </p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-      <section class="band" style="padding-top: 24px">
-        <div class="in">
-          <div class="must" style="margin-top: 0">
-            <h3>
-              Flexible content, written in
-              <a href="/SlideFiller/docs/en/features/prepare/template/#placeholder-syntax" target="_blank" rel="noopener"
-                >Mustache<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-open"></use></svg
-                ><span class="sr">(opens a new tab)</span></a
-              >
-            </h3>
-            <p class="lead" style="margin-top: 8px">Write it right in the template slide.</p>
-            <div class="pick" id="cases"></div>
-            <div class="flow">
-              <div class="edit">
-                <label for="cell">Edit the data</label>
-                <div class="sheet">
-                  <div class="bar">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-workbook"></use></svg
-                    >Staff.xlsx
-                  </div>
-                  <div class="grid">
-                    <i></i><b id="col"></b><i>1</i>
-                    <div class="box">
-                      <textarea id="cell" rows="1" autocomplete="off" spellcheck="false"></textarea>
+            <div class="must">
+              <h3>
+                Try it with
+                <a href="/SlideFiller/docs/en/features/prepare/template/#placeholder-syntax" target="_blank" rel="noopener"
+                  >Mustache<svg class="ic out" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-open"></use></svg
+                  ><span class="sr">(opens a new tab)</span></a
+                >
+              </h3>
+              <p class="lead" style="margin-top: 8px">Change the data or the template slide, and read the result.</p>
+              <div class="pick" id="cases"></div>
+              <div class="flow">
+                <div class="edit">
+                  <label for="cell">Edit the data</label>
+                  <div class="sheet">
+                    <div class="bar">
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-workbook"></use></svg
+                      >Staff.xlsx
                     </div>
-                    <i>2</i><s></s>
-                  </div>
-                </div>
-                <div class="tries" id="tries"></div>
-              </div>
-              <div>
-                <label for="tpl">Edit the template slide</label>
-                <div class="deck">
-                  <div class="bar">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg
-                    >Template.pptx
-                  </div>
-                  <div class="page">
-                    <b>{{{Full name}}}</b>
-                    <div class="tbox" data-keep>
-                      <pre id="hl" aria-hidden="true"></pre>
-                      <textarea id="tpl" autocomplete="off" spellcheck="false"></textarea><i></i><i></i><i></i><i></i>
+                    <div class="grid">
+                      <i></i><b id="col"></b><i>1</i>
+                      <div class="box">
+                        <textarea id="cell" rows="1" autocomplete="off" spellcheck="false"></textarea>
+                      </div>
+                      <i>2</i><s></s>
                     </div>
                   </div>
+                  <div class="tries" id="tries"></div>
                 </div>
-                <p class="lint" id="lint" role="status"></p>
-              </div>
-              <div>
-                <span class="t">Result slide</span>
-                <div class="deck done">
-                  <div class="bar">
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>Result.pptx
+                <div>
+                  <label for="tpl">Edit the template slide</label>
+                  <div class="deck">
+                    <div class="bar">
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg
+                      >Template.pptx
+                    </div>
+                    <div class="page">
+                      <b>{{{Full name}}}</b>
+                      <div class="tbox" data-keep>
+                        <pre id="hl" aria-hidden="true"></pre>
+                        <textarea id="tpl" autocomplete="off" spellcheck="false"></textarea><i></i><i></i><i></i><i></i>
+                      </div>
+                    </div>
                   </div>
-                  <div class="page"><b>Laura Bennett</b><output data-keep id="out" for="cell tpl"></output></div>
+                  <p class="lint" id="lint" role="status"></p>
+                </div>
+                <div>
+                  <span class="t">Result slide</span>
+                  <div class="deck done">
+                    <div class="bar">
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slide"></use></svg>Result.pptx
+                    </div>
+                    <div class="page"><b>Laura Bennett</b><output data-keep id="out" for="cell tpl"></output></div>
+                  </div>
                 </div>
               </div>
             </div>

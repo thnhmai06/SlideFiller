@@ -55,7 +55,7 @@ SlideFiller takes the text as Excel shows it in the cell, including number and d
 | A number or date | As the cell format shows it |
 | Nothing | The placeholder disappears. See [When a cell is empty](../new/template-slide/texts.md#how-text-is-filled) |
 | An error such as `#N/A` | Counts as an empty cell |
-| `Figma, Sketch, Blender` | That line of text, or [a list](template.md#lists) if the template asks for one |
+| `Figma, Sketch, Blender` | That line of text, with its commas |
 
 Decimal separators and month names follow the regional settings of the computer that runs SlideFiller, as in Excel. The same file can give `1,5` on one computer and `1.5` on another.
 

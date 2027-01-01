@@ -52,9 +52,8 @@ const scripts = async () => {
         .slice(1, -1)
         .replace(/\$\{[^}]*\}/g, "1")
         .replaceAll("\\\\", "\\");
-      /* A JSON cell is translated word by word, and an install step around its command. */
-      if (literal.startsWith("{\\n")) texts.push(...[...literal.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
-      else texts.push(...(token[0] === "`" ? [literal] : literal.split("`")));
+      /* An install step is translated around its command. */
+      texts.push(...(token[0] === "`" ? [literal] : literal.split("`")));
     }
   }
   return texts.map(flat).filter(Boolean);

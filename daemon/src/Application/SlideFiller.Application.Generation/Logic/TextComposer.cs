@@ -32,7 +32,7 @@ namespace SlideFiller.Application.Generation.Logic;
 ///         </item>
 ///         <item>
 ///             Use a two-pointer scan to locate Mustache tag boundaries and classify tags
-///             as Renderable (variables) or Structural (sections/loops).
+///             as Renderable (variables) or Structural (blocks).
 ///         </item>
 ///         <item>
 ///             Build a marked template: wrap Renderable tags with unique XML-like markers, put an empty
@@ -255,9 +255,8 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 			var contentStart = i + closing.Length;
 			var closeIdx = flat.IndexOf(closing, contentStart, StringComparison.Ordinal);
 
-			// Braces that never close, or only after another tag opened, are plain text.
-			if (closeIdx < 0 || flat.IndexOf("{{", contentStart, closeIdx - contentStart, StringComparison.Ordinal) >=
-			    0)
+			// Braces that never close, or only after another tag, are plain text.
+			if (closeIdx < 0 || !IsTagContent(flat.AsSpan(contentStart, closeIdx - contentStart)))
 			{
 				i++;
 				continue;
@@ -287,6 +286,19 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	}
 
 	/// <summary>
+	///     Tells whether the engine reads what stands between two pairs of braces as a tag. Both have to agree on where a
+	///     tag starts, or a hidden block takes a marker with it.
+	/// </summary>
+	/// <param name="content">The text between the braces.</param>
+	/// <returns><see langword="true" /> for a comment without a pair of braces, or a name without a brace.</returns>
+	private static bool IsTagContent(ReadOnlySpan<char> content)
+	{
+		return content.TrimStart().StartsWith('!')
+			? !content.Contains("{{", StringComparison.Ordinal) && !content.Contains("}}", StringComparison.Ordinal)
+			: !content.ContainsAny('{', '}');
+	}
+
+	/// <summary>
 	///     Classifies the type of tag based on its content.
 	/// </summary>
 	/// <param name="tagContent">The raw content of the tag, including surrounding braces.</param>
@@ -296,6 +308,9 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	/// </returns>
 	private static SegmentKind ClassifyTag(string tagContent)
 	{
+		// Three braces hold a name, also one that starts with a sign.
+		if (tagContent.StartsWith("{{{", StringComparison.Ordinal)) return SegmentKind.RenderableTag;
+
 		var inner = tagContent.TrimStart('{').TrimEnd('}').Trim();
 		return inner.StartsWith('#') || inner.StartsWith('^') || inner.StartsWith('/')
 			? SegmentKind.StructuralTag
@@ -549,7 +564,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 		RenderableTag,
 
 		/// <summary>
-		///     Tags that represent control structures, such as sections or loops.
+		///     Tags that represent control structures, such as blocks.
 		/// </summary>
 		StructuralTag
 	}

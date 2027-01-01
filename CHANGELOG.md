@@ -23,6 +23,12 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
+- Every cell is now plain text in a template. **Templates that used lists or JSON fields have to be changed:**
+  - `{{#Skills}}…{{/Skills}}` shows its part once when the cell has content. It no longer splits the cell at commas and
+    repeats, so write the items in the cell the way the slide should show them.
+  - `{{{Address.City}}}` no longer reads a field of a JSON cell. Give the field a column of its own.
+  - `0` and `FALSE` count as content. Clear the cell to hide a part.
+- A placeholder name can have a dot, such as `{{{S.T.T}}}`, or start with a sign, such as `{{{#STT}}}`.
 - The Vietnamese app uses everyday words: *file dữ liệu* for workbook, *trang tính* for worksheet, *chỗ điền* for placeholder
   and *khung ảnh* for picture shape. The tips of **Anchor** and **Pivot** say in plain words what the numbers do.
 - On Linux with Wayland, scrolling and motion follow the refresh rate of the screen. Before, the window was drawn 60 times
@@ -60,6 +66,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Fixed
 
+- A cell with a comma no longer prints `System.Collections.Generic.List…` when a text box has both `{{{Address}}}` and
+  `{{#Address}}` or `{{^Address}}`.
 - In the dark theme, the frames around cards, menus and dialogs show again.
 - In a low window, the parts of New that scroll away no longer show above the pinned headings.
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`

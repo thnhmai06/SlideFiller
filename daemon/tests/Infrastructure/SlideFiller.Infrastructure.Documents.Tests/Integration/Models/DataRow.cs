@@ -35,10 +35,7 @@ public sealed class DataRow : IXunitSerializable
 	/// <summary>Gets or sets the raw URL under test.</summary>
 	public string Url { get; set; } = string.Empty;
 
-	/// <summary>Gets or sets the pre-built JSON object string for <c>DataJson</c> placeholder.</summary>
-	public string DataJson { get; set; } = string.Empty;
-
-	/// <summary>Gets or sets the Excel-array string for <c>DataList</c> placeholder.</summary>
+	/// <summary>Gets or sets the text with commas for the <c>DataList</c> placeholder.</summary>
 	public string DataList { get; set; } = string.Empty;
 
 	/// <summary>
@@ -66,7 +63,6 @@ public sealed class DataRow : IXunitSerializable
 		info.AddValue(nameof(Type), Type);
 		info.AddValue(nameof(ShouldDownload), ShouldDownload);
 		info.AddValue(nameof(Url), Url);
-		info.AddValue(nameof(DataJson), DataJson);
 		info.AddValue(nameof(DataList), DataList);
 	}
 
@@ -77,13 +73,12 @@ public sealed class DataRow : IXunitSerializable
 		Type = info.GetValue<string>(nameof(Type)) ?? string.Empty;
 		ShouldDownload = info.GetValue<bool>(nameof(ShouldDownload));
 		Url = info.GetValue<string>(nameof(Url)) ?? string.Empty;
-		DataJson = info.GetValue<string>(nameof(DataJson)) ?? string.Empty;
 		DataList = info.GetValue<string>(nameof(DataList)) ?? string.Empty;
 	}
 
 	/// <summary>
 	///     Builds the resolved-values dictionary passed to <c>TextComposer.Compose</c>.
-	///     All six JSON fields are included verbatim.
+	///     A dot belongs to the name: <c>DataJson.Url</c> is the column of that name.
 	/// </summary>
 	public IReadOnlyDictionary<string, string> ToResolvedValues()
 	{
@@ -93,7 +88,8 @@ public sealed class DataRow : IXunitSerializable
 			["Type"] = Type,
 			["ShouldDownload"] = ShouldDownload ? "TRUE" : "FALSE",
 			["Url"] = Url,
-			["DataJson"] = DataJson,
+			["DataJson.ShouldDownload"] = ShouldDownload ? "TRUE" : "",
+			["DataJson.Url"] = Url,
 			["DataList"] = DataList
 		};
 	}

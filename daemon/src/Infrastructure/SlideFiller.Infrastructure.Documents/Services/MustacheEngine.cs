@@ -12,43 +12,30 @@
  * See the LICENSE file in the project root for full license information.
  */
 
-using System.Text.Json;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using SlideFiller.Application.Documents.Ports;
-using Stubble.Core;
-using Stubble.Core.Builders;
-using Stubble.Core.Exceptions;
 
 namespace SlideFiller.Infrastructure.Documents.Services;
 
 /// <summary>
-///     Replaces mustache-style placeholders in text using the Stubble template engine
-///     with intelligent context-aware data parsing.
+///     Replaces mustache-style placeholders in text. Every value is plain text: it is shown as it is written, and a
+///     block only asks whether it is blank.
 /// </summary>
 /// <remarks>
 ///     <para>Supported Template Syntax:</para>
 ///     <list type="bullet">
-///         <item>Simple replacement: {{key}}</item>
-///         <item>Raw output (no encoding): {{{key}}} or {{&amp;key}}</item>
-///         <item>Sections: {{#key}}...{{/key}}</item>
-///         <item>Inverted sections: {{^key}}...{{/key}}</item>
-///         <item>Partials: {{>key}}</item>
+///         <item>Value: {{{key}}}, {{key}} or {{&amp;key}}</item>
+///         <item>Block shown once when the value is not blank: {{#key}}...{{/key}}</item>
+///         <item>Block shown when the value is blank: {{^key}}...{{/key}}</item>
+///         <item>Value of the innermost block: {{{.}}}</item>
 ///         <item>Comments: {{!comment}}</item>
 ///     </list>
-///     <para>A value used in a section or with property access is parsed; any other stays as written:</para>
-///     <list type="bullet">
-///         <item>Excel arrays: {v1, v2, v3} → List of strings</item>
-///         <item>JSON objects: {{...}} with colons → Parsed JSON structure</item>
-///         <item>Comma-separated: v1,v2,v3 → List of strings</item>
-///     </list>
+///     <para>Partials and a change of the braces are not supported: such a tag stays as it is written.</para>
 /// </remarks>
 internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = null) : ITemplateEngine
 {
-	private static readonly StubbleVisitorRenderer Renderer = new StubbleBuilder()
-		.Configure(settings => settings.SetEncodingFunction(value => value))
-		.Build();
-
 	/// <inheritdoc />
 	public IReadOnlySet<string> ScanPlaceholders(string templateText)
 	{
@@ -59,7 +46,7 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 		var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		foreach (Match tag in AnyTag().Matches(templateText))
 		{
-			if (tag.Groups["kind"].Value is "!" or "/" or "=") continue;
+			if (tag.Groups["kind"].Value is "!" or "/" or ">" or "=") continue;
 
 			if (KeyOf(tag) is { } key) keys.Add(key);
 		}
@@ -90,181 +77,82 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 	/// <inheritdoc />
 	public IReadOnlySet<string> ScanMissed(string templateText, IReadOnlyDictionary<string, string> resolvedValue)
 	{
-		var missed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		if (BraceChange().IsMatch(templateText)) return missed;
-
-		var data = Parse(templateText, resolvedValue);
-		var probes = new List<string>();
-		// A block that is shown only without the value: it is looked up as the tag would be, also in the item of a list.
-		var probed = AnyTag().Replace(templateText, tag =>
-		{
-			if (tag.Groups["kind"].Value is not ("" or "&") || KeyOf(tag) is not { } key ||
-			    !data.TryGetValue(key, out var value) || value is not "") return tag.Value;
-
-			probes.Add(key);
-			return $"{{{{^{NameOf(tag)}}}}}{Marker(probes.Count - 1)}{{{{/{NameOf(tag)}}}}}";
-		});
-		if (probes.Count == 0) return missed;
-
-		try
-		{
-			var rendered = Renderer.Render(probed, data);
-			for (var i = 0; i < probes.Count; i++)
-				if (rendered.Contains(Marker(i), StringComparison.Ordinal)) missed.Add(probes[i]);
-		}
-		catch (Exception exception) when (exception is StubbleException or IndexOutOfRangeException)
-		{
-			// Such a text stays as it is written.
-		}
-
-		return missed;
-	}
-
-	// The value of a nested property comes from its first part. A name cannot span lines, as no column has such a one.
-	private static string? KeyOf(Match tag)
-	{
-		var key = NameOf(tag).Split('.')[0].Trim();
-		return key.Length > 0 && !key.Any(char.IsControl) ? key : null;
+		return Fill(templateText, resolvedValue)?.Missed ?? new HashSet<string>();
 	}
 
 	/// <inheritdoc />
 	public string Render(string templateText, IReadOnlyDictionary<string, string> resolvedValue)
 	{
 		if (string.IsNullOrWhiteSpace(templateText)) return templateText;
-		// Stubble never comes back from a change of the braces that is not complete, such as "{{=x}}".
-		if (BraceChange().IsMatch(templateText)) return templateText;
 
 		logger?.LogDebug("Attempting text replacement with {Count} values", resolvedValue.Count);
 
-		var data = Parse(templateText, resolvedValue);
-
-		string rendered;
-		try
+		if (Fill(templateText, resolvedValue) is not { } filled)
 		{
-			rendered = Renderer.Render(templateText, data);
-		}
-		catch (Exception exception) when (exception is StubbleException or IndexOutOfRangeException)
-		{
-			// A section without its end, or braces at the end of the text: a slip in one box must not cost the whole file.
 			logger?.LogDebug("The template text is not well formed and stays as it is written");
 			return templateText;
 		}
 
-		logger?.LogDebug(rendered == templateText
+		logger?.LogDebug(filled.Text == templateText
 			? "Rendering produced no changes"
 			: "Successfully rendered template text");
 
-		return rendered;
+		return filled.Text;
 	}
 
-	// The values by name, those used in sections or with property access parsed.
-	private static Dictionary<string, object> Parse(string templateText, IReadOnlyDictionary<string, string> resolvedValue)
+	// The text with its values and the names that leave a gap in it. Null when a block and its end do not match.
+	private static (string Text, HashSet<string> Missed)? Fill(string templateText,
+		IReadOnlyDictionary<string, string> resolvedValue)
 	{
-		var complexKeys = GetComplexKeys(templateText);
-		var data = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-		foreach (var (key, value) in resolvedValue) data[key] = SmartParse(value, complexKeys.Contains(key));
-		return data;
-	}
+		var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var (name, value) in resolvedValue) values[name] = value;
 
-	// Private use characters, which no text on a slide holds.
-	private static string Marker(int index)
-	{
-		return $"\uE000{index}\uE001";
-	}
-
-	/// <summary>
-	///     Identifies keys used in complex Mustache contexts (sections or property access).
-	/// </summary>
-	/// <remarks>
-	///     Complex keys are those used with:
-	///     - Section tags: {{#key}} or {{^key}}
-	///     - Property access: {{obj.prop}}
-	///     These keys need to be parsed into objects or arrays rather than simple strings.
-	/// </remarks>
-	private static HashSet<string> GetComplexKeys(string template)
-	{
-		var complexKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		foreach (Match tag in AnyTag().Matches(template))
+		var text = new StringBuilder();
+		var missed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var blocks = new Stack<Block>();
+		var isShown = true;
+		var position = 0;
+		foreach (Match tag in AnyTag().Matches(templateText))
 		{
-			var kind = tag.Groups["kind"].Value;
+			if (isShown) text.Append(templateText, position, tag.Index - position);
+			position = tag.Index + tag.Length;
+
 			var name = NameOf(tag);
-			if (kind is "#" or "^" || (kind is "" or "&" && name.Contains('.'))) complexKeys.Add(name.Split('.')[0]);
+			var value = name == "." && blocks.TryPeek(out var inner) ? inner.Value : values.GetValueOrDefault(name, "");
+			var isBlank = string.IsNullOrWhiteSpace(value);
+			switch (tag.Groups["kind"].Value)
+			{
+				case "#":
+				case "^":
+					blocks.Push(new Block(name, value, isShown));
+					isShown &= isBlank == (tag.Groups["kind"].Value == "^");
+					break;
+				case "/":
+					if (!blocks.TryPop(out var block) || !name.Equals(block.Name, StringComparison.OrdinalIgnoreCase))
+						return null;
+					isShown = block.IsAroundShown;
+					break;
+				case "" or "&" when isShown:
+					text.Append(value);
+					if (isBlank && values.ContainsKey(name)) missed.Add(name);
+					break;
+				case ">" or "=" when isShown:
+					text.Append(tag.Value);
+					break;
+			}
 		}
 
-		return complexKeys;
+		if (blocks.Count > 0) return null;
+
+		text.Append(templateText, position, templateText.Length - position);
+		return (text.ToString(), missed);
 	}
 
-	/// <summary>
-	///     Intelligently parses a string value into the appropriate CLR type based on format and context.
-	/// </summary>
-	/// <param name="value">The string value to parse.</param>
-	/// <param name="isComplex">Whether this value is used in complex contexts (affects parsing strategy).</param>
-	/// <returns>
-	///     The original string for a value that is only shown. For a complex one:
-	///     - Excel array ({v1, v2}) → List of string
-	///     - JSON object or array → Dictionary of string, object or List of object
-	///     - Comma-separated → List of string
-	///     - Other → Original string value
-	/// </returns>
-	private static object SmartParse(string value, bool isComplex)
+	// A name cannot span lines, as no column has such a one.
+	private static string? KeyOf(Match tag)
 	{
-		// A plain placeholder shows the cell as it is: an object would show the name of its type.
-		if (!isComplex || string.IsNullOrWhiteSpace(value)) return value;
-		var trimmed = value.Trim();
-
-		// 1. Excel Array Check: {v1, v2} and NO :
-		if (trimmed.StartsWith('{') && trimmed.EndsWith('}') && trimmed.Contains(',') && !trimmed.Contains(':'))
-		{
-			var inner = trimmed.Substring(1, trimmed.Length - 2);
-			return inner.Split(',')
-				.Select(s => s.Trim().Trim('"'))
-				.ToList();
-		}
-
-		// 2. JSON Check: {} with : or []
-		if ((trimmed.StartsWith('{') && trimmed.Contains(':')) || trimmed.StartsWith('['))
-			try
-			{
-				using var doc = JsonDocument.Parse(trimmed);
-				return JsonToNative(doc.RootElement);
-			}
-			catch
-			{
-				// Not valid JSON, fall through
-			}
-
-		// 3. Comma-Separated Array Check
-		if (trimmed.Contains(',') && !trimmed.Contains(':'))
-			return trimmed.Split(',')
-				.Select(s => s.Trim())
-				.ToList();
-
-		return value;
-	}
-
-	/// <summary>
-	///     Converts a JsonElement recursively into native CLR types.
-	/// </summary>
-	private static object JsonToNative(JsonElement element)
-	{
-		switch (element.ValueKind)
-		{
-			case JsonValueKind.Object:
-				var dict = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-				foreach (var prop in element.EnumerateObject())
-					dict[prop.Name] = JsonToNative(prop.Value);
-				return dict;
-			case JsonValueKind.Array:
-				var list = element.EnumerateArray().Select(JsonToNative).ToList();
-				return list;
-			case JsonValueKind.String: return element.GetString() ?? string.Empty;
-			case JsonValueKind.Number: return element.GetRawText();
-			case JsonValueKind.True: return true;
-			case JsonValueKind.False: return false;
-			case JsonValueKind.Null: return string.Empty;
-			case JsonValueKind.Undefined:
-			default: return element.GetRawText();
-		}
+		var key = NameOf(tag);
+		return key.Length > 0 && key != "." && !key.Any(char.IsControl) ? key : null;
 	}
 
 	private static string NameOf(Match tag)
@@ -272,11 +160,13 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 		return tag.Groups["name"].Value.Trim();
 	}
 
+	// What stands in three braces is a name also when it starts with a sign, unless it is a comment. A comment may hold
+	// single braces.
 	// The blanks around a name belong to its group and are trimmed after: several ways to divide them would make braces
 	// that never close take time that grows with the cube of the text.
-	[GeneratedRegex(@"\{\{(?<raw>\{)?(?>\s*)(?<kind>[#^/&!>=]?)(?<name>(?>[^{}]*))(?(raw)\})\}\}")]
+	[GeneratedRegex(
+		@"\{\{(?<raw>\{)?(?>\s*)(?:(?<kind>!)(?>(?:[^{}]|\{(?!\{)|\}(?!\}))*)|(?(raw)|(?<kind>[#^/&>=]?))(?<name>(?>[^{}]*)))(?(raw)\})\}\}")]
 	private static partial Regex AnyTag();
 
-	[GeneratedRegex(@"\{\{\s*=")]
-	private static partial Regex BraceChange();
+	private readonly record struct Block(string Name, string Value, bool IsAroundShown);
 }

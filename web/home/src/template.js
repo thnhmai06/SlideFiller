@@ -1,63 +1,52 @@
 /* Enough of Mustache for the example of one column, and a check of its tags. No DOM here. */
 
-/** Sections, inverted sections, values and the fields of a JSON cell. `person` is the name of the column already bound. */
-export const render = (template, cell, column, person) => {
-  const raw = cell.trim();
-  let value = raw;
-  try {
-    const json = JSON.parse(raw);
-    if (json && typeof json === "object") value = json;
-  } catch {}
-  const list =
-    typeof value === "string"
-      ? /^false$/i.test(value)
-        ? []
-        : value.includes(",")
-          ? value
-              .split(",")
-              .map((x) => x.trim())
-              .filter(Boolean)
-          : value
-            ? [value]
-            : []
-      : [value].flat();
-  const show = (x) => (typeof x === "object" ? JSON.stringify(x) : String(x));
-  const expand = (text, item) =>
-    text
-      .replace(/\{\{([#^])\s*([^{}]+?)\s*\}\}([^]*?)\{\{\/\s*\2\s*\}\}/g, (all, kind, name, body) =>
-        name !== column
-          ? all
-          : kind === "^"
-            ? list.length
-              ? ""
-              : expand(body, item)
-            : list.map((x) => expand(body, x)).join(""),
-      )
-      .replace(/\{\{\{\s*([^{}]+?)\s*\}\}\}|\{\{\s*([^{}#^/]+?)\s*\}\}/g, (all, a, b) => {
-        const name = a ?? b;
-        if (name === ".") return item === undefined ? all : show(item);
-        if (name === person) return "Laura Bennett";
-        if (name === column) return raw;
-        if (item && typeof item === "object" && name in item) return show(item[name]);
-        const field = name.startsWith(column + ".") ? name.slice(column.length + 1) : null;
-        return field === null ? all : typeof value === "object" && field in value ? show(value[field]) : "";
-      });
-  return expand(template);
-};
+/* Tags, or braces that never close. A comment may hold single braces. The blanks around a name are cut off after, as
+   several ways to divide them would make braces that never close take very long. */
+const NOTE = String.raw`\s*!(?:[^{}]|\{(?!\{)|\}(?!\}))*`;
+const TAG = new RegExp(
+  String.raw`(\{\{\{${NOTE}\}\}\}|\{\{${NOTE}\}\})|\{\{\{([^{}]*)\}\}\}|\{\{([^{}]*)\}\}|(?!\{+[^{}]*\}\})\{{2,}|\}{2,}`,
+  "g",
+);
 
-/* Tags, or braces that never close. */
-const TAG = /\{\{\{\s*([^{}]+?)\s*\}\}\}|\{\{\s*([#^/!&]?)\s*([^{}]+?)\s*\}\}|\{{2,}|\}{2,}/g;
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+/** Fills the values and shows or hides the blocks of a column. `person` is the name of the column already bound. */
+export const render = (template, cell, column, person) => {
+  const { parts, unpaired } = parse(template);
+  if (unpaired) return template;
+  const valueOf = (name) => {
+    if (name === ".") return blocks.at(-1)?.value ?? "";
+    return same(name, column) ? cell : same(name, person) ? "Laura Bennett" : undefined;
+  };
+  const blocks = [];
+  let out = "",
+    from = 0;
+  for (const { from: start, to, all, name, kind } of parts) {
+    const shown = blocks.every((block) => block.shown);
+    if (shown) out += template.slice(from, start);
+    from = to;
+    if (kind === "#" || kind === "^") {
+      const value = valueOf(name) ?? "";
+      blocks.push({ value, shown: (kind === "#") === !!value.trim() });
+    } else if (kind === "/") blocks.pop();
+    else if (shown && kind !== "!") out += (name ? valueOf(name) : undefined) ?? all;
+  }
+  return out + template.slice(from);
+};
 
 /** The tags of a template, with blocks and their ends paired, and the first thing that is not right yet. */
 export const parse = (text) => {
   const parts = [],
     open = [];
-  let wrong = "";
+  let wrong = "",
+    unpaired = false;
   for (const match of text.matchAll(TAG)) {
-    const [all, raw, kind, name] = match,
-      p = { from: match.index, to: match.index + all.length, all, name, cls: "" };
+    const [all, note, raw, tag] = match,
+      [, sign, rest] = /^([#^/&]?)([^]*)$/.exec((tag ?? "").trim()),
+      kind = note ? "!" : sign,
+      p = { from: match.index, to: match.index + all.length, all, name: (raw ?? rest).trim(), kind, cls: "" };
     parts.push(p);
-    if (raw === undefined && name === undefined) {
+    if (!note && !p.name) {
       p.cls = "bad";
       wrong ||= "The braces are not closed";
     } else if (kind === "!") p.cls = "rem";
@@ -65,19 +54,21 @@ export const parse = (text) => {
       p.cls = "tag";
       open.push(p);
     } else if (kind === "/") {
-      if (open.at(-1)?.name === name) {
+      if (open.length && same(open.at(-1).name, p.name)) {
         p.cls = "tag";
         p.mate = open.pop();
         p.mate.mate = p;
       } else {
         p.cls = "bad";
+        unpaired = true;
         wrong ||= `The closing tag ${all} has no opening tag`;
       }
     }
   }
   for (const p of open) {
     p.cls = "bad";
+    unpaired = true;
     wrong ||= `The closing tag {{/${p.name}}} is missing`;
   }
-  return { parts, wrong };
+  return { parts, wrong, unpaired };
 };

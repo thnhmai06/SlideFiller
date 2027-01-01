@@ -46,7 +46,7 @@ holds what every ring needs: names, hashes, geometry, `Problem` and `Result`.
 |---|---|---|---|
 | Workflows | Runs, jobs, the queue | EF Core with SQLite | [Workflows](/daemon/workflows) |
 | Generation | Making presentations | `Microsoft.Extensions.Http` | [Slide generation](/daemon/generation) |
-| Documents | Workbooks and presentations | Open XML SDK, ExcelDataReader, ExcelNumberFormat, Stubble | [Documents](/daemon/documents) |
+| Documents | Workbooks and presentations | Open XML SDK, ExcelDataReader, ExcelNumberFormat | [Documents](/daemon/documents) |
 | Images | Reading, cropping, finding faces | NetVips, OpenCvSharp, Magick.NET | [Images](/daemon/images) |
 | Cloud | Downloads and links for sharing | none | [Downloads and the network](/daemon/generation/network) |
 | Settings | The settings of the daemon | none | [Settings and updates](/daemon/settings-and-updates) |
