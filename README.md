@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="assets/logo/app-icon.png" alt="SlideFiller" width="170">
+<a href="https://thnhmai06.github.io/SlideFiller/"><img src="assets/logo/app-icon.png" alt="SlideFiller" width="170"></a>
 
 # SlideFiller
 
 **A tool to automatically create presentations in bulk from templates.**
 
-**[Home page](https://thnhmai06.github.io/SlideFiller/)** · [Download](https://thnhmai06.github.io/SlideFiller/download/) · [Documentation](https://thnhmai06.github.io/SlideFiller/docs/)
+**[Homepage](https://thnhmai06.github.io/SlideFiller/)** · [Download](https://thnhmai06.github.io/SlideFiller/download/) · [Documentation](https://thnhmai06.github.io/SlideFiller/docs/) · [Support](#-support)
 
-[![CI](https://img.shields.io/github/checks-status/thnhmai06/SlideFiller/main?label=CI&style=flat&labelColor=111B61)](https://github.com/thnhmai06/SlideFiller/actions?query=branch%3Amain)
+[![CI](https://img.shields.io/github/actions/workflow/status/thnhmai06/SlideFiller/ci.yml?branch=main&label=CI&style=flat&labelColor=111B61)](https://github.com/thnhmai06/SlideFiller/actions/workflows/ci.yml?query=branch%3Amain)
 [![CodeFactor](https://img.shields.io/codefactor/grade/github/thnhmai06/SlideFiller?style=flat&labelColor=111B61&color=1E90FF&label=CodeFactor)](https://www.codefactor.io/repository/github/thnhmai06/SlideFiller)
 [![Lines of code](https://img.shields.io/endpoint?url=https://ghloc.vercel.app/api/thnhmai06/SlideFiller/badge%3Ffilter=.cs$,.ts$,.tsx$,.rs$,.css$,.html$%26format=human&style=flat&labelColor=111B61&color=1E90FF)](https://ghloc.vercel.app/thnhmai06/SlideFiller)
 [![Last commit](https://img.shields.io/github/last-commit/thnhmai06/SlideFiller/main?style=flat&labelColor=111B61&color=1E90FF)](https://github.com/thnhmai06/SlideFiller/commits/main)
@@ -20,8 +20,6 @@
 
 </div>
 
-**SlideFiller** *(formerly SlideGenerator)* turns each workbook row into a slide. Design one with [Mustache](https://mustache.github.io/mustache.5.html) placeholders like `{{{Name}}}`; each worksheet becomes a presentation.
-
 <img src="assets/readme/overview.png" alt="A workbook with two rows and a template slide go into SlideFiller. Row 1 becomes the slide of Laura Bennett, row 2 the slide of Marcus Reed.">
 
 <sub>Photos: <a href="https://www.flickr.com/photos/wocintechchat/">WOCinTech Chat</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped.</sub>
@@ -32,7 +30,7 @@ Runs on **your own computer, no Microsoft Office needed**. Goes online only for 
 
 ## ✨ What it does
 
-- ✏️ **Fills text** in text boxes, tables, SmartArt, charts and notes, with [Mustache](https://mustache.github.io/mustache.5.html) syntax.
+- ✏️ **Fills text** in text boxes, tables, SmartArt, charts and notes, with [Mustache](https://thnhmai06.github.io/SlideFiller/docs/en/features/prepare/template/#placeholder-syntax) syntax.
 - 🖼️ **Places pictures** from links, Google Drive or your computer, cropped around a face, a point or a whole region of interest.
 - 📦 **Handles large runs** of tens of thousands of slides across several workbooks. Pause or reorder any time.
 - 🛟 **Survives crashes.** Reopen the app and resume; saved slides stay.
@@ -40,7 +38,7 @@ Runs on **your own computer, no Microsoft Office needed**. Goes online only for 
 
 ### 🧩 Mustache syntax
 
-SlideFiller uses this part of [Mustache](https://mustache.github.io/mustache.5.html). Every cell is text and is filled in as it is.
+SlideFiller uses this part of [Mustache](https://thnhmai06.github.io/SlideFiller/docs/en/features/prepare/template/#placeholder-syntax). Every cell is text and is filled in as it is.
 
 | Write | To get |
 |---|---|
@@ -71,31 +69,8 @@ Files with macros are not accepted.
 
 ## 🚀 Getting started
 
-### 📥 Download and run
-
-**1. Download** the file for your system, from the table or from the [Releases page](https://github.com/thnhmai06/SlideFiller/releases/latest).
-
-| System | Intel / AMD (x64) | ARM64 |
-|---|---|---|
-| 🪟 Windows | [![x64 .zip](https://img.shields.io/badge/Download-x64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-x64-Portable.zip) | [![arm64 .zip](https://img.shields.io/badge/Download-arm64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-arm64-Portable.zip) |
-| 🍎 macOS | [![Intel .zip](https://img.shields.io/badge/Download-Intel%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) | [![Apple silicon .zip](https://img.shields.io/badge/Download-Apple%20silicon%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
-| 🐧 Linux | [![x64 .AppImage](https://img.shields.io/badge/Download-x64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-x64.AppImage) | [![arm64 .AppImage](https://img.shields.io/badge/Download-arm64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-arm64.AppImage) |
-
-On a Mac, choose *Apple silicon* for an M-series chip.
-
-**2. Install.** There is no installer: unpack the package where you want to keep it and open **SlideFiller**. The first time, your system may [ask before it opens it](#-opening-an-unsigned-package).
-
-**3. Follow** [Getting started](https://thnhmai06.github.io/SlideFiller/docs/en/getting-started/) ([in Vietnamese](https://thnhmai06.github.io/SlideFiller/docs/vi/getting-started/)). The documentation also has sample files, and describes every function, setting and error.
-
-SlideFiller updates itself.
-
-### 🔓 Opening an unsigned package
-
-The packages are not signed, so your system asks before it opens one:
-
-- 🪟 **Windows** says "Windows protected your PC". Choose *More info*, then *Run anyway*.
-- 🍎 **macOS** says the app is damaged or cannot be checked. Move it to *Applications* and run `xattr -dr com.apple.quarantine /Applications/SlideFiller.app` in the Terminal once.
-- 🐧 **Linux**: allow the AppImage to run with `chmod +x SlideFiller-*.AppImage`.
+[Download SlideFiller](https://thnhmai06.github.io/SlideFiller/download/): the page picks the package for your system and shows how to install and open it. Then follow
+[Getting started](https://thnhmai06.github.io/SlideFiller/docs/en/getting-started/) ([in Vietnamese](https://thnhmai06.github.io/SlideFiller/docs/vi/getting-started/)).
 
 ### 🛠️ Build it from source
 

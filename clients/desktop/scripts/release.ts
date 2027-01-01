@@ -13,10 +13,11 @@
  */
 
 /**
- * What the release workflow does to the files of the repository. Neither command needs `bun install`.
+ * What a release does to the files of the repository. Neither command needs `bun install`.
  *
- *   bun scripts/release.ts stamp <version>       gives the app and the daemon the version
- *   bun scripts/release.ts changelog <version>   gives what is unreleased in CHANGELOG.md the section of the version
+ *   bun scripts/release.ts stamp <version>       gives the app and the daemon the version; the packaging runs it
+ *   bun scripts/release.ts changelog <version>   gives what is unreleased in CHANGELOG.md the section of the version;
+ *                                                run it by hand, for the pull request before a release
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -1,19 +1,13 @@
 ---
-title: Cài ứng dụng
+title: Cài đặt
 sidebar_position: 2
 ---
 
-SlideFiller không có trình cài đặt. Bạn tải một gói về, giải nén vào nơi muốn để ứng dụng rồi mở từ đó.
+SlideFiller không có trình cài đặt. Bạn tải xuống một gói, giải nén vào nơi muốn để ứng dụng rồi mở từ đó.
 
 ## Gói cài đặt {#download}
 
-Lấy file cho hệ điều hành của bạn từ [bản phát hành mới nhất](https://github.com/thnhmai06/SlideFiller/releases/latest).
-
-| Hệ điều hành | Intel / AMD (x64) | ARM64 |
-|---|---|---|
-| 🪟&nbsp;Windows | [![x64 .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-x64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-x64-Portable.zip) | [![arm64 .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-arm64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-arm64-Portable.zip) |
-| 🍎&nbsp;macOS | [![Intel .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Intel%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) | [![Apple silicon .zip](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Apple%20silicon%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
-| 🐧&nbsp;Linux | [![x64 .AppImage](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-x64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-x64.AppImage) | [![arm64 .AppImage](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-arm64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-arm64.AppImage) |
+Tải xuống gói cho hệ điều hành của bạn từ [trang Tải xuống](https://thnhmai06.github.io/SlideFiller/download/).
 
 Trên máy Mac, chọn *Apple silicon* nếu máy dùng chip dòng M. SlideFiller cần macOS 14 (Sonoma) trở lên.
 

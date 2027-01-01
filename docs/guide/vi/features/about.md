@@ -20,7 +20,7 @@ Cửa sổ **Giới thiệu** cho biết bạn đang dùng phiên bản nào, gi
 
 ## Cập nhật ứng dụng {#updates}
 
-Ban đầu, ứng dụng tự kiểm tra khi khởi động và mỗi sáu giờ, rồi tự tải phiên bản mới về. Khi bản mới sẵn sàng, bạn chỉ cần khởi động lại:
+Ban đầu, ứng dụng tự kiểm tra khi khởi động và mỗi sáu giờ, rồi tự tải xuống phiên bản mới. Khi bản mới sẵn sàng, bạn chỉ cần khởi động lại:
 
 - Bấm **Khởi động lại** trong **Giới thiệu**. Lượt chạy đang làm được tạm dừng, các slide đã xong được lưu. Sau khi ứng dụng mở lại, vào **Tiến độ** và bấm **Tiếp tục**.
 - Hoặc cứ làm việc bình thường. Bản mới được cài ở lần mở ứng dụng tiếp theo.
@@ -32,7 +32,7 @@ Ban đầu, ứng dụng tự kiểm tra khi khởi động và mỗi sáu giờ
 | **Bạn đang dùng bản mới nhất** | Bấm **Kiểm tra lại** |
 | **Chưa kiểm tra bản cập nhật** | Bấm **Kiểm tra** |
 | **Đang kiểm tra bản cập nhật…** | Chờ một lát |
-| **Phiên bản mới: …** | Bấm **Cập nhật** để tải về. **Có gì mới** liệt kê các thay đổi, bằng tiếng Anh |
+| **Phiên bản mới: …** | Bấm **Cập nhật** để tải xuống. **Có gì mới** liệt kê các thay đổi, bằng tiếng Anh |
 | **Đang tải bản cập nhật…** | Chờ. Thanh tiến độ cho biết đã tải tới đâu |
 | **Khởi động lại để áp dụng** | Bấm **Khởi động lại** |
 | **Chưa kiểm tra được…**, **Chưa tải được…** | Kiểm tra mạng rồi bấm **Thử lại** |

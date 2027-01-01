@@ -48,4 +48,6 @@ startLanguage();
 startRouter();
 startMenu();
 startShare();
+/* The build wrote its own year, for a visitor without scripts. */
+document.getElementById("year").textContent = new Date().getFullYear();
 document.documentElement.classList.remove("wording");

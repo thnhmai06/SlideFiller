@@ -268,7 +268,7 @@
                   ><span class="sr">(opens a new tab)</span></a
                 >
               </h3>
-              <p class="lead" style="margin-top: 8px">Change the data or the template slide, and read the result.</p>
+              <p class="lead" style="margin-top: 8px">Change the data or the template below.</p>
               <div class="pick" id="cases"></div>
               <div class="flow">
                 <div class="edit">
@@ -555,6 +555,11 @@
                 <label for="arch">Architecture</label
                 ><select id="arch"></select>
               </div>
+              <div class="channel">
+                <label for="channel">Channel</label
+                ><select id="channel" aria-describedby="what"></select>
+                <p id="what" role="status"></p>
+              </div>
             </div>
             <a
               class="btn big"
@@ -798,7 +803,11 @@
             >
               <use href="#i-open"></use></svg
             ><span class="sr">(opens a new tab)</span></a
-          ><span class="copy">© Mai Thành.</span>
+          ><a class="copy" href="https://github.com/thnhmai06/SlideFiller/blob/main/LICENSE" target="_blank" rel="noopener"
+            ><span>© <span id="year" data-keep>%YEAR%</span> Mai Thành.</span><svg class="ic out" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#i-open"></use></svg
+            ><span class="sr">(opens a new tab)</span></a
+          >
         </div>
         <p class="aside" style="margin-top: 18px">
           Slides are filled automatically. Please review them before presenting.
