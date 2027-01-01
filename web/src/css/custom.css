@@ -347,3 +347,10 @@
     display: none;
   }
 }
+
+/* The drop of a theme switch: reveal.js of the home page animates the clip, not the browser's fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

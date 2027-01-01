@@ -7,13 +7,7 @@ SlideFiller has no installer. You download one package, unpack it where you want
 
 ## Download {#download}
 
-Get the file for your operating system from the [latest release](https://github.com/thnhmai06/SlideFiller/releases/latest).
-
-| Operating system | Intel / AMD (x64) | ARM64 |
-|---|---|---|
-| 🪟&nbsp;Windows | [![x64 .zip](https://img.shields.io/badge/Download-x64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-x64-Portable.zip) | [![arm64 .zip](https://img.shields.io/badge/Download-arm64%20.zip-0078D4?style=for-the-badge)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-win-arm64-Portable.zip) |
-| 🍎&nbsp;macOS | [![Intel .zip](https://img.shields.io/badge/Download-Intel%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-x64-Portable.zip) | [![Apple silicon .zip](https://img.shields.io/badge/Download-Apple%20silicon%20.zip-111111?style=for-the-badge&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-osx-arm64-Portable.zip) |
-| 🐧&nbsp;Linux | [![x64 .AppImage](https://img.shields.io/badge/Download-x64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-x64.AppImage) | [![arm64 .AppImage](https://img.shields.io/badge/Download-arm64%20.AppImage-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-linux-arm64.AppImage) |
+Get the package for your operating system from the [download page](https://thnhmai06.github.io/SlideFiller/download/).
 
 On a Mac, choose *Apple silicon* if it has an M-series chip. SlideFiller needs macOS 14 (Sonoma) or later.
 

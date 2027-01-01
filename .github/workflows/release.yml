@@ -1,7 +1,8 @@
 name: "Release"
 
 # A person writes a release on GitHub, with the version as its title and its tag, and publishes it. That makes the
-# packages, adds them to the release and gives the changelog its section. See docs/dev/delivery/releasing.md.
+# packages and adds them to the release. CHANGELOG.md of the tag must have the section of the version already.
+# See docs/dev/delivery/releasing.md.
 on:
   release:
     types: [ published ]
@@ -24,6 +25,19 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       date: ${{ steps.version.outputs.date }}
     steps:
+      # Before the release is held, so that this job can be run again. A forgotten section means a new tag and a new release.
+      - name: Check the section of the changelog
+        run: |
+          version=${TAG#v}
+          changelog=$(gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$TAG" -H "Accept: application/vnd.github.raw+json")
+          if ! awk -v heading="## [$version]" '
+              index($0, "## ") == 1 { inside = index($0, heading) == 1; next }
+              inside && NF && !/^\[[^]]*\]: / { found = 1 }
+              END { exit !found }' <<< "$changelog"; then
+            echo "::error::CHANGELOG.md of $TAG has no section [$version]. Delete the release and its tag, add the section in a pull request, and release again."
+            gh release edit "$TAG" --prerelease # the website must not offer a release without packages
+            exit 1
+          fi
       # Until it has its packages, a release must not be the latest one, which the website offers for download.
       - name: Hold the release as a pre-release
         id: hold
@@ -58,43 +72,6 @@ jobs:
           fi
           echo "version=${TITLE#v}" >> "$GITHUB_OUTPUT"
           echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-
-  changelog:
-    needs: check
-    runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-          ssh-key: ${{ secrets.CHANGELOG_KEY }} # main takes pull requests only; this deploy key may bypass that
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-      - name: Give the version its section in the changelog
-        env:
-          VERSION: ${{ needs.check.outputs.version }}
-        run: |
-          bun clients/desktop/scripts/release.ts changelog "$VERSION"
-          if git diff --quiet; then
-            echo "Nothing to do."
-            exit 0
-          fi
-          git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
-          if ! git diff --quiet "refs/tags/$TAG" HEAD -- CHANGELOG.md; then
-            git checkout "refs/tags/$TAG" -- CHANGELOG.md
-            bun clients/desktop/scripts/release.ts changelog "$VERSION"
-            if git diff --quiet; then
-              echo "The release has nothing for the changelog; what main has came later."
-              exit 0
-            fi
-            echo "::error::CHANGELOG.md of main changed after $TAG. Give $VERSION its section by hand, in a pull request."
-            exit 1
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Give $VERSION its section in the changelog" CHANGELOG.md
-          git push origin HEAD:main
 
   package:
     needs: check

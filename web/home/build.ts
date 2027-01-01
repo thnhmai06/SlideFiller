@@ -83,6 +83,7 @@ export async function buildHome(outDir: string): Promise<void> {
       .replaceAll("%TITLE%", title)
       .replaceAll("%DESCRIPTION%", description)
       .replaceAll("%URL%", ORIGIN + page.path)
+      .replace("%YEAR%", String(new Date().getFullYear()))
       .replace("%VIETNAMESE%", JSON.stringify(page.vi))
       .replace("%CSS%", style)
       .replace("%JS%", script);

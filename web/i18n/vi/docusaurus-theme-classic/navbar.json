@@ -8,7 +8,7 @@
     "description": "Navbar item with label About"
   },
   "item.label.Download": {
-    "message": "Tải về",
+    "message": "Tải xuống",
     "description": "Navbar item with label Download"
   },
   "item.label.Docs": {

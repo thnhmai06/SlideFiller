@@ -30,7 +30,7 @@ export const PAGES = {
   },
   download: {
     path: "/SlideFiller/download/",
-    vi: ["Tải về | SlideFiller", "Tải SlideFiller miễn phí cho Windows, macOS và Linux."],
+    vi: ["Tải xuống | SlideFiller", "Tải SlideFiller miễn phí cho Windows, macOS và Linux."],
     en: ["Download | SlideFiller", "Download SlideFiller for free, for Windows, macOS and Linux."],
   },
   about: {

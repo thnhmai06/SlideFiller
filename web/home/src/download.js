@@ -15,9 +15,15 @@
 /* The download page: the package for the visitor's computer and how to install it. */
 import { $, $$, el, ico, IMG } from "./dom.js";
 import { en, onLanguage } from "./language.js";
+import { newest } from "./releases.js";
 
-const BASE = "https://github.com/thnhmai06/SlideFiller/releases/latest/download/SlideFiller-";
-const LATEST = "https://api.github.com/repos/thnhmai06/SlideFiller/releases/latest";
+const PAGE = "https://github.com/thnhmai06/SlideFiller/releases";
+const API = "https://api.github.com/repos/thnhmai06/SlideFiller/releases";
+/* What a visitor gets from each channel. The stable one is GitHub's latest release. */
+const CHANNELS = [
+  ["Stable", "Finished versions, for everyday work."],
+  ["Pre-release", "New features first. These versions are less tested."],
+];
 /* Name, x64 package, ARM package, and the install steps: a drawing and a sentence each. */
 const SYSTEMS = [
   [
@@ -79,12 +85,14 @@ const DRAW = {
 };
 
 let release,
+  /* The release of the pre-release channel: undefined until GitHub was asked, null without an answer. */
+  early,
   offer = () => {};
 /** Asks GitHub for the version and the sizes of the latest release. Without an answer the page goes on without them. */
 export const askRelease = async () => {
   if (release) return;
   try {
-    const response = await fetch(LATEST);
+    const response = await fetch(`${API}/latest`);
     if (!response.ok) return;
     release = await response.json();
     offer();
@@ -93,9 +101,21 @@ export const askRelease = async () => {
   }
 };
 
+const askEarly = async () => {
+  if (early) return;
+  try {
+    const response = await fetch(`${API}?per_page=20`);
+    early = (response.ok && newest(await response.json())) || null;
+  } catch {
+    early = null;
+  }
+  offer();
+};
+
 export const startDownload = () => {
   const osBox = $("#os"),
-    archBox = $("#arch");
+    archBox = $("#arch"),
+    channelBox = $("#channel");
   let shown = 0;
 
   const guide = (os) => {
@@ -125,13 +145,29 @@ export const startDownload = () => {
     );
   offer = () => {
     const system = SYSTEMS[osBox.value],
-      asset = system[+archBox.value + 1];
-    $("#best").href = BASE + asset;
-    $("#best").replaceChildren(ico("download"), `Download for ${system[0]}`);
-    const size = release?.assets.find((a) => a.name === "SlideFiller-" + asset)?.size;
+      file = `SlideFiller-${system[+archBox.value + 1]}`,
+      ahead = channelBox.value === "1",
+      offered = ahead ? early : release;
+    /* The link of the stable channel needs no answer from GitHub. */
+    $("#best").href = !ahead
+      ? `${PAGE}/latest/download/${file}`
+      : early
+        ? `${PAGE}/download/${encodeURIComponent(early.tag_name)}/${file}`
+        : PAGE;
+    $("#best").replaceChildren(
+      ...(ahead && early === null ? ["See all versions on GitHub"] : [ico("download"), `Download for ${system[0]}`]),
+    );
+    $("#what").textContent = !ahead
+      ? CHANNELS[0][1]
+      : early === null
+        ? "GitHub did not answer. Choose a version there."
+        : early && !early.prerelease
+          ? "No pre-release is newer now, so this is the stable version."
+          : CHANNELS[1][1];
+    const size = offered?.assets.find((a) => a.name === file)?.size;
     $("#size").textContent = [
       "Portable",
-      release?.name || release?.tag_name,
+      offered?.name || offered?.tag_name,
       /* Decimal megabytes, as the file managers of macOS and Linux count them. */
       size && `${Math.round(size / 1e6)} MB`,
     ]
@@ -160,6 +196,14 @@ export const startDownload = () => {
   /* Every Mac sold now has Apple silicon. */
   osBox.onchange = () => choose(+osBox.value, osBox.value === "1");
   archBox.onchange = offer;
+  options(
+    channelBox,
+    CHANNELS.map((channel) => channel[0]),
+  );
+  channelBox.onchange = () => {
+    if (channelBox.value === "1") askEarly();
+    offer();
+  };
   const agent = navigator.userAgent,
     mine = /Mac/.test(agent) ? 1 : /Linux|X11/.test(agent) && !/Android/.test(agent) ? 2 : 0;
   choose(mine, mine === 1);
