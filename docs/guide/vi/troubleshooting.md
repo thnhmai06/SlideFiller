@@ -73,11 +73,11 @@ File mẫu đã bị di chuyển, đổi tên hoặc xóa. Đưa file về chỗ
 
 ### Không đọc được file mẫu "TheNhanSu.pptx" {#template-corrupt}
 
-File bị hỏng hoặc không phải bài thuyết trình. Mở bằng PowerPoint và lưu lại.
+File bị hỏng hoặc không phải file trình chiếu. Mở bằng PowerPoint và lưu lại.
 
 ### File mẫu "TheNhanSu.pptx" có mật khẩu {#template-passwordprotected}
 
-SlideFiller không mở được bài thuyết trình có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
+SlideFiller không mở được file trình chiếu có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
 
 ### File mẫu "TheNhanSu.pptx" không còn slide 3 {#template-invalidslide}
 

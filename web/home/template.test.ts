@@ -15,6 +15,7 @@ test.each([
   ["{{#Phone}}{{#Other}}{{{.}}}{{/Other}}{{{.}}}{{/Phone}}", "1", "{{#Other}}{{{.}}}{{/Other}}1"],
   ["{{^Phone}}{{#Other}}a{{/Other}}{{/Phone}}", "1", ""],
   ["{{\nPhone}}{{{Pho\nne}}}", "1", "{{\nPhone}}{{{Pho\nne}}}"],
+  ["{{Pho\vne}}{{\vPhone}}", "1", "{{Pho\vne}}{{\vPhone}}"],
   ["{{! a\nb }}{{Phone}}", "1", "1"],
   ["{{#Phone}}{{{.}}}{{#Name}}{{.}}{{/Name}}{{/Phone}}[{{.}}]", "1", "1Laura Bennett[]"],
   ["{{! use {x} }}{{{! note }}}{{Phone}}", "1", "1"],

@@ -4,7 +4,7 @@
    several ways to divide them would make braces that never close take very long. Only a comment goes over a line break. */
 const NOTE = String.raw`\s*!(?:[^{}]|\{(?!\{)|\}(?!\}))*`;
 const TAG = new RegExp(
-  String.raw`(\{\{\{${NOTE}\}\}\}|\{\{${NOTE}\}\})|\{\{\{([^{}\r\n]*)\}\}\}|\{\{([^{}\r\n]*)\}\}|(?!\{+[^{}\r\n]*\}\})\{{2,}|\}{2,}`,
+  String.raw`(\{\{\{${NOTE}\}\}\}|\{\{${NOTE}\}\})|\{\{\{([^{}\r\n\v]*)\}\}\}|\{\{([^{}\r\n\v]*)\}\}|(?!\{+[^{}\r\n\v]*\}\})\{{2,}|\}{2,}`,
   "g",
 );
 
