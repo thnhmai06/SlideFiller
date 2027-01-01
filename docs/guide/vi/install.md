@@ -11,6 +11,10 @@ Tải xuống gói cho hệ điều hành của bạn từ [trang Tải xuống]
 
 Trên máy Mac, chọn *Apple silicon* nếu máy dùng chip dòng M. SlideFiller cần macOS 14 (Sonoma) trở lên.
 
+Trên Windows, SlideFiller cần Windows 10 bản 1903 trở lên, hoặc Windows 11. Máy cũng cần Microsoft Edge WebView2. Windows 11 đã có sẵn, và hầu hết máy Windows 10 cũng có. Nếu máy bạn chưa có, tải về từ [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+Trên Linux, SlideFiller cần glibc 2.35 trở lên và WebKitGTK 4.1. Để xem phiên bản glibc, chạy `ldd --version` trong cửa sổ terminal. Trên Ubuntu và Debian, cài WebKitGTK bằng `sudo apt install libwebkit2gtk-4.1-0`. Các bản phân phối khác có thể đặt tên gói khác.
+
 ## Lần mở đầu tiên {#first-launch}
 
 Các gói chưa được ký số nên hệ điều hành sẽ hỏi trước khi mở. Chỉ tải SlideFiller từ trang ở trên.

@@ -11,6 +11,10 @@ Get the package for your operating system from the [download page](https://thnhm
 
 On a Mac, choose *Apple silicon* if it has an M-series chip. SlideFiller needs macOS 14 (Sonoma) or later.
 
+On Windows, SlideFiller needs Windows 10 version 1903 or later, or Windows 11. It also needs Microsoft Edge WebView2. Windows 11 has it, and so do most Windows 10 computers. If yours doesn't, install it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+On Linux, SlideFiller needs glibc 2.35 or later and WebKitGTK 4.1. To see your glibc version, run `ldd --version` in a terminal. On Ubuntu and Debian, install WebKitGTK with `sudo apt install libwebkit2gtk-4.1-0`. Other distributions may name the package differently.
+
 ## First launch {#first-launch}
 
 The packages aren't signed, so your operating system asks before it opens one. Download SlideFiller only from the page above.
