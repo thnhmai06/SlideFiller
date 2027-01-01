@@ -67,18 +67,22 @@ Các phiên bản đến 2.0.0-beta.1 lưu dữ liệu trong tài khoản của 
 
 ## Cách gỡ ứng dụng {#removal}
 
+Mọi dữ liệu của SlideFiller nằm trong [thư mục dữ liệu](#data). Thoát ứng dụng rồi xóa thư mục đó là toàn bộ dữ liệu của nó được xóa.
+
 1. Thoát SlideFiller. Nếu ứng dụng đang nằm ở khay, chọn **Thoát** trong menu ở đó.
 2. Xóa ứng dụng.
 3. Nếu không muốn giữ cài đặt, lượt chạy và nhật ký, xóa cả [thư mục dữ liệu](#data). Trên Windows, thư mục này nằm trong thư mục của ứng dụng nên đã mất theo.
 
-Một vài thứ nhỏ còn lại trong tài khoản của bạn. Để lại cũng không sao; muốn sạch hẳn thì xóa:
+Một vài thứ nhỏ còn lại trong tài khoản của bạn. Chúng không chứa dữ liệu nào của bạn. Để lại cũng không sao; muốn sạch hẳn thì xóa:
 
 | Hệ điều hành | Còn lại |
 |---|---|
-| Windows | Thư mục `%LOCALAPPDATA%\com.thnhmai06.slidefiller` và `%LOCALAPPDATA%\SlideFiller`, cùng một mục trong registry: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\com.thnhmai06.slidefiller` |
+| Windows | Thư mục `%LOCALAPPDATA%\SlideFiller` và một mục trong registry: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\com.thnhmai06.slidefiller` |
 | macOS | Thư mục `~/Library/Application Support/SlideFiller` |
-| Linux | Mục trong menu ứng dụng `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, biểu tượng `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, và các thư mục `~/.local/share/com.thnhmai06.slidefiller`, `~/.local/share/SlideFiller` |
+| Linux | Mục trong menu ứng dụng `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, biểu tượng `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, và thư mục `~/.local/share/SlideFiller` |
 
 Nếu từng dùng bản 2.0.0-beta.1 trở về trước, thư mục `SlideFiller` ở trên còn chứa cài đặt và lượt chạy của bản đó.
+
+Các phiên bản đến 2.0.0-beta.2 còn tạo thư mục `%LOCALAPPDATA%\com.thnhmai06.slidefiller` trên Windows và `~/.local/share/com.thnhmai06.slidefiller` trên Linux. Nếu thư mục đó vẫn còn, bạn có thể xóa.
 
 Các file trình chiếu đã tạo nằm ở vị trí lưu bạn chọn. Gỡ ứng dụng không ảnh hưởng tới chúng.

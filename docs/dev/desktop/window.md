@@ -32,8 +32,9 @@ hides in the tray, and on macOS in the Dock, where the app has no tray icon.
 ## What is stored
 
 - The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon, and the draft of New
-  is in `Settings/Draft.json`, without passwords. Nothing a user would miss belongs in the storage of the web view: it does
-  not go with a portable copy. [Packages and updates](/delivery/packages) says where the folder is.
+  is in `Settings/Draft.json`, without passwords. [Packages and updates](/delivery/packages) says where the folder is.
+- The web view keeps its data in `WebView` of the data folder. On macOS it keeps nothing, as macOS does not let an app
+  choose the place. So nothing a user would miss belongs in the storage of the web view.
 - `SLIDEFILLER_PIPE`, `SLIDEFILLER_DAEMON` and `SLIDEFILLER_USER_PATH` let a build of your own use another
   daemon and data folder than the installed app. The two do not run at once: the second only brings up the window of the first.
 

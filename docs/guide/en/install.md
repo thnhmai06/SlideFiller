@@ -67,18 +67,22 @@ Versions up to 2.0.0-beta.1 saved data in your user account: `%LOCALAPPDATA%\Sli
 
 ## Remove the app {#removal}
 
+All of SlideFiller's data is in its [data folder](#data). Quit the app and delete that folder, and all its data is gone.
+
 1. Quit SlideFiller. If the app is in the tray, choose **Quit** in its menu there.
 2. Delete the app.
 3. If you don't want to keep your settings, runs and logs, delete the [data folder](#data) too. On Windows, it's inside the app's folder, so it's already gone.
 
-A few small things stay in your user account. It's fine to leave them. To remove everything, delete them:
+A few small things stay in your user account. They hold none of your data. It's fine to leave them. To remove everything, delete them:
 
 | Operating system | What's left |
 |---|---|
-| Windows | The folders `%LOCALAPPDATA%\com.thnhmai06.slidefiller` and `%LOCALAPPDATA%\SlideFiller`, and one registry entry: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\com.thnhmai06.slidefiller` |
+| Windows | The folder `%LOCALAPPDATA%\SlideFiller` and one registry entry: `HKEY_CURRENT_USER\Software\Classes\AppUserModelId\com.thnhmai06.slidefiller` |
 | macOS | The folder `~/Library/Application Support/SlideFiller` |
-| Linux | The app menu entry `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, the icon `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, and the folders `~/.local/share/com.thnhmai06.slidefiller` and `~/.local/share/SlideFiller` |
+| Linux | The app menu entry `~/.local/share/applications/com.thnhmai06.slidefiller.desktop`, the icon `~/.local/share/icons/hicolor/128x128/apps/com.thnhmai06.slidefiller.png`, and the folder `~/.local/share/SlideFiller` |
 
 If you ever used version 2.0.0-beta.1 or earlier, the `SlideFiller` folder above also holds that version's settings and runs.
+
+Versions up to 2.0.0-beta.2 also made the folder `%LOCALAPPDATA%\com.thnhmai06.slidefiller` on Windows and `~/.local/share/com.thnhmai06.slidefiller` on Linux, which you can delete if it's still there.
 
 The presentations you made are in the save folders you chose. Removing the app doesn't affect them.

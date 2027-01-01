@@ -67,6 +67,10 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - The preview also zooms by pinching and double-clicking.
 - When the network is lost, the slides made so far are saved at once, before the run waits for the network.
 - Messages put the names of files and folders in quotation marks, and the names of tabs, steps and buttons in italics.
+- All data of the app is in its data folder, also that of the web view, so quitting the app and deleting the folder
+  deletes all of it.
+- The file properties of the app name its publisher and copyright on Windows and macOS, and its menu entry on Linux has a
+  description.
 
 ### Fixed
 

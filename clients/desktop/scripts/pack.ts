@@ -106,7 +106,7 @@ await run(
   "--packVersion",
   version,
   "--packAuthors",
-  "thnhmai06",
+  app.bundle.publisher,
   "--packDir",
   content,
   "--mainExe",
@@ -124,6 +124,6 @@ await run(
   "--outputDir",
   folder,
   // The app is one portable package: there is no installer.
-  ...(system === "linux" ? ["--categories", "Office"] : ["--noInst"]),
+  ...(system === "linux" ? ["--categories", "Office;Presentation"] : ["--noInst"]),
   ...(system === "osx" ? ["--plist", plist] : []),
 );

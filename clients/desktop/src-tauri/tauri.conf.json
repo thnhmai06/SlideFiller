@@ -14,6 +14,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "SlideFiller",
         "width": 1200,
         "height": 800,
@@ -38,6 +39,10 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Mai Thành (thnhmai06)",
+    "copyright": "© 2027 Mai Thành. Apache License 2.0",
+    "category": "Productivity",
+    "shortDescription": "Make presentations in bulk from a template",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
