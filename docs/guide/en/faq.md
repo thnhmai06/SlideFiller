@@ -31,7 +31,7 @@ Usually the braces don't match, or the placeholder is in the notes. See [When br
 
 ## Why does a preview look different from PowerPoint? {#why-does-a-preview-look-different-from-powerpoint}
 
-SlideFiller draws the pictures itself, without PowerPoint. Fonts your computer doesn't have are replaced with [another font](settings.md#fallback-font), and some things, such as SmartArt, might not show. The presentations you create aren't affected.
+SlideFiller draws the pictures itself, without PowerPoint. Fonts your computer doesn't have are replaced with [another font](features/settings.md#fallback-font), and some things, such as SmartArt, might not show. The presentations you create aren't affected.
 
 ## Why was the wrong part of a photo cut off? {#why-was-the-wrong-part-of-a-photo-cut-off}
 
@@ -47,7 +47,7 @@ In a folder next to the app. See [Where your data is saved](install.md#data). Yo
 
 ## Report a bug {#bug-reports}
 
-1. Open **Settings > Diagnostics** and click [**Export logs**](settings.md#diagnostics).
+1. Open **Settings > Diagnostics** and click [**Export logs**](features/settings.md#diagnostics).
 2. Open **About** and click **Report an issue**. You need a GitHub account.
 3. Write what you did, what you expected, and what happened.
 4. Attach the log file. If you can, also attach a small template file and workbook that cause the problem.

@@ -16,7 +16,7 @@ export const desktop: Words["desktop"] = {
     done: (run) => `${run} đã hoàn thành`,
     failed: (run) => `${run} kết thúc có lỗi`,
     body: (slides, files) =>
-      `${slides.toLocaleString("vi")} slide trong ${files.toLocaleString("vi")} bài trình chiếu.`,
+      `${slides.toLocaleString("vi")} slide trong ${files.toLocaleString("vi")} file trình chiếu.`,
     failures: (count) => `${count.toLocaleString("vi")} trang tính bị lỗi.`,
     warnings: (count) => `${count.toLocaleString("vi")} cảnh báo cần xem.`,
   },

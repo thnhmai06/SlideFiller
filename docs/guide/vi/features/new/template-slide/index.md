@@ -12,7 +12,7 @@ Mỗi **slide mẫu** trong danh sách là một khung mở ra được, gồm n
 | Số | Phần | Dùng để |
 |---|---|---|
 | 1 | Dòng tiêu đề | Tên file mẫu và số slide. Bấm để mở hoặc đóng khung |
-| 2 | Phần tóm tắt | Số presentation và slide sẽ tạo, số cảnh báo và vấn đề |
+| 2 | Phần tóm tắt | Số file trình chiếu và slide sẽ tạo, số cảnh báo và vấn đề |
 | 3 | Nút **Chép sang…** | [Chép thiết lập](../template-slides.md#copy) sang slide mẫu khác |
 | 4 | Nút thùng rác | [Bỏ slide mẫu](../template-slides.md#remove) khỏi lượt chạy |
 | 5 | Năm bước | Bấm vào tên một bước để mở hoặc đóng bước đó |

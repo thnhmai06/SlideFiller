@@ -25,10 +25,10 @@ export const create: typeof en = {
   nameTaken: (where) =>
     `Đã có lượt chạy tên này. Đổi tên, hoặc xóa lượt chạy cũ ở ${own(where === "progress" ? "Tiến độ" : "Kết quả")}.`,
   folder: "Vị trí lưu",
-  folderTip: "Vị trí lưu các presentation được tạo ra.",
+  folderTip: "Vị trí lưu các file trình chiếu được tạo ra.",
   folderRefused: "Không ghi được vào thư mục này. Chọn vị trí khác.",
   format: "Loại file",
-  formatTip: ".pptx: Tệp thuyết trình PowerPoint.\n.ppsx: Tệp trình chiếu PowerPoint.",
+  formatTip: ".pptx: File trình chiếu PowerPoint.\n.ppsx: File PowerPoint mở ra là chiếu ngay.",
   formatLabel: "Loại file tạo ra",
   localPaths: "Cho phép đường dẫn ảnh trên máy",
   localPathsTip: "Cho phép lấy ảnh đang có trên máy. Bao gồm cả ảnh lưu trên máy và đường dẫn cục bộ.",
@@ -72,7 +72,7 @@ export const create: typeof en = {
       busy: "File đang bị chương trình khác khóa. Đóng chương trình đó rồi thử lại.",
     },
     retry: "Thử lại",
-    summary: (presentations, slides) => `${formatCount(presentations)} presentation · ${formatCount(slides)} slide`,
+    summary: (presentations, slides) => `${formatCount(presentations)} file trình chiếu · ${formatCount(slides)} slide`,
   },
 
   box: {
@@ -164,9 +164,9 @@ export const create: typeof en = {
 
   output: {
     noRule: `Cần ít nhất 1 thiết lập ${own("Thay thế")} để tiếp tục.`,
-    none: "Không có presentation nào sẽ được tạo.",
-    head: (count) => `${formatCount(count)} presentation sẽ tạo trong lượt chạy này:`,
-    list: "Các presentation sẽ tạo",
+    none: "Không có file trình chiếu nào sẽ được tạo.",
+    head: (count) => `${formatCount(count)} file trình chiếu sẽ tạo trong lượt chạy này:`,
+    list: "Các file trình chiếu sẽ tạo",
     from: "Từ trang tính",
     goSheet: "Xem trang tính này ở bước 2",
     tooLong: "Đường dẫn quá dài",
@@ -205,9 +205,9 @@ export const create: typeof en = {
     onlyBoxes: "Chỉ xóa các slide mẫu",
   },
   overwrite: {
-    title: (count) => `Ghi đè ${formatCount(count)} presentation đã có?`,
+    title: (count) => `Ghi đè ${formatCount(count)} file trình chiếu đã có?`,
     confirm: "Ghi đè",
-    text: "Các presentation cũ sẽ mất ngay khi những slide đầu tiên được lưu.",
+    text: "Các file trình chiếu cũ sẽ mất ngay khi những slide đầu tiên được lưu.",
   },
 
   copy: {
@@ -230,7 +230,7 @@ export const create: typeof en = {
 
   footer: {
     boxes: (count) => `${formatCount(count)} slide mẫu`,
-    presentations: (count) => `${formatCount(count)} presentation`,
+    presentations: (count) => `${formatCount(count)} file trình chiếu`,
     slides: (count) => `${formatCount(count)} slide`,
     empty: "Chưa có slide mẫu nào.",
     reading: (count) => `Đang đọc ${formatCount(count)} file…`,

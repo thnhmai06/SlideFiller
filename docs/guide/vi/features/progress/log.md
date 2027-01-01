@@ -77,11 +77,11 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 | Thay file cũ "Thiết kế.pptx" | File cũ ở vị trí lưu đã bị ghi đè |
 | Đã lưu 20/54 slide | Lưu định kỳ. Những slide này không mất nếu máy tắt |
 | Đã có 20 slide, Làm tiếp từ slide 21 | Sau khi tiếp tục |
-| Không thấy các slide đã làm, Làm lại từ slide 1 | Presentation đã bị xóa hoặc chuyển đi trong lúc tạm dừng |
-| Đã lưu "Thiết kế.pptx" (54 slide) | Presentation đã hoàn tất |
+| Không thấy các slide đã làm, Làm lại từ slide 1 | File trình chiếu đã bị xóa hoặc chuyển đi trong lúc tạm dừng |
+| Đã lưu "Thiết kế.pptx" (54 slide) | File trình chiếu đã hoàn tất |
 
 ## Gửi nhật ký cho người khác {#log-sharing}
 
 Bấm **Sao chép log** rồi dán vào nơi cần gửi. Nhật ký không chứa nội dung ô, kể cả link ảnh. Nhật ký có tên file, tên trang tính và tên cột của bạn, nên hãy đọc lại trước khi đăng ở nơi công khai.
 
-Muốn gửi mọi nhật ký trong một file, dùng **Xuất log** trong [Cài đặt > Chẩn đoán](../../settings.md#diagnostics).
+Muốn gửi mọi nhật ký trong một file, dùng **Xuất log** trong [Cài đặt > Chẩn đoán](../settings.md#diagnostics).

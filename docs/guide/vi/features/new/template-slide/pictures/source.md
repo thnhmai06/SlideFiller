@@ -60,12 +60,12 @@ Riêng ô **Ảnh thay thế** thì xét theo phần mở rộng, và nhận `.p
 
 Ảnh động (GIF, WebP động) không dùng được. Hãy lưu lại thành PNG hoặc JPEG.
 
-Ảnh tải về không được lớn hơn 50 MB. Bạn đổi được số này trong [Cài đặt](../../../../settings.md#downloads).
+Ảnh tải về không được lớn hơn 50 MB. Bạn đổi được số này trong [Cài đặt](../../../settings.md#downloads).
 
 ## Tải ảnh từ mạng {#downloads}
 
 - **Một link dùng nhiều lần chỉ tải một lần** trong mỗi lượt chạy.
-- **Link lỗi được thử lại** vài lần trước khi bị bỏ qua. Số lần nằm trong [Cài đặt](../../../../settings.md#retries). Link trả lời 404 (không có) hoặc 403 (không được xem) thì không thử lại, vì thử nữa cũng vậy.
+- **Link lỗi được thử lại** vài lần trước khi bị bỏ qua. Số lần nằm trong [Cài đặt](../../../settings.md#retries). Link trả lời 404 (không có) hoặc 403 (không được xem) thì không thử lại, vì thử nữa cũng vậy.
 - **Mất mạng giữa chừng** thì SlideFiller lưu các slide đã làm, chờ, rồi tự làm tiếp khi có mạng. Bạn không cần làm gì.
 
 ## Thông báo ở phần này {#messages}

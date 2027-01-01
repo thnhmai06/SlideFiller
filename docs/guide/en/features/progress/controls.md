@@ -25,7 +25,7 @@ To remove a run for good, stop it, then [delete it in Results](../results.md#del
 
 ## Order and priority {#order-and-priority}
 
-The list is a queue: rows at the top are done first. By default, five worksheets are processed at the same time. You can change this number in [Settings](../../settings.md#performance).
+The list is a queue: rows at the top are done first. By default, five worksheets are processed at the same time. You can change this number in [Settings](../settings.md#performance).
 
 | To | Do this |
 |---|---|

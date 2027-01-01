@@ -84,4 +84,4 @@ Each line says one thing. `Text` is a placeholder and `Image` is a picture shape
 
 Click **Copy the log** and paste it where you need to send it. The log doesn't contain cell content, not even picture links. It does contain your file names, worksheet names, and column names, so read it before you post it in a public place.
 
-To send all logs in one file, use **Export logs** in [Settings > Diagnostics](../../settings.md#diagnostics).
+To send all logs in one file, use **Export logs** in [Settings > Diagnostics](../settings.md#diagnostics).

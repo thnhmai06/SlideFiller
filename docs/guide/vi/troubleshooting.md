@@ -11,7 +11,7 @@ Trang này giải thích mọi thông báo của ứng dụng về file và lư�
 | **Lỗi** | Một trang tính dừng giữa chừng. Các trang tính khác vẫn chạy, và các slide đã tạo được giữ. Sửa xong nguyên nhân, bấm **Tiếp tục** ở trang tính đó |
 | **Cảnh báo** | Không ngăn gì cả, nhưng một số slide có thể thiếu nội dung |
 
-Thông báo chỉ hiện ngay tại một ô hoặc một phần của ứng dụng được giải thích ở trang nói về phần đó trong [Tính năng](features/index.md).
+Thông báo chỉ hiện ngay tại một ô hoặc một phần của ứng dụng được giải thích ở trang nói về phần đó trong [Sử dụng](features/index.md).
 
 ## File dữ liệu {#workbook}
 
@@ -73,11 +73,11 @@ File mẫu đã bị di chuyển, đổi tên hoặc xóa. Đưa file về chỗ
 
 ### Không đọc được file mẫu "TheNhanSu.pptx" {#template-corrupt}
 
-File bị hỏng hoặc không phải bài thuyết trình. Mở bằng PowerPoint và lưu lại.
+File bị hỏng hoặc không phải file trình chiếu. Mở bằng PowerPoint và lưu lại.
 
 ### File mẫu "TheNhanSu.pptx" có mật khẩu {#template-passwordprotected}
 
-SlideFiller không mở được bài thuyết trình có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
+SlideFiller không mở được file trình chiếu có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
 
 ### File mẫu "TheNhanSu.pptx" không còn slide 3 {#template-invalidslide}
 
@@ -97,9 +97,9 @@ Cảnh báo. Chỗ điền đã bị đổi tên hoặc xóa trong file mẫu. N
 
 ### File mẫu "TheNhanSu.pptx" đã bị sửa {#template-changed}
 
-Presentation đang làm dở được bắt đầu với phiên bản khác của mẫu, và slide mới không còn khớp vào đó. Khôi phục file mẫu cũ rồi tiếp tục, hoặc dừng lượt chạy này và tạo lượt mới.
+File trình chiếu đang làm dở được bắt đầu với phiên bản khác của mẫu, và slide mới không còn khớp vào đó. Khôi phục file mẫu cũ rồi tiếp tục, hoặc dừng lượt chạy này và tạo lượt mới.
 
-## Presentation
+## File trình chiếu {#presentation}
 
 ### "Thiết kế.pptx" đang được mở ở chương trình khác {#presentation-locked}
 
@@ -139,7 +139,7 @@ Link dẫn tới một trang web chứ không phải chính tấm ảnh, hoặc 
 
 ### Ảnh quá lớn {#picture-toolarge}
 
-File lớn hơn **Kích thước ảnh tối đa** trong [cài đặt](settings.md#downloads). Tăng giới hạn hoặc dùng file nhỏ hơn.
+File lớn hơn **Kích thước ảnh tối đa** trong [cài đặt](features/settings.md#downloads). Tăng giới hạn hoặc dùng file nhỏ hơn.
 
 ### Đường dẫn không đầy đủ {#picture-pathnotfull}
 
@@ -201,7 +201,7 @@ Màn hình này hiện ra thay cho cả ứng dụng. SlideFiller lưu dữ li�
 
 ### Ổ C: đã đầy {#daemon-diskfull}
 
-Không còn chỗ cho presentation, hoặc cho ảnh đang chờ đưa vào. Ứng dụng nói rõ là trường hợp nào. Dọn bớt ổ rồi tiếp tục.
+Không còn chỗ cho file trình chiếu, hoặc cho ảnh đang chờ đưa vào. Ứng dụng nói rõ là trường hợp nào. Dọn bớt ổ rồi tiếp tục.
 
 ### Ứng dụng không ghi được vào thư mục của nó {#daemon-notwritable}
 
@@ -221,7 +221,7 @@ Một con số trong cài đặt quá nhỏ hoặc quá lớn. Ô nhập cho bi�
 
 ### Không kiểm tra được bản cập nhật {#update-checkfailed}
 
-Không kết nối được tới GitHub. Kiểm tra mạng và [proxy](settings.md#proxy).
+Không kết nối được tới GitHub. Kiểm tra mạng và [proxy](features/settings.md#proxy).
 
 ### Không tải được bản cập nhật {#update-downloadfailed}
 

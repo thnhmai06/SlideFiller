@@ -48,7 +48,7 @@ Khi đường dẫn không dùng được, lý do hiện ngay dưới ô:
 
 | Loại | Khi mở file |
 |---|---|
-| `.pptx` | Mở để sửa như bài thuyết trình bình thường |
+| `.pptx` | Mở để sửa như file trình chiếu bình thường |
 | `.ppsx` | Trình chiếu ngay. Muốn sửa thì mở file từ bên trong PowerPoint |
 
 Mọi file của lượt chạy có cùng một loại.

@@ -29,7 +29,7 @@ A thumbnail shows the slide much as PowerPoint does, with outlines around the pi
 |---|---|
 | A shimmering gray picture | The slide is being drawn |
 | *No preview* | This slide can't be drawn. You can still choose it and run |
-| A font that differs from PowerPoint | Your computer doesn't have that font. You can choose a fallback font in [Settings](../../../../settings.md#fallback-font) |
+| A font that differs from PowerPoint | Your computer doesn't have that font. You can choose a fallback font in [Settings](../../../settings.md#fallback-font) |
 
 ## Messages {#messages}
 

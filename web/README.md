@@ -59,8 +59,8 @@ heading carries the id of the English one, such as `{#crops}`, so that links wor
 The readers work in offices and do not program. The language is based on the Microsoft Writing Style Guide, and the way the
 pages describe a function on ISO/IEC/IEEE 26514:
 
-- **Features** is a tree with the shape of the app: a tab, its parts, their parts. A page has the name of the part, letter
-  for letter. A part that stands in several places has one page, and the others link to it.
+- **Usage** is a tree with the shape of the app: a tab, its parts, their parts. A page has the name of the part, letter
+  for letter; only the Vietnamese page of the settings is called *Thiết lập*, not *Cài đặt*. A part that stands in several places has one page, and the others link to it.
 - A page says what the part is for, how to use it in steps, what each part does in a table, then the parts that need more,
   the special cases, and links to the problems.
 - A control that behaves in a way of its own gets a heading, with its first value, its limits and an example.
@@ -83,16 +83,20 @@ another folder with the sample files for `shots`.
 
 About shows the version of the daemon. Give it the coming one first, as in [Releasing a version](../docs/dev/delivery/releasing.md#steps).
 
-Both need `ffmpeg` too. They film in real time, so leave the computer alone
-while they run. `shots:home` films once for each language and theme. Its files are in the folder `SlideFiller` of the temporary folder of the system. It stops when that folder is
+The pictures and the films are taken on a computer with Linux and a graphics card. Besides `ffmpeg` they need `kwin_wayland`, `Xwayland`,
+`xdotool` and `dbus-run-session`. The films show the real pointer of a screen that nobody sees, so your own mouse stays free. The
+browser runs on that screen, `xdotool` moves the pointer, and `ffmpeg` films it at full speed, 60 frames a second. Leave a busy
+computer alone while it films: what is slow there is slow in the film.
+
+`shots:home` films once for each language and theme. Its files are in the folder `SlideFiller` of the temporary folder of the system. It stops when that folder is
 already there; after a run you broke off, delete it. To make only some of them, name them: `bun run shots:home -g "vi-dark film"`. The files in `shots/home/`:
 
 | File | What it does |
 |---|---|
 | `home.shots.ts` | The story: what is clicked, in which order, and when a picture is taken |
 | `people.ts` | The names, columns and worksheets of the story in each language |
-| `hand.ts` | Moves the mouse like a person and draws the pointer |
-| `camera.ts` | Films the window and hands the frames to `ffmpeg` |
+| `hand.ts` | Moves the pointer of the screen like a person |
+| `camera.ts` | Starts the screen, puts the browser on it and films it with `ffmpeg`. What the app takes to load is cut out |
 | `workbook.ts` | Writes the workbooks |
 
 `app-new-ready.webp` (Vietnamese) and `app-new-ready-en.webp` on the download page are the pictures `new-ready.png` of the
