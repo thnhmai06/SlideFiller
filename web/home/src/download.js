@@ -65,6 +65,12 @@ const ARCH = [
   ["x64 (Intel)", "ARM64 (Apple silicon)"],
   ["x64 (Intel, AMD)", "ARM64"],
 ];
+/* The oldest system each package runs on, in the order of SYSTEMS. */
+const NEEDS = [
+  "Windows 10 1903 and later",
+  "macOS 14 and later",
+  "glibc 2.35 and later, WebKitGTK 4.1",
+];
 
 /* Drawings of what the person sees at each step, not screenshots of the systems. */
 const FOLDER =
@@ -157,6 +163,7 @@ export const startDownload = () => {
     $("#best").replaceChildren(
       ...(ahead && early === null ? ["See all versions on GitHub"] : [ico("download"), `Download for ${system[0]}`]),
     );
+    $("#need").textContent = NEEDS[osBox.value];
     $("#what").textContent = !ahead
       ? CHANNELS[0][1]
       : early === null
