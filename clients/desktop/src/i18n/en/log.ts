@@ -65,7 +65,8 @@ const lines: Texts = {
   "Worksheet.Stopped": () => "Stopped the worksheet",
   "Worksheet.Read": (c) => `Read ${many(c.rows, "row")}`,
   "Worksheet.RowsChanged": (c) => `The number of rows changed from ${c.before} to ${c.after}`,
-  "Worksheet.FaceModelUnreadable": () => "Face detection does not work (the model file cannot be opened), pictures get their next crop",
+  "Worksheet.FaceModelUnreadable": () =>
+    "Face detection does not work (the model file cannot be opened), pictures get their next crop",
   "Worksheet.FaceDetectionFailed": () => "Face detection does not work, pictures get their next crop",
   "Worksheet.Replaced": (c) => `Replaced the old file "${fileName(c.path)}"`,
   "Worksheet.SlidesFound": (c) => `Found ${many(c.slides, "finished slide")}`,
@@ -93,9 +94,11 @@ const lines: Texts = {
   "Item.Downloaded": (c) => `downloaded (${logSize(c.bytes)}, ${duration(c.seconds)})`,
   "Item.Reused": () => "using the picture downloaded before",
   "Item.CropSkipped": (c) => (isFace(c.crop) ? "found no face" : `could not crop ${cropName(c.crop)}`),
-  "Item.CropFailed": (c) => `could not crop ${cropName(c.crop)} (${c.reason === "FaceDetection" ? "face detection failed" : "the app failed"})`,
+  "Item.CropFailed": (c) =>
+    `could not crop ${cropName(c.crop)} (${c.reason === "FaceDetection" ? "face detection failed" : "the app failed"})`,
   "Item.Cropped": (c) => `cropped ${cropName(c.crop)}`,
-  "Item.DownloadedAhead": (c) => `downloaded ahead from column "${c.column}" (${logSize(c.bytes)}, ${duration(c.seconds)})`,
+  "Item.DownloadedAhead": (c) =>
+    `downloaded ahead from column "${c.column}" (${logSize(c.bytes)}, ${duration(c.seconds)})`,
   "Item.AheadFailed": (c) =>
     `could not download from column "${c.column}" (${c.status ? `error ${c.status}` : "the server does not answer"}, tried while downloading ahead)`,
   "Item.StandIn": (c) => `uses column ${quoted(c.columns)} (the worksheet does not have column ${quoted(c.missing)})`,

@@ -4,6 +4,12 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+### Changed
+
+- The log of a run says more precisely what happened: which column stands in for a missing one, which crop was used and
+  why one failed, and whether a picture was downloaded ahead or reused from another row. A face detection that does not
+  work is one warning for the worksheet.
+
 ## [2.0.0-beta.4]
 
 ### Added

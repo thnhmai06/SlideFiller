@@ -52,7 +52,8 @@ Content of the log of a run (▲: counted as a warning):
 | worksheet | `Worksheet.Paused`, `Worksheet.Stopped` | | the user did it to this worksheet alone |
 | worksheet | `Worksheet.Read` | `rows` | |
 | worksheet | `Worksheet.RowsChanged` | `before`, `after` | the total differs from the last attempt |
-| worksheet | `Worksheet.ColumnSkipped` | `column` | the worksheet does not have it, and another column of the same instruction stands in; once per worksheet |
+| worksheet | `Worksheet.FaceModelUnreadable`, `Worksheet.FaceDetectionFailed` | | a warning, once per worksheet: face detection does not work, with or without the model file as the reason |
+| worksheet | `Item.StandIn` | `item`, `columns`, `missing` | the worksheet does not have `missing`, and `columns` of the same instruction stand in; once per worksheet for each item |
 | worksheet | `Worksheet.Replaced` | `path` | an older file gives way to the result |
 | worksheet | `Worksheet.SlidesFound` | `slides` | slides of an earlier attempt are in the file |
 | worksheet | `Worksheet.StartedOver` | | the saved slides are gone |
@@ -72,9 +73,12 @@ Content of the log of a run (▲: counted as a warning):
 | row | `Item.Retrying` | `item`, `attempt`, `of`, `seconds` | it is tried again after `seconds` |
 | row | `Item.NetworkLost`, `Item.NetworkBack` | `item` | the picture waits for the network |
 | row | `Item.Downloaded` | `item`, `bytes`, `seconds` | |
-| row | `Item.Reused` | `item` | an earlier row downloaded the same picture |
+| row | `Item.Reused` | `item` | another row, or an earlier session, had the same link |
+| row | `Item.DownloadedAhead` | `item`, `column`, `bytes`, `seconds` | the download was over before the row came for it |
+| row | `Item.AheadFailed` | `item`, `column`, `status` | the link failed before the row came for it |
+| row | `Item.Cropped` | `item`, `crop: Crop` | the crop that was used; none when the picture already fits |
 | row | `Item.CropSkipped` | `item`, `crop: Crop` | the crop found nothing to go by, such as a face |
-| row | `Item.CropFailed` | `item`, `crop: Crop` | the app failed on it |
+| row | `Item.CropFailed` | `item`, `crop: Crop`, `reason` | the app failed on it; `reason` is `Processing` or `FaceDetection` |
 | row | `Item.NextCrop` | `item`, `crop: Crop` | that crop has its turn |
 | row | `Item.Filled` | `item`, `column` | the column the text or picture came from |
 | row | `Item.Conditional` | `item` | no column has a text, and the slide of this row has no gap for it: the name is only used by conditional blocks, or in a block of another name that is not shown |

@@ -58,10 +58,14 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 | Image "Ảnh": không tải được từ cột "Ảnh" (…) | Ứng dụng thôi không thử link này nữa. Lý do nằm trong ngoặc, xem [Ảnh](../../troubleshooting.md#pictures) |
 | Image "Ảnh": không dùng được cột "Ảnh" (…) | Thứ mà ô dẫn tới không dùng được, ví dụ vì đó không phải là ảnh |
 | Image "Ảnh": đang chờ có mạng | Ảnh sẽ được tải khi có mạng lại |
-| Image "Ảnh": dùng lại ảnh đã tải | Một hàng trước đó có cùng link |
+| Image "Ảnh": đã tải trước từ cột "Ảnh" (55.9 KB, 0.6 giây) | Ảnh được tải trong lúc đang làm các hàng trước |
+| Image "Ảnh": không tải được từ cột "Ảnh" (lỗi 404, đã thử khi tải trước) | Như trên, nhưng link bị lỗi |
+| Image "Ảnh": dùng lại ảnh đã tải | Một hàng khác, hoặc lần chạy trước, có cùng link |
+| Image "Ảnh": đã cắt … | Cách cắt đã dùng. Không có dòng này nếu ảnh đã vừa khung |
 | Image "Ảnh": không thấy khuôn mặt | Cách cắt này không được, nên chuyển sang cách tiếp theo |
 | Image "Ảnh": chuyển sang cắt … | Thử cách cắt tiếp theo |
-| Image "Ảnh": ứng dụng gặp lỗi khi cắt … | Lỗi của SlideFiller. Hãy [báo lỗi](../../faq.md#bug-reports) |
+| Image "Ảnh": không cắt được … (nhận diện khuôn mặt bị lỗi) | Nhận diện khuôn mặt không dùng được, nên chuyển sang cách cắt tiếp theo |
+| Image "Ảnh": không cắt được … (ứng dụng gặp lỗi) | Lỗi của SlideFiller. Hãy [báo lỗi](../../faq.md#bug-reports) |
 | Image "Ảnh": dùng ảnh thay thế (…) | Cảnh báo: không cột nào có ảnh dùng được |
 | Image "Ảnh": giữ ảnh của file mẫu (…) | Cảnh báo: không cột nào có ảnh dùng được, và không có ảnh thay thế |
 | Đã xong hàng 5 (slide 5, 3/4 text, 1/1 image, 1 cảnh báo, 1.8 giây) | Slide đã xong. 3 trong 4 chỗ điền có chữ |
@@ -73,7 +77,8 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 | Đang chờ tới lượt | Các trang tính khác đang được làm |
 | Đã đọc 54 hàng | |
 | Số hàng đổi từ 54 thành 60 | Sau khi tiếp tục: file dữ liệu đã được thêm hoặc bớt hàng |
-| Bỏ qua cột "SĐT" (trang tính không có cột này) | Cột đã gắn không có ở trang tính này |
+| Text "Tên": dùng cột "Họ tên" (trang tính không có cột "Họ và tên") | Một cột đã gắn khác thay cho cột bị thiếu |
+| Không dùng được nhận diện khuôn mặt (không mở được file model), các ảnh sẽ dùng kiểu cắt tiếp theo | Cảnh báo, một lần cho mỗi trang tính. Hãy [báo lỗi](../../faq.md#bug-reports) |
 | Thay file cũ "Thiết kế.pptx" | File cũ ở vị trí lưu đã bị ghi đè |
 | Đã lưu 20/54 slide | Lưu định kỳ. Những slide này không mất nếu máy tắt |
 | Đã có 20 slide, Làm tiếp từ slide 21 | Sau khi tiếp tục |
