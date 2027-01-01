@@ -13,11 +13,11 @@
  */
 
 /**
- * Cuts the notes of a version out of `CHANGELOG.md`, in the form that the daemon reads (`ReleaseNotes`). While the
- * version has no section of its own, they are those under `[Unreleased]`, and with neither there are none.
+ * Cuts the notes of a version out of `CHANGELOG.md`, in the form that the daemon reads (`ReleaseNotes`). A version
+ * without a section, such as `0.0.1-dev`, has none; a release without one is stopped by `release.yml`.
  */
 export function releaseNotes(changelog: string, version: string, date: string): string {
-  const notes = notesOf(changelog, version) ?? notesOf(changelog, "Unreleased");
+  const notes = notesOf(changelog, version);
   return notes ? `Date: ${date}\n\n${notes}\n` : `Date: ${date}\n`;
 }
 
