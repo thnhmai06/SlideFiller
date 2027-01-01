@@ -15,6 +15,7 @@
 using System.Xml.Linq;
 using System.Drawing;
 using System.Security.Cryptography;
+using System.Xml;
 using SlideFiller.Application.Documents.Ports;
 using System.IO.Compression;
 using DocumentFormat.OpenXml;
@@ -104,6 +105,32 @@ public sealed class SlideCopyIntegrationTests : IDisposable
 		Slides(made).Should().HaveCount(2).And.OnlyContain(slide =>
 			slide.Slide!.OuterXml == Slides(source)[0].Slide!.OuterXml);
 		Errors(made).Except(Errors(source)).Should().BeEmpty();
+	}
+
+	/// <summary>XML comments between the shapes of a slide do not shift which shapes are filled.</summary>
+	[Fact]
+	public async Task SampleTemplate_XmlCommentsInTheShapeTree_AreIgnored()
+	{
+		var template = Template("Template.pptx", file =>
+		{
+			var tree = Slides(file)[0].Slide!.CommonSlideData!.ShapeTree!;
+			tree.InsertAt(new OpenXmlMiscNode(XmlNodeType.Comment, "<!-- first -->"), 0);
+			tree.AppendChild(new OpenXmlMiscNode(XmlNodeType.Comment, "<!-- last -->"));
+		});
+		using var sample = (await _service.SampleTemplateAsync(new PresentationIdentifier(template), [1], Ct)).Require();
+		var output = Path.Combine(_folder, "commented.pptx");
+
+		using (var reading = sample.OpenSlide(1))
+		using (var presentation = sample.CreatePresentation())
+		{
+			presentation.AddSlide(reading.Slide);
+			presentation.Save(output);
+		}
+
+		using var made = PresentationDocument.Open(output, false);
+		using var source = PresentationDocument.Open(template, false);
+		Slides(made).Should().ContainSingle().Which.Slide!.Descendants<A.Text>().Select(text => text.Text).Should()
+			.Equal(Slides(source)[0].Slide!.Descendants<A.Text>().Select(text => text.Text));
 	}
 
 	/// <summary>Each copy has its own chart and notes, keeps links to the web and loses links to other slides.</summary>

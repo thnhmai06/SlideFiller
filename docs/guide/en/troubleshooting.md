@@ -11,7 +11,7 @@ This page explains every message of the app about files and runs, and what to do
 | **Error** | A worksheet stopped partway. The other worksheets continue, and the slides already made are kept. Fix the cause, then click **Resume** on that worksheet |
 | **Warning** | Nothing is stopped, but some slides might be missing content |
 
-Messages that appear only next to a box or in one part of the app are explained on the page about that part, under [Features](features/index.md).
+Messages that appear only next to a box or in one part of the app are explained on the page about that part, under [Usage](features/index.md).
 
 ## Workbook {#workbook}
 
@@ -99,7 +99,7 @@ A warning. The placeholder was renamed or deleted in the template file. The text
 
 The unfinished presentation was started with another version of the template, and new slides no longer fit into it. Restore the old template file and resume, or stop this run and create a new one.
 
-## Presentation
+## Presentation {#presentation}
 
 ### "Design.pptx" is open in another program {#presentation-locked}
 
@@ -139,7 +139,7 @@ The link leads to a web page instead of the picture itself, or the cell holds on
 
 ### The picture is too large {#picture-toolarge}
 
-The file is larger than **Maximum picture size (MB)** in the [settings](settings.md#downloads). Raise the limit or use a smaller file.
+The file is larger than **Maximum picture size (MB)** in the [settings](features/settings.md#downloads). Raise the limit or use a smaller file.
 
 ### Not a full path {#picture-pathnotfull}
 
@@ -167,9 +167,9 @@ No column had a usable picture in this row. It's a warning, even when all the co
 
 No column of the placeholder has text in this row, so that place on the slide is empty. The lines above say whether the cells are blank or have an Excel error such as `#N/A`. Fill the cell, fix the formula, or assign another column as a backup. If the text is allowed to be missing, put it in a [section that shows or hides based on the data](features/prepare/template.md#conditional-text) with the same name: a blank cell then gives no warning. Inside a block with another name, a blank cell still gives a warning every time that block is shown.
 
-### Left empty on every slide {#placeholder-unbound}
+### Stays as written on every slide {#placeholder-unbound}
 
-The template slide has a placeholder without a column, so that place is empty on every slide. A warning, once for each file. Assign a column to it in New, or remove it from the template file.
+The template slide has a placeholder without a column, so every slide shows it as you wrote it, such as `{{{Name}}}`. A part with such a name keeps its opening and closing and shows what is between them. A warning, once for each file. Assign a column to it in New, or remove it from the template file.
 
 ### Links to other slides of the template are not in the new file {#slide-links-removed}
 
@@ -221,8 +221,13 @@ A number in the settings is too small or too large. The box says which, and give
 
 ### Cannot check for updates {#update-checkfailed}
 
-GitHub can't be reached. Check your network connection and the [proxy](settings.md#proxy).
+GitHub can't be reached. Check your network connection and the [proxy](features/settings.md#proxy).
 
 ### Cannot download the update {#update-downloadfailed}
 
 The connection broke off during the download. Try again in **About**, or [update manually](features/about.md#update-problems).
+
+### The app could not show this screen {#screen-crashed}
+
+A part of the app failed. Your runs are not affected. Click **Reload** to continue. If it happens again, click
+**Export logs** and [report the bug](faq.md#bug-reports), with what you did just before.

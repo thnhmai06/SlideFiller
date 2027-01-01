@@ -1,4 +1,6 @@
-# Build and run
+---
+title: Build and run
+---
 
 From a clone to the app running with your changes.
 
@@ -94,4 +96,4 @@ To work on one component without a daemon, run `bun run storybook`: it shows eve
 ## Make a package
 
 `bun run pack` in `clients/desktop` makes the package of the system it runs on, in `release/`. See
-[Packages and updates](../delivery/packages.md#making-a-package).
+[Packages and updates](/delivery/packages#making-a-package).

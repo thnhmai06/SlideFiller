@@ -1,4 +1,6 @@
-# Window, quitting and stored data
+---
+title: Window, quitting and stored data
+---
 
 How the app ends, and what it leaves on the disk.
 
@@ -7,6 +9,14 @@ How the app ends, and what it leaves on the disk.
 Quitting goes through `services/leaving.ts`, from the tray, the window and an update. It asks nothing: it stops
 the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the
 page, so there the Rust side tells the daemon (`Pipe::stop_daemon`).
+
+## A part that cannot be drawn
+
+An error while React draws takes the whole page down. `ErrorBoundary` (`app/error-screen.tsx`, set in `main.tsx` around
+the services) shows a screen in its place, with a reload and the export of the logs. The screen uses no store and no
+daemon, as those may be what failed. The error, its stack and the components it went through are written to
+`Logs/App/App.log` (`log_failure`), which the exported logs hold. Only the last failure stays there, at most 64 KB, and
+nothing of the props or the state. It is not in `Logs/System`, where the daemon keeps only its newest logs.
 
 ## The daemon of the app
 
@@ -23,7 +33,7 @@ hides in the tray, and on macOS in the Dock, where the app has no tray icon.
 
 - The preferences of the app are in `Settings/DesktopSettings.json` beside those of the daemon, and the draft of New
   is in `Settings/Draft.json`, without passwords. Nothing a user would miss belongs in the storage of the web view: it does
-  not go with a portable copy. [Packages and updates](../delivery/packages.md) says where the folder is.
+  not go with a portable copy. [Packages and updates](/delivery/packages) says where the folder is.
 - `SLIDEFILLER_PIPE`, `SLIDEFILLER_DAEMON` and `SLIDEFILLER_USER_PATH` let a build of your own use another
   daemon and data folder than the installed app. The two do not run at once: the second only brings up the window of the first.
 

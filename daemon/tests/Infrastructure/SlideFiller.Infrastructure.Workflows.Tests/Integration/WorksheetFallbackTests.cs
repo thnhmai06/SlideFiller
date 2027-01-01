@@ -95,6 +95,20 @@ public sealed class WorksheetFallbackTests : IDisposable
 		ShouldBeMissing(Contents(harness, LogLevel.Warning).Should().ContainSingle().Which, block, LogItemResult.Empty, "List");
 	}
 
+	/// <summary>A name without a column is warned of once also when it only opens a block, or stands in one.</summary>
+	[Fact]
+	public async Task Run_UnboundNameOnlyInABlock_WarnsOnce()
+	{
+		_files.EditTemplate("Test Info", "{{#Nowhere}}{{Inside}}{{/Nowhere}}");
+		_files.Cells(["Provider"], ["rec-1"], ["rec-2"]);
+		await using var harness = new WorkflowTestHarness();
+
+		await RunAsync(harness, _files.Plan());
+
+		harness.Announced("fallback").Select(line => line.Content).OfType<ItemUnbound>().Select(told => told.Item.Name)
+			.Should().Contain(["Nowhere", "Inside"]).And.OnlyHaveUniqueItems();
+	}
+
 	/// <summary>A blank cell in the block of another name is a warning in the rows that show the block, and in no other.</summary>
 	[Fact]
 	public async Task Run_BlankInsideABlockOfAnotherName_WarnsOnlyWhereTheBlockIsShown()

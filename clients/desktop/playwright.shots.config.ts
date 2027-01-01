@@ -16,10 +16,18 @@ import tests from "./playwright.config";
 
 const film = {
   channel: "chromium",
-  // A film shows the pixels of the window, so the window itself is 1280 x 720 at twice the density. The height includes
-  // the bar that the browser keeps for itself.
+  headless: false,
+  // `camera.ts` makes the window fill the screen of the film, 1920 x 1080, at one and a half times the density.
   viewport: null,
-  launchOptions: { args: ["--force-device-scale-factor=2", "--window-size=1280,807"] },
+  launchOptions: {
+    args: [
+      "--ozone-platform=x11",
+      "--hide-scrollbars",
+      "--force-device-scale-factor=1.5",
+      "--ignore-gpu-blocklist",
+      "--enable-gpu-rasterization",
+    ],
+  },
 };
 
 /** Takes the pictures of the website, which are not tests: `bun run shots` and `bun run shots:home`. CI runs neither. */

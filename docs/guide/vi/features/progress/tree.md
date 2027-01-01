@@ -10,7 +10,7 @@ Các lượt chạy được xếp thành nhiều cấp. Bấm vào một dòng 
 | Lượt chạy | Một lần bạn bấm **Chạy** | Nhật ký, các slide mẫu |
 | Slide mẫu | Một slide của file mẫu | Nhật ký, các file dữ liệu |
 | File dữ liệu | Một file Excel hoặc CSV | Nhật ký, các trang tính |
-| Trang tính | Một presentation được tạo ra | Nhật ký, [các hàng](rows.md) |
+| Trang tính | Một file trình chiếu được tạo ra | Nhật ký, [các hàng](rows.md) |
 
 Ở mỗi cấp, mỗi lúc chỉ mở một dòng.
 
@@ -64,11 +64,11 @@ Bấm vào con số để tới cảnh báo đầu tiên. Ứng dụng tự mở
 | Nút ở | Mở gì | Khi nào có |
 |---|---|---|
 | Lượt chạy | Vị trí lưu | Khi lượt chạy đã kết thúc |
-| Slide mẫu | File mẫu, và thư mục chứa các presentation tạo từ nó | File mẫu luôn mở được. Thư mục có khi mọi trang tính bên trong đã kết thúc |
-| File dữ liệu | Thư mục chứa các presentation tạo từ nó | Khi mọi trang tính bên trong đã kết thúc |
-| Trang tính | Presentation | Khi trang tính không đang chạy hay đang chờ, và đã có ít nhất một slide |
-| Trang tính | Thư mục chứa presentation | Khi trang tính đã kết thúc |
+| Slide mẫu | File mẫu, và thư mục chứa các file trình chiếu tạo từ nó | File mẫu luôn mở được. Thư mục có khi mọi trang tính bên trong đã kết thúc |
+| File dữ liệu | Thư mục chứa các file trình chiếu tạo từ nó | Khi mọi trang tính bên trong đã kết thúc |
+| Trang tính | File trình chiếu | Khi trang tính không đang chạy hay đang chờ, và đã có ít nhất một slide |
+| Trang tính | Thư mục chứa file trình chiếu | Khi trang tính đã kết thúc |
 
-Muốn xem thử kết quả giữa chừng, hãy tạm dừng trang tính rồi mở presentation. Nhớ đóng file trước khi tiếp tục.
+Muốn xem thử kết quả giữa chừng, hãy tạm dừng trang tính rồi mở file trình chiếu. Nhớ đóng file trước khi tiếp tục.
 
 Nếu thư mục hoặc file không còn ở chỗ cũ, ứng dụng ghi rõ dưới dòng đó. Với thư mục, ứng dụng mở thư mục gần nhất còn tồn tại.

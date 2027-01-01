@@ -48,6 +48,6 @@ the last command.
 ## Read more
 
 - [Make a presentation from your own program](../docs/dev/protocol/write-a-client.md) is the place to start for a client.
-  [The protocol](../docs/dev/protocol/README.md) lists every message, event and problem.
-- [Architecture](../docs/dev/architecture/README.md) explains the ideas behind the code. The other pages of the
-  [developer documentation](../docs/dev/README.md) go through it area by area.
+  [The protocol](../docs/dev/protocol/index.md) lists every message, event and problem.
+- [Architecture](../docs/dev/architecture/index.md) explains the ideas behind the code. The other pages of the
+  [developer documentation](../docs/dev/index.md) go through it area by area.

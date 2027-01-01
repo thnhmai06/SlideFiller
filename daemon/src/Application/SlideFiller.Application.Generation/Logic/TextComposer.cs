@@ -21,7 +21,9 @@ namespace SlideFiller.Application.Generation.Logic;
 
 /// <summary>
 ///     Renders template placeholders across all paragraphs of a text box. A value takes the formatting of
-///     the first letter of its placeholder's name; the text around it keeps its own.
+///     the first letter of its placeholder's name; the text around it keeps its own. A tag whose name has no value,
+///     or that a line break or the end of a paragraph cuts in two, is text around it; a comment may
+///     be cut and still shows nothing.
 /// </summary>
 /// <remarks>
 ///     <para>Algorithm overview:</para>
@@ -32,7 +34,7 @@ namespace SlideFiller.Application.Generation.Logic;
 ///         </item>
 ///         <item>
 ///             Use a two-pointer scan to locate Mustache tag boundaries and classify tags
-///             as Renderable (variables) or Structural (sections/loops).
+///             as Renderable (variables) or Structural (blocks).
 ///         </item>
 ///         <item>
 ///             Build a marked template: wrap Renderable tags with unique XML-like markers, put an empty
@@ -83,8 +85,11 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 
 		var (flat, partSpans, paraEnds) = FlattenBox(box);
 		if (string.IsNullOrWhiteSpace(flat)) return;
+		// Also when a block and its end do not match: the tags kept below would hide that from the engine.
+		if (templateEngine.Render(box.DisplayText, resolvedValue) == box.DisplayText) return;
 
-		var segments = ScanSegments(flat, partSpans);
+		var names = resolvedValue.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+		var segments = ScanSegments(flat, partSpans, paraEnds, names);
 		if (segments.TrueForAll(segment => segment.Kind == SegmentKind.StaticText)) return;
 
 		var (markedTemplate, markerMap) = BuildMarkedTemplate(flat, segments, partSpans, paraEnds);
@@ -231,14 +236,18 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	/// <param name="partSpans">
 	///     The text parts: static text is cut where one starts, so also between paragraphs; a tag is not.
 	/// </param>
+	/// <param name="paraEnds">The ends of the paragraphs, which only a comment goes over.</param>
+	/// <param name="names">The names that have a value, compared ignoring case. The tags of others are static text.</param>
 	/// <returns>
 	///     A list of segments, where each segment contains metadata
 	///     like start position, length, content, and categorization (e.g.,
 	///     static text or tag).
 	/// </returns>
-	private static List<FlatSegment> ScanSegments(string flat, IReadOnlyList<PartSpan> partSpans)
+	private static List<FlatSegment> ScanSegments(string flat, IReadOnlyList<PartSpan> partSpans,
+		IReadOnlyList<ParagraphEnd> paraEnds, IReadOnlySet<string> names)
 	{
 		var segments = new List<FlatSegment>();
+		var blocks = new Stack<bool>();
 		var i = 0;
 		var lastEnd = 0;
 
@@ -255,17 +264,32 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 			var contentStart = i + closing.Length;
 			var closeIdx = flat.IndexOf(closing, contentStart, StringComparison.Ordinal);
 
-			// Braces that never close, or only after another tag opened, are plain text.
-			if (closeIdx < 0 || flat.IndexOf("{{", contentStart, closeIdx - contentStart, StringComparison.Ordinal) >=
-			    0)
+			// Braces that never close, or only after another tag, are plain text.
+			if (closeIdx < 0 || !IsTagContent(flat.AsSpan(contentStart, closeIdx - contentStart)))
 			{
 				i++;
 				continue;
 			}
 
-			AddStaticText(i);
 			var tagEnd = closeIdx + closing.Length;
+			// Only a comment may be cut by a line break or the end of a paragraph.
+			var isComment = flat.AsSpan(contentStart, closeIdx - contentStart).TrimStart().StartsWith('!');
+			if (!isComment && (flat.AsSpan(i, tagEnd - i).ContainsAny('\r', '\n', '\v')
+			                   || paraEnds.Any(end => end.Position > i && end.Position < tagEnd)))
+			{
+				i++;
+				continue;
+			}
+
 			var content = flat[i..tagEnd];
+			// A kept tag stays in the static text around it, which keeps the format of each of its parts.
+			if (IsKept(content, names, blocks))
+			{
+				i = tagEnd;
+				continue;
+			}
+
+			AddStaticText(i);
 			segments.Add(new FlatSegment(i, tagEnd - i, content, ClassifyTag(content)));
 			lastEnd = i = tagEnd;
 		}
@@ -287,6 +311,39 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	}
 
 	/// <summary>
+	///     Tells whether the engine reads what stands between two pairs of braces as a tag. Both have to agree on where a
+	///     tag starts, or a hidden block takes a marker with it.
+	/// </summary>
+	/// <param name="content">The text between the braces.</param>
+	/// <returns><see langword="true" /> for a comment without a pair of braces, or a name without a brace.</returns>
+	private static bool IsTagContent(ReadOnlySpan<char> content)
+	{
+		return content.TrimStart().StartsWith('!')
+			? !content.Contains("{{", StringComparison.Ordinal) && !content.Contains("}}", StringComparison.Ordinal)
+			: !content.ContainsAny('{', '}');
+	}
+
+	/// <summary>Tells whether a tag stays as written because its name has no value.</summary>
+	/// <param name="tag">The tag with its braces.</param>
+	/// <param name="names">The names that have a value.</param>
+	/// <param name="blocks">For each open block whether its tags stay as written; updated by the tag.</param>
+	/// <returns><see langword="true" /> for such a tag; never for a comment.</returns>
+	private static bool IsKept(string tag, IReadOnlySet<string> names, Stack<bool> blocks)
+	{
+		var isRaw = tag.StartsWith("{{{", StringComparison.Ordinal);
+		var inner = (isRaw ? tag[3..^3] : tag[2..^2]).Trim();
+		if (inner.StartsWith('!')) return false;
+
+		var sign = !isRaw && inner.Length > 0 && "#^&/".Contains(inner[0]) ? inner[0] : ' ';
+		if (sign == '/') return blocks.TryPop(out var isOpenerKept) && isOpenerKept;
+
+		var name = sign == ' ' ? inner : inner[1..].Trim();
+		var isKept = name == "." ? blocks.TryPeek(out var isAroundKept) && isAroundKept : !names.Contains(name);
+		if (sign is '#' or '^') blocks.Push(isKept);
+		return isKept;
+	}
+
+	/// <summary>
 	///     Classifies the type of tag based on its content.
 	/// </summary>
 	/// <param name="tagContent">The raw content of the tag, including surrounding braces.</param>
@@ -296,6 +353,9 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 	/// </returns>
 	private static SegmentKind ClassifyTag(string tagContent)
 	{
+		// Three braces hold a name, also one that starts with a sign.
+		if (tagContent.StartsWith("{{{", StringComparison.Ordinal)) return SegmentKind.RenderableTag;
+
 		var inner = tagContent.TrimStart('{').TrimEnd('}').Trim();
 		return inner.StartsWith('#') || inner.StartsWith('^') || inner.StartsWith('/')
 			? SegmentKind.StructuralTag
@@ -549,7 +609,7 @@ public sealed partial class TextComposer(ITemplateEngine templateEngine)
 		RenderableTag,
 
 		/// <summary>
-		///     Tags that represent control structures, such as sections or loops.
+		///     Tags that represent control structures, such as blocks.
 		/// </summary>
 		StructuralTag
 	}

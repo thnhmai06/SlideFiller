@@ -1,9 +1,11 @@
-# The slide renderer
+---
+title: The slide renderer
+---
 
 `SlideFiller.Daemon render --file <pptx>` draws the slides of one presentation for the app, as PNG files. It is another
 process of the same exe, because Syncfusion holds much memory and the daemon must not. It takes no lock and has no log
 file, database or pipe: it reads lines from stdin and writes lines to stdout
-([messages](../protocol/slide-renderer.md)), and logs on stderr. Any number of them run at once, also of
+([messages](/protocol/slide-renderer)), and logs on stderr. Any number of them run at once, also of
 one file, beside the daemon.
 
 | Project | What it does |

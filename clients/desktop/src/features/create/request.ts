@@ -23,6 +23,7 @@ import {
   isValid,
   type Numbers,
   slideOf,
+  textsOf,
   usable,
 } from "./draft";
 
@@ -51,7 +52,7 @@ export function toRequest(draft: Draft, name: string): { request: GenerationRequ
         rowFilter: toFilter(sheet.filter),
       })),
       template: { path: box.template.path, slide: box.template.slide },
-      texts: box.texts
+      texts: textsOf(box)
         .filter((rule) => !rule.gone && isSet(rule))
         .map((rule) => ({ placeholders: [rule.placeholder], columns: rule.columns })),
       images: box.images

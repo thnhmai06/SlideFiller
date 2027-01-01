@@ -60,12 +60,12 @@ The **Alternative picture** box is stricter. It goes by the extension and accept
 
 Animated pictures (GIF, animated WebP) can't be used. Save them as PNG or JPEG.
 
-A downloaded picture can't be larger than 50 MB. You can change this number in [Settings](../../../../settings.md#downloads).
+A downloaded picture can't be larger than 50 MB. You can change this number in [Settings](../../../settings.md#downloads).
 
 ## Download pictures from the internet {#downloads}
 
 - **A link used many times is downloaded only once** in each run.
-- **A failed link is tried again** a few times before it's skipped. The number of tries is in [Settings](../../../../settings.md#retries). A link that answers 404 (not found) or 403 (not allowed) isn't tried again, because another try gives the same answer.
+- **A failed link is tried again** a few times before it's skipped. The number of tries is in [Settings](../../../settings.md#retries). A link that answers 404 (not found) or 403 (not allowed) isn't tried again, because another try gives the same answer.
 - **If the network drops**, SlideFiller saves the slides it has made, waits, and continues on its own when the network is back. You don't need to do anything.
 
 ## Messages in this part {#messages}

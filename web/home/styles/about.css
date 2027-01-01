@@ -211,6 +211,9 @@
 #acknowledgements h1 {
   margin-top: 20px;
 }
+#acknowledgements .lead {
+  max-width: none;
+}
 /* One long word: it has to fit the smallest phones. */
 @media (max-width: 360px) {
   #acknowledgements h1 {

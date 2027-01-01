@@ -1,4 +1,6 @@
-# Requests about the daemon
+---
+title: Requests about the daemon
+---
 
 ```ts
 daemon.getInfo   {}  ->  { version: string, releasedAt: Time, logPath: string, folder: string }

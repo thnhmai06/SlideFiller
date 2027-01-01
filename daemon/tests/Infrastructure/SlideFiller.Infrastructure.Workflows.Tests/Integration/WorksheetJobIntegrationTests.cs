@@ -12,6 +12,7 @@
  * See the LICENSE file in the project root for full license information.
  */
 
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using SlideFiller.Application.Generation.Messages;
 using SlideFiller.Application.Generation.Services;
@@ -88,7 +89,9 @@ public sealed class WorksheetJobIntegrationTests
 
 		var boxes = output.Slides.First().TextBoxes;
 		var allText = string.Concat(boxes.Select(box => box.DisplayText));
-		allText.Should().NotContain("{{", "every Mustache placeholder must have been resolved");
+		Regex.Matches(allText, @"\{\{[#^/]?([^{}]+)\}\}").Select(tag => tag.Groups[1].Value).Distinct().Should()
+			.BeEquivalentTo(["DataJson.ShouldDownload", "DataJson.Url", "DataList", "."],
+				"only the placeholders without a column stay as they are written");
 		allText.Should().Contain("Google Drive", "row 1's Provider column must have been composed in");
 
 		var pictureShape = output.Slides.First().Shapes.FirstOrDefault(s => s.Identifier == new ShapeIdentifier("Picture 7"));

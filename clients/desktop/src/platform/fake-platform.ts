@@ -40,6 +40,7 @@ export function fakePlatform(
       renderer: () => ({ write: () => {}, end: () => {} }),
       previewUrl: (path) => path,
       savePreview: async () => false,
+      writeFailure: async () => {},
       readLog: async (_, from) => ({ text: "", end: from }),
       onDrop: () => () => {},
       ...over.files,

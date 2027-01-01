@@ -3,7 +3,7 @@ title: File dữ liệu
 sidebar_position: 1
 ---
 
-**File dữ liệu** là bảng tính chứa nội dung sẽ điền vào slide. Mỗi trang tính trong file thành một presentation, và mỗi hàng thành một slide.
+**File dữ liệu** là bảng tính chứa nội dung sẽ điền vào slide. Mỗi trang tính trong file thành một file trình chiếu, và mỗi hàng thành một slide.
 
 ## Loại file dùng được {#supported-files}
 
@@ -25,7 +25,7 @@ File Excel có mật khẩu vẫn dùng được. SlideFiller [hỏi mật khẩ
 | Nguyễn Thu Hà | Thiết kế sản phẩm | Hà Nội | `https://example.com/ha.jpg` |
 | Trần Minh Đức | Họa sĩ minh họa | Huế | `https://example.com/duc.jpg` |
 
-Bảng trên tạo ra một presentation có hai slide.
+Bảng trên tạo ra một file trình chiếu có hai slide.
 
 Để tránh sự cố:
 
@@ -41,7 +41,7 @@ SlideFiller đọc cả những hàng, cột và trang tính mà bạn đã ẩn
 
 :::
 
-## Chia ra nhiều presentation {#several-presentations}
+## Chia ra nhiều file trình chiếu {#several-presentations}
 
 Đặt mỗi nhóm vào một trang tính riêng. Ví dụ `NhanSu.xlsx` có trang tính *Thiết kế* và *Hỗ trợ* thì bạn nhận được `Thiết kế.pptx` và `Hỗ trợ.pptx`.
 
@@ -55,7 +55,7 @@ SlideFiller lấy chữ như Excel hiển thị trong ô, kể cả định dạ
 | Số, ngày | Theo định dạng của ô |
 | Không có gì | Chỗ điền biến mất. Xem [Khi ô trống](../new/template-slide/texts.md#how-text-is-filled) |
 | Lỗi như `#N/A` | Coi như ô trống |
-| `Figma, Sketch, Blender` | Đúng dòng chữ đó, hoặc [một danh sách](template.md#lists) nếu mẫu yêu cầu |
+| `Figma, Sketch, Blender` | Đúng dòng chữ đó, giữ cả dấu phẩy |
 
 Dấu thập phân và tên tháng theo cài đặt vùng của máy đang chạy SlideFiller, giống như Excel. Cùng một file có thể cho ra `1,5` trên máy này và `1.5` trên máy khác.
 

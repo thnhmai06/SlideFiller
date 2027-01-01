@@ -25,7 +25,7 @@ const meta = {
     summary: (
       <>
         <span>02 workbook</span>
-        <span>03 presentation</span>
+        <span>03 file trình chiếu</span>
         <span>96 slide</span>
       </>
     ),

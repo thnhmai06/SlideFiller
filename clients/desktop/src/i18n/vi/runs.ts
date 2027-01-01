@@ -76,10 +76,10 @@ export const runs: Words["runs"] = {
     choose: (what) => `Chọn ${what}`,
     openFolder: "Mở thư mục",
     openFolderOf: (path) => `Mở thư mục ${path}`,
-    openFile: (name) => `Mở presentation ${name}`,
+    openFile: (name) => `Mở file trình chiếu ${name}`,
     noFolder: (path, opened) => `Không thấy thư mục “${path}”. Đã mở thư mục gần nhất: “${opened}”.`,
     noFile: (name, folder) =>
-      `Không thấy presentation “${name}” trong “${folder}”. Có thể file đã bị di chuyển hoặc xóa.`,
+      `Không thấy file trình chiếu “${name}” trong “${folder}”. Có thể file đã bị di chuyển hoặc xóa.`,
     started: "Giờ bắt đầu chạy",
     failedAt: "Giờ bị lỗi",
     finishedAt: "Giờ chạy xong",
@@ -127,8 +127,8 @@ export const runs: Words["runs"] = {
     deleteAllTitle: (runs, count) => `Xóa tất cả (${formatCount(runs)} lượt chạy, ${formatCount(count)} trang tính)?`,
     deleteAll: "Xóa tất cả",
     history: "Lịch sử và log của chúng sẽ bị xóa.",
-    filesStay: (count) => `${formatCount(count)} presentation đã tạo vẫn còn trên máy.`,
-    short: (count) => `Trong đó ${formatCount(count)} presentation còn thiếu slide.`,
+    filesStay: (count) => `${formatCount(count)} file trình chiếu đã tạo vẫn còn trên máy.`,
+    short: (count) => `Trong đó ${formatCount(count)} file trình chiếu còn thiếu slide.`,
     noRetry: "Trang tính bị lỗi sẽ không chạy tiếp được nữa.",
     emptied: (names) =>
       `Lượt chạy ${names.map((name) => `“${name}”`).join(", ")} sẽ bị xóa vì không còn trang tính nào.`,

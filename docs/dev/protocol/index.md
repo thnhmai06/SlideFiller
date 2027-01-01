@@ -1,4 +1,6 @@
-# The protocol
+---
+title: The protocol
+---
 
 These pages are for authors of a SlideFiller client in any language. A C# client can use `SlideFiller.Client`
 (`DaemonClient`), which connects, sends every request and delivers every event. Reading the state again after a lost
@@ -11,19 +13,19 @@ the same time, every client receives every event, and a client that disconnects 
 
 | Page | What it holds |
 |---|---|
-| [Make a presentation from your own program](write-a-client.md) | A tutorial, in Python and in C#. Start here |
-| [Connecting](connection.md) | The pipe, how long the daemon runs, the frames, revisions and a lost connection |
-| [Conventions and shared types](types.md) | Field names, paths, the run tree, what each status means |
-| [Runs](requests/runs.md) | `run.*`: read, pause, resume, stop, delete, reorder |
-| [Making presentations](requests/generation.md) | `generation.*`: check and start |
-| [Documents](requests/documents.md) | `document.*`: worksheets, rows, placeholders, picture shapes |
-| [Settings](requests/settings.md) | `settings.*` |
-| [Updates](requests/updates.md) | `update.*` |
-| [The daemon](requests/daemon.md) | `daemon.*`: version, folder, shutdown |
-| [Events](events.md) | What the daemon tells every client |
-| [Errors and problems](problems.md) | Error codes and every problem with its data |
-| [Log files](log-files.md) | The files of the logs, line by line |
-| [The slide renderer](slide-renderer.md) | Pictures of slides, from another process |
+| [Make a presentation from your own program](/protocol/write-a-client) | A tutorial, in Python and in C#. Start here |
+| [Connecting](/protocol/connection) | The pipe, how long the daemon runs, the frames, revisions and a lost connection |
+| [Conventions and shared types](/protocol/types) | Field names, paths, the run tree, what each status means |
+| [Runs](/protocol/requests/runs) | `run.*`: read, pause, resume, stop, delete, reorder |
+| [Making presentations](/protocol/requests/generation) | `generation.*`: check and start |
+| [Documents](/protocol/requests/documents) | `document.*`: worksheets, rows, placeholders, picture shapes |
+| [Settings](/protocol/requests/settings) | `settings.*` |
+| [Updates](/protocol/requests/updates) | `update.*` |
+| [The daemon](/protocol/requests/daemon) | `daemon.*`: version, folder, shutdown |
+| [Events](/protocol/events) | What the daemon tells every client |
+| [Errors and problems](/protocol/problems) | Error codes and every problem with its data |
+| [Log files](/protocol/log-files) | The files of the logs, line by line |
+| [The slide renderer](/protocol/slide-renderer) | Pictures of slides, from another process |
 
 This is the contract: a client can rely on it, and a change of it changes these pages in the same commit. How the daemon
 works inside is not part of it.

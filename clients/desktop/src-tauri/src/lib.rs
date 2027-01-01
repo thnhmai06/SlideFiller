@@ -138,6 +138,7 @@ pub fn run() {
             files::open_file,
             files::reveal,
             files::log_read,
+            files::log_failure,
             renderer::renderer_start,
             renderer::renderer_write,
             renderer::renderer_end,

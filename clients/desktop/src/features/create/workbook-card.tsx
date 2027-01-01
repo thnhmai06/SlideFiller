@@ -64,7 +64,7 @@ function LockPanel({ book }: { book: Book }) {
   const text = words.create.lock;
   const [password, setPassword] = useState("");
   const [shown, setShown] = useState(false);
-  const [wrong, setWrong] = useState(false);
+  const [failed, setFailed] = useState<"wrong" | "lost" | null>(null);
   return (
     <Frozen>
       <form
@@ -72,8 +72,8 @@ function LockPanel({ book }: { book: Book }) {
         data-issue="block"
         onSubmit={(event) => {
           event.preventDefault();
-          setWrong(false);
-          void draft.unlock(book.path, password).then((opened) => setWrong(!opened));
+          setFailed(null);
+          void draft.unlock(book.path, password).then((done) => setFailed(done === "opened" ? null : done));
         }}
       >
         <strong>{text.title}</strong>
@@ -88,7 +88,7 @@ function LockPanel({ book }: { book: Book }) {
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value);
-                setWrong(false);
+                setFailed(null);
               }}
             />
             <button
@@ -106,9 +106,9 @@ function LockPanel({ book }: { book: Book }) {
             {text.unlock}
           </Button>
         </div>
-        {wrong ? (
+        {failed ? (
           <span className="small kit-issues" role="alert">
-            {text.wrong}
+            {text[failed]}
           </span>
         ) : null}
       </form>
@@ -126,7 +126,7 @@ function focusNear(box: string, path: string | undefined) {
           `${inside} .kit-leaving:not([hidden]) > [data-book="${CSS.escape(path)}"] .kit-destroy`,
         )
       : null;
-    (near ?? document.querySelector<HTMLElement>(`${inside} .kit-addbook > .sg-btn`))?.focus({ preventScroll: true });
+    (near ?? document.querySelector<HTMLElement>(`${inside} .kit-addfile > .sg-btn`))?.focus({ preventScroll: true });
   });
 }
 

@@ -63,12 +63,6 @@
   line-height: 24px;
   color-scheme: light;
 }
-#cell.json {
-  font: 500 14px/1.65 var(--mono);
-  white-space: pre;
-  overflow-x: auto;
-  padding-block: 14px;
-}
 .crash {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);

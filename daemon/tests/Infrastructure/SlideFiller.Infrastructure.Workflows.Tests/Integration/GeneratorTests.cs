@@ -92,7 +92,7 @@ public sealed class GeneratorTests : IAsyncDisposable
 		for (var i = 0; i < 2; i++)
 		{
 			slides[i].NotesSlidePart!.NotesSlide!.InnerText.Should()
-				.Contain(fill ? $"Say  to P{i + 2}" : "Say {{speech}} to {{name}}");
+				.Contain(fill ? $"Say {{{{speech}}}} to P{i + 2}" : "Say {{speech}} to {{name}}");
 			slides[i].Slide!.InnerText.Should().Contain($"P{i + 2}").And.NotContain("{{name}}");
 			slides[i].GetPartsOfType<PowerPointCommentPart>().Should().BeEmpty();
 		}
@@ -116,7 +116,7 @@ public sealed class GeneratorTests : IAsyncDisposable
 			CheckFiles.Map(plain, 1, CheckFiles.Source(book, "B")) with { Texts = texts }))).Require();
 		await _harness.IdleAsync();
 
-		Notes("Template", "A").Should().Contain("Say  to P2");
+		Notes("Template", "A").Should().Contain("Say {{speech}} to P2");
 		Notes("Plain", "B").Should().Contain("Say {{speech}} to {{name}}");
 
 		string Notes(string template, string sheet)

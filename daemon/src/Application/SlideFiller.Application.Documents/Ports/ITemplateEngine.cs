@@ -52,7 +52,8 @@ public interface ITemplateEngine
 	/// <param name="templateText">The template text containing placeholders to be replaced.</param>
 	/// <param name="resolvedValue">A dictionary containing the mappings of placeholder names to their replacement values.</param>
 	/// <returns>
-	///     The rendered text. A placeholder without a value becomes empty text. A text that is not well formed, such as a section without its end, stays as it is written.
+	///     The rendered text. A tag whose name is not in <paramref name="resolvedValue" /> stays as it is written, and a block of
+	///     such a name shows its content. A text that is not well formed, such as a block without its end, stays as it is written.
 	/// </returns>
 	string Render(string templateText, IReadOnlyDictionary<string, string> resolvedValue);
 }

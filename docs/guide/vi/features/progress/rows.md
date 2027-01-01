@@ -11,7 +11,7 @@ Mở một trang tính để thấy các hàng của nó. Mỗi hàng dữ liệ
 
 | Số | Phần | Cho biết hoặc dùng để |
 |---|---|---|
-| 1 | Số slide | Vị trí trong presentation |
+| 1 | Số slide | Vị trí trong file trình chiếu |
 | 2 | **Hàng …** | Hàng trong file dữ liệu. Bấm để mở nhật ký của hàng |
 | 3 | Trạng thái | [Hàng đang ở bước nào](#stages) |
 |   | Số cảnh báo | Có chỗ không đúng như thiết lập |
@@ -33,7 +33,7 @@ Bảng chỉ có những hàng đã thành slide và những hàng đang đượ
 | **Đang chờ mạng** | Máy mất mạng. Việc tự tiếp tục khi có mạng lại |
 | **Đang cắt ảnh** | Đang cắt ảnh cho vừa khung |
 | **Đang lưu** | Slide đã xong, đang được ghi vào file |
-| **Xong** | Slide đã nằm trong presentation |
+| **Xong** | Slide đã nằm trong file trình chiếu |
 | **Lỗi** | Có lỗi ở hàng này. Mở hàng để đọc lý do |
 
 Nhiều hàng được làm cùng lúc, nên bạn có thể thấy vài hàng đang làm một lượt.

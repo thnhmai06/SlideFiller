@@ -84,7 +84,7 @@ const help: typeof en.help = {
   "Presentation.FolderNotWritable": (p) =>
     `Cắm lại ổ nếu thư mục nằm trên ổ rời, kiểm tra quyền ghi của thư mục “${p.path}” ${again}`,
   "Daemon.DiskFull": (p, now) =>
-    `${now.inApp ? `${drive(p.path)} chứa ảnh đang chờ đưa vào presentation, không phải nơi lưu kết quả. ` : "Không còn chỗ để lưu presentation. "}${kept(now)}Dọn bớt ổ này ${again}`,
+    `${now.inApp ? `${drive(p.path)} chứa ảnh đang chờ đưa vào file trình chiếu, không phải nơi lưu kết quả. ` : "Không còn chỗ để lưu file trình chiếu. "}${kept(now)}Dọn bớt ổ này ${again}`,
   "Daemon.NotWritable": (p, now) => `${kept(now)}Kiểm tra quyền ghi của thư mục “${p.path}” ${again}`,
   "Daemon.Failed": () => `Bấm ${own("Tiếp tục")} để thử lại. Nếu vẫn lỗi, sao chép log để báo lỗi.`,
 };

@@ -243,3 +243,14 @@ test("events_inABurst_areShownOnce", async () => {
   expect(shown).toBe(1);
   expect(mirror.getState().runs?.[0].templates[0].workbooks[0].worksheets[0].current).toBe(3);
 });
+
+test("disconnect_dropsTheBurstNotYetShown", async () => {
+  const mirror = await loaded();
+  const before = mirror.getState().runs;
+
+  tell("run.added", { run: run("C", 3), revision: 6 });
+  pipe.disconnect();
+  await settle();
+
+  expect(mirror.getState().runs).toBe(before);
+});

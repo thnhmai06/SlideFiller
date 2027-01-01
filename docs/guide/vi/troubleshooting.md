@@ -11,7 +11,7 @@ Trang này giải thích mọi thông báo của ứng dụng về file và lư�
 | **Lỗi** | Một trang tính dừng giữa chừng. Các trang tính khác vẫn chạy, và các slide đã tạo được giữ. Sửa xong nguyên nhân, bấm **Tiếp tục** ở trang tính đó |
 | **Cảnh báo** | Không ngăn gì cả, nhưng một số slide có thể thiếu nội dung |
 
-Thông báo chỉ hiện ngay tại một ô hoặc một phần của ứng dụng được giải thích ở trang nói về phần đó trong [Tính năng](features/index.md).
+Thông báo chỉ hiện ngay tại một ô hoặc một phần của ứng dụng được giải thích ở trang nói về phần đó trong [Sử dụng](features/index.md).
 
 ## File dữ liệu {#workbook}
 
@@ -73,11 +73,11 @@ File mẫu đã bị di chuyển, đổi tên hoặc xóa. Đưa file về chỗ
 
 ### Không đọc được file mẫu "TheNhanSu.pptx" {#template-corrupt}
 
-File bị hỏng hoặc không phải bài thuyết trình. Mở bằng PowerPoint và lưu lại.
+File bị hỏng hoặc không phải file trình chiếu. Mở bằng PowerPoint và lưu lại.
 
 ### File mẫu "TheNhanSu.pptx" có mật khẩu {#template-passwordprotected}
 
-SlideFiller không mở được bài thuyết trình có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
+SlideFiller không mở được file trình chiếu có mật khẩu. Gỡ mật khẩu trong PowerPoint ở **File > Info > Protect Presentation**.
 
 ### File mẫu "TheNhanSu.pptx" không còn slide 3 {#template-invalidslide}
 
@@ -97,9 +97,9 @@ Cảnh báo. Chỗ điền đã bị đổi tên hoặc xóa trong file mẫu. N
 
 ### File mẫu "TheNhanSu.pptx" đã bị sửa {#template-changed}
 
-Presentation đang làm dở được bắt đầu với phiên bản khác của mẫu, và slide mới không còn khớp vào đó. Khôi phục file mẫu cũ rồi tiếp tục, hoặc dừng lượt chạy này và tạo lượt mới.
+File trình chiếu đang làm dở được bắt đầu với phiên bản khác của mẫu, và slide mới không còn khớp vào đó. Khôi phục file mẫu cũ rồi tiếp tục, hoặc dừng lượt chạy này và tạo lượt mới.
 
-## Presentation
+## File trình chiếu {#presentation}
 
 ### "Thiết kế.pptx" đang được mở ở chương trình khác {#presentation-locked}
 
@@ -139,7 +139,7 @@ Link dẫn tới một trang web chứ không phải chính tấm ảnh, hoặc 
 
 ### Ảnh quá lớn {#picture-toolarge}
 
-File lớn hơn **Kích thước ảnh tối đa** trong [cài đặt](settings.md#downloads). Tăng giới hạn hoặc dùng file nhỏ hơn.
+File lớn hơn **Kích thước ảnh tối đa** trong [cài đặt](features/settings.md#downloads). Tăng giới hạn hoặc dùng file nhỏ hơn.
 
 ### Đường dẫn không đầy đủ {#picture-pathnotfull}
 
@@ -167,9 +167,9 @@ Không cột nào có ảnh dùng được ở hàng này. Đây là cảnh báo
 
 Không cột nào của chỗ điền có chữ ở hàng này nên chỗ đó trên slide để trống. Các dòng phía trên cho biết ô trống hay bị lỗi Excel như `#N/A`. Hãy điền ô, sửa công thức, hoặc gắn thêm một cột dự phòng. Nếu chữ này có thể vắng, hãy đặt nó trong [đoạn hiện hoặc ẩn theo dữ liệu](features/prepare/template.md#conditional-text) mang chính tên nó: khi đó ô trống không bị cảnh báo. Nếu nằm trong khối của tên khác, ô trống vẫn bị cảnh báo mỗi khi khối đó hiện.
 
-### Để trống trên mọi slide {#placeholder-unbound}
+### Giữ nguyên trên mọi slide {#placeholder-unbound}
 
-Slide mẫu có chỗ điền chưa gắn cột nào nên chỗ đó để trống trên mọi slide. Cảnh báo, một lần cho mỗi file. Hãy gắn cột cho nó ở mục Tạo mới, hoặc xóa nó khỏi file mẫu.
+Slide mẫu có chỗ điền chưa gắn cột nào nên slide nào cũng hiện nó đúng như bạn viết, ví dụ `{{{Họ tên}}}`. Đoạn mang tên đó giữ cả phần mở, phần đóng và hiện phần ở giữa. Cảnh báo, một lần cho mỗi file. Hãy gắn cột cho nó ở mục Tạo mới, hoặc xóa nó khỏi file mẫu.
 
 ### File mới không có các liên kết tới slide khác của file mẫu {#slide-links-removed}
 
@@ -201,7 +201,7 @@ Màn hình này hiện ra thay cho cả ứng dụng. SlideFiller lưu dữ li�
 
 ### Ổ C: đã đầy {#daemon-diskfull}
 
-Không còn chỗ cho presentation, hoặc cho ảnh đang chờ đưa vào. Ứng dụng nói rõ là trường hợp nào. Dọn bớt ổ rồi tiếp tục.
+Không còn chỗ cho file trình chiếu, hoặc cho ảnh đang chờ đưa vào. Ứng dụng nói rõ là trường hợp nào. Dọn bớt ổ rồi tiếp tục.
 
 ### Ứng dụng không ghi được vào thư mục của nó {#daemon-notwritable}
 
@@ -221,8 +221,13 @@ Một con số trong cài đặt quá nhỏ hoặc quá lớn. Ô nhập cho bi�
 
 ### Không kiểm tra được bản cập nhật {#update-checkfailed}
 
-Không kết nối được tới GitHub. Kiểm tra mạng và [proxy](settings.md#proxy).
+Không kết nối được tới GitHub. Kiểm tra mạng và [proxy](features/settings.md#proxy).
 
 ### Không tải được bản cập nhật {#update-downloadfailed}
 
 Kết nối bị ngắt khi đang tải. Thử lại trong **Giới thiệu**, hoặc [cập nhật bằng tay](features/about.md#update-problems).
+
+### Ứng dụng gặp lỗi hiển thị {#screen-crashed}
+
+Một phần của ứng dụng bị lỗi. Các lượt chạy không bị ảnh hưởng. Bấm **Tải lại** để tiếp tục. Nếu lỗi lặp lại, bấm
+**Xuất log** rồi [báo lỗi](faq.md#bug-reports), kèm việc bạn vừa làm trước đó.

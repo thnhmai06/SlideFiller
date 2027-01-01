@@ -44,6 +44,11 @@ export const desktop = {
     stopping: "Saving your work…",
     restarting: "The app will restart by itself in a moment.",
   },
+  crashed: {
+    title: "The app could not show this screen",
+    body: "Your runs are not affected. Reload to continue.",
+    reload: "Reload",
+  },
   refused: {
     title: "SlideFiller cannot save in its current location",
     why: "The app's data cannot be saved in:",

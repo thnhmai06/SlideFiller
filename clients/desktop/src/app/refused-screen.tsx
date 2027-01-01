@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CopyPath } from "@/components/ui/path-row";
 import type { Language, Theme } from "@/services/preferences";
 import { wordsOf } from "@/services/services";
+import { LoneScreen } from "./lone-screen";
 
 type RefusedScreenProps = {
   folder: string;
@@ -29,29 +30,24 @@ type RefusedScreenProps = {
 export function RefusedScreen({ folder, language, theme, onQuit }: RefusedScreenProps) {
   const { desktop, settings } = wordsOf(language);
   const text = desktop.refused;
-  const dark = theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark";
   return (
-    <div className={dark ? "kit-root dark" : "kit-root"} lang={language}>
-      <div className="kit">
-        <main className="kit-main" style={{ justifyContent: "center" }}>
-          <EmptyState
-            icon="folder"
-            title={text.title}
-            action={
-              <Button variant="primary" onClick={onQuit}>
-                {text.quit}
-              </Button>
-            }
-          >
-            {text.why}
-            <br />
-            <CopyPath value={folder} copyHint={settings.copyPath} doneLabel={settings.copied} />
-            <br />
-            <br />
-            {text.remedy}
-          </EmptyState>
-        </main>
-      </div>
-    </div>
+    <LoneScreen language={language} theme={theme}>
+      <EmptyState
+        icon="folder"
+        title={text.title}
+        action={
+          <Button variant="primary" onClick={onQuit}>
+            {text.quit}
+          </Button>
+        }
+      >
+        {text.why}
+        <br />
+        <CopyPath value={folder} copyHint={settings.copyPath} doneLabel={settings.copied} />
+        <br />
+        <br />
+        {text.remedy}
+      </EmptyState>
+    </LoneScreen>
   );
 }

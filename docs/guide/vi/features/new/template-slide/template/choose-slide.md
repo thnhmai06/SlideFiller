@@ -29,7 +29,7 @@ Hình cho thấy slide gần giống như trong PowerPoint, với viền quanh c
 |---|---|
 | Hình mờ lấp lánh | Đang vẽ slide |
 | *Không xem trước được* | Không vẽ được slide này. Bạn vẫn chọn và chạy được |
-| Font khác với PowerPoint | Máy không có font đó. Bạn chọn được font thay thế trong [Cài đặt](../../../../settings.md#fallback-font) |
+| Font khác với PowerPoint | Máy không có font đó. Bạn chọn được font thay thế trong [Cài đặt](../../../settings.md#fallback-font) |
 
 ## Thông báo {#messages}
 

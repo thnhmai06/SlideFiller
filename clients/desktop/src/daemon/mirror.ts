@@ -54,8 +54,9 @@ export function createMirror(client: DaemonClient) {
   client.on("update.changed", (body) => update.change(body.revision, () => body.update));
 
   client.onConnection((connected) => {
-    if (!connected) return;
+    // On a loss too: a burst not yet shown would pass for what was read after it.
     for (const topic of [runs, settings, update]) topic.restart();
+    if (!connected) return;
     client.send("run.list", {}).then((read) => {
       runs.read(read.revision, read.runs);
       store.setState({ rows: read.rows ?? [] });

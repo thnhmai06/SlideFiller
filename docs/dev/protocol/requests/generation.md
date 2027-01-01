@@ -1,4 +1,6 @@
-# Requests that make presentations
+---
+title: Requests that make presentations
+---
 
 ```ts
 type GenerationRequest = {

@@ -33,7 +33,7 @@ export const MOVED: Record<string, string> = {
   "controls/": "features/progress/controls/",
   "log/": "features/progress/log/",
   "results/": "features/results/",
-  "settings/": "settings/",
+  "settings/": "features/settings/",
   "updates/": "features/about/",
   "errors/": "troubleshooting/",
   "faq/": "faq/",

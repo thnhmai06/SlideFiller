@@ -50,7 +50,7 @@ Each line says one thing. `Text` is a placeholder and `Image` is a picture shape
 | Text "Phone": column "Phone" has the error #N/A | The cell has an Excel error. It counts as blank |
 | Text "Phone": moving on to column "Mobile" | The next column is tried |
 | Text "Phone": left empty (no column has a text: …) | Warning: no column has text |
-| Text "Notes": follows the conditional block of the template | The cell is blank, and the template has a [section for that case](../prepare/template.md#conditional-text) |
+| Text "Notes": follows the conditional block of the template | The cell is blank, and the template uses it only in [parts that depend on whether a cell is blank](../prepare/template.md#conditional-text) |
 | Image "Photo": downloading from column "Photo" | |
 | Image "Photo": downloaded (0.8 MB, 1.2 seconds) | |
 | Image "Photo": the server answered with error 404 | There's no picture at that address |
@@ -84,4 +84,4 @@ Each line says one thing. `Text` is a placeholder and `Image` is a picture shape
 
 Click **Copy the log** and paste it where you need to send it. The log doesn't contain cell content, not even picture links. It does contain your file names, worksheet names, and column names, so read it before you post it in a public place.
 
-To send all logs in one file, use **Export logs** in [Settings > Diagnostics](../../settings.md#diagnostics).
+To send all logs in one file, use **Export logs** in [Settings > Diagnostics](../settings.md#diagnostics).

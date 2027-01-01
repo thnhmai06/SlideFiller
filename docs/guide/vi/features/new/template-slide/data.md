@@ -3,7 +3,7 @@ title: 2. Dữ liệu
 sidebar_position: 2
 ---
 
-Ở bước 2, **Dữ liệu**, bạn thêm file dữ liệu, rồi chọn trang tính nào và hàng nào sẽ thành slide. Mỗi trang tính được chọn tạo ra một presentation, mỗi hàng tạo ra một slide.
+Ở bước 2, **Dữ liệu**, bạn thêm file dữ liệu, rồi chọn trang tính nào và hàng nào sẽ thành slide. Mỗi trang tính được chọn tạo ra một file trình chiếu, mỗi hàng tạo ra một slide.
 
 Cách trình bày file dữ liệu nằm ở trang [Chuẩn bị file dữ liệu](../../prepare/data-file.md).
 
@@ -59,7 +59,7 @@ Khi đổi sang file khác, phần chọn trang tính và hàng sẽ mất. Các
 
 ### File dữ liệu có mật khẩu {#workbook-with-a-password}
 
-Ứng dụng hỏi mật khẩu thay vì hiện các trang tính. Gõ mật khẩu rồi bấm **Mở khóa** hoặc nhấn <kbd>Enter</kbd>. Nút hình con mắt cho bạn thấy chữ vừa gõ.
+Ứng dụng hỏi mật khẩu thay vì hiện các trang tính. Gõ mật khẩu rồi bấm **Mở khóa** hoặc nhấn <kbd>Enter</kbd>. Nút hình con mắt cho bạn thấy chữ vừa gõ. Nếu ứng dụng báo mất kết nối, hãy bấm **Mở khóa** lại: chữ đã gõ vẫn còn.
 
 Nếu bạn đóng ứng dụng trước khi chạy, lần sau phải nhập lại mật khẩu.
 

@@ -13,7 +13,7 @@
  */
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { dark, keptColors } from "@/components/ui/story-setup";
 import { ProblemError } from "@/daemon/client";
 import type { GenerationRequest, Problem } from "@/daemon/contract";
@@ -256,6 +256,11 @@ export const AddAndSetUp: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Remove workbook A.xlsx" }));
     await waitFor(() => expect(canvas.queryByRole("region", { name: "A.xlsx" })).toBeNull());
     await waitFor(() => expect(document.activeElement).toHaveAccessibleName("Remove workbook B.xlsx"));
+    // With no workbook left, the focus goes to the button that adds one.
+    await userEvent.click(canvas.getByRole("button", { name: "Remove workbook B.xlsx" }));
+    const last = await dialog.findByRole("dialog", { name: "Remove workbook?" });
+    await userEvent.click(within(last).getByRole("button", { name: "Remove workbook" }));
+    await waitFor(() => expect(document.activeElement).toHaveAccessibleName("Add workbook"));
 
     await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
     const asked = await dialog.findByRole("dialog", { name: "Clear all?" });
@@ -454,7 +459,7 @@ export const ManyWorksheets: Story = {
 
 const sharedPlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
-  await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+  await openBox(canvas, /GiayKhen\.pptx · Slide 01.*file trình chiếu/);
   await expect(await canvas.findByRole("region", { name: "KhoiLop11.xlsx" })).toBeInTheDocument();
 };
 
@@ -471,7 +476,7 @@ export const SearchesWorkbooks: Story = {
   decorators: [vietnamese(shared())],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*file trình chiếu/);
     const list = await canvas.findByRole("region", { name: "Các file dữ liệu" });
     await waitFor(() => expect(list.scrollHeight).toBeGreaterThan(list.clientHeight));
 
@@ -513,7 +518,7 @@ export const AddedWorkbookRollsOpen: Story = {
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*file trình chiếu/);
     const list = await canvas.findByRole("region", { name: "Các file dữ liệu" });
     const add = await canvas.findByRole("button", { name: "Thêm file dữ liệu" });
     // What was there from the start does not roll.
@@ -550,7 +555,7 @@ export const SeparatorFillsItsField: Story = {
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*file trình chiếu/);
     await openStep(canvas, /^2\s*Dữ liệu/);
     const field = () => canvasElement.querySelector<HTMLElement>(".sg-field__control:has(.sg-dropdown)");
     await waitFor(() => expect(field()).toBeVisible());
@@ -563,7 +568,7 @@ export const FoldsWorkbooks: Story = {
   decorators: SearchesWorkbooks.decorators,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*presentation/);
+    await openBox(canvas, /GiayKhen\.pptx · Slide 01.*file trình chiếu/);
     const list = within(await canvas.findByRole("region", { name: "Các file dữ liệu" }));
     const heads = () => list.getAllByRole("button", { name: /\.xlsx.*trang tính/ });
     const states = () => heads().map((head) => head.getAttribute("aria-expanded"));
@@ -598,7 +603,7 @@ export const FoldsWorkbooks: Story = {
 
 const twicePlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
-  await openBox(canvas, /GiayKhen\.pptx · Slide 02.*presentation/);
+  await openBox(canvas, /GiayKhen\.pptx · Slide 02.*file trình chiếu/);
   await openStep(canvas, /^1\s*Mẫu/);
   await expect(await canvas.findByRole("button", { name: /Slide 1.*đang sử dụng/ })).toHaveAttribute(
     "aria-disabled",
@@ -621,23 +626,23 @@ export const SearchesByTitle: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const head = (title: RegExp) => canvas.queryByRole("button", { name: title });
-    await waitFor(() => expect(head(/GiayKhen\.pptx · Slide 01.*presentation/)).toBeVisible());
+    await waitFor(() => expect(head(/GiayKhen\.pptx · Slide 01.*file trình chiếu/)).toBeVisible());
     const search = canvas.getByRole("searchbox", { name: "Tìm slide mẫu" });
     await userEvent.type(search, "GiayKhen.pptx");
     await waitFor(() => expect(head(/TheHocSinh\.pptx/)).toBeNull());
-    await expect(head(/GiayKhen\.pptx · Slide 01.*presentation/)).toBeVisible();
-    await expect(head(/GiayKhen\.pptx · Slide 02.*presentation/)).toBeVisible();
+    await expect(head(/GiayKhen\.pptx · Slide 01.*file trình chiếu/)).toBeVisible();
+    await expect(head(/GiayKhen\.pptx · Slide 02.*file trình chiếu/)).toBeVisible();
 
     await userEvent.type(search, " slide 02");
-    await waitFor(() => expect(head(/GiayKhen\.pptx · Slide 01.*presentation/)).toBeNull());
-    await expect(head(/GiayKhen\.pptx · Slide 02.*presentation/)).toBeVisible();
+    await waitFor(() => expect(head(/GiayKhen\.pptx · Slide 01.*file trình chiếu/)).toBeNull());
+    await expect(head(/GiayKhen\.pptx · Slide 02.*file trình chiếu/)).toBeVisible();
   },
 };
 
 const menu = () => [box("a", AWARDS, 1, GRADE_10, GRADE_11), box("b", CARDS, 1, EXAM), box("c", AWARDS, 2)];
 const menuPlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
-  await openBox(canvas, /GiayKhen\.pptx · Slide 02.*presentation/);
+  await openBox(canvas, /GiayKhen\.pptx · Slide 02.*file trình chiếu/);
   await openStep(canvas, /^2\s*Dữ liệu/);
   const add = await canvas.findByRole("button", { name: "Thêm file dữ liệu" });
   await waitFor(() => expect(add).toHaveAttribute("aria-haspopup", "menu"));
@@ -650,6 +655,13 @@ const menuPlay: Story["play"] = async ({ canvasElement }) => {
   await userEvent.keyboard("{ArrowDown}");
   await expect(items[1]).toHaveFocus();
   await userEvent.keyboard("{Escape}");
+  await expect(add).toHaveFocus();
+  // A second click closes it. WebKit does not focus a clicked button, so the press must leave the focus in the menu.
+  await userEvent.click(add);
+  await waitFor(async () => expect((await canvas.findAllByRole("menuitem"))[0]).toHaveFocus());
+  await expect(fireEvent.mouseDown(add)).toBe(false);
+  await userEvent.click(add);
+  await expect(canvas.queryByRole("menu")).toBeNull();
   await expect(add).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
   await waitFor(() => expect(canvas.getByRole("menu")).toBeVisible());
@@ -690,7 +702,7 @@ export const LongPathsInWorkbookMenu: Story = {
   decorators: [vietnamese(longPaths(), lengthy)],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await openBox(canvas, /bản in màu\.pptx · Slide 01.*presentation/);
+    await openBox(canvas, /bản in màu\.pptx · Slide 01.*file trình chiếu/);
     await openStep(canvas, /^2\s*Dữ liệu/);
     await userEvent.click(await canvas.findByRole("button", { name: "Thêm file dữ liệu" }));
     await expect(await canvas.findAllByRole("menuitem")).toHaveLength(4);
@@ -701,7 +713,7 @@ export const LongPathsInTemplateMenu: Story = {
   decorators: [vietnamese(longPaths(), lengthy)],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByRole("button", { name: /bản in màu\.pptx · Slide 01.*presentation/ }, { timeout: 3000 });
+    await canvas.findByRole("button", { name: /bản in màu\.pptx · Slide 01.*file trình chiếu/ }, { timeout: 3000 });
     await userEvent.click(canvas.getByRole("button", { name: "Thêm file mẫu" }));
     await expect(await canvas.findAllByRole("menuitem")).toHaveLength(3);
     await fits(canvas.getByRole("menu"));
@@ -766,9 +778,9 @@ export const LockedShared: Story = {
 
 const checkPlay: Story["play"] = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
-  await openBox(canvas, /GiayKhen\.pptx.*presentation/);
+  await openBox(canvas, /GiayKhen\.pptx.*file trình chiếu/);
   await openStep(canvas, /^5\s*Kết quả/);
-  await waitFor(() => expect(canvas.getByText("04 presentation sẽ tạo trong lượt chạy này:")).toBeVisible(), {
+  await waitFor(() => expect(canvas.getByText("04 file trình chiếu sẽ tạo trong lượt chạy này:")).toBeVisible(), {
     timeout: 3000,
   });
 };

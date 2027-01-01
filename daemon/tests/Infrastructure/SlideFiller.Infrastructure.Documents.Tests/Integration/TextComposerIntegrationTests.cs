@@ -111,8 +111,7 @@ public sealed class TextComposerIntegrationTests : IDisposable
 		else
 			text[2].Should().Be("N/A");
 
-		var expectedTags = "Tags: " + string.Concat(ParseDataList(row.DataList).Select(item => $"[{item}]"));
-		text[3].Should().Be(expectedTags);
+		text[3].Should().Be($"Tags: [{row.DataList}]");
 	}
 
 	#endregion
@@ -152,12 +151,6 @@ public sealed class TextComposerIntegrationTests : IDisposable
 				.Select(p => string.Concat(p.TextParts.Select(part => part.Text)))
 				.Where(t => !string.IsNullOrEmpty(t))
 		];
-	}
-
-	private static IEnumerable<string> ParseDataList(string dataList)
-	{
-		var inner = dataList.Trim().TrimStart('{').TrimEnd('}');
-		return inner.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0);
 	}
 
 	private void SaveOutput(string fileName)

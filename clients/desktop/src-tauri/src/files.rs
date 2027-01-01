@@ -142,7 +142,19 @@ pub fn with_ending(target: PathBuf, extension: &str) -> io::Result<PathBuf> {
     Ok(target)
 }
 
-/// Packs the logs of the daemon and of every run into a ZIP file. When it fails, a file that was there stays as it was.
+/// The most a failure of the page takes on the disk, in bytes.
+const FAILURE_CAP: usize = 64 * 1024;
+
+/// Keeps the last failure of the page in `Logs/App/App.log`, in place of the one before. It has a folder of its own: the
+/// daemon keeps only the newest logs of `Logs/System`.
+pub fn write_failure(user: &Path, text: &str) -> io::Result<()> {
+    let folder = user.join("Logs").join("App");
+    fs::create_dir_all(&folder)?;
+    let kept = &text[..text.floor_char_boundary(FAILURE_CAP)];
+    fs::write(folder.join("App.log"), kept)
+}
+
+/// Packs the logs of the app, of the daemon and of every run into a ZIP file. When it fails, a file that was there stays as it was.
 pub fn pack_logs(user: &Path, target: &Path) -> io::Result<()> {
     let part = target.with_extension("zip.part");
     let packed =
@@ -155,7 +167,7 @@ pub fn pack_logs(user: &Path, target: &Path) -> io::Result<()> {
 
 fn write_logs(user: &Path, target: fs::File) -> io::Result<()> {
     let mut zip = ZipWriter::new(target);
-    for kind in ["System", "Runs"] {
+    for kind in ["App", "System", "Runs"] {
         let entries = match fs::read_dir(user.join("Logs").join(kind)) {
             Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
             entries => entries?,
@@ -329,6 +341,15 @@ pub async fn reveal(app: AppHandle, path: PathBuf) -> Result<(), String> {
     })
     .await?
     .map_err(|error| error.to_string())
+}
+
+/// [`write_failure`] for the page, with the version of the app in front.
+#[tauri::command]
+pub async fn log_failure(app: AppHandle, text: String) -> Result<(), String> {
+    let text = format!("SlideFiller {}\n{text}", app.package_info().version);
+    blocking(move || write_failure(folder::current(), &text))
+        .await?
+        .map_err(|error| error.to_string())
 }
 
 /// [`read_log`] for the page.

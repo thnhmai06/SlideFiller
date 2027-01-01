@@ -40,15 +40,13 @@ Runs on **your own computer, no Microsoft Office needed**. Goes online only for 
 
 ### 🧩 Mustache syntax
 
-See the [Mustache manual](https://mustache.github.io/mustache.5.html) for more on each pattern. Partials and delimiter changes do not work here.
+SlideFiller uses this part of [Mustache](https://mustache.github.io/mustache.5.html). Every cell is text and is filled in as it is.
 
 | Write | To get |
 |---|---|
 | `{{{Name}}}` | the value |
-| `{{#Tags}}…{{/Tags}}` | a block, repeated for each item |
-| `{{^Tags}}…{{/Tags}}` | a block when there is no value |
-| `{{{.}}}` | the current item |
-| `{{{Person.City}}}` | a JSON field |
+| `{{#Phone}}…{{/Phone}}` | a block when the cell has a value |
+| `{{^Phone}}…{{/Phone}}` | a block when the cell is blank |
 | `{{!note}}` | nothing: a comment |
 
 ### 📁 Supported files
@@ -63,11 +61,11 @@ Files with macros are not accepted.
 
 <table>
   <tr>
-    <td rowspan="2" width="54%"><img src="assets/readme/new.png" alt="The New tab, with the picture column and crops of a picture shape"></td>
-    <td width="46%"><img src="assets/readme/progress.png" alt="The Progress tab, down to the log of one row"></td>
+    <td rowspan="2" width="48%"><img align="top" src="assets/readme/new.png" alt="The New tab, with the picture column and crops of a picture shape"></td>
+    <td width="52%"><img align="top" src="assets/readme/progress.png" alt="The Progress tab, down to the log of one row"></td>
   </tr>
   <tr>
-    <td><img src="assets/readme/results.png" alt="The Results tab, with three finished runs"></td>
+    <td><img align="top" src="assets/readme/results.png" alt="The Results tab, with three finished runs"></td>
   </tr>
 </table>
 
@@ -112,7 +110,7 @@ bun run pack
 
 The package is then in `clients/desktop/release`.
 
-The app is a client of a headless daemon, and you can [write your own](docs/dev/protocol/write-a-client.md). The [developer documentation](https://deepwiki.com/thnhmai06/SlideFiller) explains how both work; its source is in [`docs/dev`](docs/dev/README.md).
+The app is a client of a headless daemon, and you can [write your own](docs/dev/protocol/write-a-client.md). The [developer documentation](https://slidefiller.docs7.io) explains how both work; its source is in [`docs/dev`](docs/dev/index.md).
 
 ## 💙 Support
 

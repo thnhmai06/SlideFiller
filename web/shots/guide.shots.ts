@@ -440,7 +440,7 @@ for (const { language, words, workbook, template, another, texts, picture, sheet
           await expect(row(other)).toBeVisible({ timeout: 30_000 });
         }
         await row(name).first().click();
-        await readme("results", 620);
+        await readme("results", 612);
       }
 
       /** The slides as the app shows them, as picture files. */

@@ -1,4 +1,6 @@
-# Texts, theme and motion
+---
+title: Texts, theme and motion
+---
 
 The words are in `src/i18n`, the look in `src/styles`, and what a user picks about both in `services/preferences.ts`.
 

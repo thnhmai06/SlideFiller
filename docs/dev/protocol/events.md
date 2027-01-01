@@ -1,4 +1,6 @@
-# Events
+---
+title: Events
+---
 
 What the daemon tells every client without being asked.
 

@@ -46,6 +46,36 @@ public sealed class MustacheEngineTests
 
 	#region ScanPlaceholders
 
+	/// <summary>A comment may go over lines and paragraphs, and shows nothing.</summary>
+	/// <param name="text">The text of a box: <c>\r</c> between paragraphs, <c>\v</c> for a line break.</param>
+	[Theory]
+	[InlineData("{{! a note\rsecond line }}")]
+	[InlineData("{{! a note\vsecond line }}")]
+	[InlineData("{{\r! note}}")]
+	[InlineData("{{{! a } note\r }}}")]
+	public void Render_CommentOverABreak_ShowsNothing(string text)
+	{
+		_engine.ScanPlaceholders(text).Should().BeEmpty();
+		_engine.Render(text, new Dictionary<string, string>()).Should().BeEmpty();
+	}
+
+	/// <summary>A tag cut in two by a line break or the end of a paragraph is text to every reading of it.</summary>
+	/// <param name="text">The text of a box: <c>\r</c> between paragraphs, <c>\v</c> for a line break.</param>
+	[Theory]
+	[InlineData("{{{Na\rme}}}")]
+	[InlineData("{{{Na\vme}}}")]
+	[InlineData("{{{Name\r}}}")]
+	[InlineData("{{\nName}}")]
+	[InlineData("{{#Na\vme}}")]
+	public void Render_TagCutByABreak_StaysAsWritten(string text)
+	{
+		var values = new Dictionary<string, string> { ["Name"] = "x" };
+
+		_engine.ScanPlaceholders(text).Should().BeEmpty();
+		_engine.ScanShown(text).Should().BeEmpty();
+		_engine.Render(text, values).Should().Be(text);
+	}
+
 	/// <summary>
 	///     Verifies that <see cref="MustacheEngine.ScanPlaceholders" /> returns an empty set
 	///     for null, empty, or whitespace-only input.
@@ -87,12 +117,12 @@ public sealed class MustacheEngineTests
 
 	/// <summary>A section can have such a name too.</summary>
 	[Fact]
-	public void ScanAndRender_SectionWithASpace_RepeatsIt()
+	public void ScanAndRender_BlockWithASpace_ShowsIt()
 	{
 		const string text = "{{#Môn học}}[{{.}}]{{/Môn học}}{{^Môn học}}none{{/Môn học}}";
 
 		_engine.ScanPlaceholders(text).Should().Equal("Môn học");
-		_engine.Render(text, new Dictionary<string, string> { ["Môn học"] = "Toán,Lý" }).Should().Be("[Toán][Lý]");
+		_engine.Render(text, new Dictionary<string, string> { ["Môn học"] = "Toán,Lý" }).Should().Be("[Toán,Lý]");
 	}
 
 	/// <summary>Braces that never close cost no more than the length of the text, however many blanks follow them.</summary>
@@ -116,6 +146,9 @@ public sealed class MustacheEngineTests
 	[InlineData("{{! a note }}")]
 	[InlineData("{{ }}")]
 	[InlineData("{{.}}")]
+	[InlineData("{{! with {single} braces }}")]
+	[InlineData("{{>partial}}")]
+	[InlineData("{{=x}}")]
 	public void ScanPlaceholders_NotAName_FindsNothing(string text)
 	{
 		_engine.ScanPlaceholders(text).Should().BeEmpty();
@@ -163,16 +196,17 @@ public sealed class MustacheEngineTests
 		result.Should().BeEmpty();
 	}
 
-	/// <summary>
-	///     Verifies that <see cref="MustacheEngine.ScanPlaceholders" /> returns only the root key
-	///     when dotted property access (<c>{{obj.prop}}</c>) is present.
-	/// </summary>
-	[Fact]
-	public void ScanPlaceholders_DottedProperty_ReturnsRootKeyOnly()
+	/// <summary>A dot and a sign inside three braces belong to the name, which is found and filled as a whole.</summary>
+	[Theory]
+	[InlineData("{{S.T.T}}", "S.T.T")]
+	[InlineData("{{{TP. HCM}}}", "TP. HCM")]
+	[InlineData("{{{#STT}}}", "#STT")]
+	[InlineData("{{{ /x }}}", "/x")]
+	public void ScanAndRender_NameWithDotOrSign_IsOneName(string text, string name)
 	{
-		var result = _engine.ScanPlaceholders("{{person.name}}");
-
-		result.Should().ContainSingle().Which.Should().Be("person");
+		_engine.ScanPlaceholders(text).Should().Equal(name);
+		_engine.ScanShown(text).Should().Equal(name);
+		_engine.Render(text, new Dictionary<string, string> { [name] = "5" }).Should().Be("5");
 	}
 
 	/// <summary>
@@ -243,11 +277,11 @@ public sealed class MustacheEngineTests
 
 	#region Render
 
-	/// <summary>Without any value every placeholder becomes empty text.</summary>
+	/// <summary>Without any value every placeholder stays as written.</summary>
 	[Fact]
-	public void Render_NoValues_PlaceholdersBecomeEmpty()
+	public void Render_NoValues_PlaceholdersStayAsWritten()
 	{
-		_engine.Render("Hello {{name}}!", new Dictionary<string, string>()).Should().Be("Hello !");
+		_engine.Render("Hello {{name}}!", new Dictionary<string, string>()).Should().Be("Hello {{name}}!");
 	}
 
 	/// <summary>
@@ -302,7 +336,7 @@ public sealed class MustacheEngineTests
 		result.Should().Be("A-B");
 	}
 
-	/// <summary>A placeholder without a value becomes empty text, however it is written.</summary>
+	/// <summary>A placeholder without a column stays as written, however it is written.</summary>
 	[Theory]
 	[InlineData("Hello {{missing}}!")]
 	[InlineData("Hello {{{missing}}}!")]
@@ -311,37 +345,108 @@ public sealed class MustacheEngineTests
 	[InlineData("Hello {{missing.first}}!")]
 	[InlineData("Hello {{}}!")]
 	[InlineData("Hello {{ }}!")]
-	public void Render_PlaceholderWithoutValue_BecomesEmpty(string template)
+	public void Render_PlaceholderWithoutColumn_StaysAsWritten(string template)
 	{
 		var result = _engine.Render(template, new Dictionary<string, string> { ["other"] = "x" });
 
-		result.Should().Be("Hello !");
+		result.Should().Be(template);
 	}
 
-	/// <summary>Inside a section a name belongs to the item.</summary>
-	[Fact]
-	public void Render_NameInsideSection_IsReadFromTheItem()
+	/// <summary>A block without a column keeps both tags and shows its content, filled as usual.</summary>
+	/// <param name="template">The text with <c>u</c> and <c>v</c> without a column.</param>
+	/// <param name="expected">The text after filling.</param>
+	[Theory]
+	[InlineData("{{#u}}{{{on}}}{{/u}}", "{{#u}}1{{/u}}")]
+	[InlineData("{{^u}}{{{on}}}{{/u}}", "{{^u}}1{{/u}}")]
+	[InlineData("{{ #u }}a{{ /U }}", "{{ #u }}a{{ /U }}")]
+	[InlineData("{{#u}}{{^v}}{{{on}}}{{/v}}{{/u}}", "{{#u}}{{^v}}1{{/v}}{{/u}}")]
+	[InlineData("{{#u}}{{#off}}a{{/off}}{{^off}}b{{/off}}{{/u}}", "{{#u}}b{{/u}}")]
+	[InlineData("{{#off}}{{#u}}{{{v}}}{{/u}}{{/off}}{{{on}}}", "1")]
+	[InlineData("{{#on}}{{#u}}{{{v}}}{{/u}}{{/on}}", "{{#u}}{{{v}}}{{/u}}")]
+	[InlineData("{{#u}}{{{.}}}{{/u}}", "{{#u}}{{{.}}}{{/u}}")]
+	[InlineData("{{#on}}{{#u}}{{{.}}}{{/u}}{{{.}}}{{/on}}", "{{#u}}{{{.}}}{{/u}}1")]
+	public void Render_BlockWithoutColumn_KeepsItsTagsAndShowsItsContent(string template, string expected)
 	{
-		var values = new Dictionary<string, string> { ["people"] = """[{"name":"An"},{}]""" };
+		var values = new Dictionary<string, string> { ["on"] = "1", ["off"] = "" };
 
-		var result = _engine.Render("{{#people}}<{{name}}>{{/people}} {{name}}", values);
-
-		result.Should().Be("<An><> ");
+		_engine.Render(template, values).Should().Be(expected);
 	}
 
-	/// <summary>
-	///     Verifies that <see cref="MustacheEngine.Render" /> expands a Mustache section when the
-	///     value is a comma-separated list used as a simple array (complex-key context).
-	/// </summary>
+	/// <summary>A blank value inside a block without a column leaves a gap, as that block is shown.</summary>
 	[Fact]
-	public void Render_SectionWithCommaList_ExpandsItems()
+	public void ScanMissed_BlankInBlockWithoutColumn_IsMissed()
 	{
-		const string template = "{{#items}}[{{.}}] {{/items}}";
-		var values = new Dictionary<string, string> { ["items"] = "a,b,c" };
+		var values = new Dictionary<string, string> { ["Phone"] = "" };
 
-		var result = _engine.Render(template, values);
+		_engine.ScanMissed("{{#u}}{{{Phone}}}{{/u}}", values).Should().Equal("Phone");
+	}
 
-		result.Should().Be("[a] [b] [c] ");
+	/// <summary>Whatever a cell holds is text: it is shown as written, once, and never taken for a blank one.</summary>
+	[Theory]
+	[InlineData("12 Lê Lợi, Quận 1, Huế")]
+	[InlineData("0")]
+	[InlineData("false")]
+	[InlineData("8,5")]
+	[InlineData("{a, b}")]
+	[InlineData("[1, 2]")]
+	[InlineData("[]")]
+	[InlineData("{\"City\": \"Huế\"}")]
+	public void Render_AnyTextInABlock_IsShownOnceAsWritten(string value)
+	{
+		const string text = "{{{v}}}|{{#v}}<{{{v}}}><{{{.}}}>{{/v}}{{^v}}none{{/v}}";
+
+		var result = _engine.Render(text, new Dictionary<string, string> { ["v"] = value });
+
+		result.Should().Be($"{value}|<{value}><{value}>");
+	}
+
+	/// <summary>A dot is the value of the innermost block, and nothing outside a block or where that value is blank.</summary>
+	[Theory]
+	[InlineData("{{#a}}{{#b}}{{.}}{{/b}}{{.}}{{/a}}", "21")]
+	[InlineData("[{{.}}]", "[]")]
+	[InlineData("{{^none}}[{{.}}]{{/none}}", "[]")]
+	public void Render_Dot_IsTheValueOfTheInnermostBlock(string text, string expected)
+	{
+		var values = new Dictionary<string, string> { ["a"] = "1", ["b"] = "2", ["none"] = "" };
+
+		_engine.Render(text, values).Should().Be(expected);
+	}
+
+	/// <summary>What stands in a hidden block stays hidden, whatever the blocks in it are.</summary>
+	[Fact]
+	public void Render_BlockInsideAHiddenOne_StaysHidden()
+	{
+		const string text = "{{#none}}{{#a}}x{{/a}}{{^none}}y{{/none}}z{{/none}}!";
+
+		_engine.Render(text, new Dictionary<string, string> { ["a"] = "1", ["none"] = "" }).Should().Be("!");
+	}
+
+	/// <summary>The end of a block may differ from its start in case, as every name may.</summary>
+	[Fact]
+	public void Render_EndInOtherCase_ClosesTheBlock()
+	{
+		_engine.Render("{{#Name}}{{NAME}}{{/name}}", new Dictionary<string, string> { ["nAme"] = "An" }).Should().Be("An");
+	}
+
+	/// <summary>A text whose blocks do not match stays as it is written.</summary>
+	[Theory]
+	[InlineData("{{a}}{{#a}}x")]
+	[InlineData("{{a}}{{/a}}")]
+	[InlineData("{{#a}}{{#b}}{{/a}}{{/b}}")]
+	public void Render_BlocksDoNotMatch_StaysAsWritten(string text)
+	{
+		_engine.Render(text, new Dictionary<string, string> { ["a"] = "1", ["b"] = "2" }).Should().Be(text);
+	}
+
+	/// <summary>A comment leaves nothing; a partial and a change of the braces are not supported and stay as written.</summary>
+	[Theory]
+	[InlineData("{{! with {single} braces }}{{a}}", "1")]
+	[InlineData("{{{! note }}}{{a}}", "1")]
+	[InlineData("{{>a}}{{a}}", "{{>a}}1")]
+	[InlineData("{{=<% %>=}}{{a}}", "{{=<% %>=}}1")]
+	public void Render_CommentOrUnsupportedTag_IsDroppedOrStays(string text, string expected)
+	{
+		_engine.Render(text, new Dictionary<string, string> { ["a"] = "1" }).Should().Be(expected);
 	}
 
 	/// <summary>
@@ -411,73 +516,18 @@ public sealed class MustacheEngineTests
 	}
 
 	/// <summary>
-	///     Verifies that an inner placeholder inside a truthy section renders as an empty string
-	///     when its key is absent from the resolved-value dictionary — consistent with top-level
-	///     absent-placeholder behavior.
+	///     Verifies that an inner placeholder without a column inside a shown section stays as written, as it would
+	///     outside one.
 	/// </summary>
 	[Fact]
-	public void Render_SectionWithInnerPlaceholderAbsentFromValues_InnerRenderedAsEmpty()
+	public void Render_SectionWithInnerPlaceholderWithoutColumn_StaysAsWritten()
 	{
 		const string template = "{{#show}}Hello {{missing}}!{{/show}}";
 		var values = new Dictionary<string, string> { ["show"] = "true" };
 
 		var result = _engine.Render(template, values);
 
-		result.Should().Be("Hello !");
-	}
-
-	/// <summary>
-	///     Verifies that a section value parsed from a JSON object string grants access to the
-	///     object's properties as inner placeholders within the section body.
-	///     SmartParse converts <c>{"name":"Alice","age":"30"}</c> to a <c>Dictionary&lt;string, object&gt;</c>
-	///     the section renders once with that dictionary as the inner context.
-	/// </summary>
-	[Fact]
-	public void Render_SectionFromJsonObject_InnerPropertiesResolved()
-	{
-		const string template = "{{#person}}{{name}} is {{age}}{{/person}}";
-		var values = new Dictionary<string, string>
-		{
-			["person"] = """{"name":"Alice","age":"30"}"""
-		};
-
-		var result = _engine.Render(template, values);
-
-		result.Should().Be("Alice is 30");
-	}
-
-	/// <summary>
-	///     Verifies that a section value parsed from a JSON array of objects iterates over each
-	///     element, resolving inner placeholders from each element's properties independently.
-	///     SmartParse converts the JSON array string to a <c>List&lt;object&gt;</c> of dictionaries.
-	/// </summary>
-	[Fact]
-	public void Render_SectionFromJsonArrayOfObjects_IteratesAndResolvesProperties()
-	{
-		const string template = "{{#people}}{{name}}, {{/people}}";
-		var values = new Dictionary<string, string>
-		{
-			["people"] = """[{"name":"Alice"},{"name":"Bob"}]"""
-		};
-
-		var result = _engine.Render(template, values);
-
-		result.Should().Be("Alice, Bob, ");
-	}
-
-	/// <summary>
-	///     Verifies that a section value in Excel array format (<c>{v1, v2}</c>) is parsed into a
-	///     list and iterated, with each element accessible via <c>{{.}}</c> inside the section.
-	/// </summary>
-	[Fact]
-	public void Render_SectionFromExcelArray_IteratesItems()
-	{
-		const string template = "{{#items}}[{{.}}]{{/items}}";
-		var values = new Dictionary<string, string> { ["items"] = "{Alice, Bob}" };
-
-		var result = _engine.Render(template, values);
-
-		result.Should().Be("[Alice][Bob]");
+		result.Should().Be("Hello {{missing}}!");
 	}
 
 	/// <summary>
@@ -517,21 +567,20 @@ public sealed class MustacheEngineTests
 	[InlineData("{{A}} {{{B}}} {{&C}}", "A,B,C")]
 	[InlineData("{{#A}}{{A}} {{B}}{{/A}}", "")]
 	[InlineData("{{#A}}{{B}}{{/A}} {{B}} {{^A}}{{C}}{{/A}}", "B")]
-	[InlineData("{{A.Name}}", "A")]
+	[InlineData("{{A.Name}}", "A.Name")]
 	public void ScanShown_Text_GivesTheNamesOutsideBlocks(string text, string names)
 	{
 		new MustacheEngine().ScanShown(text).Should().BeEquivalentTo(names.Split(',', StringSplitOptions.RemoveEmptyEntries));
 	}
 
-	/// <summary>A blank value is missed only where its block is shown, and not where an item has a field of that name.</summary>
+	/// <summary>A blank value is missed only where its block is shown.</summary>
 	[Theory]
 	[InlineData("{{Mail}}", "Mail")]
 	[InlineData("{{^None}}{{{mail}}}{{/None}}", "mail")]
 	[InlineData("{{^Phone}}{{Mail}}{{/Phone}}", "")]
 	[InlineData("{{#Phone}}{{&Mail}}{{/Phone}}", "Mail")]
-	[InlineData("{{#Phone}}{{^None}}{{Mail.Home}}{{/None}}{{/Phone}}", "Mail")]
+	[InlineData("{{#Phone}}{{^None}}{{Mail}}{{/None}}{{/Phone}}", "Mail")]
 	[InlineData("{{#Mail}}{{Mail}}{{/Mail}}{{^Mail}}no mail{{/Mail}}", "")]
-	[InlineData("{{#People}}{{Mail}}{{/People}}", "")]
 	[InlineData("{{#Tags}}{{Mail}}{{/Tags}}", "Mail")]
 	[InlineData("{{#Phone}}{{Other}}{{/Phone}}", "")]
 	[InlineData("{{#Phone}}{{Mail}}", "")]
@@ -539,7 +588,7 @@ public sealed class MustacheEngineTests
 	{
 		var values = new Dictionary<string, string>
 		{
-			["Mail"] = "", ["None"] = "", ["Phone"] = "1", ["Tags"] = "a, b", ["People"] = """[{"Mail": "x@y"}]"""
+			["Mail"] = "", ["None"] = "", ["Phone"] = "1", ["Tags"] = "a, b"
 		};
 
 		new MustacheEngine().ScanMissed(text, values).Should()

@@ -19,6 +19,7 @@ import { Notice } from "@/components/ui/notice";
 import { PathRow } from "@/components/ui/path-row";
 import { SettingRow } from "@/components/ui/setting-row";
 import { Switch } from "@/components/ui/switch";
+import { exportLogs } from "@/services/export-logs";
 import { useMirror, useServices, useWords } from "@/services/services";
 import { DaemonLog } from "./daemon-log";
 import { type Form, Marked, NumberSetting, PasswordSetting, TextSetting } from "./fields";
@@ -156,14 +157,7 @@ function ExportLogs() {
   const save = async () => {
     setFailed(false);
     setBusy(true);
-    // Swedish writes a day as 2026-12-28.
-    const day = new Date().toLocaleDateString("sv");
-    try {
-      const path = await files.exportLogs(`SlideFiller-logs-${day}.zip`);
-      if (path) await files.reveal(path).catch(() => {});
-    } catch {
-      setFailed(true);
-    }
+    await exportLogs(files).catch(() => setFailed(true));
     setBusy(false);
   };
   return (

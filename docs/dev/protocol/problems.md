@@ -1,4 +1,6 @@
-# Errors and problems
+---
+title: Errors and problems
+---
 
 A failed request answers a JSON-RPC error whose `data` is a `Problem`.
 

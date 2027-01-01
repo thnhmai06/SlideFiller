@@ -75,7 +75,13 @@ export function FileMenu({ label, loaded, onChoose, onBrowse, className }: FileM
         variant="primary"
         aria-haspopup={loaded.length ? "menu" : undefined}
         aria-expanded={loaded.length ? shown : undefined}
-        onClick={() => (loaded.length ? setOpen(!open) : onBrowse())}
+        // WebKit focuses no clicked button: the menu would lose the focus, close, and open again with the click.
+        onMouseDown={(event) => shown && event.preventDefault()}
+        onClick={() => {
+          if (shown) close();
+          else if (loaded.length) setOpen(true);
+          else onBrowse();
+        }}
       >
         <Icon name="add" size={16} />
         <span>{label}</span>

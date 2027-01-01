@@ -3,7 +3,7 @@ title: Giao diện
 sidebar_position: 4
 ---
 
-Trang này nói về những thứ có ở mọi nơi trong ứng dụng: thanh trên cùng, cách đóng cửa sổ, thông báo và phím tắt. Từng thẻ có trang riêng trong [Tính năng](features/index.md).
+Trang này nói về những thứ có ở mọi nơi trong ứng dụng: thanh trên cùng, cách đóng cửa sổ, thông báo và phím tắt. Từng thẻ có trang riêng trong [Sử dụng](features/index.md).
 
 ![Cửa sổ chính của SlideFiller](/img/vi/interface.png)
 
@@ -17,7 +17,7 @@ Trang này nói về những thứ có ở mọi nơi trong ứng dụng: thanh 
 | 4 | Nút màu giao diện | Đổi lần lượt **Sáng**, **Tối**, **Hệ thống**. **Hệ thống** theo cài đặt của máy bạn |
 | 5 | Nút tài liệu | Mở tài liệu này trong trình duyệt |
 | 6 | Nút giới thiệu | Mở [Giới thiệu](features/about.md). Có chấm khi có bản cập nhật |
-| 7 | Nút cài đặt | Mở [Cài đặt](settings.md) |
+| 7 | Nút cài đặt | Mở [Cài đặt](features/settings.md) |
 
 ## Khi mở ứng dụng {#opening}
 
@@ -31,7 +31,7 @@ Nếu bạn thấy *SlideFiller không lưu được ở vị trí hiện tại*
 
 Ban đầu, đóng cửa sổ là thoát ứng dụng. Lượt chạy đang làm được tạm dừng, các slide đã xong được lưu. Lần sau mở lại, bạn bấm **Tiếp tục** trong **Tiến độ**.
 
-Muốn lượt chạy vẫn tiếp tục khi đã đóng cửa sổ, bật **Đóng xuống khay** trong [Cài đặt](settings.md#appearance). Trên macOS, mục này là **Đóng xuống Dock**.
+Muốn lượt chạy vẫn tiếp tục khi đã đóng cửa sổ, bật **Đóng xuống khay** trong [Cài đặt](features/settings.md#appearance). Trên macOS, mục này là **Đóng xuống Dock**.
 
 | Muốn | Windows, Linux | macOS |
 |---|---|---|

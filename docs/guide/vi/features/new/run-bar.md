@@ -13,7 +13,7 @@ sidebar_position: 4
 
 | Số | Phần | Dùng để |
 |---|---|---|
-| 1 | Tổng số | Số slide mẫu, số presentation và số slide sẽ được tạo |
+| 1 | Tổng số | Số slide mẫu, số file trình chiếu và số slide sẽ được tạo |
 | 2 | Số cảnh báo | [Tới từng chỗ nên xem lại](#warnings-and-problems) |
 | 3 | Số vấn đề | [Tới từng chỗ phải sửa](#warnings-and-problems) |
 | 4 | **Chạy** | [Bắt đầu lượt chạy](#run-button) |
@@ -38,7 +38,7 @@ Bấm **Chạy** hoặc nhấn <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+
 
 - Còn vấn đề chưa sửa.
 - Ứng dụng đang đọc file.
-- Chưa có presentation nào để tạo.
+- Chưa có file trình chiếu nào để tạo.
 
 ### Khi bấm Chạy mà không bắt đầu {#run-stops}
 
@@ -48,7 +48,7 @@ Nếu có lỗi khi gửi lượt chạy, một thông báo màu đỏ hiện d�
 
 ## Ghi đè file cũ {#overwrite}
 
-Câu hỏi *Ghi đè … presentation đã có?* hiện ra khi vị trí lưu đã có file cùng tên.
+Câu hỏi *Ghi đè … file trình chiếu đã có?* hiện ra khi vị trí lưu đã có file cùng tên.
 
 - **Ghi đè**: file cũ mất ngay khi những slide đầu tiên của file mới được lưu. Không lấy lại được.
 - **Hủy**: không có gì xảy ra. Chọn [vị trí lưu](run-info.md#save-folder) khác nếu muốn giữ file cũ.

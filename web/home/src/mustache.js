@@ -19,27 +19,10 @@ import { parse, render } from "./template.js";
 
 /* Name, column, template, and the values the cell is shown with. */
 const CASES = [
-  [
-    "List",
-    "Skills",
-    "{{#Skills}}• {{{.}}} {{/Skills}}",
-    ["Drawing", "Drawing, Photography", "Drawing, Photography, Film editing"],
-  ],
-  [
-    "Boolean",
-    "Graduated",
-    "{{#Graduated}}Has graduated{{/Graduated}}{{^Graduated}}Still studying{{/Graduated}}",
-    ["FALSE", "TRUE", ""],
-  ],
-  [
-    "Object",
-    "Address",
-    "Lives in {{{Address.City}}} - {{{Address.Country}}}",
-    ["Hanoi", "Hue"].map((city) => `{\n  "City": "${city}",\n  "Country": "Vietnam"\n}`),
-  ],
+  ["Text", "Skills", "Good at: {{{Skills}}}", ["Drawing", "Drawing, Photography", "Drawing, Photography, Film editing"]],
+  ["Blank cell", "Phone", "{{#Phone}}Call {{{Phone}}}{{/Phone}}{{^Phone}}No phone number{{/Phone}}", ["", "0912 345 678"]],
 ];
-const valuesOf = (i) =>
-  CASES[i][3].map((v) => (v[0] === "{" ? v.replace(/: "([^"]+)"/g, (_, word) => `: "${L(word)}"`) : L(v)));
+const valuesOf = (i) => CASES[i][3].map(L);
 const escape = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const nap = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -87,7 +70,7 @@ export const startMustache = () => {
     for (let n = 0; ; n++) {
       const values = valuesOf(current),
         v = values[n % values.length];
-      for (let k = v[0] === "{" || current === 1 ? v.length : 0; k <= v.length; k++) {
+      for (let k = 0; k <= v.length; k++) {
         if (off()) return;
         set(v.slice(0, k));
         await nap(75);
@@ -129,13 +112,11 @@ export const startMustache = () => {
       template.value = L(CASES[i][2]);
       paint();
       $("#col").textContent = CASES[i][1];
-      cell.classList.toggle("json", i === 2);
-      cell.rows = i === 2 ? 4 : 1;
       cell.placeholder = i === 1 ? L("Leave empty") : "";
-      set(valuesOf(i).at(i === 1 ? 0 : -1));
+      set(valuesOf(i).at(-1));
       $("#tries").replaceChildren(
         ...valuesOf(i).map((v) => {
-          const button = el("button", v ? "" : "none", v[0] === "{" ? JSON.parse(v).City : v || "Leave empty");
+          const button = el("button", v ? "" : "none", v || "Leave empty");
           button.onclick = () => {
             touched = true;
             set(v);

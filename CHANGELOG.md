@@ -23,21 +23,32 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Changed
 
-- The Vietnamese app uses everyday words: *file dữ liệu* for workbook, *trang tính* for worksheet, *chỗ điền* for placeholder
-  and *khung ảnh* for picture shape. The tips of **Anchor** and **Pivot** say in plain words what the numbers do.
+- Every cell is now plain text in a template. **Templates that used lists or JSON fields have to be changed:**
+  - `{{#Skills}}…{{/Skills}}` shows its part once when the cell has content. It no longer splits the cell at commas and
+    repeats, so write the items in the cell the way the slide should show them.
+  - `{{{Address.City}}}` no longer reads a field of a JSON cell. Give the field a column of its own.
+  - `0` and `FALSE` count as content. Clear the cell to hide a part.
+- A placeholder name can have a dot, such as `{{{S.T.T}}}`, or start with a sign, such as `{{{#STT}}}`.
+- The Vietnamese app uses everyday words: *file dữ liệu* for workbook, *trang tính* for worksheet, *file trình chiếu*
+  for presentation, *chỗ điền* for placeholder and *khung ảnh* for picture shape. The tips of **Anchor** and **Pivot** say in plain words what the numbers do.
 - On Linux with Wayland, scrolling and motion follow the refresh rate of the screen. Before, the window was drawn 60 times
   a second on every screen, and scrolling juddered on a faster one.
 - A crash of the app pauses the runs and saves them. Before, they kept running in the background.
 - For scripts and other clients: `serve` stops when its standard input ends. `serve --detached` keeps it running. The daemon
   no longer stops after five minutes without a client.
+- For scripts and other clients: `generation.compile` is now `generation.check`, and its problem `Generation.CompileFailed` is
+  now `Generation.CheckFailed`. `document.template.previewSlides` is gone: the
+  [slide renderer](https://slidefiller.docs7.io/protocol/slide-renderer) draws the slides.
 - A run needs less memory, above all with many slides or a template slide of many shapes, and with such templates it is
   also faster. A template file that is changed while a run is at work is read again only after the run has paused.
 - After a crash, the app shows the slides that were already made, also those not yet saved, and keeps them when the run
   goes on.
 - A value takes the format of the first letter of the placeholder's name. Before, a placeholder with several formats shared them
   out over the value, and the format of the braces counted too.
-- A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The
-  log still warns of it.
+- A placeholder without a column stays on the slides as you wrote it, also in a part that shows or hides. A part whose name
+  has no column keeps its opening and closing and shows what is between them. Before, what stood in a part could disappear,
+  and the log said nothing of it.
+- A placeholder broken over two lines or two paragraphs is ordinary text and stays on the slides.
 - After **Run** is clicked, nothing above it can be changed until the run has started or was refused. Sections still open
   and close, and previews can still be looked at.
 - **User guide** in the app is called **Documentation**, and opens it at its new address.
@@ -57,7 +68,20 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ### Fixed
 
+- A cell with a comma no longer prints `System.Collections.Generic.List…` when a text box has both `{{{Address}}}` and
+  `{{#Address}}` or `{{^Address}}`.
 - In the dark theme, the frames around cards, menus and dialogs show again.
+- Removing slides from the template file while **Preview** is open no longer leaves the window blank. Preview goes to the
+  last slide left, and closes when none is left.
+- When a part of the app cannot be shown, the window says that the runs are not affected and offers **Reload** and
+  **Export logs**, which holds the error, instead of staying empty.
+- With **Fill notes** off, the columns chosen for placeholders in the notes are left out of the check of a run.
+- Unlocking a workbook while the connection is lost says so, instead of calling the password incorrect.
+- A run that started just as the connection was lost is no longer taken for one that did not start.
+- After a workbook is removed with no other one near it, the focus goes to the button that adds workbooks.
+- The package of macOS says that it needs macOS 14 or later.
+- On macOS, a second click on **Add workbook** or **Add template file** closes its list.
+- In a low window, the buttons at the bottom of **Settings** and **About** are no longer cut off.
 - In a low window, the parts of New that scroll away no longer show above the pinned headings.
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
   from Homebrew was installed.

@@ -50,7 +50,7 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 | Text "SĐT": cột "SĐT" bị lỗi #N/A | Ô có lỗi của Excel. Ô này được coi như trống |
 | Text "SĐT": chuyển sang cột "Di động" | Thử cột tiếp theo |
 | Text "SĐT": để trống (mọi cột đều không có chữ: …) | Cảnh báo: không cột nào có chữ |
-| Text "Ghi chú": theo khối điều kiện của file mẫu | Ô trống, và mẫu đã có [đoạn dành cho trường hợp đó](../prepare/template.md#conditional-text) |
+| Text "Ghi chú": theo khối điều kiện của file mẫu | Ô trống, và mẫu chỉ dùng ô này trong [đoạn hiện hoặc ẩn tùy theo ô](../prepare/template.md#conditional-text) |
 | Image "Ảnh": đang tải từ cột "Ảnh" | |
 | Image "Ảnh": đã tải xong (0.8 MB, 1.2 giây) | |
 | Image "Ảnh": máy chủ báo lỗi 404 | Ảnh không có ở địa chỉ đó |
@@ -77,11 +77,11 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 | Thay file cũ "Thiết kế.pptx" | File cũ ở vị trí lưu đã bị ghi đè |
 | Đã lưu 20/54 slide | Lưu định kỳ. Những slide này không mất nếu máy tắt |
 | Đã có 20 slide, Làm tiếp từ slide 21 | Sau khi tiếp tục |
-| Không thấy các slide đã làm, Làm lại từ slide 1 | Presentation đã bị xóa hoặc chuyển đi trong lúc tạm dừng |
-| Đã lưu "Thiết kế.pptx" (54 slide) | Presentation đã hoàn tất |
+| Không thấy các slide đã làm, Làm lại từ slide 1 | File trình chiếu đã bị xóa hoặc chuyển đi trong lúc tạm dừng |
+| Đã lưu "Thiết kế.pptx" (54 slide) | File trình chiếu đã hoàn tất |
 
 ## Gửi nhật ký cho người khác {#log-sharing}
 
 Bấm **Sao chép log** rồi dán vào nơi cần gửi. Nhật ký không chứa nội dung ô, kể cả link ảnh. Nhật ký có tên file, tên trang tính và tên cột của bạn, nên hãy đọc lại trước khi đăng ở nơi công khai.
 
-Muốn gửi mọi nhật ký trong một file, dùng **Xuất log** trong [Cài đặt > Chẩn đoán](../../settings.md#diagnostics).
+Muốn gửi mọi nhật ký trong một file, dùng **Xuất log** trong [Cài đặt > Chẩn đoán](../settings.md#diagnostics).

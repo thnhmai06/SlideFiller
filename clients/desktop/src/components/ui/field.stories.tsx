@@ -23,7 +23,7 @@ const meta = {
   args: {
     label: "Vị trí lưu",
     htmlFor: "folder",
-    description: "Vị trí lưu các presentation được tạo ra.",
+    description: "Vị trí lưu các file trình chiếu được tạo ra.",
     children: <Input id="folder" mono defaultValue="D:\Slides" />,
     action: <Button>Chọn</Button>,
   },
