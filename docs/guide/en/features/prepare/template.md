@@ -26,7 +26,8 @@ The file can have several slides. You choose which slide to use in the app, and 
 A **placeholder** is a name inside three pairs of curly braces, such as `{{{Name}}}`. When the run works, the whole thing is replaced with content from the data file.
 
 - Names that match your column names make setup faster, but they don't have to match.
-- Names can have accented characters and spaces. A name can't have a line break.
+- Names can have accented characters and spaces.
+- Keep a placeholder on one line. Braces and a name broken over two lines or two paragraphs are ordinary text and stay on the slide. A `{{!note}}` is the exception: it can run over several lines and paragraphs, and still shows nothing.
 - Upper and lower case count as the same.
 - Two pairs of braces, as in `{{Name}}`, also work and give the same result.
 
@@ -90,12 +91,14 @@ Say you want to write *Call 0912 345 678*, and *No phone number* for people who 
 
 In the app, `Phone` is one placeholder however often you write it, and you assign the column once.
 
-Every cell is text, and SlideFiller fills it in as it is. A cell with commas, such as `12 Main St, Lisbon`, stays one piece of text. `0`, `FALSE` and `No` count as content too, so clear the cell when you want to hide the part.
+Every cell is text, and SlideFiller fills it in as it is, except for spaces at its start and end. A cell with commas, such as `12 Main St, Lisbon`, stays one piece of text. `0`, `FALSE` and `No` count as content too, so clear the cell when you want to hide the part.
 
 ## When braces are still on the slide {#unreplaced-text}
 
 If you open a slide that was made and still see `{{{Name}}}`, check in this order:
 
-1. **Are the braces complete and matching?** If a part has `{{#Name}}` but no `{{/Name}}`, the whole text box is left as it is.
-2. **Is the placeholder in the notes?** Turn on [**Replace in notes too**](../new/template-slide/texts.md#notes) in step 3.
-3. **Is the placeholder in a layout or the slide master?** Move it to the slide itself.
+1. **Is a column assigned to the name?** Without one, the placeholder stays as you wrote it, also inside a part, and a part with such a name keeps `{{#Name}}` and `{{/Name}}` and shows what is between them. The log [warns of it](../../troubleshooting.md#placeholder-unbound).
+2. **Are the braces complete and matching?** If a part has `{{#Name}}` but no `{{/Name}}`, the whole text box is left as it is.
+3. **Is the placeholder broken over two lines or paragraphs?** Put it on one line.
+4. **Is the placeholder in the notes?** Turn on [**Replace in notes too**](../new/template-slide/texts.md#notes) in step 3.
+5. **Is the placeholder in a layout or the slide master?** Move it to the slide itself.

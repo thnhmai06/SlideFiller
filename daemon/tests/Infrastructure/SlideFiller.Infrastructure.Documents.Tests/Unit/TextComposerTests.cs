@@ -64,15 +64,50 @@ public sealed class TextComposerTests
 		shape.ParagraphCount.Should().Be(0);
 	}
 
-	/// <summary>Placeholders without a value leave no text, also when no placeholder of the template has one.</summary>
+	/// <summary>Placeholders without a column stay as written, also when no placeholder of the template has one.</summary>
 	[Fact]
-	public void Compose_NoValues_PlaceholdersBecomeEmpty()
+	public void Compose_NoValues_PlaceholdersStayAsWritten()
 	{
 		var shape = ShapeWithParagraphs(["Hello {{name}}"]);
 
 		_composer.Compose(shape, new Dictionary<string, string>());
 
-		shape.ParagraphTexts.Should().Equal("Hello ");
+		shape.ParagraphTexts.Should().Equal("Hello {{name}}");
+	}
+
+	/// <summary>A placeholder without a column keeps the format of each of its parts beside one that is filled.</summary>
+	[Fact]
+	public void Compose_PlaceholderWithoutColumn_KeepsItsTextAndFormats()
+	{
+		var shape = ShapeWithParagraphs(["{{{name}}} {{ ", "other", " }}"]);
+
+		_composer.Compose(shape, Values(("Name", "World")));
+
+		shape.FormattedTexts.Should().Equal(("World", "{{{name}}} {{ "), (" {{ ", "{{{name}}} {{ "),
+			("other", "other"), (" }}", " }}"));
+	}
+
+	/// <summary>Blocks without a column keep their tags, and what stands in them is filled.</summary>
+	[Fact]
+	public void Compose_BlockWithoutColumn_KeepsItsTagsAndFillsItsContent()
+	{
+		var shape = ShapeWithParagraphs(["{{#u}}"], ["{{{name}}}"], ["{{^off}}{{{.}}}{{/off}}{{!note}}"],
+			["{{/u}}"]);
+
+		_composer.Compose(shape, Values(("name", "World"), ("off", "x")));
+
+		shape.ParagraphTexts.Should().Equal("{{#u}}", "World", "{{/u}}");
+	}
+
+	/// <summary>A box whose block and end do not match stays as written, also when the block has no column.</summary>
+	[Fact]
+	public void Compose_UnclosedBlockWithoutColumn_StaysAsWritten()
+	{
+		var shape = ShapeWithParagraphs(["{{#u}}{{{name}}}"]);
+
+		_composer.Compose(shape, Values(("name", "World")));
+
+		shape.ParagraphTexts.Should().Equal("{{#u}}{{{name}}}");
 	}
 
 	#endregion
@@ -318,9 +353,9 @@ public sealed class TextComposerTests
 		shape.FormattedTexts.Should().Equal(("Alice,Bob", "."));
 	}
 
-	/// <summary>A name without a value inside a block leaves only the text beside it.</summary>
+	/// <summary>A name without a column inside a block stays as written beside its text.</summary>
 	[Fact]
-	public void Compose_BlockWithSplitPlaceholderAbsentFromValues_KeepsTheTextBesideIt()
+	public void Compose_BlockWithSplitPlaceholderWithoutColumn_StaysAsWritten()
 	{
 		var shape = ShapeWithParagraphs(
 			["{{#items}}"],
@@ -330,15 +365,12 @@ public sealed class TextComposerTests
 		_composer.Compose(shape, Values(("items", "x")));
 
 		var paragraph = shape.Paragraphs.Cast<FakeParagraph>().Should().ContainSingle().Subject;
-		paragraph.TextParts.Should().ContainSingle().Which.Text.Should().Be("Static: ");
+		paragraph.AllText().Should().Be("Static: {{missing}}");
 	}
 
-	/// <summary>
-	///     A value whose placeholder crosses a paragraph boundary goes to the paragraph where the placeholder
-	///     starts, and the text after it stays in its own paragraph.
-	/// </summary>
+	/// <summary>A tag cut in two by the end of a paragraph is text, and the box stays as it is written.</summary>
 	[Fact]
-	public void Compose_PlaceholderSplitAcrossParagraphBoundary_ValueStaysInFirstParagraph()
+	public void Compose_PlaceholderSplitAcrossParagraphBoundary_StaysAsWritten()
 	{
 		var shape = ShapeWithParagraphs(
 			["Hello {{"],
@@ -346,8 +378,55 @@ public sealed class TextComposerTests
 
 		_composer.Compose(shape, Values(("name", "World")));
 
-		shape.ParagraphTexts.Should().Equal("Hello World", "!");
-		shape.FormattedTexts.Should().Equal(("Hello ", "Hello {{"), ("World", "name}}!"), ("!", "name}}!"));
+		shape.ParagraphTexts.Should().Equal("Hello {{", "name}}!");
+	}
+
+	/// <summary>A tag cut in two stays as it is written beside a placeholder that is filled.</summary>
+	/// <param name="first">The text parts of the first paragraph.</param>
+	/// <param name="second">The text part of the second paragraph.</param>
+	[Theory]
+	[InlineData("{{{na", "me}}}")]
+	[InlineData("{{#na", "me}}")]
+	public void Compose_TagCutByAParagraphBesideAValue_FillsOnlyTheWholeTag(string first, string second)
+	{
+		var shape = ShapeWithParagraphs(["{{{name}}} ", first], [second]);
+
+		_composer.Compose(shape, Values(("name", "World")));
+
+		shape.ParagraphTexts.Should().Equal("World " + first, second);
+	}
+
+	/// <summary>A comment over two paragraphs shows nothing.</summary>
+	[Fact]
+	public void Compose_CommentAcrossParagraphs_ShowsNothing()
+	{
+		var shape = ShapeWithParagraphs(["{{{name}}}{{! a note"], ["second line }}!"]);
+
+		_composer.Compose(shape, Values(("name", "World")));
+
+		shape.AllText.Should().Be("World!");
+	}
+
+	/// <summary>A comment over a line break shows nothing.</summary>
+	[Fact]
+	public void Compose_CommentOverALineBreak_ShowsNothing()
+	{
+		var shape = ShapeWithParagraphs(["{{{name}}}{{! a note", "\v", "second line }}!"]);
+
+		_composer.Compose(shape, Values(("name", "World")));
+
+		shape.AllText.Should().Be("World!");
+	}
+
+	/// <summary>A tag cut in two by a line break is text.</summary>
+	[Fact]
+	public void Compose_TagCutByALineBreak_StaysAsWritten()
+	{
+		var shape = ShapeWithParagraphs(["{{{name}}} {{{na", "\v", "me}}}"]);
+
+		_composer.Compose(shape, Values(("name", "World")));
+
+		shape.ParagraphTexts.Should().Equal("World {{{na\vme}}}");
 	}
 
 	#endregion
@@ -405,7 +484,7 @@ public sealed class TextComposerTests
 	{
 		var shape = ShapeWithParagraphs([text]);
 
-		_composer.Compose(shape, Values(("name", "An")));
+		_composer.Compose(shape, Values(("name", "An"), ("none", "")));
 
 		shape.AllText.Should().Be(expected);
 	}
@@ -509,7 +588,7 @@ internal sealed class FakeTextBox : TextBox
 	public IEnumerable<string> ParagraphTexts => _paragraphs.Select(p => p.AllText());
 
 	/// <inheritdoc />
-	public override string DisplayText => string.Concat(_paragraphs.SelectMany(p => p.TextParts).Select(t => t.Text));
+	public override string DisplayText => string.Join('\r', _paragraphs.Select(p => p.AllText()));
 
 	/// <inheritdoc />
 	public override IEnumerable<Paragraph> Paragraphs => _paragraphs;

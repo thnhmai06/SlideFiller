@@ -609,10 +609,10 @@ public sealed class RuntimeCommandTests
 		var a = first["A"];
 		(a.Status, a.Attempt, a.Error, a.Finished).Should().Be((Status.Pending, 2, (Problem?)null, (DateTimeOffset?)null));
 		first.Attempt.Should().Be(2);
-		var views = host.Runtime.List();
-		views.Single(r => r.Name == first.Name).Order.Should().BeGreaterThan(views.Single(r => r.Name == second.Name).Order!.Value);
-		host.Events.All.OfType<WorkflowsReordered>().Should().ContainSingle().Which.Workflows.Should()
-			.Equal(second.Name, first.Name);
+		var other = host.Runtime.List().Single(r => r.Name == second.Name).Order!.Value;
+		host.Events.All.OfType<WorkflowChanged>().Last(e => e.Workflow.Name == first.Name).Workflow.Order.Should()
+			.BeGreaterThan(other);
+		host.Events.All.OfType<WorkflowsReordered>().Should().BeEmpty();
 	}
 
 	/// <summary>The run counts an attempt only when nothing of it was waiting or running.</summary>

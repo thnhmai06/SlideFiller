@@ -61,7 +61,7 @@ Content of the log of a run (▲: counted as a warning):
 | worksheet | `Worksheet.SlideLinksRemoved` ▲ | | the template links to other slides; once per worksheet |
 | worksheet | `Worksheet.Saved` | `path`, `slides` | the result is in place |
 | worksheet | `Worksheet.NothingToCreate` | | no row was left and no slide was made |
-| worksheet | `Item.Unbound` ▲ | `item` | a placeholder has no column, so its place is empty on every slide; once per worksheet |
+| worksheet | `Item.Unbound` ▲ | `item` | a placeholder has no column, so it stays as it is written; once per worksheet |
 | row | `Row.Started` | | |
 | row | `Item.ColumnBlank` | `item`, `column` | |
 | row | `Item.ColumnError` | `item`, `column`, `error` | the cell holds an error of Excel, such as `#N/A`; it counts as blank |

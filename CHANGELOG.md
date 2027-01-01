@@ -45,8 +45,10 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   goes on.
 - A value takes the format of the first letter of the placeholder's name. Before, a placeholder with several formats shared them
   out over the value, and the format of the braces counted too.
-- A placeholder without a column leaves its place empty, like a blank cell. Before, it stayed on the slides with its braces. The
-  log still warns of it.
+- A placeholder without a column stays on the slides as you wrote it, also in a part that shows or hides. A part whose name
+  has no column keeps its opening and closing and shows what is between them. Before, what stood in a part could disappear,
+  and the log said nothing of it.
+- A placeholder broken over two lines or two paragraphs is ordinary text and stays on the slides.
 - After **Run** is clicked, nothing above it can be changed until the run has started or was refused. Sections still open
   and close, and previews can still be looked at.
 - **User guide** in the app is called **Documentation**, and opens it at its new address.

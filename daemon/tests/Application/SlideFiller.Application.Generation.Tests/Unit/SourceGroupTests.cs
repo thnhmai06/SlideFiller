@@ -146,6 +146,22 @@ public sealed class SourceGroupTests
 		_opened.Should().ContainSingle().Which.Disposals.Should().Be(1);
 	}
 
+	/// <summary>A group that holds no file does not ask about the worksheets.</summary>
+	[Fact]
+	public void Sweep_NoFile_DoesNotAskAboutTheWorksheets()
+	{
+		var asked = 0;
+		var group = new SourceGroup<File>(() =>
+		{
+			asked++;
+			return [];
+		}, _ => Task.FromResult<Result<File>>(new File()));
+
+		group.Sweep();
+
+		asked.Should().Be(0);
+	}
+
 	/// <summary>A worksheet that enters takes the file as it is now, and the older one is given back.</summary>
 	[Fact]
 	public async Task Enter_OpenedAnew_SwapsTheHeldFile()

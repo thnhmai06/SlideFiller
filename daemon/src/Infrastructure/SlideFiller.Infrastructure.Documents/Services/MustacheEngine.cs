@@ -32,7 +32,12 @@ namespace SlideFiller.Infrastructure.Documents.Services;
 ///         <item>Value of the innermost block: {{{.}}}</item>
 ///         <item>Comments: {{!comment}}</item>
 ///     </list>
-///     <para>Partials and a change of the braces are not supported: such a tag stays as it is written.</para>
+///     <para>
+///         A tag whose name has no value given, as no column is bound to it, stays as it is written; a block of such a
+///         name shows its content. Partials and a change of the braces are not supported: such a tag stays as it is
+///         written. A tag that a line break or the end of a paragraph cuts in two is text, unless it
+///         is a comment.
+///     </para>
 /// </remarks>
 internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = null) : ITemplateEngine
 {
@@ -118,23 +123,28 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 			position = tag.Index + tag.Length;
 
 			var name = NameOf(tag);
-			var value = name == "." && blocks.TryPeek(out var inner) ? inner.Value : values.GetValueOrDefault(name, "");
+			// Null for a name without a column: its tag stays as written.
+			var value = name != "." ? values.GetValueOrDefault(name)
+				: blocks.TryPeek(out var inner) ? inner.Value
+				: "";
 			var isBlank = string.IsNullOrWhiteSpace(value);
 			switch (tag.Groups["kind"].Value)
 			{
 				case "#":
 				case "^":
 					blocks.Push(new Block(name, value, isShown));
-					isShown &= isBlank == (tag.Groups["kind"].Value == "^");
+					if (value is not null) isShown &= isBlank == (tag.Groups["kind"].Value == "^");
+					else if (isShown) text.Append(tag.Value);
 					break;
 				case "/":
 					if (!blocks.TryPop(out var block) || !name.Equals(block.Name, StringComparison.OrdinalIgnoreCase))
 						return null;
 					isShown = block.IsAroundShown;
+					if (block.Value is null && isShown) text.Append(tag.Value);
 					break;
 				case "" or "&" when isShown:
-					text.Append(value);
-					if (isBlank && values.ContainsKey(name)) missed.Add(name);
+					text.Append(value ?? tag.Value);
+					if (value is not null && isBlank && name != ".") missed.Add(name);
 					break;
 				case ">" or "=" when isShown:
 					text.Append(tag.Value);
@@ -148,7 +158,7 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 		return (text.ToString(), missed);
 	}
 
-	// A name cannot span lines, as no column has such a one.
+	// A name with a control character, such as a tab, matches no column.
 	private static string? KeyOf(Match tag)
 	{
 		var key = NameOf(tag);
@@ -164,9 +174,10 @@ internal sealed partial class MustacheEngine(ILogger<MustacheEngine>? logger = n
 	// single braces.
 	// The blanks around a name belong to its group and are trimmed after: several ways to divide them would make braces
 	// that never close take time that grows with the cube of the text.
+	// Only a comment goes over a line break (\v) or the end of a paragraph (\r).
 	[GeneratedRegex(
-		@"\{\{(?<raw>\{)?(?>\s*)(?:(?<kind>!)(?>(?:[^{}]|\{(?!\{)|\}(?!\}))*)|(?(raw)|(?<kind>[#^/&>=]?))(?<name>(?>[^{}]*)))(?(raw)\})\}\}")]
+		@"\{\{(?<raw>\{)?(?:(?>\s*)(?<kind>!)(?>(?:[^{}]|\{(?!\{)|\}(?!\}))*)|(?>[^\S\r\n\v]*)(?(raw)|(?<kind>[#^/&>=]?))(?<name>(?>[^{}\r\n\v]*)))(?(raw)\})\}\}")]
 	private static partial Regex AnyTag();
 
-	private readonly record struct Block(string Name, string Value, bool IsAroundShown);
+	private readonly record struct Block(string Name, string? Value, bool IsAroundShown);
 }

@@ -32,7 +32,7 @@ namespace SlideFiller.Infrastructure.Workflows.Tests.Integration;
 public sealed class WorksheetJobImageIntegrationTests
 {
 	// Placeholders of the template that get no column here, each one warning.
-	private const int Unbound = 4;
+	private const int Unbound = 7;
 
 	private static readonly ShapeIdentifier Picture = new("Picture 7");
 
