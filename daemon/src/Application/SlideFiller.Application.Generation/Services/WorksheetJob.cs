@@ -45,6 +45,7 @@ public sealed class WorksheetJob : Workflows.Services.Job<WorksheetState>
 	private const int CropRows = 1;
 
 	// Among the warned slides, what is about the worksheet: 0 for the links of the template, this for face detection.
+	// shortcut: stored with the next save, so a process that dies before it loses this count; store it at once if that matters.
 	private const int FacesWarning = -1;
 
 	private readonly WorksheetFiles _files;

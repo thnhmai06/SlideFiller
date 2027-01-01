@@ -19,7 +19,7 @@ namespace SlideFiller.Domain.Generation.Jobs;
 /// <param name="Total">Rows to make, as last counted.</param>
 /// <param name="HasFile">Whether the presentation is the one this worksheet makes, and not an older result.</param>
 /// <param name="Warned">
-///     The slide of each warning, 0 for one about the whole file. A slide that is made again takes its warnings with
+///     The slide of each warning, 0 or less for one about the whole worksheet. A slide that is made again takes its warnings with
 ///     it, and one of a slide that the presentation does not have counts for nothing.
 /// </param>
 /// <param name="Missing">What the recipe names and the files lack, as far as the log was told.</param>
