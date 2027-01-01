@@ -15,8 +15,9 @@
 /* The markup and the scripts are English, and every text of theirs has a Vietnamese one. */
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { PAGES } from "./src/pages.js";
-import { RULES, WORDS, vietnamese } from "./src/words.js";
+import { translate } from "./build";
+import { PAGES, localize, viewAt } from "./src/pages.js";
+import { RULES, WORDS, english, vietnamese } from "./src/words.js";
 import { readThanks } from "./thanks";
 
 /** Names, which read the same in both languages. */
@@ -122,6 +123,30 @@ test("no word is left over", async () => {
   expect(RULES.filter(([rule]) => !texts.some((s) => (rule as RegExp).test(s))).map(([rule]) => String(rule))).toEqual(
     [],
   );
+});
+
+/* The scripts of a Vietnamese address get their English back from what the build has written. */
+test("every text of the markup has a way back to English", async () => {
+  const texts = await markup();
+  expect(texts.filter((s) => (english(vietnamese(s) ?? s) ?? vietnamese(s) ?? s) !== s)).toEqual([]);
+});
+
+test("translate", () => {
+  expect(translate('<p title="Download">\n About <b data-keep title="Download">About</b> Download</p>')).toBe(
+    '<p title="Tải xuống">\n Giới thiệu <b data-keep title="Download">About</b> Tải xuống</p>',
+  );
+  expect(translate('<a href="/SlideFiller/">x</a><a href="/SlideFiller/docs/en/faq/">y &lt; z</a>')).toBe(
+    '<a href="/SlideFiller/vi/">x</a><a href="/SlideFiller/docs/vi/faq/">y &lt; z</a>',
+  );
+});
+
+test("addresses", () => {
+  for (const [view, { path }] of Object.entries(PAGES))
+    for (const en of [true, false]) {
+      expect(viewAt(localize(path, en))).toBe(view);
+      expect(localize(localize(path, en), true)).toBe(path);
+    }
+  expect(viewAt("/SlideFiller/vi/install/")).toBeUndefined();
 });
 
 test("pages", () => {

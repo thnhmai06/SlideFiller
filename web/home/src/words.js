@@ -332,6 +332,7 @@ export const WORDS = [
     "{{#SĐT}}Gọi {{{SĐT}}}{{/SĐT}}{{^SĐT}}Chưa có số{{/SĐT}}",
   ],
 ];
+/* Rules only word what the scripts write: the build needs the way back of every text of the markup. */
 export const RULES = [
   ["^(.+) slides saved$", "Đã lưu $1 slide"],
   ["^Play row (\\d+)$", "Chạy hàng $1"],
@@ -358,9 +359,14 @@ export const RULES = [
   ["^Download for (.+)$", "Tải cho $1"],
 ].map(([a, b]) => [new RegExp(a), b]);
 
+/* Drawn elements make their own words, and [data-keep] is never translated. */
+export const OWN = "script,.slide,.award,.seg b,.chip,[data-keep]";
+export const ATTRS = ["alt", "aria-label", "title", "placeholder"];
+
 /** One key for a text however its lines are broken. */
 const flat = (s) => s.trim().replace(/\s+/g, " ");
 const words = new Map(WORDS.map(([en, vi]) => [flat(en), vi]));
+const back = new Map(WORDS.map(([en, vi]) => [flat(vi), flat(en)]));
 
 /** The Vietnamese of a text, with the space around it kept, or nothing when it has none. */
 export const vietnamese = (s) => {
@@ -372,5 +378,11 @@ export const vietnamese = (s) => {
         y = x.replace(a, b);
         break;
       }
+  return y && s.replace(s.trim(), () => y);
+};
+
+/** The English of a text that `vietnamese` has worded, or nothing. */
+export const english = (s) => {
+  const y = back.get(flat(s));
   return y && s.replace(s.trim(), () => y);
 };

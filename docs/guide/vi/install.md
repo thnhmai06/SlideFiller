@@ -7,7 +7,7 @@ SlideFiller không có trình cài đặt. Bạn tải xuống một gói, giả
 
 ## Gói cài đặt {#download}
 
-Tải xuống gói cho hệ điều hành của bạn từ [trang Tải xuống](https://thnhmai06.github.io/SlideFiller/download/).
+Tải xuống gói cho hệ điều hành của bạn từ [trang Tải xuống](https://thnhmai06.github.io/SlideFiller/vi/download/).
 
 Trên máy Mac, chọn *Apple silicon* nếu máy dùng chip dòng M. SlideFiller cần macOS 14 (Sonoma) trở lên.
 

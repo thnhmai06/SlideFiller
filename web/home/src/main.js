@@ -26,11 +26,12 @@ import { startDeck } from "./deck.js";
 import { startBrand } from "./brand.js";
 import { startTitles } from "./titles.js";
 import { startTheme } from "./theme.js";
-import { startLanguage } from "./language.js";
+import { startEnglish, startLanguage } from "./language.js";
 import { startRouter } from "./router.js";
 import { startMenu } from "./menu.js";
 import { startShare } from "./share.js";
 
+startEnglish();
 startPlayer();
 startSteps();
 startAward();

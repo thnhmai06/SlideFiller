@@ -15,16 +15,19 @@
 /* One document gives all pages; moving between them uses the History API, with real links. */
 import { $, $$ } from "./dom.js";
 import { en, onLanguage } from "./language.js";
-import { PAGES } from "./pages.js";
+import { PAGES, localize, viewAt } from "./pages.js";
 import { unfold } from "./brand.js";
 import { ask } from "./scenes.js";
 import { askRelease } from "./download.js";
 import { drop } from "./titles.js";
 
-const viewAt = (path) => Object.keys(PAGES).find((view) => PAGES[view].path === path);
 const current = () => viewAt(location.pathname) ?? "home";
 
+/* The address is the one of the language on the screen, in an older entry of the history too. */
 const head = () => {
+  const path = localize(location.pathname, en);
+  if (viewAt(path) && path !== location.pathname)
+    history.replaceState(history.state, "", path + location.search + location.hash);
   const [title, description] = PAGES[current()][en ? "en" : "vi"];
   document.title = title;
   $('meta[name="description"]').content = description;
@@ -50,7 +53,7 @@ export const startRouter = () => {
   const positions = {},
     newKey = () => performance.timeOrigin + performance.now();
   let key = history.state?.key ?? newKey(),
-    path = location.pathname;
+    view = current();
   history.replaceState({ ...history.state, key }, "");
   addEventListener("scroll", () => (positions[key] = scrollY), { passive: true });
   /* By hand while the page is open, by the browser again for a reload. */
@@ -68,15 +71,15 @@ export const startRouter = () => {
     if (a.pathname === location.pathname) return;
     positions[key] = scrollY;
     key = newKey();
-    path = a.pathname;
+    view = viewAt(a.pathname);
     history.pushState({ key }, "", a.href);
     jump(0);
     show();
     if (a.hash) document.getElementById(a.hash.slice(1))?.scrollIntoView();
   });
   addEventListener("popstate", (e) => {
-    const moved = location.pathname !== path;
-    path = location.pathname;
+    const moved = current() !== view;
+    view = current();
     /* An entry without a key is a new anchor of this page. */
     if (!e.state?.key) {
       key = newKey();
@@ -86,6 +89,7 @@ export const startRouter = () => {
     key = e.state.key;
     const top = positions[key];
     if (moved) show();
+    else head();
     if (moved || top !== undefined) jump(top ?? 0);
   });
   onLanguage(head);

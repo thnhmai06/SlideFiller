@@ -14,8 +14,8 @@
 
 /* On a phone or tablet there is nothing to install: the page is sent to a computer instead. */
 import { $ } from "./dom.js";
-import { L } from "./language.js";
-import { ORIGIN, PAGES } from "./pages.js";
+import { L, en } from "./language.js";
+import { ORIGIN, PAGES, localize } from "./pages.js";
 
 export const startShare = () => {
   const agent = navigator.userAgent;
@@ -24,7 +24,7 @@ export const startShare = () => {
   $("#send").hidden = false;
   $("#download").classList.add("handheld");
   $("#sendGo").onclick = async () => {
-    const url = ORIGIN + PAGES.download.path;
+    const url = ORIGIN + localize(PAGES.download.path, en);
     if (navigator.share)
       try {
         return await navigator.share({ title: L("Download SlideFiller"), url });

@@ -74,8 +74,8 @@ export function redirects(en: string[], vi: string[]): Map<string, string> {
     for (const [language, pages] of Object.entries(languages)) {
       if (!pages.includes(to)) throw new Error(`"${from}" moved to "${to}", which is no page of the ${language} documentation.`);
       const root = language === "en" ? "" : "vi/";
-      // The start of the site is the home page.
-      if (root + from) files.set(`${root}${from}index.html`, page(`docs/${language}/${to}`, false));
+      // The start of the site is the home page, in both languages.
+      if (from) files.set(`${root}${from}index.html`, page(`docs/${language}/${to}`, false));
       if (from !== to) files.set(`docs/${language}/${from}index.html`, page(`docs/${language}/${to}`, false));
     }
     if (from !== to) files.set(`docs/${from}index.html`, page(to, true));
