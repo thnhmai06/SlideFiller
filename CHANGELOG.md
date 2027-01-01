@@ -67,6 +67,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 - A run that started just as the connection was lost is no longer taken for one that did not start.
 - After a workbook is removed with no other one near it, the focus goes to the button that adds workbooks.
 - The package of macOS says that it needs macOS 14 or later.
+- On macOS, a second click on **Add workbook** or **Add template file** closes its list.
+- In a low window, the buttons at the bottom of **Settings** and **About** are no longer cut off.
 - In a low window, the parts of New that scroll away no longer show above the pinned headings.
 - On a Mac with an Intel processor, BMP pictures are read and pictures are cropped around faces. Both failed unless `libavif`
   from Homebrew was installed.

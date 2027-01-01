@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import { dark, keptColors } from "@/components/ui/story-setup";
 import { ProblemError } from "@/daemon/client";
 import type { GenerationRequest, Problem } from "@/daemon/contract";
@@ -641,6 +641,13 @@ const menuPlay: Story["play"] = async ({ canvasElement }) => {
   await userEvent.keyboard("{ArrowDown}");
   await expect(items[1]).toHaveFocus();
   await userEvent.keyboard("{Escape}");
+  await expect(add).toHaveFocus();
+  // A second click closes it. WebKit does not focus a clicked button, so the press must leave the focus in the menu.
+  await userEvent.click(add);
+  await waitFor(async () => expect((await canvas.findAllByRole("menuitem"))[0]).toHaveFocus());
+  await expect(fireEvent.mouseDown(add)).toBe(false);
+  await userEvent.click(add);
+  await expect(canvas.queryByRole("menu")).toBeNull();
   await expect(add).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}");
   await waitFor(() => expect(canvas.getByRole("menu")).toBeVisible());
