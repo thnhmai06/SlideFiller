@@ -27,6 +27,31 @@ export const squeeze = (html: string) =>
     .replace(new RegExp(`\\s*\\n\\s*(</(?:${BLOCKS})>)`, "g"), "$1")
     .replace(/[ \t]*\n\s*/g, " ");
 
+/* What search engines are told about the app. */
+const APP = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "SlideFiller",
+  description: PAGES.home.en[1],
+  url: ORIGIN + PAGES.home.path,
+  image: `${ORIGIN}/SlideFiller/home/img/demo-en.webp`,
+  downloadUrl: ORIGIN + PAGES.download.path,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Windows, macOS, Linux",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", name: "Mai Thành", url: "https://github.com/thnhmai06" },
+};
+
+/* The documentation has a sitemap for each language. */
+const sitemap = () =>
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${Object.values(PAGES)
+  .map((page) => `<url><loc>${ORIGIN}${page.path}</loc></url>`)
+  .join("\n")}
+</urlset>
+`;
+
 export async function buildHome(outDir: string): Promise<void> {
   const assets = join(outDir, "home");
   await mkdir(assets, { recursive: true });
@@ -67,7 +92,10 @@ export async function buildHome(outDir: string): Promise<void> {
       html = html
         .replace('<main id="home">', '<main id="home" hidden>')
         .replace(`<main id="${view}" hidden>`, `<main id="${view}">`);
+    if (view === "home")
+      html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(APP)}</script></head>`);
     if (view === "download") html = html.replace(/(id="last">.*?<a class="btn big")/s, "$1 hidden");
     await Bun.write(join(outDir, page.path.replace("/SlideFiller/", ""), "index.html"), html);
   }
+  await Bun.write(join(outDir, "sitemap.xml"), sitemap());
 }
