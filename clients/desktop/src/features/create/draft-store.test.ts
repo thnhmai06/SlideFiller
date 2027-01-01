@@ -170,10 +170,10 @@ test("unlock_theRightPassword_opensTheFile_andIsNeverStored", async () => {
 
   const wrong = draft.unlock(BOOK, "nope");
   await settle();
-  expect(await wrong).toBe(false);
+  expect(await wrong).toBe("wrong");
   const right = draft.unlock(BOOK, "secret-7");
   await settle();
-  expect(await right).toBe(true);
+  expect(await right).toBe("opened");
   expect(JSON.stringify(stored)).not.toContain("secret-7");
 });
 
@@ -403,7 +403,7 @@ test("unlock_aWorkbookOfTwoBoxes_takesOnePasswordAndOneRead", async () => {
   const opened = draft.unlock(BOOK, "secret-7");
   await settle();
 
-  expect(await opened).toBe(true);
+  expect(await opened).toBe("opened");
   expect(boxes(draft).map((box) => box.books[0].sheets.length)).toEqual([1, 1]);
   expect(sent("document.workbook.summarize")).toHaveLength(2);
 });
@@ -453,7 +453,7 @@ async function editAll(draft: ReturnType<typeof open>, id: string) {
   draft.removeBook(id, BOOK);
   expect(draft.setTemplate(id, "/t/other.pptx")).toBe(false);
   await draft.setSeparator(BOOK, ";");
-  expect(await draft.unlock(BOOK, "x")).toBe(false);
+  expect(await draft.unlock(BOOK, "x")).toBe("wrong");
   draft.retryTemplate(TEMPLATE);
   draft.copyTo(id, new Set([id]));
   draft.clear(false);
@@ -555,3 +555,52 @@ test("refresh_whileLocked_stillTakesWhatTheFilesSay", async () => {
 });
 
 // #endregion
+
+test("check_notesOff_sendsNoRuleThatBelongsToTheNotes", async () => {
+  const { draft, id } = await ready();
+  const texts = [
+    { placeholder: "HoTen", columns: ["Tên"] },
+    { placeholder: "GhiChu", columns: ["Tên"], note: true },
+  ];
+  draft.changeBox(id, (box) => ({ ...box, texts, fillNotes: false }));
+  await settle();
+
+  const asked = sent("generation.check").at(-1)?.params[1] as GenerationRequest;
+  expect(asked.recipe.mappings[0].texts.map((rule) => rule.placeholders)).toEqual([["HoTen"]]);
+});
+
+test("unlock_withoutAConnection_saysSoAndKeepsThePassword", async () => {
+  const draft = open();
+  pipe.connect();
+  replies["document.workbook.summarize"] = () => {
+    const index = pipe.sent.length - 1;
+    queueMicrotask(() => pipe.refuse(index, { type: "Workbook.PasswordRequired", message: "m", path: BOOK }));
+    return HOLD;
+  };
+  draft.addBooks(addBox(draft), [BOOK]);
+  await settle();
+  pipe.disconnect();
+
+  const unlocked = draft.unlock(BOOK, "secret-7");
+  await settle();
+
+  expect(await unlocked).toBe("lost");
+  expect(books(draft)[0].password).toBe("secret-7");
+});
+
+test("check_manyWorksheets_keepsTheirOrderInEveryBox", async () => {
+  const names = ["A", "B", "C"];
+  replies["document.template.summarize"] = () => TWO_SLIDES;
+  replies["document.workbook.summarize"] = () => ({ sheets: names.map((name) => ({ name, rows: 1, headers: [] })) });
+  const draft = open();
+  pipe.connect();
+  draft.change((now) => ({ ...now, saveFolder: "/s" }));
+  const ids = [addBox(draft), addBox(draft)];
+  for (const id of ids) draft.addBooks(id, [BOOK]);
+  await settle();
+
+  for (const id of ids) {
+    const entries = draft.store.getState().preflight.entries.get(id);
+    expect(entries?.map((entry) => entry.sheet)).toEqual(names);
+  }
+});

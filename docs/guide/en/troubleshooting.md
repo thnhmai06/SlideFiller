@@ -226,3 +226,8 @@ GitHub can't be reached. Check your network connection and the [proxy](settings.
 ### Cannot download the update {#update-downloadfailed}
 
 The connection broke off during the download. Try again in **About**, or [update manually](features/about.md#update-problems).
+
+### The app could not show this screen {#screen-crashed}
+
+A part of the app failed. Your runs are not affected. Click **Reload** to continue. If it happens again, click
+**Export logs** and [report the bug](faq.md#bug-reports), with what you did just before.

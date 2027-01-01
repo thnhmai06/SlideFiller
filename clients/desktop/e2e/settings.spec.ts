@@ -52,6 +52,15 @@ test("keeps unsaved changes until the user says otherwise", async ({ app }) => {
   await expect(app.getByRole("dialog")).toHaveCount(0);
 });
 
+test("fits the smallest window", async ({ app }) => {
+  await app.setViewportSize({ width: 800, height: 600 }); // the least of tauri.conf.json
+  await expect(app.getByRole("heading", { name: "New" })).toBeVisible();
+  await app.keyboard.press("Control+,");
+  const settings = app.getByRole("dialog", { name: "Settings" });
+  await expect(settings.getByRole("heading", { name: "Settings" })).toBeInViewport({ ratio: 1 });
+  await expect(settings.getByRole("button", { name: "Save", exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test("turns motion off at once, but for the splash and the logo", async ({ app }) => {
   await app.emulateMedia({ colorScheme: "light" });
   await app.evaluate(() => {

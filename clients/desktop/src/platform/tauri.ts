@@ -67,6 +67,7 @@ export const tauriPlatform: Platform = {
       };
     },
     previewUrl: (path) => convertFileSrc(path),
+    writeFailure: (text) => invoke("log_failure", { text }),
     readLog: (path, from) => invoke("log_read", { path, from }),
     onDrop(listener) {
       const stop = getCurrentWebview().onDragDropEvent(({ payload }) => {

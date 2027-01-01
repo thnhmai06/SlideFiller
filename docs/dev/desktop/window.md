@@ -10,6 +10,14 @@ Quitting goes through `services/leaving.ts`, from the tray, the window and an up
 the daemon, which pauses the runs, and they can go on the next time. Quit in the Dock of macOS ends the app without the
 page, so there the Rust side tells the daemon (`Pipe::stop_daemon`).
 
+## A part that cannot be drawn
+
+An error while React draws takes the whole page down. `ErrorBoundary` (`app/error-screen.tsx`, set in `main.tsx` around
+the services) shows a screen in its place, with a reload and the export of the logs. The screen uses no store and no
+daemon, as those may be what failed. The error, its stack and the components it went through are written to
+`Logs/App/App.log` (`log_failure`), which the exported logs hold. Only the last failure stays there, at most 64 KB, and
+nothing of the props or the state. It is not in `Logs/System`, where the daemon keeps only its newest logs.
+
 ## The daemon of the app
 
 The daemon the app starts ends with the app. The app holds the daemon's standard input open and writes nothing to it

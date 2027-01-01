@@ -10,6 +10,8 @@ The mirror (`daemon/mirror.ts`) holds the runs, the settings and the update as t
 everything again after a lost connection. Of the events that come during that read, it applies those with a newer revision
 than the answer. Nothing guesses what the daemon will do.
 
+What was not shown yet when the connection is lost is dropped: it would pass for something read after it.
+
 ## Large runs
 
 Events come in batches, components subscribe to the least they need, rows are memoised and long lists

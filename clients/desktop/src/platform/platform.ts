@@ -60,6 +60,8 @@ export interface Files {
   previewUrl(path: string): string;
   /** Asks where to put a copy of a picture of a renderer, and makes it. `false`: no place was chosen. */
   savePreview(preview: string, name: string): Promise<boolean>;
+  /** Keeps what went wrong with the page, for the exported logs, in place of the failure before. */
+  writeFailure(text: string): Promise<void>;
   /** Reads a log from a byte on. `end` is the byte to go on from; a line that is not finished yet is left for then. */
   readLog(path: string, from: number): Promise<{ text: string; end: number }>;
   /** Tells when files are dragged over the window and dropped. Returns what stops it. */

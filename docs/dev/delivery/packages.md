@@ -35,6 +35,10 @@ by hand, never on a push. Start it after a change of a library, of the build of 
 `release.yml` makes them when a release is published. GitHub shows the button of `package.yml` only once the file is on the
 default branch.
 
+The package of macOS gets its `Info.plist` from `scripts/plist.ts`, because the generic one of Velopack cannot name the
+oldest macOS the app runs on: `bundle.macOS.minimumSystemVersion` of `tauri.conf.json`, 14.0, which the native libraries
+need.
+
 ## Trimming
 
 The daemon is published trimmed (`SlideFiller.Daemon.csproj`): the package is about a tenth smaller. Trimming loses the

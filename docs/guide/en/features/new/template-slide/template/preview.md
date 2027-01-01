@@ -38,6 +38,11 @@ The picture size goes from 50% to 400%.
 
 When you go to another slide, the picture fits the frame again.
 
+## When the template file changes {#file-changes}
+
+The app reads a saved template file again when you come back to it. If the file lost the slide you're viewing, the window
+shows the last slide. If the file has no slides left, the window closes.
+
 ## Keyboard shortcuts {#shortcuts}
 
 | Key | What it does |
