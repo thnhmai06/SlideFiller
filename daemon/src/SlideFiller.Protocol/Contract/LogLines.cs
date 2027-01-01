@@ -40,9 +40,6 @@ public sealed record ChangeContent(string Type, int Before, int After) : LogCont
 /// <summary>The slide of the template that every slide is a copy of.</summary>
 public sealed record TemplateContent(string Type, string Path, int Slide) : LogContent(Type);
 
-/// <summary>Something about a column.</summary>
-public sealed record ColumnContent(string Type, string Column) : LogContent(Type);
-
 /// <summary>Something about a file.</summary>
 public sealed record PathContent(string Type, string Path) : LogContent(Type);
 
@@ -124,6 +121,47 @@ public sealed record ItemDownloadContent(string Type, Item Item, long Bytes, dou
 
 /// <summary>Something about an item and a crop.</summary>
 public sealed record ItemCropContent(string Type, Item Item, Crop Crop) : LogContent(Type);
+
+/// <summary>What of the app failed while it cropped.</summary>
+public enum CropFailure
+{
+	/// <summary>The work on the picture.</summary>
+	Processing,
+
+	/// <summary>The face detector.</summary>
+	FaceDetection
+}
+
+/// <summary>A crop that failed.</summary>
+/// <param name="Type">The name of the content.</param>
+/// <param name="Item">The item.</param>
+/// <param name="Crop">The crop.</param>
+/// <param name="Reason">What failed.</param>
+public sealed record ItemCropFailedContent(string Type, Item Item, Crop Crop, CropFailure Reason) : LogContent(Type);
+
+/// <summary>A download of a column that was over before its row came.</summary>
+/// <param name="Type">The name of the content.</param>
+/// <param name="Item">The item.</param>
+/// <param name="Column">The name of the column.</param>
+/// <param name="Bytes">The size of the file.</param>
+/// <param name="Seconds">How long the download took.</param>
+public sealed record ItemColumnDownloadContent(string Type, Item Item, string Column, long Bytes, double Seconds)
+	: LogContent(Type);
+
+/// <summary>A link of a column that failed.</summary>
+/// <param name="Type">The name of the content.</param>
+/// <param name="Item">The item.</param>
+/// <param name="Column">The name of the column.</param>
+/// <param name="Status">The HTTP status, when the server answered.</param>
+public sealed record ItemColumnStatusContent(string Type, Item Item, string Column, int? Status) : LogContent(Type);
+
+/// <summary>Columns that stand in for missing ones.</summary>
+/// <param name="Type">The name of the content.</param>
+/// <param name="Item">The item.</param>
+/// <param name="Columns">The columns that are used, in order of priority.</param>
+/// <param name="Missing">The columns the worksheet does not have.</param>
+public sealed record ItemStandInContent(
+	string Type, Item Item, IReadOnlyList<string> Columns, IReadOnlyList<string> Missing) : LogContent(Type);
 
 /// <summary>No column gave what the item needs.</summary>
 /// <param name="Columns">The columns that were tried, in order.</param>

@@ -97,9 +97,11 @@
     "path": "/in/t.pptx",
     "slide": 2
   },
-  "Worksheet.ColumnSkipped": {
-    "type": "Worksheet.ColumnSkipped",
-    "column": "Mobile"
+  "Worksheet.FaceModelUnreadable": {
+    "type": "Worksheet.FaceModelUnreadable"
+  },
+  "Worksheet.FaceDetectionFailed": {
+    "type": "Worksheet.FaceDetectionFailed"
   },
   "Worksheet.Replaced": {
     "type": "Worksheet.Replaced",
@@ -251,7 +253,59 @@
         "y": 0.5
       },
       "anchorType": "Face"
+    },
+    "reason": "FaceDetection"
+  },
+  "Item.Cropped": {
+    "type": "Item.Cropped",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "crop": {
+      "type": "Anchor",
+      "anchorRatio": {
+        "x": 0.5,
+        "y": 0.25
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "anchorType": "Face"
     }
+  },
+  "Item.DownloadedAhead": {
+    "type": "Item.DownloadedAhead",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "column": "Photo",
+    "bytes": 57242,
+    "seconds": 0.6
+  },
+  "Item.AheadFailed": {
+    "type": "Item.AheadFailed",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "column": "Photo",
+    "status": 404
+  },
+  "Item.StandIn": {
+    "type": "Item.StandIn",
+    "item": {
+      "kind": "Image",
+      "name": "Picture 1"
+    },
+    "columns": [
+      "Photo"
+    ],
+    "missing": [
+      "Avatar"
+    ]
   },
   "Item.NextCrop": {
     "type": "Item.NextCrop",

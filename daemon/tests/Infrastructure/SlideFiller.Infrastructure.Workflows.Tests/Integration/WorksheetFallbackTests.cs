@@ -162,8 +162,9 @@ public sealed class WorksheetFallbackTests : IDisposable
 		var job = await RunTextAsync(harness, "First", "Second");
 
 		job.Warnings.Should().Be(JobFiles.Unbound);
-		Contents(harness, LogLevel.Information).OfType<WorksheetColumnSkipped>().Should()
-			.Equal(new WorksheetColumnSkipped("First"));
+		var stoodIn = Contents(harness, LogLevel.Information).OfType<ItemStandIn>().Should().ContainSingle().Which;
+		stoodIn.Columns.Should().Equal("Second");
+		stoodIn.Missing.Should().Equal("First");
 	}
 
 	/// <summary>An error of Excel that no column makes good is one warning a row, and is never shown on the slide.</summary>
@@ -264,23 +265,50 @@ public sealed class WorksheetFallbackTests : IDisposable
 
 		job.Warnings.Should().Be(JobFiles.Unbound);
 		Contents(harness, LogLevel.Information).OfType<ItemContent>().Where(step => step.Item == Shape).Should().Equal(
-			new ItemCropSkipped(Shape, Face), new ItemNextCrop(Shape, Middle), new ItemFilled(Shape, "Photo"));
+			new ItemCropSkipped(Shape, Face), new ItemNextCrop(Shape, Middle), new ItemCropped(Shape, Middle),
+			new ItemFilled(Shape, "Photo"));
 	}
 
-	/// <summary>A face detector that does not work leaves the picture to the next crop, and the picture is there, so it is no warning.</summary>
-	[Fact]
-	public async Task Run_FaceDetectorIsBroken_UsesTheNextCropWithoutAWarning()
+	/// <summary>
+	///     A face detector that does not work leaves the pictures to the next crop, and is one warning for the worksheet,
+	///     also when it goes on after a pause.
+	/// </summary>
+	[Theory]
+	[InlineData(0)]
+	[InlineData(1)]
+	public async Task Run_FaceDetectorIsBroken_UsesTheNextCropWithOneWarning(int pauseAfter)
 	{
-		_files.Cells(["Provider", "Photo"], ["rec-1", Picture()]);
+		_files.Cells(["Provider", "Photo"], ["rec-1", Picture()], ["rec-2", Picture()]);
 		var faces = Faces();
-		faces.DetectAsync(Arg.Any<Image>()).ThrowsAsyncForAnyArgs(new TypeInitializationException("OpenCv", null));
+		faces.DetectAsync(Arg.Any<Image>())
+			.ThrowsAsyncForAnyArgs(new FaceDetectorException(true, new InvalidOperationException()));
 		await using var harness = new WorkflowTestHarness(services => services.AddSingleton(faces));
+		if (pauseAfter > 0) harness.PauseAfter(pauseAfter);
 
-		var job = await RunAsync(harness, "Photo");
+		var workflow = await harness.StartAsync(
+		[
+			_files.Plan(images:
+			[
+				new ImageInstruction(new HashSet<ShapeIdentifier> { new("Picture 7") }, [new ColumnIdentifier("Photo")],
+					new ImageEditInstruction([Face, Middle]))
+			]) with { AllowLocalPaths = true }
+		], "fallback");
+		await harness.IdleAsync();
+		if (pauseAfter > 0)
+		{
+			workflow.Status.Should().Be(Status.Paused);
+			harness.Runtime.Resume([workflow.Name]);
+			await harness.IdleAsync();
+		}
 
-		job.Warnings.Should().Be(JobFiles.Unbound);
-		Contents(harness, LogLevel.Information).OfType<ItemContent>().Where(step => step.Item == Shape).Should().Equal(
-			new ItemCropFailed(Shape, Face), new ItemNextCrop(Shape, Middle), new ItemFilled(Shape, "Photo"));
+		workflow.Status.Should().Be(Status.Complete, harness.ReadLog(workflow.Name));
+		var job = workflow.Worksheets[0];
+		job.Warnings.Should().Be(JobFiles.Unbound + 1);
+		Contents(harness, LogLevel.Warning).OfType<WorksheetFacesUnavailable>().Should()
+			.Equal(new WorksheetFacesUnavailable(true));
+		Contents(harness, LogLevel.Information).OfType<ItemContent>().Where(step => step.Item == Shape).Take(4).Should()
+			.Equal(new ItemCropFailed(Shape, Face, true), new ItemNextCrop(Shape, Middle), new ItemCropped(Shape, Middle),
+				new ItemFilled(Shape, "Photo"));
 	}
 
 	#endregion

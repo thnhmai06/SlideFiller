@@ -167,6 +167,43 @@ public sealed record ItemReused(LogItem Item) : ItemContent(Item)
 	protected override string What => "uses the picture that was downloaded before";
 }
 
+/// <summary>The picture was downloaded before its row came for it.</summary>
+/// <param name="Item">The item.</param>
+/// <param name="Column">The name of the column.</param>
+/// <param name="Bytes">The size of the file.</param>
+/// <param name="Time">How long the download took.</param>
+public sealed record ItemDownloadedAhead(LogItem Item, string Column, long Bytes, TimeSpan Time) : ItemContent(Item)
+{
+	/// <inheritdoc />
+	protected override string What => FormattableString.Invariant(
+		$"downloaded ahead from column \"{Column}\" ({Bytes} bytes, {Time.TotalSeconds:0.#} seconds)");
+}
+
+/// <summary>The link failed while it was downloaded ahead.</summary>
+/// <param name="Item">The item.</param>
+/// <param name="Column">The name of the column.</param>
+/// <param name="Status">The HTTP status, when the server answered.</param>
+public sealed record ItemAheadFailed(LogItem Item, string Column, int? Status) : ItemContent(Item)
+{
+	/// <inheritdoc />
+	protected override string What =>
+		$"could not download from column \"{Column}\" ({(Status is { } status ? $"HTTP {status}" : "no answer")}, tried ahead)";
+}
+
+/// <summary>The worksheet lacks a column of the item, which other columns stand in for.</summary>
+/// <param name="Item">The item.</param>
+/// <param name="Columns">The columns that are used, in order of priority.</param>
+/// <param name="Missing">The columns the worksheet does not have.</param>
+public sealed record ItemStandIn(LogItem Item, IReadOnlyList<string> Columns, IReadOnlyList<string> Missing)
+	: ItemContent(Item)
+{
+	/// <inheritdoc />
+	protected override string What =>
+		$"uses column {Quoted(Columns)} (the worksheet does not have column {Quoted(Missing)})";
+
+	private static string Quoted(IEnumerable<string> names) => string.Join(", ", names.Select(name => $"\"{name}\""));
+}
+
 /// <summary>A crop found nothing to go by, such as a face.</summary>
 /// <param name="Item">The item.</param>
 /// <param name="Crop">The crop.</param>
@@ -176,13 +213,23 @@ public sealed record ItemCropSkipped(LogItem Item, RoiOption Crop) : ItemContent
 	protected override string What => "the crop found nothing to go by";
 }
 
+/// <summary>A crop succeeded.</summary>
+/// <param name="Item">The item.</param>
+/// <param name="Crop">The crop that was used.</param>
+public sealed record ItemCropped(LogItem Item, RoiOption Crop) : ItemContent(Item)
+{
+	/// <inheritdoc />
+	protected override string What => "cropped";
+}
+
 /// <summary>The app failed while it cropped.</summary>
 /// <param name="Item">The item.</param>
 /// <param name="Crop">The crop.</param>
-public sealed record ItemCropFailed(LogItem Item, RoiOption Crop) : ItemContent(Item)
+/// <param name="FaceDetection">Whether the face detector is what failed.</param>
+public sealed record ItemCropFailed(LogItem Item, RoiOption Crop, bool FaceDetection) : ItemContent(Item)
 {
 	/// <inheritdoc />
-	protected override string What => "the crop failed";
+	protected override string What => FaceDetection ? "the crop failed (face detection failed)" : "the crop failed";
 }
 
 /// <summary>The next crop is tried.</summary>

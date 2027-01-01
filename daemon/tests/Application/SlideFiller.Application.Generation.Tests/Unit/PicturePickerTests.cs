@@ -22,6 +22,8 @@ using SlideFiller.Application.Cloud.Ports;
 using SlideFiller.Application.Generation.Models;
 using SlideFiller.Application.Generation.Services;
 using SlideFiller.Application.Images.Ports;
+using System.Net;
+using SlideFiller.Application.Images.Ports;
 using SlideFiller.Application.Images.Services;
 using SlideFiller.Application.Settings.Ports;
 using SlideFiller.Domain.Documents.Presentations;
@@ -114,7 +116,7 @@ public sealed class PicturePickerTests : IDisposable
 
 		picked.Image.Should().NotBeNull();
 		picked.Column.Should().Be("c1");
-		_steps.Should().Equal(new ItemColumnBlank(Item, "c0"), new ItemNextColumn(Item, "c1"), new ItemFilled(Item, "c1"));
+		_steps.Should().Equal(new ItemColumnBlank(Item, "c0"), new ItemNextColumn(Item, "c1"), new ItemCropped(Item, First), new ItemFilled(Item, "c1"));
 	}
 
 	/// <summary>Each failed column is told without its cell, and the first that works wins.</summary>
@@ -135,7 +137,7 @@ public sealed class PicturePickerTests : IDisposable
 			new ItemDownloading(Item, "c2"),
 			new ItemColumnFailed(Item, new PictureProblem.LinkUnreachable("c2", 404)), new ItemNextColumn(Item, "c3"),
 			new ItemColumnFailed(Item, new PictureProblem.LinkUnreachable("c3")), new ItemNextColumn(Item, "c4"),
-			new ItemFilled(Item, "c4"));
+			new ItemCropped(Item, First), new ItemFilled(Item, "c4"));
 		_steps.Should().NotContain(step => step.Message.Contains("example.com") || step.Message.Contains(_folder));
 	}
 
@@ -173,7 +175,7 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync([CreateFile("an.jpg")]);
 
 		picked.Image.Should().NotBeNull();
-		_steps.Should().Equal(new ItemCropSkipped(Item, First), new ItemNextCrop(Item, Second), new ItemFilled(Item, "c0"));
+		_steps.Should().Equal(new ItemCropSkipped(Item, First), new ItemNextCrop(Item, Second), new ItemCropped(Item, Second), new ItemFilled(Item, "c0"));
 	}
 
 	/// <summary>A crop that throws gives way to the next one, and the failure of the app is told.</summary>
@@ -186,7 +188,34 @@ public sealed class PicturePickerTests : IDisposable
 		var picked = await PickAsync([file]);
 
 		picked.Image.Should().NotBeNull();
-		_steps.Should().Equal(new ItemCropFailed(Item, First), new ItemNextCrop(Item, Second), new ItemFilled(Item, "c0"));
+		_steps.Should().Equal(new ItemCropFailed(Item, First, false), new ItemNextCrop(Item, Second), new ItemCropped(Item, Second), new ItemFilled(Item, "c0"));
+	}
+
+	/// <summary>A face detector that does not work is told as the reason, and the worksheet is told of it.</summary>
+	[Fact]
+	public async Task PickAsync_FaceDetectorFails_TellsTheReasonAndMarksThePicture()
+	{
+		_cropper.CropAsync(Arg.Any<Image>(), Arg.Any<Size>(), Arg.Is<RoiOption[]>(options => options[0] == First))
+			.Returns<ValueTask<Image?>>(_ => throw new FaceDetectorException(true, new InvalidOperationException()));
+
+		var picked = await PickAsync([CreateFile("an.jpg")]);
+
+		picked.FaceModelUnreadable.Should().BeTrue();
+		_steps.Should().Equal(new ItemCropFailed(Item, First, true), new ItemNextCrop(Item, Second),
+			new ItemCropped(Item, Second), new ItemFilled(Item, "c0"));
+	}
+
+	/// <summary>A link that failed while it was fetched ahead is one line that says so.</summary>
+	[Fact]
+	public async Task PickAsync_LinkFailedAhead_TellsOneLine()
+	{
+		_cloud.InspectAsync(Arg.Any<Uri>(), Arg.Any<HttpClient>(), Arg.Any<CancellationToken>())
+			.Returns<ContentInformation>(_ => throw new HttpRequestException("gone", null, HttpStatusCode.NotFound));
+		await _cache.Prefetch(new Uri("https://example.com/a.png"), _ => { });
+
+		await PickAsync(["https://example.com/a.png"]);
+
+		_steps.Should().Equal(new ItemAheadFailed(Item, "c0", 404));
 	}
 
 	/// <summary>When every crop throws the next column has its turn, and the fallback the same crops.</summary>
@@ -213,7 +242,8 @@ public sealed class PicturePickerTests : IDisposable
 
 		picked.Image.Should().NotBeNull();
 		picked.Column.Should().BeNull();
-		_steps.Should().Equal(new ItemColumnBlank(Item, "c0"), new ItemCropFailed(Item, First), new ItemNextCrop(Item, Second));
+		_steps.Should().Equal(new ItemColumnBlank(Item, "c0"), new ItemCropFailed(Item, First, false), new ItemNextCrop(Item, Second),
+			new ItemCropped(Item, Second));
 	}
 
 	/// <summary>Pixels that cannot be read are the fault of the file, not of the app, and end its crops.</summary>

@@ -84,12 +84,14 @@ public sealed record WorksheetRowsChanged(int Before, int After) : LogContent
 	public override string Message => $"The rows changed: {Before} rows before, {After} now.";
 }
 
-/// <summary>The worksheet lacks a column, which other columns stand in for.</summary>
-/// <param name="Column">The name of the column.</param>
-public sealed record WorksheetColumnSkipped(string Column) : LogContent
+/// <summary>The face detector does not work, so pictures get their next crop.</summary>
+/// <param name="ModelUnreadable">Whether the file of the model could not be opened.</param>
+public sealed record WorksheetFacesUnavailable(bool ModelUnreadable) : LogContent
 {
 	/// <inheritdoc />
-	public override string Message => $"Column '{Column}' is skipped: the worksheet does not have it.";
+	public override string Message => ModelUnreadable
+		? "Face detection does not work (the model file cannot be opened); pictures get their next crop."
+		: "Face detection does not work; pictures get their next crop.";
 }
 
 /// <summary>An older file with the name of the result is replaced.</summary>
