@@ -59,7 +59,7 @@ When you change to another file, your choice of worksheets and rows is lost. The
 
 ### A workbook with a password {#workbook-with-a-password}
 
-The app asks for the password instead of showing the worksheets. Type the password and click **Unlock**, or press <kbd>Enter</kbd>. The eye button shows what you typed.
+The app asks for the password instead of showing the worksheets. Type the password and click **Unlock**, or press <kbd>Enter</kbd>. The eye button shows what you typed. If the app says that the connection was lost, click **Unlock** again: what you typed stays.
 
 If you close the app before the run starts, you need to enter the password again next time.
 

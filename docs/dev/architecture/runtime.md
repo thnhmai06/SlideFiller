@@ -1,4 +1,6 @@
-# Processes, start and stop
+---
+title: Processes, start and stop
+---
 
 Up to three kinds of process run at once, all on the user's computer and none of them elevated.
 
@@ -24,7 +26,7 @@ flowchart LR
 |---|---|---|
 | Desktop app | One instance | The user quits |
 | Daemon | One for each pipe, so one for each user | It is asked to, or whoever started it is gone |
-| [Slide renderer](../daemon/renderer.md) | One for each file the app shows | The app closes it or is gone |
+| [Slide renderer](/daemon/renderer) | One for each file the app shows | The app closes it or is gone |
 
 They are separate so that a crash or the memory of one does not touch the others, and so that several clients can share the
 runs.
@@ -32,7 +34,7 @@ runs.
 ## The data folder
 
 Everything the programs keep is in one folder, `UserPath` in the code and `folder` in the answer of `daemon.getInfo`. A package
-has it beside the app ([Packages and updates](../delivery/packages.md#the-data)); `SLIDEFILLER_USER_PATH` names another one.
+has it beside the app ([Packages and updates](/delivery/packages#the-data)); `SLIDEFILLER_USER_PATH` names another one.
 
 ```
 UserPath/                  — per-user, so other users of the machine cannot read or plant files in it (the shared OS
@@ -44,6 +46,7 @@ UserPath/                  — per-user, so other users of the machine cannot re
 │   ├── Cache/{run}/{hash(url)}  — IWorkspace.CacheRoot; ImageCache. Shared by the run's jobs, deleted when the run is
 │   │                              over (`OnIdleAsync`); a paused run keeps it
 │   └── Working/{run}/{template}/{workbook}/{worksheet}/ — IWorkspace.WorkingRoot; waiting slides and pictures and undo record of a worksheet
+├── Logs/App/App.log             — the last failure of the desktop app's page, written by the app
 ├── Logs/System/                 — LogsFolder.SystemPath (the log of the daemon, one file per run)
 └── Logs/Runs/{run}.log          — LogsFolder.RunsPath (one NDJSON file per run)
 ```
@@ -55,7 +58,7 @@ earlier builds (`Data/`, `Cache/`, `Logs/Workflows/`), and they are not deleted.
 ## Start of the daemon
 
 `Program.Main` (`src/SlideFiller.Daemon/Program.cs`) picks the mode. `render` as the first argument goes to
-[the slide renderer](../daemon/renderer.md) before anything below. Otherwise step 1 runs, and `ServerHost`
+[the slide renderer](/daemon/renderer) before anything below. Otherwise step 1 runs, and `ServerHost`
 (`src/Hosts/SlideFiller.Hosts.Server`) does the rest:
 
 1. `VelopackApp.Build().SetAutoApplyOnStartup(false).Run()` (install and update hooks, may exit the process). The daemon

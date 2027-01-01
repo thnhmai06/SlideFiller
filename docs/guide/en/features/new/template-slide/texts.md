@@ -63,12 +63,12 @@ These messages are warnings. They don't stop you from running.
 
 | Message | What it means and what to do |
 |---|---|
-| No column is assigned to this placeholder | This spot will be empty on every slide. Assign a column, or delete the placeholder from the template file |
+| No column is assigned to this placeholder | The placeholder stays as written on every slide. Assign a column, or delete the placeholder from the template file |
 | No chosen worksheet has the assigned columns, so the text will be empty | The column was renamed, or the worksheet with that column isn't chosen in [step 2](data.md) |
 | The template slide no longer has this placeholder, so the column value will not appear anywhere | The name on the slide changed. See [Lost rules](lost-rules.md) |
 
 ## Related problems {#related-problems}
 
 - [Text is left empty](../../../troubleshooting.md#texts-missing)
-- [A placeholder is empty on every slide](../../../troubleshooting.md#placeholder-unbound)
+- [A placeholder stays as written on every slide](../../../troubleshooting.md#placeholder-unbound)
 - [Braces are still on the created slides](../../prepare/template.md#unreplaced-text)

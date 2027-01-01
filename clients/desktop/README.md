@@ -1,7 +1,7 @@
 # SlideFiller desktop
 
 The app people open: Tauri 2, React and TypeScript. It shows what the daemon says and sends what the user does. The
-contract is [the protocol](../../docs/dev/protocol/README.md), and [The desktop app](../../docs/dev/desktop/README.md) explains the code.
+contract is [the protocol](../../docs/dev/protocol/index.md), and [The desktop app](../../docs/dev/desktop/index.md) explains the code.
 
 ## Commands
 

@@ -1,4 +1,6 @@
-# The database
+---
+title: The database
+---
 
 What has to survive a restart, apart from the settings: the runs, their input and how far each job is.
 

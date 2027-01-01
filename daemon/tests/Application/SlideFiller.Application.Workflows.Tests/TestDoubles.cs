@@ -175,9 +175,11 @@ internal sealed class TestWorkflow : Services.Workflow
 
 	public override async ValueTask OnIdleAsync(bool over)
 	{
+		// Read first: a test sets the next gate as soon as it sees this clean-up.
+		var idleGate = IdleGate;
 		Idles.Enqueue(over);
 		Seen.Enqueue(string.Concat(Jobs.Select(job => job.Name)));
-		if (IdleGate is { } gate) await gate.Task;
+		if (idleGate is not null) await idleGate.Task;
 	}
 }
 

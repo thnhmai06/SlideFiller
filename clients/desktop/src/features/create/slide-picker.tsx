@@ -247,9 +247,11 @@ function SlidePeek({
   const locked = useLocked();
   const words = useWords();
   const total = slides.length;
-  const [at, setAt] = useState(Math.max(1, Math.min(chosen, total)));
+  const [wanted, setAt] = useState(Math.max(1, Math.min(chosen, total)));
   const [over, setOver] = useState<string | null>(null);
-  const [page, setPage] = useState(String(at));
+  const [page, setPage] = useState(String(wanted));
+  // The template can be saved again while it is looked at: the last slide left takes the place of a lost one.
+  const at = Math.min(wanted, total);
   const slide = slides[at - 1];
   const [picture, failed, file] = useSlidePreview({ path, modified }, total, at, true, true);
   const { files } = useServices();
@@ -273,6 +275,9 @@ function SlidePeek({
     setUnsaved(false);
     reset();
   };
+  useLayoutEffect(() => {
+    if (wanted > total) go(total);
+  });
   const jump = () => {
     const wanted = inRange(page, total);
     if (wanted) go(wanted);

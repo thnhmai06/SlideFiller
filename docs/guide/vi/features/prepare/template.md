@@ -26,7 +26,8 @@ File có thể có nhiều slide. Bạn chọn slide cần dùng trong ứng d�
 **Chỗ điền** là một cái tên đặt trong ba cặp ngoặc nhọn, ví dụ `{{{Họ tên}}}`. Khi chạy, cả cụm đó được thay bằng nội dung lấy từ file dữ liệu.
 
 - Đặt tên giống tên cột thì thiết lập nhanh hơn, nhưng không bắt buộc.
-- Tên có dấu và khoảng trắng đều được. Tên không được xuống dòng.
+- Tên có dấu và khoảng trắng đều được.
+- Viết chỗ điền trên một dòng. Ngoặc và tên bị ngắt sang hai dòng hoặc hai đoạn là chữ thường và được giữ nguyên trên slide. Riêng `{{!ghi chú}}` được viết trên nhiều dòng, nhiều đoạn và vẫn không hiện gì.
 - Chữ hoa và chữ thường được coi như nhau.
 - Hai cặp ngoặc, như `{{Họ tên}}`, cũng dùng được và cho kết quả giống hệt.
 
@@ -90,12 +91,14 @@ Bạn muốn ghi *Gọi 0912 345 678*, còn ai không có số thì ghi *Chưa c
 
 Trong ứng dụng, `SĐT` chỉ là một chỗ điền dù bạn viết bao nhiêu lần, và bạn gắn cột một lần.
 
-Mọi ô đều là chữ, và SlideFiller điền đúng như trong ô. Ô có dấu phẩy, như `12 Lê Lợi, Huế`, vẫn là một dòng chữ. `0`, `FALSE` hay `Không` cũng tính là có nội dung, nên muốn ẩn đoạn thì hãy để trống ô.
+Mọi ô đều là chữ, và SlideFiller điền đúng như trong ô, trừ khoảng trắng ở đầu và cuối ô. Ô có dấu phẩy, như `12 Lê Lợi, Huế`, vẫn là một dòng chữ. `0`, `FALSE` hay `Không` cũng tính là có nội dung, nên muốn ẩn đoạn thì hãy để trống ô.
 
 ## Khi dấu ngoặc vẫn còn trên slide {#unreplaced-text}
 
 Mở slide đã tạo mà vẫn thấy `{{{Họ tên}}}` thì kiểm tra theo thứ tự:
 
-1. **Dấu ngoặc có đủ và khớp không.** Nếu một đoạn có `{{#Tên}}` mà thiếu `{{/Tên}}`, cả hộp văn bản được giữ nguyên.
-2. **Chỗ điền có nằm trong ghi chú không.** Bật [**Thay cả trong ghi chú**](../new/template-slide/texts.md#notes) ở bước 3.
-3. **Chỗ điền có nằm trong bố cục hoặc slide master không.** Chuyển nó ra chính slide đó.
+1. **Tên đã được gắn cột chưa.** Chưa gắn thì chỗ điền giữ nguyên như bạn viết, kể cả khi nằm trong một đoạn; đoạn mang tên đó giữ cả `{{#Tên}}` và `{{/Tên}}` và hiện phần ở giữa. Log có [cảnh báo](../../troubleshooting.md#placeholder-unbound).
+2. **Dấu ngoặc có đủ và khớp không.** Nếu một đoạn có `{{#Tên}}` mà thiếu `{{/Tên}}`, cả hộp văn bản được giữ nguyên.
+3. **Chỗ điền có bị ngắt sang hai dòng hoặc hai đoạn không.** Viết lại trên một dòng.
+4. **Chỗ điền có nằm trong ghi chú không.** Bật [**Thay cả trong ghi chú**](../new/template-slide/texts.md#notes) ở bước 3.
+5. **Chỗ điền có nằm trong bố cục hoặc slide master không.** Chuyển nó ra chính slide đó.

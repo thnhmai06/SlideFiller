@@ -1,7 +1,9 @@
-# Slide previews
+---
+title: Slide previews
+---
 
-The page shows slides it did not draw. What the renderer does is in [The slide renderer](../daemon/renderer.md), and its
-messages are in [the protocol](../protocol/slide-renderer.md).
+The page shows slides it did not draw. What the renderer does is in [The slide renderer](/daemon/renderer), and its
+messages are in [the protocol](/protocol/slide-renderer).
 
 ```mermaid
 sequenceDiagram

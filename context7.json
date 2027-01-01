@@ -1,0 +1,9 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "SlideFiller",
+  "description": "Fills PowerPoint templates with the rows of Excel workbooks. A headless .NET daemon makes the presentations, and a Tauri and React desktop app is one client of it.",
+  "folders": [
+    "docs/dev",
+    "docs/guide/en"
+  ]
+}

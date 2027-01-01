@@ -91,6 +91,7 @@ export const create: typeof en = {
     placeholder: "Mật khẩu",
     unlock: "Mở khóa",
     wrong: "Mật khẩu không đúng.",
+    lost: "Mất kết nối nên chưa mở khóa được. Hãy bấm Mở khóa lại.",
     show: "Hiện mật khẩu",
     hide: "Ẩn mật khẩu",
   },

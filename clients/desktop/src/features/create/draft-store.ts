@@ -45,6 +45,8 @@ const READS_AT_ONCE = 4;
 
 export type DraftStore = ReturnType<typeof createDraftStore>;
 
+export type Unlocked = "opened" | "wrong" | "lost";
+
 /** The draft of New: reads its files through the daemon, asks what a run would do, and keeps it between two starts. */
 export function createDraftStore({ client, mirror, files, machine, draft: file }: Needs) {
   const { os } = machine;
@@ -88,7 +90,8 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     return () => reads.get(key) === mine;
   };
 
-  async function readBook(path: string, quiet = false): Promise<void> {
+  /** `"lost"`: the connection ended before the daemon answered. */
+  async function readBook(path: string, quiet = false): Promise<"lost" | undefined> {
     if (!quiet) changeFile(path, (book) => ({ ...book, reading: true }));
     const asked = loaded(path);
     if (!asked) return;
@@ -108,7 +111,8 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
       }
     } catch (error) {
       // The box keeps saying that it reads, and the next connection reads it.
-      if (error instanceof ConnectionLost || !last()) return;
+      if (error instanceof ConnectionLost) return "lost";
+      if (!last()) return;
       changeFile(path, (book) => ({ ...book, reading: false, problem: problemOf(error) }));
     }
   }
@@ -194,7 +198,10 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
     const entries = new Map<string, Entry[]>();
     answer.worksheets.forEach((result, index) => {
       const { box, book, sheet } = places[index];
-      entries.set(box, [...(entries.get(box) ?? []), { book, sheet, result }]);
+      const entry = { book, sheet, result };
+      const known = entries.get(box);
+      if (known) known.push(entry);
+      else entries.set(box, [entry]);
     });
     // What a box is told again stays the same object, so its card is not drawn anew.
     const before = store.getState().preflight.entries;
@@ -438,18 +445,18 @@ export function createDraftStore({ client, mirror, files, machine, draft: file }
         changeBox(id, (box) => ({ ...box, books: box.books.filter((book) => book.path !== path) })),
       undefined,
     ),
-    readBook: unlessLocked(readBook, Promise.resolve()),
+    readBook: unlessLocked(readBook, Promise.resolve(undefined)),
     setSeparator: unlessLocked((path: string, separator: string) => {
       changeFile(path, (book) => ({ ...book, separator }));
       return readBook(path);
-    }, Promise.resolve()),
-    /** Returns whether the password opened the file. */
-    unlock: unlessLocked(async (path: string, password: string) => {
+    }, Promise.resolve(undefined)),
+    /** What came of trying the password. */
+    unlock: unlessLocked(async (path: string, password: string): Promise<Unlocked> => {
       changeFile(path, (book) => ({ ...book, password }));
-      await readBook(path, true);
+      if ((await readBook(path, true)) === "lost") return "lost";
       const book = loaded(path);
-      return !!book && !isLocked(book);
-    }, Promise.resolve(false)),
+      return book && !isLocked(book) ? "opened" : "wrong";
+    }, Promise.resolve<Unlocked>("wrong")),
     setTemplate: unlessLocked(setTemplate, false),
     takenSlides: (id: string) => {
       const box = boxOf(id);

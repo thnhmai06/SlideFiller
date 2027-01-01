@@ -56,7 +56,6 @@ public sealed class Runtime(
 	private bool _closed;
 	private long _lastOrder;
 	private TaskCompletionSource? _quiet;
-	private bool _requeued;
 	private readonly HashSet<LiveRun> _changed = [];
 
 	/// <summary>Gets every live run.</summary>
@@ -586,8 +585,6 @@ public sealed class Runtime(
 			// Each item is judged before anything starts, so one item cannot start what the next one is about.
 			Outcome[] outcomes = [.. items.Select(apply)];
 			TouchChanged();
-			if (_requeued) PublishQueue();
-			_requeued = false;
 			Dispatch();
 			return outcomes;
 		}
@@ -646,7 +643,6 @@ public sealed class Runtime(
 		// Only for the first job of a command: after it, one is pending.
 		if (!_changed.Contains(run) && run.Workflow.Jobs.All(other => other.Status is not (Status.Pending or Status.Running)))
 			run.Workflow.Model.Attempt++;
-		_requeued |= run.Workflow.Order is null;
 		job.Waiting = false;
 		run.Workflow.Resume(job);
 		job.Reset();

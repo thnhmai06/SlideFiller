@@ -50,7 +50,7 @@ Mỗi dòng nói về một việc. `Text` là một chỗ điền, `Image` là 
 | Text "SĐT": cột "SĐT" bị lỗi #N/A | Ô có lỗi của Excel. Ô này được coi như trống |
 | Text "SĐT": chuyển sang cột "Di động" | Thử cột tiếp theo |
 | Text "SĐT": để trống (mọi cột đều không có chữ: …) | Cảnh báo: không cột nào có chữ |
-| Text "Ghi chú": theo khối điều kiện của file mẫu | Ô trống, và mẫu đã có [đoạn dành cho trường hợp đó](../prepare/template.md#conditional-text) |
+| Text "Ghi chú": theo khối điều kiện của file mẫu | Ô trống, và mẫu chỉ dùng ô này trong [đoạn hiện hoặc ẩn tùy theo ô](../prepare/template.md#conditional-text) |
 | Image "Ảnh": đang tải từ cột "Ảnh" | |
 | Image "Ảnh": đã tải xong (0.8 MB, 1.2 giây) | |
 | Image "Ảnh": máy chủ báo lỗi 404 | Ảnh không có ở địa chỉ đó |

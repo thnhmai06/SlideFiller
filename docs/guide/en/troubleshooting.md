@@ -167,9 +167,9 @@ No column had a usable picture in this row. It's a warning, even when all the co
 
 No column of the placeholder has text in this row, so that place on the slide is empty. The lines above say whether the cells are blank or have an Excel error such as `#N/A`. Fill the cell, fix the formula, or assign another column as a backup. If the text is allowed to be missing, put it in a [section that shows or hides based on the data](features/prepare/template.md#conditional-text) with the same name: a blank cell then gives no warning. Inside a block with another name, a blank cell still gives a warning every time that block is shown.
 
-### Left empty on every slide {#placeholder-unbound}
+### Stays as written on every slide {#placeholder-unbound}
 
-The template slide has a placeholder without a column, so that place is empty on every slide. A warning, once for each file. Assign a column to it in New, or remove it from the template file.
+The template slide has a placeholder without a column, so every slide shows it as you wrote it, such as `{{{Name}}}`. A part with such a name keeps its opening and closing and shows what is between them. A warning, once for each file. Assign a column to it in New, or remove it from the template file.
 
 ### Links to other slides of the template are not in the new file {#slide-links-removed}
 
@@ -226,3 +226,8 @@ GitHub can't be reached. Check your network connection and the [proxy](features/
 ### Cannot download the update {#update-downloadfailed}
 
 The connection broke off during the download. Try again in **About**, or [update manually](features/about.md#update-problems).
+
+### The app could not show this screen {#screen-crashed}
+
+A part of the app failed. Your runs are not affected. Click **Reload** to continue. If it happens again, click
+**Export logs** and [report the bug](faq.md#bug-reports), with what you did just before.

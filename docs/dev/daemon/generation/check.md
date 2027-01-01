@@ -1,4 +1,6 @@
-# The check before a run
+---
+title: The check before a run
+---
 
 `Checker` answers what a run would make and what is in the way, before anything is made.
 

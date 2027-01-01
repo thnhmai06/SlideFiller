@@ -1,12 +1,14 @@
-# Known gaps
+---
+title: Known gaps
+---
 
 These limits were checked in the code and are accepted for now. Open an issue before you change one.
 
 - A row inserted or deleted above the saved position during a pause shifts the rest, so a row can appear twice or be
-  missing. This is intended (see [Where a job goes on](daemon/generation/resume.md)).
+  missing. This is intended (see [Where a job goes on](/daemon/generation/resume)).
 - After a power cut or a crash of the system, the slides since the last save can be lost and are made again, up to 5
   minutes of work with a very large file. A crash of the daemon alone keeps them (see
-  [Saving a presentation](daemon/documents/saving.md)).
+  [Saving a presentation](/daemon/documents/saving)).
 - When a run is deleted while the drive with a half saved presentation is away, that save is not undone.
 - When a stopped run still has a save to undo and a newer run with the same presentation is cut off in a save too, the
   older undo runs first and can take saved slides of the newer run.
@@ -24,11 +26,8 @@ These limits were checked in the code and are accepted for now. Open an issue be
   loading and its renderer keeps a processor busy until it is closed. A thread cannot be stopped from outside.
 - A preview that failed, also of a file that another program held locked, is not tried again until no box has the file or
   the fallback font changes.
-- A name without a column that stands only inside a block leaves a gap where the block is shown, and nothing tells it.
 - A text box whose blocks and ends do not match stays as it is written, but the log tells its names as in any other box: as
   filled when the cells have a text, as left empty when they are blank.
-- A placeholder with a line break or a paragraph break in its name is not offered, and it is empty on the slide without a
-  warning.
 - The password of a workbook is stored in plain text in the database, as part of the input of the run.
 - An image URL that points to a private network or the local machine is allowed: `ImageSourcePolicy` checks only the
   scheme and the host shape.

@@ -7,8 +7,7 @@ on:
     paths:
       - "web/**"
       - "docs/**"
-      # The developer documentation and the wiki made from it: their links are checked.
-      - ".devin/**"
+      # The links of the developer documentation lead to these too.
       - "**/README.md"
       - "AGENTS.md"
       - "CONTRIBUTING.md"

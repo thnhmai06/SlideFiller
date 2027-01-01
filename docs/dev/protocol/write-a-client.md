@@ -1,11 +1,13 @@
-# Make a presentation from your own program
+---
+title: Make a presentation from your own program
+---
 
 In this tutorial you write a small client, in Python or in C#, that asks the daemon to make a presentation and waits until it
 is done. The desktop app uses the same messages, so you can go on from here to anything it does.
 
 Before you begin you need:
 
-- The .NET SDK, to run the daemon from this repository. See [Build and run](../getting-started/build-and-run.md).
+- The .NET SDK, to run the daemon from this repository. See [Build and run](/getting-started/build-and-run).
 - For the client in Python, version 3 on Linux or macOS. It speaks to a Unix socket, so on Windows take the one in C#.
 
 ## Start a daemon to play with
@@ -30,7 +32,7 @@ It runs until you press Ctrl+C. Leave it running and open another terminal for t
 
 ## Get the files
 
-Take [`Staff.xlsx`](../../guide/samples/Staff.xlsx) and [`TeamCard.pptx`](../../guide/samples/TeamCard.pptx), the samples of
+Take [`Staff.xlsx`](https://github.com/thnhmai06/SlideFiller/blob/main/docs/guide/samples/Staff.xlsx) and [`TeamCard.pptx`](https://github.com/thnhmai06/SlideFiller/blob/main/docs/guide/samples/TeamCard.pptx), the samples of
 the user documentation, and put them in a new folder. Run the clients from that folder. The worksheet *Design* has four rows.
 The slide has the placeholders `{{{Name}}}`, `{{{Role}}}`, `{{{City}}}` and `{{{Email}}}`, and a picture named *Photo*.
 
@@ -239,7 +241,7 @@ the presentation in `out/TeamCard/Staff/Design.pptx`: the save folder, the templ
 workbook and the worksheet.
 
 The last argument is the name of the run. Use another one each time: a run keeps its name until you delete it with
-[`run.delete`](requests/runs.md#commands-on-runs-and-worksheets), and a client that asks for a taken name stops with
+[`run.delete`](/protocol/requests/runs#commands-on-runs-and-worksheets), and a client that asks for a taken name stops with
 `Generation.NameTaken`. From the second run on the check also warns with `Presentation.WillOverwrite`, because the new
 presentation takes the place of the old one.
 
@@ -263,7 +265,7 @@ In C# the same is `new ImageMapping(["Photo"], ["Photo"], [new AnchorCrop(new Po
 AnchorType.Face), new InterestCrop(InterestType.Entropy)])` in `Images`, with `using SlideFiller.Domain.Images.Cropping;`.
 
 The crops are tried in turn: the second is used for a picture in which no face is found.
-[Making presentations](requests/generation.md) describes every field.
+[Making presentations](/protocol/requests/generation) describes every field.
 
 ## What to remember
 
@@ -334,9 +336,9 @@ In C# the same is `ListRunsAsync`, `Events` and the `Revision` of each event.
 
 | You want to | Read |
 |---|---|
-| Find and start the daemon of the user | [Connecting](connection.md) |
-| Show all runs and survive a lost connection | [Revision, connecting and losing the connection](connection.md#revision-connecting-and-losing-the-connection) |
-| Pause, resume, stop and reorder | [Commands on runs and worksheets](requests/runs.md#commands-on-runs-and-worksheets) |
-| List worksheets, placeholders and picture shapes | [Reading documents for the form](requests/documents.md) |
-| Draw slides | [The slide renderer](slide-renderer.md) |
-| Tell what happened to each row | [Log files](log-files.md) |
+| Find and start the daemon of the user | [Connecting](/protocol/connection) |
+| Show all runs and survive a lost connection | [Revision, connecting and losing the connection](/protocol/connection#revision-connecting-and-losing-the-connection) |
+| Pause, resume, stop and reorder | [Commands on runs and worksheets](/protocol/requests/runs#commands-on-runs-and-worksheets) |
+| List worksheets, placeholders and picture shapes | [Reading documents for the form](/protocol/requests/documents) |
+| Draw slides | [The slide renderer](/protocol/slide-renderer) |
+| Tell what happened to each row | [Log files](/protocol/log-files) |

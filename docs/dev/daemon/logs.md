@@ -1,4 +1,6 @@
-# Logs
+---
+title: Logs
+---
 
 There is one log for each run, for the user, and one for the daemon, for whoever looks for a fault.
 

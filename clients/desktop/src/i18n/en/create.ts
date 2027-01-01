@@ -97,6 +97,7 @@ export const create = {
     placeholder: "Password",
     unlock: "Unlock",
     wrong: "Incorrect password.",
+    lost: "The connection was lost, so the file is still locked. Press Unlock again.",
     show: "Show password",
     hide: "Hide password",
   },

@@ -1,4 +1,6 @@
-# Continuous integration
+---
+title: Continuous integration
+---
 
 Which workflow runs when, and what it checks. They are in `.github/workflows`.
 
@@ -21,7 +23,7 @@ flowchart LR
 | `integration.yml` | Builds the daemon and tests the Rust side against it on each system. On Linux x64 also the e2e tests |
 | `docs.yml` | Tests and builds the website and checks these pages. Publishes from `main` |
 | `package.yml` | Makes the six packages, for a release or by hand |
-| `release.yml` | [Publishes a version](releasing.md) |
+| `release.yml` | [Publishes a version](/delivery/releasing) |
 
 ## Systems
 
@@ -51,6 +53,6 @@ loading it took longer than the restore.
 - The results of the .NET tests are the artifact `test-results-{system}`, and the traces of failed e2e tests
   `playwright-traces`. Open a trace with `bunx playwright show-trace`.
 - A test that is red only there is most often one that waits for a guessed time. See
-  [Write a test](../getting-started/test-and-debug.md#write-a-test).
+  [Write a test](/getting-started/test-and-debug#write-a-test).
 - The secret with the Syncfusion key is not given to pull requests from forks. Their previews have a watermark, and no test
   depends on it.

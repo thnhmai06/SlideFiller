@@ -46,6 +46,36 @@ public sealed class MustacheEngineTests
 
 	#region ScanPlaceholders
 
+	/// <summary>A comment may go over lines and paragraphs, and shows nothing.</summary>
+	/// <param name="text">The text of a box: <c>\r</c> between paragraphs, <c>\v</c> for a line break.</param>
+	[Theory]
+	[InlineData("{{! a note\rsecond line }}")]
+	[InlineData("{{! a note\vsecond line }}")]
+	[InlineData("{{\r! note}}")]
+	[InlineData("{{{! a } note\r }}}")]
+	public void Render_CommentOverABreak_ShowsNothing(string text)
+	{
+		_engine.ScanPlaceholders(text).Should().BeEmpty();
+		_engine.Render(text, new Dictionary<string, string>()).Should().BeEmpty();
+	}
+
+	/// <summary>A tag cut in two by a line break or the end of a paragraph is text to every reading of it.</summary>
+	/// <param name="text">The text of a box: <c>\r</c> between paragraphs, <c>\v</c> for a line break.</param>
+	[Theory]
+	[InlineData("{{{Na\rme}}}")]
+	[InlineData("{{{Na\vme}}}")]
+	[InlineData("{{{Name\r}}}")]
+	[InlineData("{{\nName}}")]
+	[InlineData("{{#Na\vme}}")]
+	public void Render_TagCutByABreak_StaysAsWritten(string text)
+	{
+		var values = new Dictionary<string, string> { ["Name"] = "x" };
+
+		_engine.ScanPlaceholders(text).Should().BeEmpty();
+		_engine.ScanShown(text).Should().BeEmpty();
+		_engine.Render(text, values).Should().Be(text);
+	}
+
 	/// <summary>
 	///     Verifies that <see cref="MustacheEngine.ScanPlaceholders" /> returns an empty set
 	///     for null, empty, or whitespace-only input.
@@ -247,11 +277,11 @@ public sealed class MustacheEngineTests
 
 	#region Render
 
-	/// <summary>Without any value every placeholder becomes empty text.</summary>
+	/// <summary>Without any value every placeholder stays as written.</summary>
 	[Fact]
-	public void Render_NoValues_PlaceholdersBecomeEmpty()
+	public void Render_NoValues_PlaceholdersStayAsWritten()
 	{
-		_engine.Render("Hello {{name}}!", new Dictionary<string, string>()).Should().Be("Hello !");
+		_engine.Render("Hello {{name}}!", new Dictionary<string, string>()).Should().Be("Hello {{name}}!");
 	}
 
 	/// <summary>
@@ -306,7 +336,7 @@ public sealed class MustacheEngineTests
 		result.Should().Be("A-B");
 	}
 
-	/// <summary>A placeholder without a value becomes empty text, however it is written.</summary>
+	/// <summary>A placeholder without a column stays as written, however it is written.</summary>
 	[Theory]
 	[InlineData("Hello {{missing}}!")]
 	[InlineData("Hello {{{missing}}}!")]
@@ -315,11 +345,40 @@ public sealed class MustacheEngineTests
 	[InlineData("Hello {{missing.first}}!")]
 	[InlineData("Hello {{}}!")]
 	[InlineData("Hello {{ }}!")]
-	public void Render_PlaceholderWithoutValue_BecomesEmpty(string template)
+	public void Render_PlaceholderWithoutColumn_StaysAsWritten(string template)
 	{
 		var result = _engine.Render(template, new Dictionary<string, string> { ["other"] = "x" });
 
-		result.Should().Be("Hello !");
+		result.Should().Be(template);
+	}
+
+	/// <summary>A block without a column keeps both tags and shows its content, filled as usual.</summary>
+	/// <param name="template">The text with <c>u</c> and <c>v</c> without a column.</param>
+	/// <param name="expected">The text after filling.</param>
+	[Theory]
+	[InlineData("{{#u}}{{{on}}}{{/u}}", "{{#u}}1{{/u}}")]
+	[InlineData("{{^u}}{{{on}}}{{/u}}", "{{^u}}1{{/u}}")]
+	[InlineData("{{ #u }}a{{ /U }}", "{{ #u }}a{{ /U }}")]
+	[InlineData("{{#u}}{{^v}}{{{on}}}{{/v}}{{/u}}", "{{#u}}{{^v}}1{{/v}}{{/u}}")]
+	[InlineData("{{#u}}{{#off}}a{{/off}}{{^off}}b{{/off}}{{/u}}", "{{#u}}b{{/u}}")]
+	[InlineData("{{#off}}{{#u}}{{{v}}}{{/u}}{{/off}}{{{on}}}", "1")]
+	[InlineData("{{#on}}{{#u}}{{{v}}}{{/u}}{{/on}}", "{{#u}}{{{v}}}{{/u}}")]
+	[InlineData("{{#u}}{{{.}}}{{/u}}", "{{#u}}{{{.}}}{{/u}}")]
+	[InlineData("{{#on}}{{#u}}{{{.}}}{{/u}}{{{.}}}{{/on}}", "{{#u}}{{{.}}}{{/u}}1")]
+	public void Render_BlockWithoutColumn_KeepsItsTagsAndShowsItsContent(string template, string expected)
+	{
+		var values = new Dictionary<string, string> { ["on"] = "1", ["off"] = "" };
+
+		_engine.Render(template, values).Should().Be(expected);
+	}
+
+	/// <summary>A blank value inside a block without a column leaves a gap, as that block is shown.</summary>
+	[Fact]
+	public void ScanMissed_BlankInBlockWithoutColumn_IsMissed()
+	{
+		var values = new Dictionary<string, string> { ["Phone"] = "" };
+
+		_engine.ScanMissed("{{#u}}{{{Phone}}}{{/u}}", values).Should().Equal("Phone");
 	}
 
 	/// <summary>Whatever a cell holds is text: it is shown as written, once, and never taken for a blank one.</summary>
@@ -457,19 +516,18 @@ public sealed class MustacheEngineTests
 	}
 
 	/// <summary>
-	///     Verifies that an inner placeholder inside a truthy section renders as an empty string
-	///     when its key is absent from the resolved-value dictionary — consistent with top-level
-	///     absent-placeholder behavior.
+	///     Verifies that an inner placeholder without a column inside a shown section stays as written, as it would
+	///     outside one.
 	/// </summary>
 	[Fact]
-	public void Render_SectionWithInnerPlaceholderAbsentFromValues_InnerRenderedAsEmpty()
+	public void Render_SectionWithInnerPlaceholderWithoutColumn_StaysAsWritten()
 	{
 		const string template = "{{#show}}Hello {{missing}}!{{/show}}";
 		var values = new Dictionary<string, string> { ["show"] = "true" };
 
 		var result = _engine.Render(template, values);
 
-		result.Should().Be("Hello !");
+		result.Should().Be("Hello {{missing}}!");
 	}
 
 	/// <summary>

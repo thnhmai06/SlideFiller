@@ -1,11 +1,13 @@
-# The server: messages and events
+---
+title: "The server: messages and events"
+---
 
 Inside the daemon every action is a Mediator message: requests are records implementing `IRequest<T>`, events derive from
 `Event : INotification`. Messages live in `Messages/` of the owning Application module, handlers in `Handlers/` beside
 them; each handler makes one call into an object or port. Objects publish through `IEventPublisher`, never through
 `IPublisher`.
 
-On the wire there are other types, defined in `SlideFiller.Protocol/Contract`. [The protocol](../protocol/README.md)
+On the wire there are other types, defined in `SlideFiller.Protocol/Contract`. [The protocol](/protocol)
 describes all 24 requests and 16 events. Names are `module.action`, or `module.object.action` when a module has several
 objects, written by hand in `MessageCatalog` and never derived from a type name.
 
@@ -32,7 +34,7 @@ flowchart LR
 - **`WireModels`** gives log lines, settings and updates their wire form.
 
 A new message needs: the wire record, one catalog line, a route or a relay, an example in `tests/fixtures/protocol`, and
-its text in [the protocol](../protocol/README.md). Tests fail when one of the first four is missing.
+its text in [the protocol](/protocol). Tests fail when one of the first four is missing.
 
 ## Transport
 
