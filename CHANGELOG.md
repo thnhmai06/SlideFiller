@@ -4,6 +4,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
 
 ## [Unreleased]
 
+## [2.0.0-beta.3]
+
 ### Added
 
 - The website has a page of [acknowledgements](https://thnhmai06.github.io/SlideFiller/acknowledgements/) with the projects that
@@ -16,8 +18,8 @@ What users notice in each version. The format follows [Keep a Changelog](https:/
   25%.
 - **Save** in the slide preview saves the picture of the slide as a PNG file.
 - **Settings > Diagnostics > Export logs** saves the logs of the app and of every run in one file, to attach to a bug report.
-- SlideFiller has a [home page](https://thnhmai06.github.io/SlideFiller/), with a download page for every system. The user
-  guide moved under it, to `/docs/`, and its old addresses lead there.
+- SlideFiller has a [home page](https://thnhmai06.github.io/SlideFiller/), with a download page for every system and both
+  update channels. The user guide moved under it, to `/docs/`, and its old addresses lead there.
 - Progress also shows the next rows whose pictures are being downloaded or cropped ahead, as processing and then as
   waiting for their turn.
 
